@@ -172,7 +172,7 @@ options_system.media_path.label: Media folder path
 options_system.media_path.placeholder: Path or URL of the media folder
 options_system.media_path.success: Media folder changed successfully
 options_system.media_url.error: You must enter a URL
-options_system.media_url.help: 'Address placed before the media path, for example a CDN. When empty, links are written without a domain name. Changing it does not move files.'
+options_system.media_url.help: 'Address placed before the media path, for example a CDN. Without a value, links have no domain name. Changing it does not move files.'
 options_system.media_url.label: Public URL to access the stored images
 options_system.media_url.placeholder: Public URL in the http:// format
 options_system.media_url.success: Media URL changed successfully

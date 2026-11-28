@@ -172,7 +172,7 @@ options_system.media_path.label: Ruta de la carpeta de medios
 options_system.media_path.placeholder: Ruta o URL de la carpeta de medios
 options_system.media_path.success: Carpeta de medios cambiada correctamente
 options_system.media_url.error: Debe introducir una URL
-options_system.media_url.help: 'Dirección colocada delante de la ruta de los medios, por ejemplo la de un CDN. Si está vacía, los enlaces se escriben sin nombre de dominio. Cambiarla no mueve los archivos.'
+options_system.media_url.help: 'Dirección colocada delante de la ruta de los medios, por ejemplo la de un CDN. Sin valor, los enlaces no tienen nombre de dominio. Cambiarla no mueve los archivos.'
 options_system.media_url.label: URL pública de acceso a las imágenes almacenadas
 options_system.media_url.placeholder: URL pública con el formato http://
 options_system.media_url.success: URL de los medios cambiada correctamente

@@ -172,7 +172,7 @@ options_system.media_path.label: Chemin du dossier des médias
 options_system.media_path.placeholder: Chemin ou URL du dossier des médias
 options_system.media_path.success: Dossier des médias changé avec succès
 options_system.media_url.error: Vous devez saisir une URL
-options_system.media_url.help: 'Adresse placée devant le chemin des médias, par exemple celle d''un CDN. Vide, les liens sont écrits sans nom de domaine. La changer ne déplace pas les fichiers.'
+options_system.media_url.help: 'Adresse placée devant le chemin des médias, par exemple celle d''un CDN. Sans valeur, les liens n''ont pas de nom de domaine. La changer ne déplace pas les fichiers.'
 options_system.media_url.label: URL publique d'accès aux images stockées
 options_system.media_url.placeholder: URL publique au format http://
 options_system.media_url.success: URL des médias changée avec succès
