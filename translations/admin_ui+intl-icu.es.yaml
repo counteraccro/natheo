@@ -42,6 +42,9 @@ admin_ui.dialog.close: Cerrar
 admin_ui.error_summary.item: '{label}: {message}'
 admin_ui.error_summary.title: '{count, plural, one {# error impide guardar} other {# errores impiden guardar}}'
 admin_ui.field.required: obligatorio
+admin_ui.file_drop.choose: 'Elegir archivos'
+admin_ui.file_drop.drop: 'Suelte los archivos aquí'
+admin_ui.file_drop.zone: 'Arrastre archivos aquí'
 admin_ui.header.appearance: Apariencia
 admin_ui.header.color: Color
 admin_ui.header.impersonation: 'Conectado como {name}'

@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 2.1
+ * @version 2.2
  * Client de l'API v2, commun au site public et au back-office
  */
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
@@ -21,6 +21,13 @@ export interface ApiClientOptions {
 export interface ApiWriteOptions {
   /** ETag lu avec la ressource, envoyé dans If-Match (412 si elle a changé depuis) */
   ifMatch?: string | null;
+}
+
+export interface ApiUploadOptions {
+  /** Part du corps déjà envoyée, entre 0 et 1 */
+  onProgress?: (progress: number) => void;
+  /** Interrompt l'envoi */
+  signal?: AbortSignal;
 }
 
 interface ApiRequest {
@@ -92,49 +99,125 @@ export class ApiClient {
     });
   }
 
+  async upload<T>(path: string, form: FormData, options: ApiUploadOptions = {}): Promise<T> {
+    return (await this.uploadResource<T>(path, form, options)).data;
+  }
+
+  /**
+   * Envoi multipart/form-data (fichiers), avec la progression que fetch ne donne pas
+   */
+  async uploadResource<T>(path: string, form: FormData, options: ApiUploadOptions = {}): Promise<ApiResource<T>> {
+    const url = this.buildUrl(path);
+    const response = await this.authorized((authorization) => ApiClient.xhr(url, form, authorization, options));
+    return ApiClient.resourceOf<T>(response);
+  }
+
   async delete(path: string, options: ApiWriteOptions = {}): Promise<void> {
     await this.send({ method: 'DELETE', url: this.buildUrl(path), ifMatch: options.ifMatch });
   }
 
   private async write<T>(request: ApiRequest): Promise<ApiResource<T>> {
-    const response = await this.send(request);
-    const data = response.status === 204 ? (undefined as T) : ((await response.json()) as T);
-    return { data, etag: response.headers.get('ETag') };
+    return ApiClient.resourceOf<T>(await this.send(request));
+  }
+
+  private send(request: ApiRequest): Promise<Response> {
+    return this.authorized(async (authorization) => {
+      const headers: Record<string, string> = { Accept: 'application/ld+json', Authorization: authorization };
+      if (request.contentType) {
+        headers['Content-Type'] = request.contentType;
+      }
+      if (request.ifMatch) {
+        headers['If-Match'] = request.ifMatch;
+      }
+      try {
+        return await fetch(request.url, {
+          method: request.method,
+          headers,
+          body: request.body === undefined ? undefined : JSON.stringify(request.body),
+        });
+      } catch (error) {
+        throw ApiError.fromNetwork(error);
+      }
+    });
   }
 
   /**
-   * Envoie la requête, rejouée une fois après un 401 si onUnauthorized le permet
+   * Exécute la requête avec le token courant, rejouée une fois après un 401 si onUnauthorized le permet
+   * @param perform envoie la requête avec l'en-tête Authorization donné
    */
-  private async send(request: ApiRequest, retried: boolean = false): Promise<Response> {
-    const headers: Record<string, string> = {
-      Accept: 'application/ld+json',
-      Authorization: 'Bearer ' + (await this.options.token()),
-    };
-    if (request.contentType) {
-      headers['Content-Type'] = request.contentType;
-    }
-    if (request.ifMatch) {
-      headers['If-Match'] = request.ifMatch;
-    }
-
-    let response: Response;
-    try {
-      response = await fetch(request.url, {
-        method: request.method,
-        headers,
-        body: request.body === undefined ? undefined : JSON.stringify(request.body),
-      });
-    } catch (error) {
-      throw ApiError.fromNetwork(error);
-    }
-
+  private async authorized(
+    perform: (authorization: string) => Promise<Response>,
+    retried: boolean = false
+  ): Promise<Response> {
+    const response = await perform('Bearer ' + (await this.options.token()));
     if (response.status === 401 && !retried && this.options.onUnauthorized && (await this.options.onUnauthorized())) {
-      return this.send(request, true);
+      return this.authorized(perform, true);
     }
     if (!response.ok) {
       throw await ApiError.fromResponse(response);
     }
     return response;
+  }
+
+  private static async resourceOf<T>(response: Response): Promise<ApiResource<T>> {
+    const data = response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+    return { data, etag: response.headers.get('ETag') };
+  }
+
+  /**
+   * POST du formulaire par XMLHttpRequest, réponse rendue sous forme de Response ; le navigateur fixe le Content-Type
+   * et sa limite
+   */
+  private static xhr(url: string, form: FormData, authorization: string, options: ApiUploadOptions): Promise<Response> {
+    return new Promise((resolve, reject) => {
+      if (options.signal?.aborted) {
+        reject(ApiError.fromNetwork(options.signal.reason));
+        return;
+      }
+      const request = new XMLHttpRequest();
+      const abort = () => request.abort();
+      const settle = () => options.signal?.removeEventListener('abort', abort);
+      const fail = (reason: unknown) => {
+        settle();
+        reject(ApiError.fromNetwork(reason));
+      };
+
+      request.open('POST', url);
+      request.setRequestHeader('Accept', 'application/ld+json');
+      request.setRequestHeader('Authorization', authorization);
+      request.upload.onprogress = (event) => {
+        if (event.lengthComputable && event.total > 0) {
+          options.onProgress?.(event.loaded / event.total);
+        }
+      };
+      request.onload = () => {
+        settle();
+        const empty = request.status === 204 || request.status === 205 || request.status === 304;
+        resolve(
+          new Response(empty ? null : request.responseText, {
+            status: request.status,
+            statusText: request.statusText,
+            headers: ApiClient.headersOf(request.getAllResponseHeaders()),
+          })
+        );
+      };
+      request.onerror = () => fail(new Error('Network error'));
+      request.ontimeout = () => fail(new Error('Timeout'));
+      request.onabort = () => fail(options.signal?.reason ?? new Error('Aborted'));
+      options.signal?.addEventListener('abort', abort);
+      request.send(form);
+    });
+  }
+
+  private static headersOf(raw: string): Headers {
+    const headers = new Headers();
+    for (const line of raw.trim().split(/[\r\n]+/)) {
+      const separator = line.indexOf(':');
+      if (separator > 0) {
+        headers.append(line.slice(0, separator).trim(), line.slice(separator + 1).trim());
+      }
+    }
+    return headers;
   }
 
   /**

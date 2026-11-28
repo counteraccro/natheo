@@ -5,7 +5,7 @@
  * Catalogue des composants du design system (environnement dev) : chaque composant dans ses états, dans le layout du
  * thème ; couleur et mode depuis le menu Apparence de la barre du haut
  */
-import { computed, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import {
   AdminBreadcrumb,
   AdminPageHeader,
@@ -22,10 +22,12 @@ import {
   UiDropdownSeparator,
   UiEmptyState,
   UiErrorSummary,
+  UiFileDrop,
   UiField,
   UiForm,
   UiIcon,
   UiInput,
+  UiProgress,
   UiSelect,
   UiSkeleton,
   UiSwitch,
@@ -39,6 +41,7 @@ import {
   type DataTableAction,
   type DataTableColumn,
   type DataTableSort,
+  type FileDropPayload,
 } from '@ui';
 
 // Formulaire : l'enregistrement simule la réponse 422 de l'API
@@ -214,6 +217,33 @@ const SQL = [
   '  5 OFFSET 0',
 ].join('\n');
 
+// Dépôt de fichiers : l'envoi est simulé, sans appel à l'API
+interface DemoUpload {
+  id: number;
+  name: string;
+  folder: string;
+  progress: number;
+}
+
+const DEMO_FOLDERS = ['Articles', 'Logos'];
+const uploads = ref<DemoUpload[]>([]);
+const fileDrop = ref<InstanceType<typeof UiFileDrop> | null>(null);
+let uploadSeq = 0;
+const timer = window.setInterval(() => {
+  for (const upload of uploads.value) {
+    upload.progress = Math.min(100, upload.progress + 12);
+  }
+}, 300);
+onBeforeUnmount(() => window.clearInterval(timer));
+
+const addUploads = ({ files, target }: FileDropPayload): void => {
+  const folder = target?.dataset.folder ?? 'Médiathèque';
+  uploads.value = [
+    ...files.map((file) => ({ id: ++uploadSeq, name: file.name, folder, progress: 0 })),
+    ...uploads.value,
+  ].slice(0, 4);
+};
+
 const PANEL = 'rounded-lg border border-line bg-bg shadow-panel';
 const PANEL_HEAD = 'flex items-center gap-3 border-b border-line px-5 py-4';
 const PANEL_TITLE = 'm-0 text-md font-[650]';
@@ -378,6 +408,51 @@ const PANEL_TITLE = 'm-0 text-md font-[650]';
       </div>
     </section>
   </div>
+
+  <section :class="PANEL">
+    <header :class="PANEL_HEAD"><h2 :class="PANEL_TITLE">Dépôt de fichiers et progression</h2></header>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))] gap-5 p-5">
+      <div class="flex flex-col gap-5">
+        <UiFileDrop hint="Images et documents jusqu’à 20 Mo" @files="addUploads" />
+        <UiFileDrop
+          ref="fileDrop"
+          target-selector="[data-folder]"
+          hint="Images et documents jusqu’à 20 Mo"
+          @files="addUploads"
+        >
+          <template #overlay="{ target }">Déposez dans « {{ target?.dataset.folder ?? 'Médiathèque' }} »</template>
+          <div class="flex flex-col gap-3 rounded-lg border border-line p-4">
+            <div class="flex items-center justify-between gap-3">
+              <p class="m-0 text-sm text-fg-muted">Glissez des fichiers sur la planche ou sur un dossier.</p>
+              <UiButton size="sm" variant="primary" icon="upload" @click="fileDrop?.open()">Envoyer</UiButton>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div
+                v-for="folder in DEMO_FOLDERS"
+                :key="folder"
+                :data-folder="folder"
+                class="flex items-center gap-2 rounded-md bg-surface px-3 py-4 text-sm font-[650]"
+              >
+                <UiIcon name="folder" class="size-5 text-fg-muted" />{{ folder }}
+              </div>
+            </div>
+          </div>
+        </UiFileDrop>
+      </div>
+      <div class="flex flex-col gap-4">
+        <UiProgress label="Préparation de l’archive" />
+        <UiProgress label="Envoi de rapport.pdf" :value="40" />
+        <p v-if="uploads.length === 0" class="m-0 text-sm text-fg-muted">Aucun envoi en cours.</p>
+        <div v-for="upload in uploads" :key="upload.id" class="flex flex-col gap-1.5">
+          <div class="flex justify-between gap-3 text-sm">
+            <span class="truncate">{{ upload.name }} → {{ upload.folder }}</span>
+            <span class="text-fg-muted tabular-nums">{{ upload.progress }} %</span>
+          </div>
+          <UiProgress :label="`Envoi de ${upload.name}`" :value="upload.progress" />
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section :class="PANEL">
     <header :class="PANEL_HEAD"><h2 :class="PANEL_TITLE">Alertes, état vide et chargement</h2></header>

@@ -42,6 +42,9 @@ admin_ui.dialog.close: Fermer
 admin_ui.error_summary.item: '{label} : {message}'
 admin_ui.error_summary.title: "{count, plural, one {# erreur empêche l'enregistrement} other {# erreurs empêchent l'enregistrement}}"
 admin_ui.field.required: obligatoire
+admin_ui.file_drop.choose: 'Choisir des fichiers'
+admin_ui.file_drop.drop: 'Déposez les fichiers ici'
+admin_ui.file_drop.zone: 'Glissez des fichiers ici'
 admin_ui.header.appearance: Apparence
 admin_ui.header.color: Couleur
 admin_ui.header.impersonation: 'Connecté en tant que {name}'

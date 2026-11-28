@@ -42,6 +42,9 @@ admin_ui.dialog.close: Close
 admin_ui.error_summary.item: '{label}: {message}'
 admin_ui.error_summary.title: '{count, plural, one {# error prevents saving} other {# errors prevent saving}}'
 admin_ui.field.required: required
+admin_ui.file_drop.choose: 'Choose files'
+admin_ui.file_drop.drop: 'Drop the files here'
+admin_ui.file_drop.zone: 'Drag files here'
 admin_ui.header.appearance: Appearance
 admin_ui.header.color: Color
 admin_ui.header.impersonation: 'Signed in as {name}'

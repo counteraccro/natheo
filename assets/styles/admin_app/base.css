@@ -87,6 +87,10 @@
         background-size: 200% 100%;
         animation: ui-skeleton 1.4s ease-in-out infinite;
     }
+
+    .ui-progress-indeterminate {
+        animation: ui-progress-slide 1.2s ease-in-out infinite;
+    }
 }
 
 @keyframes ui-skeleton {
@@ -121,6 +125,15 @@
     }
     to {
         width: 0;
+    }
+}
+
+@keyframes ui-progress-slide {
+    from {
+        left: -40%;
+    }
+    to {
+        left: 100%;
     }
 }
 

@@ -18,6 +18,7 @@ export interface UiLabels {
   tabs: { hasErrors: string };
   input: { counter: (count: number, max: number) => string };
   textEditor: { loading: string; loadError: string };
+  fileDrop: { drop: string; zone: string; choose: string };
   colorInput: { picker: string; hex: string; suggestions: string; more: string; use: (color: string) => string };
   pagination: {
     nav: string;
