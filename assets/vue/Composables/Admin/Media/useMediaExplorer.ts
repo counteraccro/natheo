@@ -9,10 +9,11 @@ import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from '
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { folderKey, mediaKey, type MediaKey } from '@/vue/Composables/Admin/Media/mediaFormat';
 import type { ApiClient, ApiQuery } from '@/vue/Composables/Global/Api/ApiClient';
-import type { AdminMedia, AdminMediaFolder, AdminMediaType } from '@/ts/Admin/Api/AdminMedia.type';
+import type { AdminMedia, AdminMediaFolder, AdminMediaLibrary, AdminMediaType } from '@/ts/Admin/Api/AdminMedia.type';
 
 export const MEDIA_COLLECTION = '/admin/medias';
 export const FOLDER_COLLECTION = '/admin/media_folders';
+export const LIBRARY_RESOURCE = '/admin/media_library';
 
 /** Médias lus par page, « Afficher plus » ajoutant la suivante */
 export const MEDIA_PAGE_SIZE = 24;
@@ -58,6 +59,8 @@ export interface MediaCounts {
   missingAlt: number;
   /** Médias hors corbeille de toute la médiathèque */
   library: number;
+  /** Poids de ces médias, en octets */
+  size: number;
 }
 
 export interface MediaExplorer {
@@ -156,7 +159,7 @@ export function createMediaExplorer(deps: MediaExplorerDeps): MediaExplorer {
   const lastPage = ref(1);
   const loading = ref(false);
   const loadingMore = ref(false);
-  const counts = ref<MediaCounts>({ trash: 0, missingAlt: 0, library: 0 });
+  const counts = ref<MediaCounts>({ trash: 0, missingAlt: 0, library: 0, size: 0 });
   const selected = ref(new Set<MediaKey>());
   let lastChecked: MediaKey | null = null;
   // Une réponse arrivée après une navigation plus récente est ignorée
@@ -214,10 +217,8 @@ export function createMediaExplorer(deps: MediaExplorerDeps): MediaExplorer {
   };
 
   const loadCounts = async (current: MediaPlace, ticket: number): Promise<void> => {
-    const [trashedMedias, trashedFolders, rootMedias, missingAlt] = await Promise.all([
-      totalOf(MEDIA_COLLECTION, { trash: true }),
-      totalOf(FOLDER_COLLECTION, { trash: true }),
-      totalOf(MEDIA_COLLECTION, {}),
+    const [library, missingAlt] = await Promise.all([
+      api.get<AdminMediaLibrary>(LIBRARY_RESOURCE),
       current.trash
         ? Promise.resolve(0)
         : totalOf(MEDIA_COLLECTION, {
@@ -227,8 +228,7 @@ export function createMediaExplorer(deps: MediaExplorerDeps): MediaExplorer {
           }),
     ]);
     if (ticket !== sequence) return;
-    const inFolders = childrenOf(null).reduce((sum, folder) => sum + folder.mediaCount, 0);
-    counts.value = { trash: trashedMedias + trashedFolders, missingAlt, library: rootMedias + inFolders };
+    counts.value = { trash: library.trashCount, missingAlt, library: library.mediaCount, size: library.size };
   };
 
   const loadPlace = async (current: MediaPlace, ticket: number): Promise<void> => {

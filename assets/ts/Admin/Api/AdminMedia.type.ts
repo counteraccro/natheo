@@ -87,3 +87,13 @@ export interface AdminMediaUsage {
   id: number;
   title: string | null;
 }
+
+/** GET /admin/media_library : totaux de la médiathèque */
+export interface AdminMediaLibrary {
+  /** Médias hors corbeille, dossiers compris */
+  mediaCount: number;
+  /** Poids de ces médias, en octets */
+  size: number;
+  /** Médias et dossiers jetés eux-mêmes */
+  trashCount: number;
+}

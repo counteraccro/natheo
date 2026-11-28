@@ -9,12 +9,16 @@ import { computed } from 'vue';
 import { UiIcon } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useMediaScreen } from '@/vue/Composables/Admin/Media/mediaScreen';
+import { formatSize } from '@/vue/Composables/Admin/Media/mediaFormat';
 import { dropTargetId, type MediaDropTarget } from '@/vue/Composables/Admin/Media/useMediaDrag';
 import type { AdminMediaFolder } from '@/ts/Admin/Api/AdminMedia.type';
 
-const { t } = useAdminContext();
+const { t, bootstrap } = useAdminContext();
 const { explorer, drag } = useMediaScreen();
 const { place, counts } = explorer;
+const libraryText = computed(() =>
+  t('media.rail.library', { count: counts.value.library, size: formatSize(counts.value.size, bootstrap.locale) })
+);
 
 interface RailRow {
   folder: AdminMediaFolder;
@@ -89,7 +93,7 @@ const OVER = 'bg-primary-soft! text-on-primary-soft! shadow-[0_0_0_2px_var(--pri
         <span class="min-w-0 flex-1 truncate">{{ t('media.rail.trash') }}</span>
         <span class="text-xs font-medium text-fg-subtle tabular-nums">{{ counts.trash }}</span>
       </button>
-      <p class="m-0 px-2.5 text-xs text-fg-subtle">{{ t('media.rail.library', { count: counts.library }) }}</p>
+      <p class="m-0 px-2.5 text-xs text-fg-subtle">{{ libraryText }}</p>
     </div>
   </nav>
 </template>

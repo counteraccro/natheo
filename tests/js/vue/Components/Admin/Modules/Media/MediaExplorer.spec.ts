@@ -7,6 +7,7 @@ import { UI_LABELS } from '@/vue/Composables/Admin/Ui/useUiLabels';
 import { bootstrap } from '@tests/vue/Composables/Admin/support';
 import { labels } from '@tests/vue/Components/Admin/Ui/support';
 import { apiStub, folderOf, mediaOf } from '@tests/vue/Composables/Admin/Media/support';
+import { formatSize } from '@/vue/Composables/Admin/Media/mediaFormat';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 
 const t = (key: string, params: Record<string, unknown> = {}): string =>
@@ -60,7 +61,11 @@ async function mountExplorer(path: string = '/media', defaultLocale: string = 'f
 describe('MediaExplorer', () => {
   it('montre les dossiers, la planche et les repères des médias', async () => {
     const { wrapper } = await mountExplorer();
-    expect(wrapper.find('nav[aria-label="media.rail.label"]').text()).toContain('Photos');
+    const rail = wrapper.find('nav[aria-label="media.rail.label"]');
+    expect(rail.text()).toContain('Photos');
+    expect(wrapper.text()).toContain(
+      `media.rail.library ${JSON.stringify({ count: 12, size: formatSize(3000, 'fr') })}`
+    );
     expect(wrapper.find('ul[aria-label="media.explorer.folders"]').text()).toContain('Photos');
     const plate = wrapper.find('ul[aria-label="media.explorer.medias"]');
     expect(plate.text()).toContain('Plage');

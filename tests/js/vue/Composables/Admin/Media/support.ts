@@ -69,7 +69,9 @@ export function apiStub(answer: (path: string, query: ApiQuery) => CollectionAns
   });
   const api = {
     getCollection,
-    get: vi.fn(),
+    get: vi.fn(async (path: string): Promise<unknown> =>
+      path === '/admin/media_library' ? { mediaCount: 12, size: 3000, trashCount: 2 } : undefined
+    ),
     patch: vi.fn(async (_path: string, _body: object): Promise<unknown> => ({ folderPath: [] })),
     post: vi.fn(),
     delete: vi.fn(async (_path: string) => undefined),

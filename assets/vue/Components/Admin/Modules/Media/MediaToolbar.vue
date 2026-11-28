@@ -44,7 +44,10 @@ const subtitle = computed(() => {
     return t('media.explorer.results_text', { medias: total.value, folders: folders.value.length });
   }
   const folder = currentFolder.value;
-  if (folder === null) return t('media.explorer.root_text', { here: total.value, count: counts.value.library });
+  if (folder === null) {
+    const size = formatSize(counts.value.size, bootstrap.locale);
+    return t('media.explorer.root_text', { here: total.value, count: counts.value.library, size });
+  }
   const size = formatSize(folder.size, bootstrap.locale);
   return total.value === folder.mediaCount
     ? t('media.explorer.folder_text', { count: total.value, size })

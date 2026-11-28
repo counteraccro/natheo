@@ -57,8 +57,7 @@ describe('createMediaExplorer', () => {
     expect(explorer.medias.value).toHaveLength(2);
     expect(explorer.total.value).toBe(30);
     expect(explorer.hasMore.value).toBe(true);
-    // corbeille : médias et dossiers ; médiathèque : racine et dossiers de premier niveau
-    expect(explorer.counts.value).toEqual({ trash: 4, missingAlt: 5, library: 5 + 4 + 1 });
+    expect(explorer.counts.value).toEqual({ trash: 2, missingAlt: 5, library: 12, size: 3000 });
     expect(mock.getCollection).toHaveBeenCalledWith('/admin/medias', {
       'order[createdAt]': 'desc',
       search: undefined,
@@ -142,11 +141,12 @@ describe('createMediaExplorer', () => {
     mock.getCollection.mockImplementation(async (path: string, query: ApiQuery = {}) =>
       query.tree ? { members: [photos, summer, logos, created], total: 4, page: 1, lastPage: 1 } : fallback(path, query)
     );
+    mock.get.mockResolvedValue({ mediaCount: 15, size: 4000, trashCount: 2 });
     await explorer.refresh();
     releaseOld();
     await old;
     expect(explorer.childrenOf(null).map((folder) => folder.id)).toEqual([1, 3, 4]);
-    expect(explorer.counts.value.library).toBe(5 + 4 + 1 + 3);
+    expect(explorer.counts.value.library).toBe(15);
   });
 
   it('coche une plage avec Majuscule, dans l’ordre affiché', async () => {
