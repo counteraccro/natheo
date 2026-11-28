@@ -75,4 +75,21 @@ class MediaFolderRepository extends ServiceEntityRepository
             ->getArrayResult();
         return array_column($rows, 'name', 'id');
     }
+
+    /**
+     * Dossiers hors corbeille du sous-arbre de $folder, lui compris, du plus haut au plus profond
+     * @param MediaFolder $folder
+     * @return list<array{id: int, name: string, treePath: string}>
+     */
+    public function findSubtree(MediaFolder $folder): array
+    {
+        return $this->createQueryBuilder('folder')
+            ->select('folder.id', 'folder.name', 'folder.treePath')
+            ->where('folder.treePath LIKE :prefix')
+            ->andWhere('folder.trashedAt IS NULL')
+            ->orderBy('folder.treePath', 'ASC')
+            ->setParameter('prefix', $folder->getTreePath() . '%')
+            ->getQuery()
+            ->getArrayResult();
+    }
 }

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Service\Api\Admin\Content;
 
 use App\Api\V2\Exception\ConflictException;
+use App\Api\V2\Exception\PayloadTooLargeException;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Media\Media;
 use App\Entity\Admin\Content\Media\MediaFolder;
@@ -33,6 +34,12 @@ use Symfony\Contracts\Service\Attribute\Required;
 
 class ApiAdminMediaService extends AppApiService
 {
+    /**
+     * Poids maximal des fichiers d'une archive, en octets
+     * @var int
+     */
+    public const int ARCHIVE_MAX_SIZE = 1024 ** 3;
+
     private MediaStorage $mediaStorage;
 
     private MediaUrlBuilder $urlBuilder;
@@ -314,6 +321,58 @@ class ApiAdminMediaService extends AppApiService
     }
 
     /**
+     * Archive ZIP des médias et des dossiers choisis, sans compression. Les dossiers gardent leur arborescence,
+     * la corbeille est exclue et un nom déjà pris reçoit un suffixe
+     * @param Media[] $medias
+     * @param MediaFolder[] $folders
+     * @return string chemin du fichier temporaire de l'archive, à supprimer après l'envoi
+     * @throws PayloadTooLargeException au-delà de ARCHIVE_MAX_SIZE
+     * @throws ContainerExceptionInterface
+     * @throws FilesystemException
+     * @throws NotFoundExceptionInterface
+     */
+    public function buildArchive(array $medias, array $folders): string
+    {
+        $taken = [];
+        $directories = [];
+        $files = [];
+        foreach ($medias as $media) {
+            if (!$media->isTrashed()) {
+                $files[] = [
+                    $this->uniqueName((string) $media->getName(), $taken),
+                    $media->getPath(),
+                    $media->getSize(),
+                ];
+            }
+        }
+        foreach ($folders as $folder) {
+            if ($folder->isTrashed()) {
+                continue;
+            }
+            $paths = [];
+            foreach ($this->getMediaFolderRepository()->findSubtree($folder) as $row) {
+                $parentId = $this->parentIdOf($row['treePath']);
+                $paths[$row['id']] =
+                    $row['id'] === $folder->getId() || !isset($paths[$parentId])
+                        ? $this->uniqueName($row['name'], $taken)
+                        : $this->uniqueName($paths[$parentId] . '/' . $row['name'], $taken);
+                $directories[] = $paths[$row['id']];
+            }
+            foreach ($this->getMediaRepository()->findFilesInFolders(array_keys($paths)) as $row) {
+                $name = $this->uniqueName($paths[$row['folderId']] . '/' . $row['name'], $taken);
+                $files[] = [$name, $row['path'], $row['size']];
+            }
+        }
+
+        if (array_sum(array_column($files, 2)) > self::ARCHIVE_MAX_SIZE) {
+            throw new PayloadTooLargeException(
+                $this->getTranslator()->trans('media.error.archive_too_large', domain: 'media'),
+            );
+        }
+        return $this->writeArchive($directories, $files);
+    }
+
+    /**
      * Média hors corbeille dont le fichier envoyé avait la même empreinte
      * @param string $hash SHA-256
      * @return Media|null
@@ -405,6 +464,68 @@ class ApiAdminMediaService extends AppApiService
         if ($media->isTrashed()) {
             throw new ConflictException($this->getTranslator()->trans('media.error.trashed', domain: 'media'));
         }
+    }
+
+    /**
+     * Écrit l'archive dans un fichier temporaire, chaque fichier étant copié du stockage le temps de l'ajouter
+     * @param string[] $directories
+     * @param array<int, array{0: string, 1: string, 2: int}> $files chemin dans l'archive, clé, poids
+     * @return string
+     * @throws FilesystemException
+     */
+    private function writeArchive(array $directories, array $files): string
+    {
+        $archivePath = (string) tempnam(sys_get_temp_dir(), 'media-archive');
+        $copies = [];
+        $zip = new \ZipArchive();
+        $zip->open($archivePath, \ZipArchive::OVERWRITE);
+        try {
+            foreach ($directories as $directory) {
+                $zip->addEmptyDir($directory);
+            }
+            foreach ($files as [$name, $key]) {
+                $copy = (string) tempnam(sys_get_temp_dir(), 'media-copy');
+                $copies[] = $copy;
+                $this->mediaStorage->copyToLocal($key, $copy);
+                $zip->addFile($copy, $name);
+                $zip->setCompressionName($name, \ZipArchive::CM_STORE);
+            }
+            $zip->close();
+        } finally {
+            foreach ($copies as $copy) {
+                @unlink($copy);
+            }
+        }
+        return $archivePath;
+    }
+
+    /**
+     * Chemin libre dans l'archive : « nom (2).ext » quand le chemin est déjà pris, sans tenir compte de la casse
+     * @param string $path
+     * @param array<string, true> $taken chemins déjà pris, complété
+     * @return string
+     */
+    private function uniqueName(string $path, array &$taken): string
+    {
+        $candidate = $path;
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+        $base = $extension === '' ? $path : substr($path, 0, -strlen($extension) - 1);
+        for ($i = 2; isset($taken[mb_strtolower($candidate)]); $i++) {
+            $candidate = $base . ' (' . $i . ')' . ($extension === '' ? '' : '.' . $extension);
+        }
+        $taken[mb_strtolower($candidate)] = true;
+        return $candidate;
+    }
+
+    /**
+     * Identifiant du parent lu dans un chemin d'identifiants (/3/7/ → 3), 0 à la racine
+     * @param string $treePath
+     * @return int
+     */
+    private function parentIdOf(string $treePath): int
+    {
+        $ids = array_values(array_filter(explode('/', $treePath), 'is_numeric'));
+        return count($ids) > 1 ? (int) $ids[count($ids) - 2] : 0;
     }
 
     /**

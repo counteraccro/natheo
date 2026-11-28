@@ -129,3 +129,5 @@ media.error.trashed: 'Restaurez ce média avant de le modifier.'
 media.error.restore_in_folder: 'Restaurez d''abord le dossier de ce média, qui est à la corbeille.'
 media.error.delete_not_trashed: 'Mettez le média à la corbeille avant de le supprimer.'
 media.error.delete_used: '{count, plural, one {Ce média est utilisé par # page ou FAQ.} other {Ce média est utilisé par # pages ou FAQ.}}'
+media.error.archive_too_large: "La sélection dépasse 1 Go, téléchargez-la en plusieurs fois."
+media.error.archive_empty: "Choisissez au moins un média ou un dossier."

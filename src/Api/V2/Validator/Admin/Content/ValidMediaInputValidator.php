@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Api\V2\Validator\Admin\Content;
 
+use App\Api\V2\Input\Admin\Content\CreateMediaArchiveInput;
 use App\Api\V2\Input\Admin\Content\CreateMediaInput;
 use App\Api\V2\Input\Admin\Content\CreateMediaPosterInput;
 use App\Api\V2\Input\Admin\Content\MediaTranslationInput;
@@ -46,6 +47,12 @@ final class ValidMediaInputValidator extends AbstractTranslatedInputValidator
     {
         if (!($constraint instanceof ValidMediaInput)) {
             throw new UnexpectedTypeException($constraint, ValidMediaInput::class);
+        }
+        if ($value instanceof CreateMediaArchiveInput) {
+            if ($value->medias === [] && $value->folders === []) {
+                $this->addViolation(t('media.error.archive_empty', domain: 'media'), 'medias');
+            }
+            return;
         }
         if ($value instanceof CreateMediaPosterInput) {
             $value->cover === null

@@ -90,6 +90,26 @@ class MediaRepository extends ServiceEntityRepository
     }
 
     /**
+     * Médias hors corbeille des dossiers donnés : nom, clé, poids et dossier
+     * @param int[] $folderIds
+     * @return list<array{id: int, name: string, path: string, size: int, folderId: int}>
+     */
+    public function findFilesInFolders(array $folderIds): array
+    {
+        if ($folderIds === []) {
+            return [];
+        }
+        return $this->createQueryBuilder('media')
+            ->select('media.id', 'media.name', 'media.path', 'media.size', 'IDENTITY(media.mediaFolder) AS folderId')
+            ->where('IDENTITY(media.mediaFolder) IN (:folders)')
+            ->andWhere('media.trashedAt IS NULL')
+            ->orderBy('media.id', 'ASC')
+            ->setParameter('folders', $folderIds)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
      * Page de la collection d'administration. Chaque ligne porte le média, son titre et son texte alternatif dans
      * $locale (à défaut $defaultLocale), son auteur, le chemin d'identifiants de son dossier et ses usages par type (USAGE_COUNT_PREFIX).
      * La corbeille liste les éléments jetés eux-mêmes ; une recherche porte sur toute la médiathèque

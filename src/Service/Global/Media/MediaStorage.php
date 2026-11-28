@@ -154,6 +154,27 @@ class MediaStorage
     }
 
     /**
+     * Copie un fichier du stockage servi dans un fichier local
+     * @param string $key
+     * @param string $localPath
+     * @return void
+     * @throws FilesystemException
+     */
+    public function copyToLocal(string $key, string $localPath): void
+    {
+        $source = $this->servedFilesystem()->readStream($key);
+        $target = fopen($localPath, 'wb');
+        try {
+            stream_copy_to_stream($source, $target);
+        } finally {
+            fclose($target);
+            if (is_resource($source)) {
+                fclose($source);
+            }
+        }
+    }
+
+    /**
      * Fichier présent dans le stockage servi
      * @param string $key
      * @return bool

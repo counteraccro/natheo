@@ -129,3 +129,5 @@ media.error.trashed: 'Restore this media before editing it.'
 media.error.restore_in_folder: 'First restore the folder of this media, which is in the trash.'
 media.error.delete_not_trashed: 'Move the media to the trash before deleting it.'
 media.error.delete_used: '{count, plural, one {This media is used by # page or FAQ.} other {This media is used by # pages or FAQs.}}'
+media.error.archive_too_large: "The selection exceeds 1 GB, download it in several parts."
+media.error.archive_empty: "Choose at least one media or folder."
