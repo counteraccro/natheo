@@ -13,10 +13,12 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\Api\V2\Concurrency\VersionedResourceInterface;
+use App\Api\V2\Exception\ConflictException;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Filter\Admin\AdminOrderFilter;
 use App\Api\V2\Filter\Admin\AuthorFilter;
@@ -24,6 +26,7 @@ use App\Api\V2\Filter\Admin\BooleanFilter;
 use App\Api\V2\Filter\Admin\IdentifierFilter;
 use App\Api\V2\Filter\Admin\MediaTypeFilter;
 use App\Api\V2\Filter\Admin\SearchFilter;
+use App\Api\V2\Input\Admin\Content\CreateMediaInput;
 use App\Api\V2\Metadata\AcceptLanguageParameter;
 use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Api\V2\Metadata\LocaleParameter;
@@ -33,6 +36,8 @@ use App\Api\V2\Output\Admin\Content\AdminMediaTranslation;
 use App\Api\V2\Output\Admin\Global\AdminAuthor;
 use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Resource\Admin\Trait\AdminTranslationsTrait;
+use App\Api\V2\Serializer\MultipartDecoder;
+use App\Api\V2\State\Processor\Admin\Content\CreateAdminMediaProcessor;
 use App\Api\V2\State\Provider\Admin\Content\AdminMediaCollectionProvider;
 use App\Api\V2\State\Provider\Admin\Content\AdminMediaProvider;
 use App\Enum\Admin\Content\Media\MediaType;
@@ -119,6 +124,21 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 errors: [NotFoundException::class],
                 openapi: new OpenApiOperation(summary: 'Un média'),
                 provider: AdminMediaProvider::class,
+                parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
+            ),
+            new Post(
+                name: 'admin_media_post',
+                uriTemplate: '/admin/medias',
+                inputFormats: [MultipartDecoder::FORMAT => ['multipart/form-data']],
+                errors: [ValidationException::class, ConflictException::class],
+                openapi: new OpenApiOperation(
+                    summary: 'Envoie un média',
+                    description: 'Formulaire multipart/form-data. Un fichier identique à un média hors corbeille ' .
+                        'est refusé en 409, instance donnant l\'IRI de ce média, sauf avec allowDuplicate=true. ' .
+                        'Les dimensions, la durée et la couverture ne servent qu\'aux vidéos.',
+                ),
+                input: CreateMediaInput::class,
+                processor: CreateAdminMediaProcessor::class,
                 parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
             ),
         ],

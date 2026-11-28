@@ -9,19 +9,26 @@ declare(strict_types=1);
 
 namespace App\Service\Api\Admin\Content;
 
+use App\Api\V2\Exception\ConflictException;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Media\Media;
 use App\Entity\Admin\Content\Media\MediaFolder;
+use App\Entity\Admin\Content\Media\MediaTranslation;
+use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Media\MediaType;
 use App\Enum\Admin\Content\Media\MediaUsageType;
 use App\Repository\Admin\Content\Media\MediaFolderRepository;
+use App\Populate\Admin\Content\Media\MediaPopulate;
 use App\Repository\Admin\Content\Media\MediaRepository;
 use App\Service\Api\AppApiService;
+use App\Service\Global\Media\MediaFileException;
 use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
+use League\Flysystem\FilesystemException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Service\Attribute\Required;
 
 class ApiAdminMediaService extends AppApiService
@@ -91,6 +98,82 @@ class ApiAdminMediaService extends AppApiService
     public function findFolder(int $id): ?MediaFolder
     {
         return $this->getMediaFolderRepository()->find($id);
+    }
+
+    /**
+     * Range le fichier envoyé et crée son média, titré dans la langue par défaut du site
+     * @param UploadedFile $file
+     * @param MediaFolder|null $folder dossier, racine si null
+     * @param User|null $user auteur
+     * @param string|null $title titre, nom du fichier si vide
+     * @param bool $allowDuplicate ajoute le fichier même si un média identique existe hors de la corbeille
+     * @param array{width?: int|null, height?: int|null, duration?: int|null} $videoMetadata lues par le navigateur
+     * @param UploadedFile|null $cover couverture d'une vidéo
+     * @return Media
+     * @throws ConflictException si un média identique existe et que $allowDuplicate est faux
+     * @throws ContainerExceptionInterface
+     * @throws FilesystemException
+     * @throws MediaFileException
+     * @throws NotFoundExceptionInterface
+     */
+    public function create(
+        UploadedFile $file,
+        ?MediaFolder $folder,
+        ?User $user,
+        ?string $title,
+        bool $allowDuplicate = false,
+        array $videoMetadata = [],
+        ?UploadedFile $cover = null,
+    ): Media {
+        $duplicate = $allowDuplicate ? null : $this->findDuplicate((string) hash_file('sha256', $file->getPathname()));
+        if ($duplicate !== null) {
+            throw new ConflictException(
+                $this->getTranslator()->trans('media.error.duplicate', domain: 'media'),
+                $this->getRouter()->generate('admin_media_get', ['id' => $duplicate->getId()]),
+            );
+        }
+
+        $name = $file->getClientOriginalName();
+        $stored = $this->mediaStorage->store($file->getPathname(), $name);
+        try {
+            $media = MediaPopulate::fromStoredFile(new Media(), $stored, $name)
+                ->setMediaFolder($folder)
+                ->setUser($user);
+            if ($media->getType() === MediaType::VIDEO) {
+                $media
+                    ->setWidth($videoMetadata['width'] ?? null)
+                    ->setHeight($videoMetadata['height'] ?? null)
+                    ->setDuration($videoMetadata['duration'] ?? null);
+                if ($cover !== null) {
+                    $this->mediaStorage->storeCover($stored->key, $cover->getPathname());
+                    $media->setHasThumbnail(true);
+                }
+            }
+            $title = trim((string) $title);
+            $media->addMediaTranslation(
+                (new MediaTranslation())
+                    ->setLocale($this->getDefaultLocale())
+                    ->setTitle(mb_substr($title === '' ? $name : $title, 0, 255)),
+            );
+            $this->getEntityManager()->persist($media);
+            $this->getEntityManager()->flush();
+        } catch (\Throwable $exception) {
+            $this->mediaStorage->delete($stored->key);
+            throw $exception;
+        }
+        return $media;
+    }
+
+    /**
+     * Média hors corbeille dont le fichier envoyé avait la même empreinte
+     * @param string $hash SHA-256
+     * @return Media|null
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function findDuplicate(string $hash): ?Media
+    {
+        return $this->getMediaRepository()->findOneBy(['hash' => $hash, 'trashedAt' => null], ['id' => 'ASC']);
     }
 
     /**

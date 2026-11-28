@@ -106,3 +106,18 @@ media.library.folder.empty.sub: 'Ajoutez des médias ou créez un sous-dossier p
 media.library.upload.or: 'ou'
 media.library.upload.browse: 'parcourir'
 media.error.not_found: "Ce média n'existe pas."
+media.error.folder_not_found: "Ce dossier n'existe pas."
+media.error.forbidden: "Vous n'avez pas les droits sur ce média."
+media.error.duplicate: "Ce fichier est déjà dans la médiathèque."
+media.error.title_length: "Le titre ne doit pas dépasser 255 caractères."
+media.error.folder_trashed: "Ce dossier est à la corbeille."
+media.error.file.required: "Choisissez un fichier."
+media.error.file.upload: "Le fichier n'a pas été reçu en entier."
+media.error.file.type: "Ce type de fichier n'est pas accepté. Extensions acceptées : {extensions}."
+media.error.file.size: "Le fichier ne doit pas dépasser {size} Mo."
+media.error.video.dimension: "La largeur et la hauteur vont de 1 à {max} pixels."
+media.error.video.duration: "La durée de la vidéo n'est pas valide."
+media.error.cover.not_video: "Seule une vidéo a une image de couverture."
+media.error.cover.invalid: "La couverture doit être une image JPEG, PNG ou WebP."
+media.error.cover.too_large: "La couverture ne doit pas dépasser {max} pixels de côté."
+media.error.allow_duplicate: "allowDuplicate vaut true ou false."

@@ -1,0 +1,159 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * @author Gourdon Aymeric
+ * @version 1.0
+ * Valide ValidMediaInput, messages du domaine media rattachés au champ en erreur
+ */
+
+namespace App\Api\V2\Validator\Admin\Content;
+
+use App\Api\V2\Input\Admin\Content\CreateMediaInput;
+use App\Api\V2\Resource\Admin\Content\AdminMediaFolder;
+use App\Api\V2\Validator\AbstractTranslatedInputValidator;
+use App\Service\Global\Media\MediaImageProcessor;
+use App\Service\Global\Media\MediaUploadPolicy;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Exception\UnexpectedTypeException;
+
+use function Symfony\Component\Translation\t;
+
+final class ValidMediaInputValidator extends AbstractTranslatedInputValidator
+{
+    /**
+     * Longueur maximale d'un titre ou d'un texte alternatif
+     * @var int
+     */
+    public const int TEXT_MAX_LENGTH = 255;
+
+    public function __construct(private readonly MediaUploadPolicy $uploadPolicy) {}
+
+    /**
+     * @param mixed $value
+     * @param Constraint $constraint
+     * @return void
+     */
+    public function validate(mixed $value, Constraint $constraint): void
+    {
+        if (!($constraint instanceof ValidMediaInput)) {
+            throw new UnexpectedTypeException($constraint, ValidMediaInput::class);
+        }
+        if (!($value instanceof CreateMediaInput)) {
+            return;
+        }
+
+        $video = $this->validateFile($value->file);
+        $this->validateFolder($value->folder);
+        if ($value->title !== null && mb_strlen(trim($value->title)) > self::TEXT_MAX_LENGTH) {
+            $this->addViolation(t('media.error.title_length', domain: 'media'), 'title');
+        }
+        if ($value->allowDuplicate !== null && !in_array($value->allowDuplicate, ['true', 'false'], true)) {
+            $this->addViolation(t('media.error.allow_duplicate', domain: 'media'), 'allowDuplicate');
+        }
+        if ($video) {
+            $this->validateVideo($value);
+        } elseif ($value->cover !== null) {
+            $this->addViolation(t('media.error.cover.not_video', domain: 'media'), 'cover');
+        }
+    }
+
+    /**
+     * Fichier présent, bien reçu, de type accepté et sous la taille maximale
+     * @param UploadedFile|null $file
+     * @return bool vrai pour une vidéo valide
+     */
+    private function validateFile(?UploadedFile $file): bool
+    {
+        if ($file === null) {
+            $this->addViolation(t('media.error.file.required', domain: 'media'), 'file');
+            return false;
+        }
+        if (!$file->isValid()) {
+            $this->addViolation(t('media.error.file.upload', domain: 'media'), 'file');
+            return false;
+        }
+
+        $extension = strtolower($file->getClientOriginalExtension());
+        if (!$this->uploadPolicy->accepts($extension, (string) $file->getMimeType())) {
+            $this->addViolation(
+                t(
+                    'media.error.file.type',
+                    ['{extensions}' => implode(', ', array_keys(MediaUploadPolicy::MIME_TYPES_BY_EXTENSION))],
+                    'media',
+                ),
+                'file',
+            );
+            return false;
+        }
+
+        $video = $this->uploadPolicy->isVideo($extension);
+        $maxSize = $this->uploadPolicy->maxSize($video);
+        if ($file->getSize() > $maxSize) {
+            $this->addViolation(
+                t('media.error.file.size', ['{size}' => (int) floor($maxSize / 1024 / 1024)], 'media'),
+                'file',
+            );
+            return false;
+        }
+        return $video;
+    }
+
+    /**
+     * Un média ne va pas dans un dossier à la corbeille
+     * @param AdminMediaFolder|null $folder
+     * @return void
+     */
+    private function validateFolder(?AdminMediaFolder $folder): void
+    {
+        if ($folder?->trashed === true) {
+            $this->addViolation(t('media.error.folder_trashed', domain: 'media'), 'folder');
+        }
+    }
+
+    /**
+     * Dimensions, durée et couverture déclarées par le navigateur pour une vidéo
+     * @param CreateMediaInput $value
+     * @return void
+     */
+    private function validateVideo(CreateMediaInput $value): void
+    {
+        foreach (['width' => $value->width, 'height' => $value->height] as $field => $raw) {
+            $dimension = CreateMediaInput::toInt($raw);
+            if (
+                $raw !== null &&
+                ($dimension === null || $dimension < 1 || $dimension > MediaUploadPolicy::VIDEO_MAX_DIMENSION)
+            ) {
+                $this->addViolation(
+                    t('media.error.video.dimension', ['{max}' => MediaUploadPolicy::VIDEO_MAX_DIMENSION], 'media'),
+                    $field,
+                );
+            }
+        }
+        $duration = CreateMediaInput::toInt($value->duration);
+        if ($value->duration !== null && ($duration === null || $duration > MediaUploadPolicy::VIDEO_MAX_DURATION)) {
+            $this->addViolation(t('media.error.video.duration', domain: 'media'), 'duration');
+        }
+
+        $cover = $value->cover;
+        if ($cover === null) {
+            return;
+        }
+        if (
+            !$cover->isValid() ||
+            !in_array($cover->getMimeType(), MediaImageProcessor::COVER_MIME_TYPES, true) ||
+            @getimagesize($cover->getPathname()) === false
+        ) {
+            $this->addViolation(t('media.error.cover.invalid', domain: 'media'), 'cover');
+            return;
+        }
+        [$width, $height] = (array) getimagesize($cover->getPathname());
+        if (max($width, $height) > MediaImageProcessor::COVER_MAX_SOURCE_SIZE) {
+            $this->addViolation(
+                t('media.error.cover.too_large', ['{max}' => MediaImageProcessor::COVER_MAX_SOURCE_SIZE], 'media'),
+                'cover',
+            );
+        }
+    }
+}

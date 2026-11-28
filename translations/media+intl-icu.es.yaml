@@ -106,3 +106,18 @@ media.index.description: Gestione los medios de su sitio para mostrarlos despué
 media.library.upload.or: 'o'
 media.library.upload.browse: 'examinar'
 media.error.not_found: "Este medio no existe."
+media.error.folder_not_found: "Esta carpeta no existe."
+media.error.forbidden: "No tiene derechos sobre este medio."
+media.error.duplicate: "Este archivo ya está en la mediateca."
+media.error.title_length: "El título no debe superar los 255 caracteres."
+media.error.folder_trashed: "Esta carpeta está en la papelera."
+media.error.file.required: "Elija un archivo."
+media.error.file.upload: "El archivo no se recibió por completo."
+media.error.file.type: "Este tipo de archivo no se acepta. Extensiones aceptadas: {extensions}."
+media.error.file.size: "El archivo no debe superar los {size} MB."
+media.error.video.dimension: "El ancho y el alto van de 1 a {max} píxeles."
+media.error.video.duration: "La duración del vídeo no es válida."
+media.error.cover.not_video: "Solo un vídeo tiene imagen de portada."
+media.error.cover.invalid: "La portada debe ser una imagen JPEG, PNG o WebP."
+media.error.cover.too_large: "La portada no debe superar los {max} píxeles de lado."
+media.error.allow_duplicate: "allowDuplicate vale true o false."

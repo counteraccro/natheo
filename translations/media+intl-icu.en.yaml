@@ -106,3 +106,18 @@ media.index.description: Manage the media of your site so you can then display t
 media.library.upload.or: 'or'
 media.library.upload.browse: 'browse'
 media.error.not_found: "This media does not exist."
+media.error.folder_not_found: "This folder does not exist."
+media.error.forbidden: "You do not have rights on this media."
+media.error.duplicate: "This file is already in the media library."
+media.error.title_length: "The title must not exceed 255 characters."
+media.error.folder_trashed: "This folder is in the trash."
+media.error.file.required: "Choose a file."
+media.error.file.upload: "The file was not fully received."
+media.error.file.type: "This file type is not accepted. Accepted extensions: {extensions}."
+media.error.file.size: "The file must not exceed {size} MB."
+media.error.video.dimension: "Width and height range from 1 to {max} pixels."
+media.error.video.duration: "The video duration is not valid."
+media.error.cover.not_video: "Only a video has a cover image."
+media.error.cover.invalid: "The cover must be a JPEG, PNG or WebP image."
+media.error.cover.too_large: "The cover must not exceed {max} pixels per side."
+media.error.allow_duplicate: "allowDuplicate is true or false."

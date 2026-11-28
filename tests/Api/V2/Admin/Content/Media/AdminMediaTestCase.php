@@ -17,6 +17,9 @@ use App\Entity\Admin\System\User;
 use App\Enum\Admin\System\Options\OptionSystem;
 use App\Service\Admin\System\OptionSystemService;
 use App\Tests\Api\V2\AppApiV2TestCase;
+use App\Tests\Helper\Media\TestImage;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Response;
 
 abstract class AdminMediaTestCase extends AppApiV2TestCase
 {
@@ -49,6 +52,42 @@ abstract class AdminMediaTestCase extends AppApiV2TestCase
         $media->addMediaTranslation((new MediaTranslation())->setLocale('en')->setTitle($title . ' en'));
         $this->em->flush();
         return $media;
+    }
+
+    /**
+     * Envoi multipart/form-data d'un formulaire et de ses fichiers
+     * @param string $path
+     * @param array<string, string> $fields
+     * @param array<string, UploadedFile> $files
+     * @param array<string, string> $headers
+     * @return Response
+     */
+    protected function upload(string $path, array $fields, array $files, array $headers): Response
+    {
+        $server = [...$headers, 'HTTP_ACCEPT_LANGUAGE' => '', 'HTTP_ACCEPT' => 'application/ld+json'];
+        $server['CONTENT_TYPE'] = 'multipart/form-data';
+        $this->client->request('POST', self::PREFIX . $path, $fields, $files, $server);
+        return $this->client->getResponse();
+    }
+
+    /**
+     * Fichier envoyé, écrit dans un fichier temporaire
+     * @param string $bytes
+     * @param string $name nom d'origine
+     * @return UploadedFile
+     */
+    protected function uploadedFile(string $bytes, string $name): UploadedFile
+    {
+        return new UploadedFile(TestImage::file($bytes), $name, test: true);
+    }
+
+    /**
+     * Contenu d'une vidéo MP4 minimale, reconnue comme video/mp4
+     * @return string
+     */
+    protected function mp4(): string
+    {
+        return "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" . str_repeat("\x00", 64);
     }
 
     /**
