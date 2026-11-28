@@ -91,7 +91,7 @@ export function useNatheoEditorView(
   t: NatheoEditorTranslate,
   site: { theme: AdminBootstrapSiteTheme | null; render: Ref<boolean> } = { theme: null, render: shallowRef(false) }
 ): NatheoEditorView {
-  const context: NatheoEditorContext = { props };
+  const context: NatheoEditorContext = { props, t };
   const commands = computed(() => commandsOf(modules, context));
   const owners = new Map(modules.flatMap((module) => commandsOf([module], context).map((c) => [c.id, module])));
   const dialog = shallowRef<NatheoEditorOpenDialog | null>(null);
@@ -146,7 +146,7 @@ export function useNatheoEditorView(
     ],
   });
 
-  const state = useNatheoEditor(props, emit, [...modules, viewModule]);
+  const state = useNatheoEditor(props, emit, [...modules, viewModule], t);
   const editor = (): Editor => state.editor.value;
 
   // Rendu du site : classe du texte et couleurs du thème sur la zone seule, feuille chargée au premier passage

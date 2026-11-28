@@ -1130,6 +1130,16 @@
     "after": "![Logo](/assets/logo.png \"Logo\")"
   },
   {
+    "name": "cas limite : images avec taille et alignement",
+    "before": "Texte ![a](/a.png){.image-small} puis ![b](/b.png \"B\"){.image-medium .image-right}\n\n![c](/c.png){.image-large .image-center}\n\n![d](/d.png){.image-full}\n\n![e](/e.png){.image-left} et texte",
+    "after": "Texte ![a](/a.png){.image-small} puis ![b](/b.png \"B\"){.image-medium .image-right}\n\n![c](/c.png){.image-large .image-center}\n\n![d](/d.png){.image-full}\n\n![e](/e.png){.image-left} et texte"
+  },
+  {
+    "name": "cas limite : image avec attributs inconnus",
+    "before": "![a](/a.png){.image-geante} et ![b](/b.png){.image-small #ancre}",
+    "after": "![a](/a.png){.image-geante} et ![b](/b.png){.image-small #ancre}"
+  },
+  {
     "name": "cas limite : tableau aligné",
     "before": "| Gauche | Centre | Droite |\n|:-------|:------:|-------:|\n| a | b | c |",
     "after": "\n| Gauche | Centre | Droite |\n| :------ | :------: | ------: |\n| a      | b      | c      |\n"

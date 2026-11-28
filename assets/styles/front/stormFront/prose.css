@@ -4,6 +4,8 @@
  * Texte des blocs (HTML rendu depuis le Markdown) du thème StormFront
  */
 
+@import '../image-layout.css';
+
 @layer components {
     .sf-prose {
         max-width: 680px;

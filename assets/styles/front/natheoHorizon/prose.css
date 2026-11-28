@@ -4,6 +4,8 @@
  * Texte des blocs (HTML rendu depuis le Markdown) du thème Natheo-Horizon
  */
 
+@import '../image-layout.css';
+
 @layer components {
     .nh-prose {
         max-width: 70ch;

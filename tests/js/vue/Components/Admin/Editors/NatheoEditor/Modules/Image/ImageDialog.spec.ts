@@ -87,4 +87,32 @@ describe('ImageDialog', () => {
     await nextTick();
     expect(dialog.text()).not.toContain('image_dialog.pick');
   });
+
+  it('modifie la taille et l’alignement de l’image sélectionnée', async () => {
+    const { wrapper, editor } = await mountView(null, { modelValue: 'Texte ![Sable](/plage.png){.image-small}' });
+    editor().commands.setNodeSelection(7);
+    const dialog = openDialog(editor(), null);
+    unmount = () => (dialog.unmount(), wrapper.unmount());
+    await nextTick();
+    const size = dialog.get('select[data-size]');
+    expect((size.element as HTMLSelectElement).value).toBe('small');
+    await size.setValue('large');
+    await dialog.get('select[data-align]').setValue('right');
+    await dialog.get('form').trigger('submit');
+    expect(editor().getMarkdown()).toBe('Texte ![Sable](/plage.png){.image-large .image-right}');
+  });
+
+  it('remet la taille d’origine et le fil du texte', async () => {
+    const { wrapper, editor } = await mountView(null, {
+      modelValue: 'Texte ![Sable](/plage.png){.image-small .image-left}',
+    });
+    editor().commands.setNodeSelection(7);
+    const dialog = openDialog(editor(), null);
+    unmount = () => (dialog.unmount(), wrapper.unmount());
+    await nextTick();
+    await dialog.get('select[data-size]').setValue('');
+    await dialog.get('select[data-align]').setValue('');
+    await dialog.get('form').trigger('submit');
+    expect(editor().getMarkdown()).toBe('Texte ![Sable](/plage.png)');
+  });
 });

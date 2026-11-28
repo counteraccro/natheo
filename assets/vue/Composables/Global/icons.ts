@@ -12,6 +12,9 @@ const line = (d: string): IconDefinition => ({ paths: [d] });
 const solid = (paths: string[], evenodd = true): IconDefinition => ({ solid: true, evenodd, paths });
 
 export const ICONS = {
+  'align-center': line('M8 6h8M6 10h12M8 14h8M6 18h12'),
+  'align-left': line('M6 6h8m-8 4h12M6 14h8m-8 4h12'),
+  'align-right': line('M18 6h-8m8 4H6m12 4h-8m8 4H6'),
   'arrow-down': line('m8 10 4 4 4-4'),
   'arrow-up': line('m16 14-4-4-4 4'),
   'arrows-sort': line('m8 15 4 4 4-4m0-6-4-4-4 4'),

@@ -2,13 +2,14 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Fenêtre de l'image de Natheo-Editor : image de la médiathèque ou adresse autorisée, texte alternatif, image
- * sélectionnée modifiée
+ * Fenêtre de l'image de Natheo-Editor : image de la médiathèque ou adresse autorisée, texte alternatif, taille et
+ * alignement, image sélectionnée modifiée
  */
 import { defineAsyncComponent, inject, nextTick, ref, useId } from 'vue';
-import { UiButton, UiDialog, UiField, UiInput } from '@ui';
+import { UiButton, UiDialog, UiField, UiInput, UiSelect, type SelectOption } from '@ui';
 import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
 import { canPickMedia, type MediaPickerChoice } from '@/vue/Composables/Admin/Media/useMediaPicker';
+import { IMAGE_SIZE_LABELS } from '@/vue/Composables/Admin/Editor/NatheoEditor/imageNodeView';
 import { isAllowedImage } from '@/vue/Composables/Admin/Editor/NatheoEditor/natheoEditorUrls';
 import type { NatheoEditorDialogProps } from '@/ts/Admin/Editor/NatheoEditor/NatheoEditor.type';
 
@@ -28,7 +29,23 @@ const existing = props.editor.isActive('image');
 const attributes = existing ? props.editor.getAttributes('image') : {};
 const src = ref<string>(String(attributes.src ?? ''));
 const alt = ref<string>(String(attributes.alt ?? ''));
+const size = ref<string>(String(attributes.size ?? ''));
+const align = ref<string>(String(attributes.align ?? ''));
 const chosen = ref<MediaPickerChoice | null>(null);
+
+const sizes: SelectOption[] = [
+  { value: '', label: props.t('admin_ui.natheo_editor.image_size.original') },
+  { value: 'small', label: props.t(IMAGE_SIZE_LABELS.small) },
+  { value: 'medium', label: props.t(IMAGE_SIZE_LABELS.medium) },
+  { value: 'large', label: props.t(IMAGE_SIZE_LABELS.large) },
+  { value: 'full', label: props.t(IMAGE_SIZE_LABELS.full) },
+];
+const aligns: SelectOption[] = [
+  { value: '', label: props.t('admin_ui.natheo_editor.image_align.none') },
+  { value: 'left', label: props.t('admin_ui.natheo_editor.image_align.left') },
+  { value: 'center', label: props.t('admin_ui.natheo_editor.image_align.center') },
+  { value: 'right', label: props.t('admin_ui.natheo_editor.image_align.right') },
+];
 const error = ref<string>();
 
 const onChoose = async (choice: MediaPickerChoice): Promise<void> => {
@@ -46,10 +63,10 @@ const submit = (): void => {
     error.value = props.t('admin_ui.natheo_editor.image_dialog.error');
     return;
   }
-  const image = { src: url, alt: alt.value.trim() };
+  const image = { src: url, alt: alt.value.trim(), size: size.value || null, align: align.value || null };
   const chain = props.editor.chain().focus();
   if (existing) chain.updateAttributes('image', image);
-  else chain.setImage(image);
+  else chain.insertContent({ type: 'image', attrs: image });
   chain.run();
   open.value = false;
 };
@@ -112,6 +129,14 @@ const submit = (): void => {
       >
         <UiInput v-model="alt" data-alt />
       </UiField>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <UiField :label="t('admin_ui.natheo_editor.image_dialog.size')">
+          <UiSelect v-model="size" :options="sizes" data-size />
+        </UiField>
+        <UiField :label="t('admin_ui.natheo_editor.image_dialog.align')">
+          <UiSelect v-model="align" :options="aligns" data-align />
+        </UiField>
+      </div>
     </form>
     <template #footer>
       <UiButton size="sm" icon="close" @click="open = false">

@@ -4,6 +4,8 @@
  * Texte des blocs (HTML rendu depuis le Markdown) du thème Natheo-Base
  */
 
+@import '../image-layout.css';
+
 @layer components {
     .natheo-base-content :where(h1, h2, h3) {
         margin-top: 1rem;
