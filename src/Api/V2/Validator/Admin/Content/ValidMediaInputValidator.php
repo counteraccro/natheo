@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Api\V2\Validator\Admin\Content;
 
 use App\Api\V2\Input\Admin\Content\CreateMediaInput;
+use App\Api\V2\Input\Admin\Content\CreateMediaPosterInput;
 use App\Api\V2\Input\Admin\Content\MediaTranslationInput;
 use App\Api\V2\Input\Admin\Content\UpdateMediaInput;
 use App\Api\V2\Resource\Admin\Content\AdminMediaFolder;
@@ -45,6 +46,12 @@ final class ValidMediaInputValidator extends AbstractTranslatedInputValidator
     {
         if (!($constraint instanceof ValidMediaInput)) {
             throw new UnexpectedTypeException($constraint, ValidMediaInput::class);
+        }
+        if ($value instanceof CreateMediaPosterInput) {
+            $value->cover === null
+                ? $this->addViolation(t('media.error.cover.invalid', domain: 'media'), 'cover')
+                : $this->validateCover($value->cover);
+            return;
         }
         if ($value instanceof UpdateMediaInput) {
             $this->validateFolder($value->getFolder());
@@ -187,20 +194,24 @@ final class ValidMediaInputValidator extends AbstractTranslatedInputValidator
             $this->addViolation(t('media.error.video.duration', domain: 'media'), 'duration');
         }
 
-        $cover = $value->cover;
-        if ($cover === null) {
-            return;
+        if ($value->cover !== null) {
+            $this->validateCover($value->cover);
         }
-        if (
-            !$cover->isValid() ||
-            !in_array($cover->getMimeType(), MediaImageProcessor::COVER_MIME_TYPES, true) ||
-            @getimagesize($cover->getPathname()) === false
-        ) {
+    }
+
+    /**
+     * Couverture bien reçue, image JPEG, PNG ou WebP lisible et sous la taille maximale
+     * @param UploadedFile $cover
+     * @return void
+     */
+    private function validateCover(UploadedFile $cover): void
+    {
+        $size = $cover->isValid() ? @getimagesize($cover->getPathname()) : false;
+        if ($size === false || !in_array($cover->getMimeType(), MediaImageProcessor::COVER_MIME_TYPES, true)) {
             $this->addViolation(t('media.error.cover.invalid', domain: 'media'), 'cover');
             return;
         }
-        [$width, $height] = (array) getimagesize($cover->getPathname());
-        if (max($width, $height) > MediaImageProcessor::COVER_MAX_SOURCE_SIZE) {
+        if (max($size[0], $size[1]) > MediaImageProcessor::COVER_MAX_SOURCE_SIZE) {
             $this->addViolation(
                 t('media.error.cover.too_large', ['{max}' => MediaImageProcessor::COVER_MAX_SOURCE_SIZE], 'media'),
                 'cover',

@@ -209,6 +209,28 @@ class ApiAdminMediaService extends AppApiService
     }
 
     /**
+     * Remplace la couverture d'une vidéo, réencodée en WebP
+     * @param Media $media
+     * @param UploadedFile $cover
+     * @return void
+     * @throws ConflictException si le média n'est pas une vidéo ou s'il est à la corbeille
+     * @throws ContainerExceptionInterface
+     * @throws FilesystemException
+     * @throws MediaFileException
+     * @throws NotFoundExceptionInterface
+     */
+    public function replaceCover(Media $media, UploadedFile $cover): void
+    {
+        $this->denyIfTrashed($media);
+        if ($media->getType() !== MediaType::VIDEO) {
+            throw new ConflictException($this->getTranslator()->trans('media.error.cover.not_video', domain: 'media'));
+        }
+        $this->mediaStorage->storeCover((string) $media->getPath(), $cover->getPathname());
+        $media->setHasThumbnail(true)->setUpdateAt(new \DateTime());
+        $this->getEntityManager()->flush();
+    }
+
+    /**
      * Met le média à la corbeille, son fichier passe dans le stockage non servi
      * @param Media $media
      * @return void
