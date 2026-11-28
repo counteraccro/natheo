@@ -43,6 +43,7 @@ class JsonTextFunction extends FunctionNode
         if ($sqlWalker->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform) {
             return 'CAST(CAST(' . $sql . ' AS JSONB) AS TEXT)';
         }
-        return 'CAST(' . $sql . ' AS CHAR)';
+        // Jeu de caractères explicite : la collation par défaut d'utf8mb4, celle des tables, et non celle de la connexion
+        return 'CAST(' . $sql . ' AS CHAR CHARACTER SET utf8mb4)';
     }
 }
