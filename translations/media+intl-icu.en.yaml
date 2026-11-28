@@ -105,3 +105,4 @@ media.index.title: Media library
 media.index.description: Manage the media of your site so you can then display them directly in your pages
 media.library.upload.or: 'or'
 media.library.upload.browse: 'browse'
+media.error.not_found: "This media does not exist."

@@ -105,3 +105,4 @@ media.library.folder.empty.title: 'Ce dossier est vide'
 media.library.folder.empty.sub: 'Ajoutez des médias ou créez un sous-dossier pour commencer.'
 media.library.upload.or: 'ou'
 media.library.upload.browse: 'parcourir'
+media.error.not_found: "Ce média n'existe pas."

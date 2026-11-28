@@ -105,3 +105,4 @@ media.index.title: Mediateca
 media.index.description: Gestione los medios de su sitio para mostrarlos después directamente en sus páginas
 media.library.upload.or: 'o'
 media.library.upload.browse: 'examinar'
+media.error.not_found: "Este medio no existe."

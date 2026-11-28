@@ -56,4 +56,23 @@ class MediaFolderRepository extends ServiceEntityRepository
             : $qb->andWhere('mediaFolder.parent = :parent')->setParameter('parent', $parent);
         return $qb->getQuery()->getResult();
     }
+
+    /**
+     * Nom de chaque dossier demandé, indexé par identifiant
+     * @param int[] $ids
+     * @return array<int, string>
+     */
+    public function findNamesByIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $rows = $this->createQueryBuilder('folder')
+            ->select('folder.id', 'folder.name')
+            ->where('folder.id IN (:ids)')
+            ->setParameter('ids', array_values(array_unique($ids)))
+            ->getQuery()
+            ->getArrayResult();
+        return array_column($rows, 'name', 'id');
+    }
 }

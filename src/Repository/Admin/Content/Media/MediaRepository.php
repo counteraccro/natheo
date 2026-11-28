@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Admin\Content\Media;
 
+use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Faq\FaqQuestionTranslation;
 use App\Entity\Admin\Content\Media\Media;
@@ -11,8 +12,13 @@ use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageContentTranslation;
 use App\Entity\Admin\Content\Page\PageDraft;
+use App\Entity\Admin\Content\Media\MediaTranslation;
+use App\Enum\Admin\Content\Media\MediaType;
 use App\Enum\Admin\Content\Media\MediaUsageType;
+use App\Repository\Trait\AdminCollectionQueryTrait;
+use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -25,6 +31,15 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class MediaRepository extends ServiceEntityRepository
 {
+    use AdminCollectionQueryTrait;
+    use TranslatedFieldQueryTrait;
+
+    /**
+     * Préfixe des colonnes de résultat qui comptent les usages, suivi de la valeur de MediaUsageType
+     * @var string
+     */
+    public const string USAGE_COUNT_PREFIX = 'usage_';
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Media::class);
@@ -72,6 +87,82 @@ class MediaRepository extends ServiceEntityRepository
             ? $qb->andWhere('media.mediaFolder IS NULL')
             : $qb->andWhere('media.mediaFolder = :folder')->setParameter('folder', $mediaFolder);
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Page de la collection d'administration. Chaque ligne porte le média, son titre et son texte alternatif dans
+     * $locale (à défaut $defaultLocale), son auteur, le chemin d'identifiants de son dossier et ses usages par type (USAGE_COUNT_PREFIX).
+     * La corbeille liste les éléments jetés eux-mêmes ; une recherche porte sur toute la médiathèque
+     * @param AdminCollectionQuery $query
+     * @param string $locale
+     * @param string $defaultLocale
+     * @param int|null $folderId dossier affiché, racine si null
+     * @param MediaType|null $type
+     * @param bool $trash
+     * @param bool $missingAlt images sans texte alternatif dans la langue par défaut
+     * @return Paginator
+     */
+    public function getAdminCollection(
+        AdminCollectionQuery $query,
+        string $locale,
+        string $defaultLocale,
+        ?int $folderId = null,
+        ?MediaType $type = null,
+        bool $trash = false,
+        bool $missingAlt = false,
+    ): Paginator {
+        $qb = $this->createQueryBuilder('media')
+            ->addSelect('author.id AS authorId', 'author.login AS authorLogin', 'folder.treePath AS folderTreePath')
+            ->leftJoin('media.user', 'author')
+            ->leftJoin('media.mediaFolder', 'folder');
+        $title = $this->joinTranslatedField($qb, 'media.mediaTranslations', 'title', $locale, $defaultLocale);
+        $alt = $locale === $defaultLocale ? 'translation.alt' : 'COALESCE(translation.alt, default_translation.alt)';
+        $qb->addSelect($title . ' AS title', $alt . ' AS alt');
+        foreach ($this->usageCountSubqueries('media.path') as $usageType => $subquery) {
+            $qb->addSelect('(' . $subquery . ') AS ' . self::USAGE_COUNT_PREFIX . $usageType);
+        }
+
+        if ($trash) {
+            $qb->where('media.trashedAt IS NOT NULL')->andWhere('media.trashRoot = true');
+        } else {
+            $qb->where('media.trashedAt IS NULL');
+            if ($query->search === null) {
+                $folderId === null
+                    ? $qb->andWhere('media.mediaFolder IS NULL')
+                    : $qb->andWhere('IDENTITY(media.mediaFolder) = :folder')->setParameter('folder', $folderId);
+            }
+        }
+        if ($type !== null) {
+            $qb->andWhere('media.type = :type')->setParameter('type', $type);
+        }
+        if ($missingAlt) {
+            $qb->andWhere('media.type = :image_type')
+                ->andWhere(
+                    'NOT EXISTS (SELECT missing_alt.id FROM ' .
+                        MediaTranslation::class .
+                        ' missing_alt ' .
+                        'WHERE missing_alt.media = media AND missing_alt.locale = :missing_alt_locale ' .
+                        "AND missing_alt.alt IS NOT NULL AND missing_alt.alt <> '')",
+                )
+                ->setParameter('image_type', MediaType::IMG)
+                ->setParameter('missing_alt_locale', $defaultLocale);
+        }
+
+        return $this->paginateAdminCollection(
+            $qb,
+            $query,
+            [
+                'name' => 'media.name',
+                'title' => $title,
+                'createdAt' => 'media.createdAt',
+                'size' => 'media.size',
+                'type' => 'media.type',
+            ],
+            null,
+            'media.createdAt',
+            'media.user',
+            orderFields: ['title' => 'title'],
+        );
     }
 
     /**
