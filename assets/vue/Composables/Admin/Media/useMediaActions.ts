@@ -107,7 +107,7 @@ export function createMediaActions(deps: MediaActionsDeps): MediaActions {
 
   /**
    * Bilan : réussites, puis refus avec le message de l'API du premier ; la page est relue et les refusés restent
-   * sélectionnés
+   * sélectionnés, sauf si l'utilisateur a changé la sélection pendant la relecture
    */
   const finish = async (
     outcome: Outcome,
@@ -126,8 +126,14 @@ export function createMediaActions(deps: MediaActionsDeps): MediaActions {
     if (ids.length) {
       notifyResourceChange(MEDIA_COLLECTION, { ids: ids.map((item) => item.id), deleted, source: explorer });
     }
+    const before = explorer.selected.value;
     await explorer.refresh();
-    explorer.setSelection(outcome.failed.map((item) => item.key));
+    const current = explorer.selected.value;
+    if (current === before) {
+      explorer.setSelection(outcome.failed.map((item) => item.key));
+    } else {
+      explorer.setSelection([...current].filter((key) => !outcome.done.includes(key)));
+    }
   };
 
   const usedMedias = (keys: MediaKey[]): AdminMedia[] =>

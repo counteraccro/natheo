@@ -16,6 +16,7 @@ function setup(medias = [mediaOf(1), mediaOf(2, { usageCount: 3, title: 'Plage' 
   const stub = apiStub(() => ({ members: [] }));
   const selected = ref(new Set<MediaKey>());
   const explorer = {
+    selected,
     medias: shallowRef(medias),
     folders: shallowRef(folders),
     folderById: (id: number) => folders.find((folder) => folder.id === id),
@@ -25,7 +26,7 @@ function setup(medias = [mediaOf(1), mediaOf(2, { usageCount: 3, title: 'Plage' 
   const confirm = vi.fn(async () => true);
   const save = vi.fn();
   const actions = createMediaActions({ api: stub.api, t, confirm, explorer, apiPrefix: '/api/v2', save });
-  return { actions, explorer, confirm, save, ...stub };
+  return { actions, explorer, selected, confirm, save, ...stub };
 }
 
 const titles = (): string[] => notificationState.items.map((item) => item.title);
@@ -52,6 +53,15 @@ describe('createMediaActions', () => {
     expect(explorer.setSelection).toHaveBeenLastCalledWith(['f:5']);
     expect(titles()).toEqual(['media.notify.not_trashed({"count":1})', 'media.notify.trashed({"count":1})']);
     expect(notificationState.items[0].text).toBe('2 éléments appartiennent à d’autres utilisateurs.');
+  });
+
+  it('garde la sélection faite pendant la relecture, sans les éléments traités', async () => {
+    const { actions, explorer, selected } = setup();
+    vi.mocked(explorer.refresh).mockImplementationOnce(async () => {
+      selected.value = new Set<MediaKey>(['m:1', 'm:2']);
+    });
+    await actions.move(['m:1'], 5);
+    expect([...selected.value]).toEqual(['m:2']);
   });
 
   it('demande confirmation avant de jeter un média utilisé', async () => {
