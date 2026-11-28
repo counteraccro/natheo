@@ -45,6 +45,17 @@ final class MediaModule implements AdminModuleInterface
      */
     public function getMenuItems(): array
     {
-        return [];
+        return [
+            new AdminMenuItem(
+                id: self::ID,
+                label: t('admin_module.menu.media.label', domain: 'admin_module'),
+                icon: 'm3 16 5-7 6 6.5m6.5 2.5L16 13l-4.286 6M14 10h.01M4 19h16a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z',
+                parent: CoreMenu::CONTENT,
+                position: 50,
+                route: 'media',
+                path: 'media',
+                operation: 'admin_media_get_collection',
+            ),
+        ];
     }
 }

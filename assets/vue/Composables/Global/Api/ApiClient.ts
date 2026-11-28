@@ -30,6 +30,12 @@ export interface ApiUploadOptions {
   signal?: AbortSignal;
 }
 
+/** Fichier renvoyé par l'API, avec le nom donné par Content-Disposition */
+export interface ApiFile {
+  blob: Blob;
+  filename: string | null;
+}
+
 interface ApiRequest {
   method: string;
   url: string;
@@ -97,6 +103,19 @@ export class ApiClient {
       contentType: 'application/merge-patch+json',
       ifMatch: options.ifMatch,
     });
+  }
+
+  /**
+   * POST JSON dont la réponse est un fichier (archive…)
+   */
+  async postFile(path: string, body: object): Promise<ApiFile> {
+    const response = await this.send({
+      method: 'POST',
+      url: this.buildUrl(path),
+      body,
+      contentType: 'application/ld+json',
+    });
+    return { blob: await response.blob(), filename: ApiClient.filenameOf(response.headers.get('Content-Disposition')) };
   }
 
   async upload<T>(path: string, form: FormData, options: ApiUploadOptions = {}): Promise<T> {
@@ -207,6 +226,22 @@ export class ApiClient {
       options.signal?.addEventListener('abort', abort);
       request.send(form);
     });
+  }
+
+  /**
+   * Nom du fichier d'un en-tête Content-Disposition, filename* (RFC 5987) en priorité
+   */
+  private static filenameOf(disposition: string | null): string | null {
+    if (!disposition) return null;
+    const encoded = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(disposition);
+    if (encoded) {
+      try {
+        return decodeURIComponent(encoded[1].trim().replace(/^"|"$/g, ''));
+      } catch {
+        // Encodage invalide : le nom simple est lu ensuite
+      }
+    }
+    return /filename="?([^";]+)"?/i.exec(disposition)?.[1] ?? null;
   }
 
   private static headersOf(raw: string): Headers {

@@ -64,10 +64,12 @@ describe('UiFileDrop', () => {
     await wrapper.trigger('dragenter', transfer());
     await wrapper.get('.name').trigger('dragover', transfer());
     expect(wrapper.text()).toContain('vers logos');
+    expect(wrapper.get('.folder').attributes()).toHaveProperty('data-drop-active');
 
     await wrapper.get('.name').trigger('drop', transfer());
     const payload = wrapper.emitted('files')?.[0][0] as FileDropPayload;
     expect(payload.target).toBe(wrapper.get('.folder').element);
+    expect(wrapper.get('.folder').attributes()).not.toHaveProperty('data-drop-active');
   });
 
   it('ignore le glisser d’un élément de la page', async () => {

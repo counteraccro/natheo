@@ -1,144 +1,212 @@
-media.index.title: 'Médiathèque'
-media.library.loading: Chargement de la médiathèque
-media.library.generic.error: 'Une erreur est survenue, veuillez réessayer.'
-media.library.button.new.folder: 'Nouveau dossier'
-media.library.button.new.media: 'Nouveau média'
-media.library.button.filter: 'Trier par'
-media.library.filter.date: Date de création
-media.library.filter.name: Nom
-media.library.filter.type: Type
-media.library.media.link.info: Information
-media.library.media.link.edit: Modifier
-media.library.media.link.move: Déplacer
-media.library.media.link.remove: Corbeille
-media.library.folder.new: 'Nouveau dossier'
-media.library.folder.edit: 'Renommer le dossier'
-media.library.folder.button.cancel: Annuler
-media.library.folder.error.exist_name: 'Ce nom est déjà utilisé comme dossier dans la médiathèque'
-media.library.folder.success: Le dossier {name} a été créé avec succès.
-media.library.folder.edit_success: Le dossier {name} a été renommé en {new_name} avec succès.
-media.library.upload.title: 'Nouveau média'
-media.library.upload.help: Glissez un fichier ici
-media.library.upload.input.title: 'Nom du média'
-media.library.upload.input.description: 'Description du média'
-media.library.upload.button.cancel: Annuler
-media.library.upload.button.upload: Télécharger
-media.library.upload.error.title: "Erreur(s) survenue(s) lors de l'upload"
-media.library.upload.error.size: 'Votre fichier ne doit pas faire plus de'
-media.library.upload.error.ext: 'Votre fichier doit posséder une des extensions suivantes :'
-media.library.upload.input.title_help: Si vide, le nom du fichier sera pris par défaut
-media.library.upload.input.description_help: 'Description rapide de votre média'
-media.library.upload.preview: Prévisualisation
-media.library.upload.loading.message.success: Média ajouté avec succès, cette fenêtre se fermera toute seule dans 3 secondes...
-media.library.search.placeholder: Rechercher (bientôt disponible)
-media.library.media.no.media: 'Ce dossier est vide pour le moment'
-media.library.trash.title: Confirmation de mise à la corbeille
-media.library.trash.loading: 'Déplacement vers la corbeille'
-media.library.trash.button.confirm: Oui
-media.library.trash.button.cancel: Non
-media.library.trash.link.revert: Restaurer
-media.library.trash.link.delete: Supprimer
-media.library.trash.empty.media: 'La corbeille est vide'
-media.library.remove.title: 'Suppression définitive'
-media.library.remove.loading: 'Suppression en cours...'
-media.library.remove.button.cancel: Annuler
-media.library.remove.success: La suppression a été réalisée avec succès, la fenêtre se fermera automatiquement dans 3 secondes
-media.library.media.table.name: Nom
-media.library.media.table.size: Taille
-media.library.media.table.action: Actions
-media.library.media.table.date: Date
-media.library.disk_size: utilisés
-media.index.description: Gérez les médias de votre site pour pouvoir ensuite les afficher directement dans vos pages
-media.library.media.folder_element: élément
-media.library.media.folder_elements: éléments
-media.library.media.other_img: document
-media.library.info.title: Informations
-media.library.info.size: Taille
-media.library.info.dimension: Dimension
-media.library.info.created_at: 'Ajouté le'
-media.library.info.folder: Dossier
-media.library.info.url: URL
-media.library.info.button.copy: "Copier l'URL"
-media.library.info.copy_ok: Copié
-media.library.media.folder.tag: Dossier
-media.library.media.folder.empty: Vide
-media.library.info.content: Contenu
-media.library.info.content_file: fichier(s)
-media.library.info.content_folder: dossier(s)
-media.library.edit.title: Édition
-media.library.edit.input.label.file: 'Nom du fichier *'
-media.library.edit.input.placeholder: 'Le nouveau nom de votre fichier'
-media.library.edit.button.save: Modifier
-media.library.edit.button.save_ok: 'Succès ! - Rechargement...'
-media.library.edit.input.label.folder: 'Nom du dossier *'
-media.library.edit.input.description: Description
-media.library.edit.button.error: 'Erreur de validation'
-media.library.edit.save.media.message.ok: Média modifié avec succès !
-media.library.edit.input.placeholder_folder: 'Le nom de votre dossier'
-media.library.move.title: 'Déplacer vers...'
-media.library.move.button: Déplacer
-media.library.move.success: 'Déplacement validé !'
-media.library.move.label.media: 'Déplacer le média {name} vers'
-media.library.move.label.folder: 'Déplacer le dossier {name} vers'
-media.library.move.button_error: 'Erreur de validation'
-media.library.move.search.placeholder: Filtrer les dossiers
-media.library.move.search.empty.message: 'Aucun dossier trouvé'
-media.library.move.search.empty.message_sub: 'Essayez un autre terme de recherche'
-media.library.move.toast.success: 'Déplacement effectué avec succès'
-media.library.move.sub.title.media: 'Déplacer le média '
-media.library.move.sub.title.folder: 'Déplacer le dossier '
-media.library.move.sub.title.end: ' vers...'
-media.library.success.add.trash: 'Ajouté à la corbeille avec succès'
-media.library.success.remove.trash: 'Retiré de la corbeille avec succès'
-media.library.edit.title_new_folder: 'Nouveau dossier'
-media.library.edit.button.save_new.folder: Créer
-media.library.media.table.type: Type
-media.library.header.trash: 'Corbeille'
-media.library.nb.files.trash: 'élément(s) dans la corbeille'
-media.library.trash.confirm.title: 'Mettre en corbeille'
-media.library.delete.confirm.title: 'Supprimer définitivement'
-media.library.delete.button.confirm: Oui
-media.library.delete.button.cancel: Non
-media.library.trash.empty.title: 'La corbeille est vide'
-media.library.trash.empty.title_sub: 'Les éléments supprimés apparaîtront ici.'
-media.library.folder.empty.title: 'Ce dossier est vide'
-media.library.folder.empty.sub: 'Ajoutez des médias ou créez un sous-dossier pour commencer.'
-media.library.upload.or: 'ou'
-media.library.upload.browse: 'parcourir'
-media.error.not_found: "Ce média n'existe pas."
-media.error.folder_not_found: "Ce dossier n'existe pas."
-media.error.forbidden: "Vous n'avez pas les droits sur ce média."
-media.error.duplicate: "Ce fichier est déjà dans la médiathèque."
-media.error.title_length: "Le titre ne doit pas dépasser 255 caractères."
-media.error.folder_trashed: "Ce dossier est à la corbeille."
-media.error.file.required: "Choisissez un fichier."
-media.error.file.upload: "Le fichier n'a pas été reçu en entier."
-media.error.file.type: "Ce type de fichier n'est pas accepté. Extensions acceptées : {extensions}."
-media.error.file.size: "Le fichier ne doit pas dépasser {size} Mo."
-media.error.video.dimension: "La largeur et la hauteur vont de 1 à {max} pixels."
-media.error.video.duration: "La durée de la vidéo n'est pas valide."
-media.error.cover.not_video: "Seule une vidéo a une image de couverture."
-media.error.cover.invalid: "La couverture doit être une image JPEG, PNG ou WebP."
-media.error.cover.too_large: "La couverture ne doit pas dépasser {max} pixels de côté."
+media.bulk.clear: 'Désélectionner'
+media.bulk.delete: 'Supprimer définitivement'
+media.bulk.download: 'Télécharger'
+media.bulk.label: 'Actions sur la sélection'
+media.bulk.move: 'Déplacer'
+media.bulk.restore: 'Restaurer'
+media.bulk.selected: '{count, plural, one {# sélectionné} other {# sélectionnés}}'
+media.bulk.trash: 'Mettre à la corbeille'
+media.detail.alt: 'Texte alternatif'
+media.detail.alt_help: 'Lu par les lecteurs d’écran et proposé quand l’image est insérée dans un texte. Vide pour une image décorative.'
+media.detail.author: 'Ajouté par'
+media.detail.close: 'Fermer le panneau'
+media.detail.conflict_text: 'Rechargez-le pour voir ses changements. Vos modifications seront perdues.'
+media.detail.conflict_title: 'Ce média a été modifié par un autre utilisateur.'
+media.detail.copy_url: 'Copier l’adresse'
+media.detail.cover: 'Image de couverture'
+media.detail.cover_file: 'Envoyer une image'
+media.detail.cover_frame: 'Image en cours de lecture'
+media.detail.cover_help: 'Affichée avant la lecture et dans les vignettes.'
+media.detail.cover_replaced: 'Couverture remplacée'
+media.detail.created_at: 'Ajouté le'
+media.detail.delete: 'Supprimer définitivement'
+media.detail.dimensions: 'Dimensions'
+media.detail.download: 'Télécharger'
+media.detail.duration: 'Durée'
+media.detail.folder: 'Dossier'
+media.detail.format: 'Format'
+media.detail.languages: 'Langue'
+media.detail.loading: 'Chargement du média'
+media.detail.move: 'Déplacer'
+media.detail.no_usage: 'Aucune page ni FAQ n’utilise ce média.'
+media.detail.read_only: 'Ajouté par {login} : vous pouvez le consulter et l’utiliser, pas le modifier.'
+media.detail.reload: 'Recharger'
+media.detail.restore: 'Restaurer'
+media.detail.save: 'Enregistrer'
+media.detail.saved: 'Média enregistré'
+media.detail.size: 'Poids'
+media.detail.texts: 'Textes'
+media.detail.title: 'Titre'
+media.detail.title_help: 'Vide : le titre de la langue par défaut est utilisé.'
+media.detail.trash: 'Mettre à la corbeille'
+media.detail.trashed: 'À la corbeille depuis le {date}. Le fichier n’est plus servi par le site.'
+media.detail.url: 'Adresse du fichier'
+media.detail.url_copied: 'Adresse copiée'
+media.detail.usage_faq_text: 'Réponse de FAQ'
+media.detail.usage_page_draft: 'Brouillon de page'
+media.detail.usage_page_header: 'En-tête de page'
+media.detail.usage_page_text: 'Texte de page'
+media.detail.usages: 'Utilisé dans'
+media.dialog.delete_confirm: 'Supprimer'
+media.dialog.delete_text: '{count, plural, one {L’élément et ses fichiers seront effacés.} other {Les # éléments et leurs fichiers seront effacés.}} Cette action est irréversible.'
+media.dialog.delete_title: '{count, plural, one {Supprimer définitivement ?} other {Supprimer définitivement # éléments ?}}'
+media.dialog.empty_trash_confirm: 'Vider la corbeille'
+media.dialog.empty_trash_text: '{count, plural, one {L’élément de la corbeille et ses fichiers seront effacés.} other {Les # éléments de la corbeille et leurs fichiers seront effacés.}} Ceux encore utilisés sur le site ou ajoutés par un autre utilisateur resteront. Cette action est irréversible.'
+media.dialog.empty_trash_title: 'Vider la corbeille ?'
+media.dialog.trash_confirm: 'Mettre à la corbeille'
+media.dialog.trash_title: 'Mettre à la corbeille ?'
+media.dialog.trash_used: '{count, plural, one {« {title} » est utilisé} other {# médias sont utilisés}} {usages, plural, one {par # page ou FAQ} other {par # pages ou FAQ}}. À la corbeille, leurs fichiers ne seront plus servis et ces contenus afficheront un fichier manquant.'
 media.error.allow_duplicate: "allowDuplicate vaut true ou false."
-media.error.locale: 'La langue {locale} n''est pas une langue du site.'
-media.error.locale_duplicate: 'La langue {locale} est envoyée deux fois.'
-media.error.title_required: 'Le titre est obligatoire dans la langue par défaut du site.'
 media.error.alt_length: 'Le texte alternatif ne doit pas dépasser 255 caractères.'
-media.error.trashed: 'Restaurez ce média avant de le modifier.'
-media.error.restore_in_folder: 'Restaurez d''abord le dossier de ce média, qui est à la corbeille.'
+media.error.archive_empty: "Choisissez au moins un média ou un dossier."
+media.error.archive_too_large: "La sélection dépasse 1 Go, téléchargez-la en plusieurs fois."
+media.error.cover.invalid: "La couverture doit être une image JPEG, PNG ou WebP."
+media.error.cover.not_video: "Seule une vidéo a une image de couverture."
+media.error.cover.too_large: "La couverture ne doit pas dépasser {max} pixels de côté."
 media.error.delete_not_trashed: 'Mettez le média à la corbeille avant de le supprimer.'
 media.error.delete_used: '{count, plural, one {Ce média est utilisé par # page ou FAQ.} other {Ce média est utilisé par # pages ou FAQ.}}'
-media.error.archive_too_large: "La sélection dépasse 1 Go, téléchargez-la en plusieurs fois."
-media.error.archive_empty: "Choisissez au moins un média ou un dossier."
-media.error.folder.forbidden: "Vous n'avez pas les droits sur ce dossier."
-media.error.folder.forbidden_content: '{count, plural, one {# élément de ce dossier appartient à un autre utilisateur.} other {# éléments de ce dossier appartiennent à d''autres utilisateurs.}}'
-media.error.folder.trashed: 'Restaurez ce dossier avant de le modifier.'
-media.error.folder.restore_in_parent: 'Restaurez d''abord le dossier parent, qui est à la corbeille.'
+media.error.duplicate: "Ce fichier est déjà dans la médiathèque."
+media.error.file.required: "Choisissez un fichier."
+media.error.file.size: "Le fichier ne doit pas dépasser {size} Mo."
+media.error.file.type: "Ce type de fichier n'est pas accepté. Extensions acceptées : {extensions}."
+media.error.file.upload: "Le fichier n'a pas été reçu en entier."
 media.error.folder.delete_not_trashed: 'Mettez le dossier à la corbeille avant de le supprimer.'
 media.error.folder.delete_used: '{count, plural, one {# média de ce dossier est utilisé par une page ou une FAQ.} other {# médias de ce dossier sont utilisés par des pages ou des FAQ.}}'
+media.error.folder.forbidden: "Vous n'avez pas les droits sur ce dossier."
+media.error.folder.forbidden_content: '{count, plural, one {# élément de ce dossier appartient à un autre utilisateur.} other {# éléments de ce dossier appartiennent à d''autres utilisateurs.}}'
 media.error.folder.name_blank: 'Le nom du dossier est obligatoire.'
 media.error.folder.name_length: 'Le nom du dossier ne doit pas dépasser {max} caractères.'
 media.error.folder.name_slash: 'Le nom du dossier ne doit pas contenir de barre oblique.'
 media.error.folder.name_taken: 'Un dossier « {name} » existe déjà ici.'
 media.error.folder.parent_descendant: 'Un dossier ne peut pas aller dans lui-même ni dans l''un de ses sous-dossiers.'
+media.error.folder.restore_in_parent: 'Restaurez d''abord le dossier parent, qui est à la corbeille.'
+media.error.folder.trashed: 'Restaurez ce dossier avant de le modifier.'
+media.error.folder_not_found: "Ce dossier n'existe pas."
+media.error.folder_trashed: "Ce dossier est à la corbeille."
+media.error.forbidden: "Vous n'avez pas les droits sur ce média."
+media.error.locale: 'La langue {locale} n''est pas une langue du site.'
+media.error.locale_duplicate: 'La langue {locale} est envoyée deux fois.'
+media.error.not_found: "Ce média n'existe pas."
+media.error.restore_in_folder: 'Restaurez d''abord le dossier de ce média, qui est à la corbeille.'
+media.error.title_length: "Le titre ne doit pas dépasser 255 caractères."
+media.error.title_required: 'Le titre est obligatoire dans la langue par défaut du site.'
+media.error.trashed: 'Restaurez ce média avant de le modifier.'
+media.error.video.dimension: "La largeur et la hauteur vont de 1 à {max} pixels."
+media.error.video.duration: "La durée de la vidéo n'est pas valide."
+media.explorer.add_files: 'Ajouter des fichiers'
+media.explorer.back: 'Retour aux médias'
+media.explorer.drop: 'Déposez pour ajouter à « {folder} »'
+media.explorer.empty_alt_text: 'Toutes les images de cet endroit ont un texte alternatif.'
+media.explorer.empty_folder_text: 'Ce dossier est vide. Glissez des fichiers ici depuis votre ordinateur.'
+media.explorer.empty_search_text: 'Aucun média ni dossier ne correspond à cette recherche.'
+media.explorer.empty_trash: 'Vider la corbeille'
+media.explorer.empty_trash_text: 'La corbeille est vide.'
+media.explorer.folder_deep_text: '{here, plural, =0 {Aucun média ici} one {# média ici} other {# médias ici}}, {count} avec les sous-dossiers ({size})'
+media.explorer.folder_prefix: 'Dossier :'
+media.explorer.folder_stats: '{count, plural, =0 {Vide} one {# média, {size}} other {# médias, {size}}}'
+media.explorer.folder_text: '{count, plural, =0 {Aucun média} one {# média} other {# médias}}, {size}'
+media.explorer.folders: 'Dossiers'
+media.explorer.label: 'Contenu de la médiathèque'
+media.explorer.media_count: '{count, plural, =0 {Vide} one {# média} other {# médias}}'
+media.explorer.medias: 'Médias'
+media.explorer.missing_alt: 'Sans texte alternatif'
+media.explorer.missing_alt_filter: 'Sans texte alternatif'
+media.explorer.more: 'Afficher {count} de plus'
+media.explorer.new_folder: 'Nouveau dossier'
+media.explorer.results_text: '{medias, plural, =0 {Aucun média} one {# média} other {# médias}} et {folders, plural, =0 {aucun dossier} one {# dossier} other {# dossiers}} dans toute la médiathèque'
+media.explorer.results_title: 'Résultats pour « {search} »'
+media.explorer.root: 'Médiathèque'
+media.explorer.root_text: '{here, plural, =0 {Aucun média ici} one {# média ici} other {# médias ici}}, {count, plural, one {# en tout} other {# en tout}}'
+media.explorer.search_label: 'Rechercher un média ou un dossier'
+media.explorer.search_placeholder: 'Rechercher dans toute la médiathèque'
+media.explorer.select: 'Sélectionner {name}'
+media.explorer.select_all: 'Tout sélectionner'
+media.explorer.select_folder: 'Sélectionner le dossier {name}'
+media.explorer.shown: '{shown} sur {total}'
+media.explorer.sort_az: 'Nom (A à Z)'
+media.explorer.sort_label: 'Trier'
+media.explorer.sort_old: 'Plus anciens'
+media.explorer.sort_recent: 'Plus récents'
+media.explorer.sort_size: 'Plus lourds'
+media.explorer.sort_za: 'Nom (Z à A)'
+media.explorer.trash_text: '{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}. Les fichiers à la corbeille ne sont plus servis par le site.'
+media.explorer.trash_title: 'Corbeille'
+media.explorer.type_all: 'Tout'
+media.explorer.type_file: 'Documents'
+media.explorer.type_img: 'Images'
+media.explorer.type_label: 'Type de fichier'
+media.explorer.type_video: 'Vidéos'
+media.explorer.used_by: '{count, plural, one {Utilisé par # contenu} other {Utilisé par # contenus}}'
+media.explorer.view_grid: 'Planche'
+media.explorer.view_label: 'Affichage'
+media.explorer.view_list: 'Liste'
+media.folder.download: 'Télécharger'
+media.folder.menu: 'Actions du dossier {name}'
+media.folder.move: 'Déplacer'
+media.folder.rename: 'Renommer'
+media.folder.trash: 'Mettre à la corbeille'
+media.folder_dialog.cancel: 'Annuler'
+media.folder_dialog.create: 'Créer'
+media.folder_dialog.create_in: 'Dans « {folder} ».'
+media.folder_dialog.create_title: 'Nouveau dossier'
+media.folder_dialog.created: 'Dossier « {name} » créé'
+media.folder_dialog.name: 'Nom'
+media.folder_dialog.rename: 'Renommer'
+media.folder_dialog.rename_help: 'Les adresses des médias du dossier ne changent pas.'
+media.folder_dialog.rename_title: 'Renommer le dossier'
+media.folder_dialog.renamed: 'Dossier renommé'
+media.index.description: 'Images, vidéos et documents du site. L’adresse d’un fichier ne change pas quand son dossier est renommé ou déplacé.'
+media.index.title: 'Médiathèque'
+media.list.author: 'Auteur'
+media.list.created_at: 'Ajouté le'
+media.list.dimensions: 'Dimensions'
+media.list.folder: 'Dossier'
+media.list.folder_type: 'Dossier'
+media.list.name: 'Nom'
+media.list.preview: 'Aperçu'
+media.list.size: 'Poids'
+media.list.trashed_at: 'Mis à la corbeille le'
+media.list.type: 'Type'
+media.move.cancel: 'Annuler'
+media.move.destination: 'Dossier de destination'
+media.move.moved: 'déplacé'
+media.move.root: 'Médiathèque (racine)'
+media.move.submit: 'Déplacer ici'
+media.move.text: 'Choisissez le dossier de destination. Les adresses des fichiers ne changent pas.'
+media.move.title_many: 'Déplacer {count} éléments'
+media.move.title_one: 'Déplacer « {name} »'
+media.notify.deleted: '{count, plural, one {# élément supprimé} other {# éléments supprimés}}'
+media.notify.download_failed: 'Téléchargement impossible'
+media.notify.moved: '{count, plural, one {# élément déplacé} other {# éléments déplacés}} dans « {folder} »'
+media.notify.not_deleted: '{count, plural, one {# élément non supprimé} other {# éléments non supprimés}}'
+media.notify.not_moved: '{count, plural, one {# élément non déplacé} other {# éléments non déplacés}}'
+media.notify.not_restored: '{count, plural, one {# élément non restauré} other {# éléments non restaurés}}'
+media.notify.not_trashed: '{count, plural, one {# élément non mis à la corbeille} other {# éléments non mis à la corbeille}}'
+media.notify.restored: '{count, plural, one {# élément restauré} other {# éléments restaurés}}'
+media.notify.restored_root: '{count, plural, one {# élément remis à la racine : son dossier est encore à la corbeille.} other {# éléments remis à la racine : leur dossier est encore à la corbeille.}}'
+media.notify.trashed: '{count, plural, one {# élément mis à la corbeille} other {# éléments mis à la corbeille}}'
+media.rail.all: 'Tous les dossiers'
+media.rail.label: 'Dossiers de la médiathèque'
+media.rail.library: '{count, plural, =0 {Aucun fichier} one {# fichier} other {# fichiers}} en tout'
+media.rail.trash: 'Corbeille'
+media.upload.close: 'Fermer'
+media.upload.collapse: 'Replier la liste'
+media.upload.duplicate_add: 'Ajouter quand même'
+media.upload.duplicate_skip: 'Ne pas l’ajouter'
+media.upload.duplicate_text: 'Un fichier identique existe déjà :'
+media.upload.duplicate_unknown: 'Un fichier identique existe déjà dans la médiathèque.'
+media.upload.error_interrupted: 'L’envoi a pris trop de temps ou a été interrompu.'
+media.upload.error_size: 'Fichier trop lourd ({size}) : {max} au plus.'
+media.upload.error_too_large: 'Le fichier dépasse la taille acceptée par l’hébergement.'
+media.upload.error_type: 'Type de fichier refusé ({extension}). Acceptés : {extensions}.'
+media.upload.expand: 'Déplier la liste'
+media.upload.finished: '{done, plural, =0 {Aucun fichier ajouté} one {# fichier ajouté} other {# fichiers ajoutés}}{failed, plural, =0 {} other {, # en erreur}}'
+media.upload.hint: 'Images et documents jusqu’à {max}, vidéos MP4 ou WebM jusqu’à {video_max}'
+media.upload.label: 'Envoi des fichiers'
+media.upload.progress: 'Envoi : {done} sur {total}'
+media.upload.progress_label: 'Envoi de {name}'
+media.upload.retry: 'Réessayer'
+media.upload.status_done: 'Ajouté'
+media.upload.status_duplicate: 'Déjà présent'
+media.upload.status_error: 'Échec'
+media.upload.status_wait: 'En attente'

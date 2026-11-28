@@ -129,6 +129,23 @@ describe('ApiClient', () => {
     await expect(client().get('/me')).rejects.toMatchObject({ status: 0, title: 'Failed to fetch' });
   });
 
+  it('renvoie le fichier d’un POST avec son nom, filename* en priorité', async () => {
+    const fetchMock = mockFetch(
+      new Response('zip', {
+        status: 200,
+        headers: { 'Content-Disposition': 'attachment; filename="a.zip"; filename*=UTF-8\'\'m%C3%A9dias.zip' },
+      }),
+      new Response('zip', { status: 200, headers: { 'Content-Disposition': 'attachment; filename="b.zip"' } }),
+      new Response('zip', { status: 200 })
+    );
+    const first = await client().postFile('/admin/media_archives', { medias: [] });
+    expect(first.filename).toBe('médias.zip');
+    expect(await first.blob.text()).toBe('zip');
+    expect(fetchMock.mock.calls[0][1]?.body).toBe('{"medias":[]}');
+    expect((await client().postFile('/x', {})).filename).toBe('b.zip');
+    expect((await client().postFile('/x', {})).filename).toBeNull();
+  });
+
   describe('upload', () => {
     /** Faux XMLHttpRequest : enregistre la requête, la réponse est donnée par respond() */
     class FakeXhr {

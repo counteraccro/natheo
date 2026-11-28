@@ -2,10 +2,10 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Dépôt de fichiers : zone avec bouton, ou calque posé sur le contenu du slot pendant le glisser ; open() ouvre la
- * fenêtre de choix des fichiers
+ * Dépôt de fichiers : zone avec bouton, ou calque posé sur le contenu du slot pendant le glisser ; la cible survolée
+ * porte l'attribut data-drop-active ; open() ouvre la fenêtre de choix des fichiers
  */
-import { computed, ref, useSlots } from 'vue';
+import { computed, ref, useSlots, watch } from 'vue';
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
 import UiButton from '@admin/Ui/Form/UiButton.vue';
 import { useUiLabels } from '@/vue/Composables/Admin/Ui/useUiLabels';
@@ -41,6 +41,11 @@ const target = ref<HTMLElement | null>(null);
 let depth = 0;
 
 const covering = computed(() => Boolean(slots.default));
+
+watch(target, (element, previous) => {
+  previous?.removeAttribute('data-drop-active');
+  element?.setAttribute('data-drop-active', '');
+});
 
 /** Un glisser venu du bureau porte des fichiers, pas un élément de la page */
 const carriesFiles = (event: DragEvent): boolean => Boolean(event.dataTransfer?.types.includes('Files'));
