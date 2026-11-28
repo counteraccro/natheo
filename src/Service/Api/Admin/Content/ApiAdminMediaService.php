@@ -540,6 +540,23 @@ class ApiAdminMediaService extends AppApiService
     }
 
     /**
+     * Totaux de la médiathèque : médias hors corbeille, leur poids et éléments à la racine de la corbeille
+     * @return array{mediaCount: int, size: int, trashCount: int}
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getLibraryTotals(): array
+    {
+        $totals = $this->getMediaRepository()->getLibraryTotals();
+        return [
+            'mediaCount' => $totals['count'],
+            'size' => $totals['size'],
+            'trashCount' =>
+                $this->getMediaRepository()->countTrashRoots() + $this->getMediaFolderRepository()->countTrashRoots(),
+        ];
+    }
+
+    /**
      * Langues du site, dans l'ordre de app.supported_locales
      * @return string[]
      * @throws ContainerExceptionInterface

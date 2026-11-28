@@ -313,6 +313,20 @@ class MediaFolderRepository extends ServiceEntityRepository
     }
 
     /**
+     * Nombre de dossiers jetés eux-mêmes, sous-dossiers jetés avec eux exclus
+     * @return int
+     */
+    public function countTrashRoots(): int
+    {
+        return (int) $this->createQueryBuilder('folder')
+            ->select('COUNT(folder.id)')
+            ->where('folder.trashedAt IS NOT NULL')
+            ->andWhere('folder.trashRoot = true')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
      * Dossiers jetés eux-mêmes dont le parent est l'un des dossiers donnés
      * @param int[] $parentIds
      * @return MediaFolder[]

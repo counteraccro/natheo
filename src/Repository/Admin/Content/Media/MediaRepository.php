@@ -91,6 +91,34 @@ class MediaRepository extends ServiceEntityRepository
     }
 
     /**
+     * Nombre et poids des médias hors corbeille
+     * @return array{count: int, size: int}
+     */
+    public function getLibraryTotals(): array
+    {
+        $row = $this->createQueryBuilder('media')
+            ->select('COUNT(media.id) AS count', 'COALESCE(SUM(media.size), 0) AS size')
+            ->where('media.trashedAt IS NULL')
+            ->getQuery()
+            ->getSingleResult();
+        return ['count' => (int) $row['count'], 'size' => (int) $row['size']];
+    }
+
+    /**
+     * Nombre de médias jetés eux-mêmes, ceux jetés avec leur dossier exclus
+     * @return int
+     */
+    public function countTrashRoots(): int
+    {
+        return (int) $this->createQueryBuilder('media')
+            ->select('COUNT(media.id)')
+            ->where('media.trashedAt IS NOT NULL')
+            ->andWhere('media.trashRoot = true')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
      * Médias hors corbeille des dossiers donnés : nom, clé, poids et dossier
      * @param int[] $folderIds
      * @return list<array{id: int, name: string, path: string, size: int, folderId: int}>
