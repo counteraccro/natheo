@@ -10,9 +10,12 @@ declare(strict_types=1);
 namespace App\Api\V2\Validator\Admin\Content;
 
 use App\Api\V2\Input\Admin\Content\CreateMediaInput;
+use App\Api\V2\Input\Admin\Content\MediaTranslationInput;
+use App\Api\V2\Input\Admin\Content\UpdateMediaInput;
 use App\Api\V2\Resource\Admin\Content\AdminMediaFolder;
 use App\Api\V2\Validator\AbstractTranslatedInputValidator;
 use App\Service\Global\Media\MediaImageProcessor;
+use App\Service\Api\Admin\Content\ApiAdminMediaService;
 use App\Service\Global\Media\MediaUploadPolicy;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraint;
@@ -28,7 +31,10 @@ final class ValidMediaInputValidator extends AbstractTranslatedInputValidator
      */
     public const int TEXT_MAX_LENGTH = 255;
 
-    public function __construct(private readonly MediaUploadPolicy $uploadPolicy) {}
+    public function __construct(
+        private readonly MediaUploadPolicy $uploadPolicy,
+        private readonly ApiAdminMediaService $mediaService,
+    ) {}
 
     /**
      * @param mixed $value
@@ -39,6 +45,11 @@ final class ValidMediaInputValidator extends AbstractTranslatedInputValidator
     {
         if (!($constraint instanceof ValidMediaInput)) {
             throw new UnexpectedTypeException($constraint, ValidMediaInput::class);
+        }
+        if ($value instanceof UpdateMediaInput) {
+            $this->validateFolder($value->getFolder());
+            $this->validateTranslations($value->translations ?? []);
+            return;
         }
         if (!($value instanceof CreateMediaInput)) {
             return;
@@ -98,6 +109,46 @@ final class ValidMediaInputValidator extends AbstractTranslatedInputValidator
             return false;
         }
         return $video;
+    }
+
+    /**
+     * Langues du site sans doublon, titre obligatoire dans la langue par défaut, longueurs
+     * @param MediaTranslationInput[] $translations
+     * @return void
+     */
+    private function validateTranslations(array $translations): void
+    {
+        $locales = $this->mediaService->getLocales();
+        $defaultLocale = $this->mediaService->getDefaultLocale();
+        $seen = [];
+        foreach (array_values($translations) as $i => $translation) {
+            $path = 'translations[' . $i . ']';
+            if (!in_array($translation->locale, $locales, true)) {
+                $this->addViolation(
+                    t('media.error.locale', ['{locale}' => $translation->locale], 'media'),
+                    $path . '.locale',
+                );
+                continue;
+            }
+            if (isset($seen[$translation->locale])) {
+                $this->addViolation(
+                    t('media.error.locale_duplicate', ['{locale}' => $translation->locale], 'media'),
+                    $path . '.locale',
+                );
+                continue;
+            }
+            $seen[$translation->locale] = true;
+
+            if ($translation->locale === $defaultLocale && trim((string) $translation->title) === '') {
+                $this->addViolation(t('media.error.title_required', domain: 'media'), $path . '.title');
+            }
+            if (mb_strlen(trim((string) $translation->title)) > self::TEXT_MAX_LENGTH) {
+                $this->addViolation(t('media.error.title_length', domain: 'media'), $path . '.title');
+            }
+            if (mb_strlen(trim((string) $translation->alt)) > self::TEXT_MAX_LENGTH) {
+                $this->addViolation(t('media.error.alt_length', domain: 'media'), $path . '.alt');
+            }
+        }
     }
 
     /**

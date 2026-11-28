@@ -121,3 +121,11 @@ media.error.cover.not_video: "Solo un vídeo tiene imagen de portada."
 media.error.cover.invalid: "La portada debe ser una imagen JPEG, PNG o WebP."
 media.error.cover.too_large: "La portada no debe superar los {max} píxeles de lado."
 media.error.allow_duplicate: "allowDuplicate vale true o false."
+media.error.locale: 'El idioma {locale} no es un idioma del sitio.'
+media.error.locale_duplicate: 'El idioma {locale} se envía dos veces.'
+media.error.title_required: 'El título es obligatorio en el idioma por defecto del sitio.'
+media.error.alt_length: 'El texto alternativo no debe superar los 255 caracteres.'
+media.error.trashed: 'Restaure este medio antes de modificarlo.'
+media.error.restore_in_folder: 'Restaure primero la carpeta de este medio, que está en la papelera.'
+media.error.delete_not_trashed: 'Mueva el medio a la papelera antes de eliminarlo.'
+media.error.delete_used: '{count, plural, one {Este medio lo usa # página o FAQ.} other {Este medio lo usan # páginas o FAQ.}}'

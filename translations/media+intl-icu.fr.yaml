@@ -121,3 +121,11 @@ media.error.cover.not_video: "Seule une vidéo a une image de couverture."
 media.error.cover.invalid: "La couverture doit être une image JPEG, PNG ou WebP."
 media.error.cover.too_large: "La couverture ne doit pas dépasser {max} pixels de côté."
 media.error.allow_duplicate: "allowDuplicate vaut true ou false."
+media.error.locale: 'La langue {locale} n''est pas une langue du site.'
+media.error.locale_duplicate: 'La langue {locale} est envoyée deux fois.'
+media.error.title_required: 'Le titre est obligatoire dans la langue par défaut du site.'
+media.error.alt_length: 'Le texte alternatif ne doit pas dépasser 255 caractères.'
+media.error.trashed: 'Restaurez ce média avant de le modifier.'
+media.error.restore_in_folder: 'Restaurez d''abord le dossier de ce média, qui est à la corbeille.'
+media.error.delete_not_trashed: 'Mettez le média à la corbeille avant de le supprimer.'
+media.error.delete_used: '{count, plural, one {Ce média est utilisé par # page ou FAQ.} other {Ce média est utilisé par # pages ou FAQ.}}'

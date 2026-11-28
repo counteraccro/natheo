@@ -165,6 +165,133 @@ class ApiAdminMediaService extends AppApiService
     }
 
     /**
+     * Remplace le titre et le texte alternatif des langues données
+     * @param Media $media
+     * @param array<string, array{title: string|null, alt: string|null}> $translations par langue
+     * @return void
+     * @throws ConflictException si le média est à la corbeille
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function updateTranslations(Media $media, array $translations): void
+    {
+        $this->denyIfTrashed($media);
+        foreach ($translations as $locale => $values) {
+            $translation = $media
+                ->getMediaTranslations()
+                ->findFirst(fn(int|string $key, MediaTranslation $t) => $t->getLocale() === $locale);
+            if ($translation === null) {
+                $translation = (new MediaTranslation())->setLocale($locale);
+                $media->addMediaTranslation($translation);
+            }
+            $translation
+                ->setTitle($this->clean($values['title']))
+                ->setAlt($values['alt'] === null ? null : trim($values['alt']));
+        }
+        $media->setUpdateAt(new \DateTime());
+        $this->getEntityManager()->flush();
+    }
+
+    /**
+     * Range le média dans un dossier, à la racine si null
+     * @param Media $media
+     * @param MediaFolder|null $folder
+     * @return void
+     * @throws ConflictException si le média est à la corbeille
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function move(Media $media, ?MediaFolder $folder): void
+    {
+        $this->denyIfTrashed($media);
+        $media->setMediaFolder($folder)->setUpdateAt(new \DateTime());
+        $this->getEntityManager()->flush();
+    }
+
+    /**
+     * Met le média à la corbeille, son fichier passe dans le stockage non servi
+     * @param Media $media
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws FilesystemException
+     * @throws NotFoundExceptionInterface
+     */
+    public function trash(Media $media): void
+    {
+        if ($media->isTrashed()) {
+            return;
+        }
+        $this->mediaStorage->trash((string) $media->getPath());
+        try {
+            $media->setTrashedAt(new \DateTime())->setTrashRoot(true);
+            $this->getEntityManager()->flush();
+        } catch (\Throwable $exception) {
+            $this->mediaStorage->restore((string) $media->getPath());
+            throw $exception;
+        }
+    }
+
+    /**
+     * Restaure un média mis à la corbeille lui-même. Il revient à la racine si son dossier est encore à la corbeille
+     * @param Media $media
+     * @return void
+     * @throws ConflictException si le média a été jeté avec son dossier
+     * @throws ContainerExceptionInterface
+     * @throws FilesystemException
+     * @throws NotFoundExceptionInterface
+     */
+    public function restore(Media $media): void
+    {
+        if (!$media->isTrashed()) {
+            return;
+        }
+        if (!$media->isTrashRoot()) {
+            throw new ConflictException(
+                $this->getTranslator()->trans('media.error.restore_in_folder', domain: 'media'),
+            );
+        }
+        $this->mediaStorage->restore((string) $media->getPath());
+        try {
+            if ($media->getMediaFolder()?->isTrashed()) {
+                $media->setMediaFolder(null);
+            }
+            $media->setTrashedAt(null)->setTrashRoot(false);
+            $this->getEntityManager()->flush();
+        } catch (\Throwable $exception) {
+            $this->mediaStorage->trash((string) $media->getPath());
+            throw $exception;
+        }
+    }
+
+    /**
+     * Supprime définitivement un média mis à la corbeille et qui n'est plus utilisé, avec son fichier
+     * @param Media $media
+     * @return void
+     * @throws ConflictException si le média n'est pas à la corbeille ou s'il est utilisé
+     * @throws ContainerExceptionInterface
+     * @throws FilesystemException
+     * @throws NotFoundExceptionInterface
+     */
+    public function delete(Media $media): void
+    {
+        if (!$media->isTrashRoot()) {
+            throw new ConflictException(
+                $this->getTranslator()->trans('media.error.delete_not_trashed', domain: 'media'),
+            );
+        }
+        $count = $this->countUsages($media);
+        if ($count > 0) {
+            throw new ConflictException(
+                $this->getTranslator()->trans('media.error.delete_used', ['count' => $count], 'media'),
+            );
+        }
+        $key = (string) $media->getPath();
+        $this->getEntityManager()->remove($media);
+        $this->getEntityManager()->flush();
+        $this->mediaStorage->delete($key);
+    }
+
+    /**
      * Média hors corbeille dont le fichier envoyé avait la même empreinte
      * @param string $hash SHA-256
      * @return Media|null
@@ -242,6 +369,31 @@ class ApiAdminMediaService extends AppApiService
         return $media->isTrashed() || !$media->hasThumbnail()
             ? null
             : $this->urlBuilder->thumbnailUrl((string) $media->getPath());
+    }
+
+    /**
+     * @param Media $media
+     * @return void
+     * @throws ConflictException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function denyIfTrashed(Media $media): void
+    {
+        if ($media->isTrashed()) {
+            throw new ConflictException($this->getTranslator()->trans('media.error.trashed', domain: 'media'));
+        }
+    }
+
+    /**
+     * Texte sans espaces autour, null s'il est vide
+     * @param string|null $value
+     * @return string|null
+     */
+    private function clean(?string $value): ?string
+    {
+        $value = trim((string) $value);
+        return $value === '' ? null : mb_substr($value, 0, 255);
     }
 
     /**

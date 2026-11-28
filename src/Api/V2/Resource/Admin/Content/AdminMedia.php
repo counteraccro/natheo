@@ -11,15 +11,19 @@ namespace App\Api\V2\Resource\Admin\Content;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\Api\V2\Concurrency\VersionedResourceInterface;
 use App\Api\V2\Exception\ConflictException;
+use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
+use App\Api\V2\Exception\PreconditionFailedException;
 use App\Api\V2\Filter\Admin\AdminOrderFilter;
 use App\Api\V2\Filter\Admin\AuthorFilter;
 use App\Api\V2\Filter\Admin\BooleanFilter;
@@ -27,6 +31,7 @@ use App\Api\V2\Filter\Admin\IdentifierFilter;
 use App\Api\V2\Filter\Admin\MediaTypeFilter;
 use App\Api\V2\Filter\Admin\SearchFilter;
 use App\Api\V2\Input\Admin\Content\CreateMediaInput;
+use App\Api\V2\Input\Admin\Content\UpdateMediaInput;
 use App\Api\V2\Metadata\AcceptLanguageParameter;
 use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Api\V2\Metadata\LocaleParameter;
@@ -38,6 +43,8 @@ use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Resource\Admin\Trait\AdminTranslationsTrait;
 use App\Api\V2\Serializer\MultipartDecoder;
 use App\Api\V2\State\Processor\Admin\Content\CreateAdminMediaProcessor;
+use App\Api\V2\State\Processor\Admin\Content\DeleteAdminMediaProcessor;
+use App\Api\V2\State\Processor\Admin\Content\UpdateAdminMediaProcessor;
 use App\Api\V2\State\Provider\Admin\Content\AdminMediaCollectionProvider;
 use App\Api\V2\State\Provider\Admin\Content\AdminMediaProvider;
 use App\Enum\Admin\Content\Media\MediaType;
@@ -139,6 +146,47 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ),
                 input: CreateMediaInput::class,
                 processor: CreateAdminMediaProcessor::class,
+                parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
+            ),
+            new Patch(
+                name: 'admin_media_patch',
+                uriTemplate: '/admin/medias/{id}',
+                requirements: ['id' => '\d+'],
+                errors: [
+                    ForbiddenException::class,
+                    NotFoundException::class,
+                    PreconditionFailedException::class,
+                    ConflictException::class,
+                    ValidationException::class,
+                ],
+                openapi: new OpenApiOperation(
+                    summary: 'Modifie un média',
+                    description: 'Un champ absent reste inchangé. folder déplace le média (null : racine), ' .
+                        '{ "trashed": true } le met à la corbeille et false le restaure, à la racine si son ' .
+                        'dossier est encore à la corbeille. Un média à la corbeille ne se modifie pas (409).',
+                ),
+                input: UpdateMediaInput::class,
+                provider: AdminMediaProvider::class,
+                processor: UpdateAdminMediaProcessor::class,
+                parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
+            ),
+            new Delete(
+                name: 'admin_media_delete',
+                uriTemplate: '/admin/medias/{id}',
+                requirements: ['id' => '\d+'],
+                errors: [
+                    ForbiddenException::class,
+                    NotFoundException::class,
+                    PreconditionFailedException::class,
+                    ConflictException::class,
+                ],
+                openapi: new OpenApiOperation(
+                    summary: 'Supprime définitivement un média',
+                    description: 'Seulement un média mis à la corbeille, refusé en 409 tant qu\'une page ou une ' .
+                        'FAQ l\'affiche.',
+                ),
+                provider: AdminMediaProvider::class,
+                processor: DeleteAdminMediaProcessor::class,
                 parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
             ),
         ],
