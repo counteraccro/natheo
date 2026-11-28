@@ -107,6 +107,8 @@ export interface AdminBootstrap {
   api: AdminBootstrapApi;
   locale: string;
   locales: string[];
+  /** Langue par défaut du site, celle des champs traduits obligatoires */
+  defaultLocale: string;
   /** /admin/<langue>/ */
   basePath: string;
   user: AdminBootstrapUser;

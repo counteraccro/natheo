@@ -72,6 +72,7 @@ class AdminAppControllerTest extends AppWebTestCase
 
         $bootstrap = $this->getBootstrap();
         $this->assertSame('fr', $bootstrap['locale']);
+        $this->assertSame('fr', $bootstrap['defaultLocale']);
         $this->assertSame('/admin/fr/', $bootstrap['basePath']);
         $this->assertSame('/api/v2', $bootstrap['api']['prefix']);
         $this->assertSame($this->router->generate('admin_app_token'), $bootstrap['api']['tokenUrl']);

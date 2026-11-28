@@ -89,6 +89,7 @@ class AdminAppBootstrapService extends AppAdminService
             ],
             'locale' => $locale,
             'locales' => $this->getSupportedLocales(),
+            'defaultLocale' => $optionSystem->getDefaultLanguage(),
             'basePath' => rtrim($router->generate('admin_app', $parameters), '/') . '/',
             'user' => [
                 'id' => $user->getId(),

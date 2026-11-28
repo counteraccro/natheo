@@ -61,6 +61,7 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
     },
     locale: 'fr',
     locales: ['fr', 'en', 'es'],
+    defaultLocale: 'fr',
     basePath: '/admin/fr/',
     user: {
       id: 1,
