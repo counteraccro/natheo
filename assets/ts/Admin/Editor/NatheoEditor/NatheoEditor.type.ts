@@ -48,6 +48,8 @@ export interface NatheoEditorDialogProps {
   /** Commande qui l'a ouverte */
   command: string;
   t: NatheoEditorTranslate;
+  /** Langue du texte */
+  lang?: string;
 }
 
 /** Ce que reçoit un module pour construire ses extensions */
