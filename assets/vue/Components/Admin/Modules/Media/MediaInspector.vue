@@ -33,8 +33,11 @@ const { data, errors, loading, saving, conflict } = resource;
 const usages = shallowRef<AdminMediaUsage[]>([]);
 const locales = bootstrap.locales;
 const tabs = locales.map((code) => ({ id: code, label: localeName(code, bootstrap.locale) }));
-const prefixes = Object.fromEntries(locales.map((code, index) => [code, `translations[${index}]`]));
-const language = ref(bootstrap.locale);
+const defaultLocale = bootstrap.defaultLocale;
+// Nom en minuscules au fil de la phrase (« le titre en français »)
+const defaultLanguage =
+  new Intl.DisplayNames([bootstrap.locale], { type: 'language' }).of(defaultLocale) ?? defaultLocale;
+const language = ref(defaultLocale);
 const coverBusy = ref(false);
 const coverInput = useTemplateRef<HTMLInputElement>('coverInput');
 const video = useTemplateRef<HTMLVideoElement>('video');
@@ -45,6 +48,12 @@ const media = computed(() => data.value);
 const editable = computed(() => media.value !== null && media.value.permissions.edit && !media.value.trashed);
 const dirty = computed(() => leaveGuard.isDirty(LEAVE_KEY));
 const translationAt = (code: string) => media.value?.translations?.find((item) => item.locale === code);
+// Les erreurs de l'API suivent l'ordre des traductions envoyées, pas celui des onglets
+const translationIndex = (code: string): number =>
+  media.value?.translations?.findIndex((item) => item.locale === code) ?? -1;
+const prefixes = computed(() =>
+  Object.fromEntries(locales.map((code) => [code, `translations[${translationIndex(code)}]`]))
+);
 
 const facts = computed(() => {
   const item = media.value;
@@ -300,19 +309,22 @@ const SECTION = 'grid gap-3 border-b border-line px-5 py-[18px] last:border-b-0'
             {{ t('media.detail.read_only', { login: media.author?.login ?? '—' }) }}
           </p>
           <UiTabs v-model="language" :tabs="tabs" :label="t('media.detail.languages')" :error-prefixes="prefixes">
-            <template v-for="(tab, index) in tabs" :key="tab.id" #[tab.id]>
+            <template v-for="tab in tabs" :key="tab.id" #[tab.id]>
               <div v-if="translationAt(tab.id)" class="grid gap-3 pt-3">
                 <UiField
                   :label="t('media.detail.title')"
-                  :name="`translations[${index}].title`"
-                  :help="index > 0 ? t('media.detail.title_help') : undefined"
+                  :name="`${prefixes[tab.id]}.title`"
+                  :required="tab.id === defaultLocale"
+                  :help="
+                    tab.id === defaultLocale ? undefined : t('media.detail.title_help', { language: defaultLanguage })
+                  "
                 >
                   <UiInput v-model="translationAt(tab.id)!.title" :maxlength="255" :disabled="!editable" />
                 </UiField>
                 <UiField
                   v-if="media.type === 'img'"
                   :label="t('media.detail.alt')"
-                  :name="`translations[${index}].alt`"
+                  :name="`${prefixes[tab.id]}.alt`"
                   :help="t('media.detail.alt_help')"
                 >
                   <UiTextarea v-model="translationAt(tab.id)!.alt" :rows="2" :maxlength="255" :disabled="!editable" />

@@ -16,7 +16,7 @@ const photos = folderOf(1, { name: 'Photos', mediaCount: 2, previewUrls: ['/t/1.
 const beach = mediaOf(10, { title: 'Plage', usageCount: 2 });
 const doc = mediaOf(11, { title: 'Tarifs', type: 'file', extension: 'pdf', alt: null });
 
-async function mountExplorer(path: string = '/media') {
+async function mountExplorer(path: string = '/media', defaultLocale: string = 'fr') {
   const stub = apiStub((route, query) => {
     if (query.tree) return { members: [photos] };
     if (query.itemsPerPage === 1) return { members: [], total: 1 };
@@ -25,11 +25,17 @@ async function mountExplorer(path: string = '/media') {
     return { members: [beach, doc], total: 2 };
   });
   (stub.mock as Record<string, unknown>).getResource = vi.fn(async () => ({
-    data: { ...beach, translations: [{ locale: 'fr', title: 'Plage', alt: '' }] },
+    data: {
+      ...beach,
+      translations: [
+        { locale: 'fr', title: 'Plage', alt: '' },
+        { locale: 'en', title: 'Beach', alt: '' },
+      ],
+    },
     etag: '"v1"',
   }));
   const context = {
-    ...createAdminContext(bootstrap()),
+    ...createAdminContext({ ...bootstrap(), defaultLocale }),
     t,
     can: { canOperation: () => true, can: () => true, hasRole: () => true },
     api: stub.api as ApiClient,
@@ -82,6 +88,23 @@ describe('MediaExplorer', () => {
     const panel = wrapper.find('aside[aria-labelledby="media-detail-10"]');
     expect(panel.text()).toContain('Plage');
     expect(panel.find('a[href="/admin/fr/page/update/4"]').text()).toContain('Accueil');
+    wrapper.unmount();
+  });
+
+  it('ouvre l’onglet de la langue par défaut, au titre obligatoire, et la nomme dans les autres', async () => {
+    const { wrapper } = await mountExplorer('/media?media=10', 'en');
+    const panel = wrapper.find('aside[aria-labelledby="media-detail-10"]');
+    const opened = panel.findAll('[role="tabpanel"]').find((item) => item.isVisible())!;
+    expect((opened.find('input').element as HTMLInputElement).value).toBe('Beach');
+    expect(opened.text()).not.toContain('media.detail.title_help');
+    expect(opened.text()).toContain(labels.field.required);
+    await panel
+      .findAll('[role="tab"]')
+      .find((tab) => tab.text() === 'Français')!
+      .trigger('click');
+    const french = panel.findAll('[role="tabpanel"]').find((item) => item.isVisible())!;
+    expect(french.text()).toContain('media.detail.title_help {"language":"anglais"}');
+    expect(french.text()).not.toContain(labels.field.required);
     wrapper.unmount();
   });
 
