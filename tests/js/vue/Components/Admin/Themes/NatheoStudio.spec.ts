@@ -53,6 +53,12 @@ describe('NatheoStudioLayout', () => {
         itemsPerPage: 20,
         openComment: true,
         commentWaitValidation: true,
+        media: {
+          extensions: ['png', 'jpg', 'pdf', 'mp4'],
+          videoExtensions: ['mp4'],
+          maxSize: 20971520,
+          videoMaxSize: 209715200,
+        },
       },
       user: { ...bootstrap().user, impersonating: 'Grace' },
       urls: { ...bootstrap().urls, impersonationExit: '/admin/fr/dashboard/index?_switch_user=_exit' },

@@ -82,6 +82,7 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
       myOptions: '/admin/fr/user/my-options',
       search: '/admin/fr/search',
       notifications: '/admin/fr/notification/index',
+      pageEdit: '/admin/fr/page/update/0',
     },
     options: {
       notifications: true,
@@ -89,6 +90,12 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
       itemsPerPage: 20,
       openComment: true,
       commentWaitValidation: true,
+      media: {
+        extensions: ['png', 'jpg', 'pdf', 'mp4'],
+        videoExtensions: ['mp4'],
+        maxSize: 20971520,
+        videoMaxSize: 209715200,
+      },
     },
     theme: 'natheo_studio',
     themes: [

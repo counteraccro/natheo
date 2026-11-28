@@ -11,6 +11,7 @@ namespace App\Service\Admin\App;
 
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\AdminTemplate;
+use App\Enum\Admin\Module\CoreModuleId;
 use App\Enum\Admin\System\Options\OptionSystem;
 use App\Enum\Admin\System\Options\OptionUser;
 use App\Enum\Admin\System\User\Role;
@@ -18,10 +19,12 @@ use App\Enum\Front\Template;
 use App\Service\Admin\AppAdminHandlerService;
 use App\Service\Admin\AppAdminService;
 use App\Service\Admin\Dev\DevInfoService;
+use App\Service\Admin\Module\AdminMenuBuilder;
 use App\Service\Admin\System\OptionUserService;
 use App\Service\Api\System\TranslationCatalogueService;
 use App\Service\Api\System\User\UserSessionAccessToken;
 use App\Service\Api\System\User\UserSessionService;
+use App\Service\Global\Media\MediaUploadPolicy;
 use App\Service\Global\User\AvatarUrl;
 use Pentatrion\ViteBundle\Exception\EntrypointNotFoundException;
 use Pentatrion\ViteBundle\Service\EntrypointsLookupCollection;
@@ -55,6 +58,8 @@ class AdminAppBootstrapService extends AppAdminService
         private readonly ImpersonateUrlGenerator $impersonateUrlGenerator,
         private readonly RoleHierarchyInterface $roleHierarchy,
         private readonly EntrypointsLookupCollection $entrypointsLookups,
+        private readonly MediaUploadPolicy $mediaUploadPolicy,
+        private readonly AdminMenuBuilder $menuBuilder,
     ) {
         parent::__construct($handlers);
     }
@@ -115,6 +120,9 @@ class AdminAppBootstrapService extends AppAdminService
                 'myOptions' => $router->generate('admin_user_my_option', $parameters),
                 'search' => $router->generate('admin_search_index', $parameters),
                 'notifications' => $router->generate('admin_notification_index', $parameters),
+                'pageEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::PAGE->value)
+                    ? $router->generate('admin_page_update', [...$parameters, 'id' => 0])
+                    : null,
             ],
             'options' => [
                 'notifications' => $optionSystem->getValueByKey(OptionSystem::OS_NOTIFICATION->value) === '1',
@@ -123,11 +131,29 @@ class AdminAppBootstrapService extends AppAdminService
                 'openComment' => $optionSystem->getValueByKey(OptionSystem::OS_OPEN_COMMENT->value) === '1',
                 'commentWaitValidation' =>
                     $optionSystem->getValueByKey(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value) === '1',
+                'media' => $this->getMediaUpload(),
             ],
             'theme' => $this->getTheme()->value,
             'themes' => $this->getThemes(),
             'messages' => $this->getMessages($locale),
             'debug' => $this->getDebug(),
+        ];
+    }
+
+    /**
+     * Fichiers acceptés par la médiathèque et tailles maximales, bornées par la configuration de PHP
+     * @return array{extensions: string[], videoExtensions: string[], maxSize: int, videoMaxSize: int}
+     */
+    private function getMediaUpload(): array
+    {
+        $extensions = array_keys(MediaUploadPolicy::MIME_TYPES_BY_EXTENSION);
+        return [
+            'extensions' => $extensions,
+            'videoExtensions' => array_values(
+                array_filter($extensions, fn(string $extension) => $this->mediaUploadPolicy->isVideo($extension)),
+            ),
+            'maxSize' => $this->mediaUploadPolicy->maxSize(false),
+            'videoMaxSize' => $this->mediaUploadPolicy->maxSize(true),
         ];
     }
 
