@@ -1,4 +1,6 @@
 import { vi } from 'vitest';
+import { createAdminContext, type AdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { bootstrap } from '@tests/vue/Composables/Admin/support';
 import type { ApiClient, ApiQuery } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminMedia, AdminMediaFolder } from '@/ts/Admin/Api/AdminMedia.type';
 
@@ -79,4 +81,23 @@ export function apiStub(answer: (path: string, query: ApiQuery) => CollectionAns
     postFile: vi.fn(),
   };
   return { api: api as unknown as ApiClient, mock: api };
+}
+
+/**
+ * Contexte du back-office pour le sélecteur : médiathèque visible ou non, médias servis par la collection
+ * @param visible
+ * @param medias
+ */
+export function pickerContext(visible: boolean, medias: AdminMedia[] = []) {
+  const stub = apiStub((path) => (path === '/admin/media_folders' ? { members: [] } : { members: medias }));
+  const base = createAdminContext(bootstrap());
+  const context = {
+    ...base,
+    t: (key: string) => key,
+    api: stub.api,
+    translator: { ...base.translator, loadDomain: async () => undefined },
+    menu: { ...base.menu, isModuleVisible: () => visible },
+    can: { canOperation: () => true, can: () => true, hasRole: () => true },
+  } as AdminContext;
+  return { context, mock: stub.mock };
 }
