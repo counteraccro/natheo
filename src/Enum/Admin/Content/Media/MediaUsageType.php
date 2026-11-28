@@ -19,5 +19,7 @@ enum MediaUsageType: string
 
     case PAGE_TEXT = 'page_text';
 
+    case PAGE_DRAFT = 'page_draft';
+
     case FAQ_TEXT = 'faq_text';
 }

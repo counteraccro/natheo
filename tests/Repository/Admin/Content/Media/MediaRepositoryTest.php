@@ -32,7 +32,7 @@ class MediaRepositoryTest extends AppWebTestCase
     }
 
     /**
-     * En-tête et texte d'une page, réponse d'une FAQ, titre de la langue demandée ou de la langue par défaut
+     * En-tête, texte et brouillon d'une page, réponse d'une FAQ, titre de la langue demandée ou de la langue par défaut
      * @return void
      */
     public function testFindUsages(): void
@@ -57,6 +57,14 @@ class MediaRepositoryTest extends AppWebTestCase
             'text' => '![image](' . $url->path($media->getPath()) . ')',
         ]);
 
+        $drafted = $this->createPage(customData: ['headerImg' => null]);
+        $this->createPageTranslation($drafted, ['locale' => 'fr', 'titre' => 'Brouillon']);
+        $draft = $this->createPageDraft($drafted);
+        $data = $draft->getData();
+        $data['pageContents'][0]['pageContentTranslations'][0]['text'] = '![](' . $url->path($media->getPath()) . ')';
+        $draft->setData($data);
+        $this->em->flush();
+
         $faq = $this->createFaq();
         $this->createFaqTranslation($faq, ['locale' => 'fr', 'title' => 'Questions']);
         $question = $this->createFaqQuestion($this->createFaqCategory($faq));
@@ -72,12 +80,13 @@ class MediaRepositoryTest extends AppWebTestCase
             [
                 ['type' => MediaUsageType::PAGE_HEADER, 'id' => $header->getId(), 'title' => 'Header'],
                 ['type' => MediaUsageType::PAGE_TEXT, 'id' => $text->getId(), 'title' => 'Texte'],
+                ['type' => MediaUsageType::PAGE_DRAFT, 'id' => $drafted->getId(), 'title' => 'Brouillon'],
                 ['type' => MediaUsageType::FAQ_TEXT, 'id' => $faq->getId(), 'title' => 'Questions'],
             ],
             $this->repository->findUsages($media, 'en', 'fr'),
         );
         $this->assertSame('En-tête', $this->repository->findUsages($media, 'fr', 'fr')[0]['title']);
-        $this->assertSame(3, $this->repository->countUsages($media));
+        $this->assertSame(4, $this->repository->countUsages($media));
 
         $this->assertSame(
             [['type' => MediaUsageType::PAGE_HEADER, 'id' => $text->getId(), 'title' => 'Texte']],

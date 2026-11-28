@@ -10,6 +10,7 @@ use App\Entity\Admin\Content\Media\Media;
 use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageContentTranslation;
+use App\Entity\Admin\Content\Page\PageDraft;
 use App\Enum\Admin\Content\Media\MediaUsageType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -74,7 +75,7 @@ class MediaRepository extends ServiceEntityRepository
     }
 
     /**
-     * Usages d'un média : en-tête et blocs texte des pages, réponses des FAQ, triés par type puis id.
+     * Usages d'un média : en-tête, blocs texte et brouillon des pages, réponses des FAQ, triés par type puis id.
      * Le titre est celui de $locale, à défaut celui de $defaultLocale
      * @param Media $media
      * @param string $locale
@@ -187,6 +188,26 @@ class MediaRepository extends ServiceEntityRepository
                 ' AND ' .
                 $sub .
                 'pct.text ' .
+                $like .
+                ')',
+            ],
+            MediaUsageType::PAGE_DRAFT->value => [
+                Page::class,
+                'pageTranslations',
+                'titre',
+                'EXISTS (SELECT ' .
+                $sub .
+                'draft.id FROM ' .
+                PageDraft::class .
+                ' ' .
+                $sub .
+                'draft WHERE ' .
+                $sub .
+                'draft.page = ' .
+                $alias .
+                ' AND JSON_TEXT(' .
+                $sub .
+                'draft.data) ' .
                 $like .
                 ')',
             ],
