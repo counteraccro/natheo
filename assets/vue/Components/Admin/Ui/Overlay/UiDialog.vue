@@ -23,6 +23,7 @@ const WIDTHS: Record<DialogSize, string> = {
   sm: 'w-[min(400px,calc(100vw-32px))]',
   md: 'w-[min(480px,calc(100vw-32px))]',
   lg: 'w-[min(640px,calc(100vw-32px))]',
+  xl: 'w-[min(960px,calc(100vw-32px))]',
 };
 
 const sync = (value: boolean): void => {

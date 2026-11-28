@@ -4,4 +4,4 @@
  * Types de UiDialog et UiConfirmDialog
  */
 export type DialogTone = 'primary' | 'danger';
-export type DialogSize = 'sm' | 'md' | 'lg';
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
