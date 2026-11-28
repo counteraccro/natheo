@@ -208,11 +208,12 @@ export function createMediaExplorer(deps: MediaExplorerDeps): MediaExplorer {
     return items;
   };
 
-  const loadTree = async (): Promise<void> => {
-    tree.value = (await api.getCollection<AdminMediaFolder>(FOLDER_COLLECTION, { tree: true })).members;
+  const loadTree = async (ticket: number): Promise<void> => {
+    const members = (await api.getCollection<AdminMediaFolder>(FOLDER_COLLECTION, { tree: true })).members;
+    if (ticket === sequence) tree.value = members;
   };
 
-  const loadCounts = async (current: MediaPlace): Promise<void> => {
+  const loadCounts = async (current: MediaPlace, ticket: number): Promise<void> => {
     const [trashedMedias, trashedFolders, rootMedias, missingAlt] = await Promise.all([
       totalOf(MEDIA_COLLECTION, { trash: true }),
       totalOf(FOLDER_COLLECTION, { trash: true }),
@@ -225,6 +226,7 @@ export function createMediaExplorer(deps: MediaExplorerDeps): MediaExplorer {
             missingAlt: true,
           }),
     ]);
+    if (ticket !== sequence) return;
     const inFolders = childrenOf(null).reduce((sum, folder) => sum + folder.mediaCount, 0);
     counts.value = { trash: trashedMedias + trashedFolders, missingAlt, library: rootMedias + inFolders };
   };
@@ -247,24 +249,25 @@ export function createMediaExplorer(deps: MediaExplorerDeps): MediaExplorer {
     lastPage.value = mediaPage.lastPage;
   };
 
+  /** Relit l'endroit ; arbre, page et compteurs d'une lecture dépassée sont ignorés */
+  const read = async (ticket: number): Promise<void> => {
+    const current = place.value;
+    await loadTree(ticket);
+    if (ticket !== sequence) return;
+    await Promise.all([loadPlace(current, ticket), loadCounts(current, ticket)]);
+  };
+
   const load = async (): Promise<void> => {
     const ticket = ++sequence;
-    const current = place.value;
     loading.value = true;
     try {
-      await loadTree();
-      await Promise.all([loadPlace(current, ticket), loadCounts(current)]);
+      await read(ticket);
     } finally {
       if (ticket === sequence) loading.value = false;
     }
   };
 
-  const refresh = async (): Promise<void> => {
-    const ticket = ++sequence;
-    const current = place.value;
-    await loadTree();
-    await Promise.all([loadPlace(current, ticket), loadCounts(current)]);
-  };
+  const refresh = (): Promise<void> => read(++sequence);
 
   const loadMore = async (): Promise<void> => {
     if (page.value >= lastPage.value || loadingMore.value) return;

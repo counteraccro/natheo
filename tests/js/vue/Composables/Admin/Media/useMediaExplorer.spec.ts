@@ -128,6 +128,27 @@ describe('createMediaExplorer', () => {
     expect(navigate).toHaveBeenCalledWith({ folder: '1' }, true);
   });
 
+  it('garde l’arbre et les compteurs de la dernière lecture quand une plus ancienne répond après', async () => {
+    const { explorer, mock } = setup();
+    await explorer.load();
+    const created = folderOf(4, { name: 'Captures', mediaCount: 3 });
+    const fallback = mock.getCollection.getMockImplementation()!;
+    let releaseOld: () => void = () => undefined;
+    mock.getCollection.mockImplementationOnce(async (path: string, query: ApiQuery = {}) => {
+      await new Promise<void>((resolve) => (releaseOld = resolve));
+      return fallback(path, query);
+    });
+    const old = explorer.refresh();
+    mock.getCollection.mockImplementation(async (path: string, query: ApiQuery = {}) =>
+      query.tree ? { members: [photos, summer, logos, created], total: 4, page: 1, lastPage: 1 } : fallback(path, query)
+    );
+    await explorer.refresh();
+    releaseOld();
+    await old;
+    expect(explorer.childrenOf(null).map((folder) => folder.id)).toEqual([1, 3, 4]);
+    expect(explorer.counts.value.library).toBe(5 + 4 + 1 + 3);
+  });
+
   it('coche une plage avec Majuscule, dans l’ordre affiché', async () => {
     const { explorer } = setup();
     await explorer.load();
