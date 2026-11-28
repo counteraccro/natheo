@@ -3,17 +3,22 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
- * Données des tests de bout en bout : options du site, comptes de accounts.json, tags, FAQ et commentaires des
- * parcours
+ * @version 1.3
+ * Données des tests de bout en bout : options du site, comptes de accounts.json, tags, FAQ, commentaires et médias
+ * des parcours
  */
 
 use App\Entity\Admin\Content\Faq\Faq;
+use App\Entity\Admin\Content\Media\Media;
+use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Entity\Admin\Content\Tag\Tag;
+use App\Entity\Admin\System\OptionSystem;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageContentType;
+use App\Enum\Admin\System\Options\OptionSystem as OptionSystemEnum;
 use App\Kernel;
+use App\Service\Global\Media\MediaUrlBuilder;
 use App\Tests\Helper\Fixtures\FixturesTrait;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -76,6 +81,52 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         $this->createFaqWithTree($users['admin'], 'FAQ Interne', ['Équipe' => ['Qui contacter ?']]);
 
         $this->createComments($users['contributor']);
+        $this->createMedias($users['admin'], $users['contributor']);
+    }
+
+    /**
+     * Médias des parcours : un dossier, une image utilisée par une page pour chaque projet, une image de
+     * l'administrateur que le contributeur consulte
+     * @param User $admin
+     * @param User $contributor
+     * @return void
+     */
+    private function createMedias(User $admin, User $contributor): void
+    {
+        // Adresses sans hôte : les fichiers sont servis par le serveur des tests
+        $this->em
+            ->getRepository(OptionSystem::class)
+            ->findOneBy(['key' => OptionSystemEnum::OS_MEDIA_URL->value])
+            ?->setValue('');
+        $this->em->flush();
+        $this->clearMediaStorage();
+        $folder = $this->createMediaFolder(null, $admin, ['name' => 'Photos']);
+        $this->createTitledMedia($folder, $admin, 'Photo partagée', [10, 120, 200]);
+        foreach (['Logo utilisé', 'Logo utilisé A'] as $i => $title) {
+            $used = $this->createTitledMedia(null, $admin, $title, [200, 40 + $i, 40]);
+            $url = $this->container->get(MediaUrlBuilder::class)->url((string) $used->getPath());
+            $this->createPage($contributor, ['disabled' => false, 'headerImg' => $url]);
+        }
+    }
+
+    /**
+     * Image d'une couleur unie (le fichier est unique par couleur), titrée en français
+     * @param MediaFolder|null $folder
+     * @param User $user
+     * @param string $title
+     * @param int[] $rgb
+     * @return Media
+     */
+    private function createTitledMedia(?MediaFolder $folder, User $user, string $title, array $rgb): Media
+    {
+        $image = imagecreatetruecolor(40, 30);
+        imagefill($image, 0, 0, (int) imagecolorallocate($image, $rgb[0], $rgb[1], $rgb[2]));
+        ob_start();
+        imagepng($image);
+        $media = $this->createMedia($folder, $user, [], (string) ob_get_clean(), $title . '.png');
+        $media->getMediaTranslations()->first()->setTitle($title);
+        $this->em->flush();
+        return $media;
     }
 
     /**

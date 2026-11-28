@@ -1,7 +1,8 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.2
- * Gestes de liste de Natheo-Atelier : liste de l'établi, actions dans le menu de la ligne, tri dans les options
+ * @version 1.3
+ * Gestes de Natheo-Atelier : liste de l'établi, actions dans le menu de la ligne, tri dans les options, menu
+ * « Insérer » de l'éditeur
  */
 import { expect } from '@playwright/test';
 import { TAG_LIST, type ListScreen, type ThemeScreens } from './theme';
@@ -46,5 +47,26 @@ export const natheoAtelier: ThemeScreens = {
   },
   async bulkAction(page, action) {
     await page.getByRole('region', { name: 'Sélection' }).getByRole('button', { name: action }).click();
+  },
+  async editorInsert(page, scope, command) {
+    // La barre compacte n'apparaît qu'une fois le texte en cours de saisie
+    await scope.locator('[contenteditable="true"]:visible').click();
+    // Un menu se ferme au défilement : le volet qui amène l'élément ouvert doit être arrêté
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          let timer = window.setTimeout(resolve, 300);
+          window.addEventListener(
+            'scroll',
+            () => {
+              window.clearTimeout(timer);
+              timer = window.setTimeout(resolve, 300);
+            },
+            true
+          );
+        })
+    );
+    await scope.getByRole('toolbar', { name: 'Mise en forme' }).getByRole('button', { name: 'Insérer' }).click();
+    await page.getByRole('menuitem', { name: command }).click();
   },
 };

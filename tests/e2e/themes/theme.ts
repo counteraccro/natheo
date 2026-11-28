@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.2
- * Gestes d'un écran de liste qui diffèrent d'un thème du back-office à l'autre
+ * @version 1.3
+ * Gestes d'un écran de liste et de l'éditeur de texte qui diffèrent d'un thème du back-office à l'autre
  */
 import type { Locator, Page } from '@playwright/test';
 
@@ -38,4 +38,6 @@ export interface ThemeScreens {
   openOptions(page: Page): Promise<void>;
   /** Action groupée sur la sélection */
   bulkAction(page: Page, action: string): Promise<void>;
+  /** Lance une commande d'insertion (Image, Lien…) du seul éditeur de texte de la zone */
+  editorInsert(page: Page, scope: Locator, command: string): Promise<void>;
 }
