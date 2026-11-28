@@ -131,3 +131,14 @@ media.error.delete_not_trashed: 'Mueva el medio a la papelera antes de eliminarl
 media.error.delete_used: '{count, plural, one {Este medio lo usa # página o FAQ.} other {Este medio lo usan # páginas o FAQ.}}'
 media.error.archive_too_large: "La selección supera 1 GB, descárguela en varias veces."
 media.error.archive_empty: "Elija al menos un medio o una carpeta."
+media.error.folder.forbidden: "No tiene derechos sobre esta carpeta."
+media.error.folder.forbidden_content: '{count, plural, one {# elemento de esta carpeta pertenece a otro usuario.} other {# elementos de esta carpeta pertenecen a otros usuarios.}}'
+media.error.folder.trashed: 'Restaure esta carpeta antes de modificarla.'
+media.error.folder.restore_in_parent: 'Restaure primero la carpeta principal, que está en la papelera.'
+media.error.folder.delete_not_trashed: 'Mueva la carpeta a la papelera antes de eliminarla.'
+media.error.folder.delete_used: '{count, plural, one {# medio de esta carpeta lo usa una página o una FAQ.} other {# medios de esta carpeta los usan páginas o FAQ.}}'
+media.error.folder.name_blank: 'El nombre de la carpeta es obligatorio.'
+media.error.folder.name_length: 'El nombre de la carpeta no debe superar los {max} caracteres.'
+media.error.folder.name_slash: 'El nombre de la carpeta no debe contener una barra.'
+media.error.folder.name_taken: 'Ya existe una carpeta «{name}» aquí.'
+media.error.folder.parent_descendant: 'Una carpeta no puede ir dentro de sí misma ni de una de sus subcarpetas.'

@@ -14,9 +14,11 @@ use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Mapper\Admin\Content\AdminMediaFolderMapper;
 use App\Api\V2\Output\Admin\Content\AdminMediaFolderPathItem;
+use App\Api\V2\Output\Admin\Global\AdminAuthor;
 use App\Api\V2\Resource\Admin\Content\AdminMediaFolder;
 use App\Api\V2\Security\AdminPermissionResolver;
 use App\Entity\Admin\Content\Media\MediaFolder;
+use App\Service\Api\Admin\Content\ApiAdminMediaFolderService;
 use App\Service\Api\Admin\Content\ApiAdminMediaService;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -26,6 +28,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class AdminMediaFolderProvider implements ProviderInterface
 {
     public function __construct(
+        private ApiAdminMediaFolderService $folderService,
         private ApiAdminMediaService $mediaService,
         private AdminPermissionResolver $permissionResolver,
         private TranslatorInterface $translator,
@@ -40,7 +43,15 @@ final readonly class AdminMediaFolderProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AdminMediaFolder
     {
-        return $this->map($this->find($uriVariables));
+        $folder = $this->find($uriVariables);
+        // Dossier désigné par son IRI dans un corps de requête : identité et corbeille, lues par les validateurs
+        if ($context['api_denormalize'] ?? false) {
+            $resource = new AdminMediaFolder();
+            $resource->id = (int) $folder->getId();
+            $resource->trashed = $folder->isTrashed();
+            return $resource;
+        }
+        return $this->map($folder);
     }
 
     /**
@@ -51,7 +62,7 @@ final readonly class AdminMediaFolderProvider implements ProviderInterface
      */
     public function find(array $uriVariables): MediaFolder
     {
-        return $this->mediaService->findFolder((int) ($uriVariables['id'] ?? 0)) ??
+        return $this->folderService->find((int) ($uriVariables['id'] ?? 0)) ??
             throw new NotFoundException($this->translator->trans('media.error.folder_not_found', domain: 'media'));
     }
 
@@ -64,9 +75,13 @@ final readonly class AdminMediaFolderProvider implements ProviderInterface
     {
         $treePath = (string) $folder->getParent()?->getTreePath();
         $folderPath = $this->mediaService->resolveFolderPaths([$treePath])[$treePath];
+        $user = $folder->getUser();
         return (new AdminMediaFolderMapper())->map(
             $folder,
             array_map(fn(array $item) => new AdminMediaFolderPathItem($item['id'], $item['name']), $folderPath),
+            $this->folderService->findStats($folder),
+            $this->folderService->findPreviewUrls([(int) $folder->getId()])[(int) $folder->getId()] ?? [],
+            $user === null ? null : new AdminAuthor((int) $user->getId(), (string) $user->getLogin()),
             $this->permissionResolver->forContent($folder),
         );
     }

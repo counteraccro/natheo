@@ -131,3 +131,14 @@ media.error.delete_not_trashed: 'Move the media to the trash before deleting it.
 media.error.delete_used: '{count, plural, one {This media is used by # page or FAQ.} other {This media is used by # pages or FAQs.}}'
 media.error.archive_too_large: "The selection exceeds 1 GB, download it in several parts."
 media.error.archive_empty: "Choose at least one media or folder."
+media.error.folder.forbidden: "You do not have rights on this folder."
+media.error.folder.forbidden_content: '{count, plural, one {# item in this folder belongs to another user.} other {# items in this folder belong to other users.}}'
+media.error.folder.trashed: 'Restore this folder before editing it.'
+media.error.folder.restore_in_parent: 'Restore the parent folder first, it is in the trash.'
+media.error.folder.delete_not_trashed: 'Move the folder to the trash before deleting it.'
+media.error.folder.delete_used: '{count, plural, one {# media in this folder is used by a page or a FAQ.} other {# media in this folder are used by pages or FAQs.}}'
+media.error.folder.name_blank: 'The folder name is required.'
+media.error.folder.name_length: 'The folder name must not exceed {max} characters.'
+media.error.folder.name_slash: 'The folder name must not contain a slash.'
+media.error.folder.name_taken: 'A folder "{name}" already exists here.'
+media.error.folder.parent_descendant: 'A folder cannot go into itself or into one of its subfolders.'

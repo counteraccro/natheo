@@ -131,3 +131,14 @@ media.error.delete_not_trashed: 'Mettez le média à la corbeille avant de le su
 media.error.delete_used: '{count, plural, one {Ce média est utilisé par # page ou FAQ.} other {Ce média est utilisé par # pages ou FAQ.}}'
 media.error.archive_too_large: "La sélection dépasse 1 Go, téléchargez-la en plusieurs fois."
 media.error.archive_empty: "Choisissez au moins un média ou un dossier."
+media.error.folder.forbidden: "Vous n'avez pas les droits sur ce dossier."
+media.error.folder.forbidden_content: '{count, plural, one {# élément de ce dossier appartient à un autre utilisateur.} other {# éléments de ce dossier appartiennent à d''autres utilisateurs.}}'
+media.error.folder.trashed: 'Restaurez ce dossier avant de le modifier.'
+media.error.folder.restore_in_parent: 'Restaurez d''abord le dossier parent, qui est à la corbeille.'
+media.error.folder.delete_not_trashed: 'Mettez le dossier à la corbeille avant de le supprimer.'
+media.error.folder.delete_used: '{count, plural, one {# média de ce dossier est utilisé par une page ou une FAQ.} other {# médias de ce dossier sont utilisés par des pages ou des FAQ.}}'
+media.error.folder.name_blank: 'Le nom du dossier est obligatoire.'
+media.error.folder.name_length: 'Le nom du dossier ne doit pas dépasser {max} caractères.'
+media.error.folder.name_slash: 'Le nom du dossier ne doit pas contenir de barre oblique.'
+media.error.folder.name_taken: 'Un dossier « {name} » existe déjà ici.'
+media.error.folder.parent_descendant: 'Un dossier ne peut pas aller dans lui-même ni dans l''un de ses sous-dossiers.'

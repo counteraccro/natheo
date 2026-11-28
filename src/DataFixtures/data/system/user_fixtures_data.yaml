@@ -1,8 +1,8 @@
 user:
   User:
-    email: olivier77@david.org
-    password: $2y$04$v.cEcFu0RwLcaue1dToVKOLRLneCIUCUCqmg0j9SMeqyIx8JJ4W3K
-    login: joseph55
+    email: qroche@briand.fr
+    password: $2y$04$pYVhXm3GhAPQWDLhPTV1JOzuMr4.9VmvlffBW7XIrv48UsTc7j/rG
+    login: emile.mercier
     firstname: ''
     lastname: ''
     roles: ROLE_SUPER_ADMIN

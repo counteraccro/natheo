@@ -18,6 +18,7 @@ use App\Enum\Admin\Content\Media\MediaUsageType;
 use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -107,6 +108,139 @@ class MediaRepository extends ServiceEntityRepository
             ->setParameter('folders', $folderIds)
             ->getQuery()
             ->getArrayResult();
+    }
+
+    /**
+     * Clés des fichiers des médias des dossiers donnés : hors corbeille si $trashedAt est null, jetés à cette date
+     * sinon
+     * @param int[] $folderIds
+     * @param \DateTimeInterface|null $trashedAt
+     * @return string[]
+     */
+    public function findKeysInFolders(array $folderIds, ?\DateTimeInterface $trashedAt): array
+    {
+        if ($folderIds === []) {
+            return [];
+        }
+        return $this->createInFoldersQueryBuilder($folderIds, $trashedAt)
+            ->select('media.path')
+            ->getQuery()
+            ->getSingleColumnResult();
+    }
+
+    /**
+     * Nombre de médias des dossiers donnés (voir findKeysInFolders()) dont l'utilisateur n'est pas le propriétaire
+     * @param int[] $folderIds
+     * @param \DateTimeInterface|null $trashedAt
+     * @param int $userId
+     * @return int
+     */
+    public function countNotOwnedInFolders(array $folderIds, ?\DateTimeInterface $trashedAt, int $userId): int
+    {
+        if ($folderIds === []) {
+            return 0;
+        }
+        return (int) $this->createInFoldersQueryBuilder($folderIds, $trashedAt)
+            ->select('COUNT(media.id)')
+            ->andWhere('media.user IS NULL OR IDENTITY(media.user) <> :user')
+            ->setParameter('user', $userId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Nombre de médias des dossiers donnés (voir findKeysInFolders()) affichés par une page ou une FAQ
+     * @param int[] $folderIds
+     * @param \DateTimeInterface|null $trashedAt
+     * @return int
+     */
+    public function countUsedInFolders(array $folderIds, ?\DateTimeInterface $trashedAt): int
+    {
+        if ($folderIds === []) {
+            return 0;
+        }
+        $used = array_map(fn(string $subquery) => '(' . $subquery . ') > 0', $this->usageCountSubqueries('media.path'));
+        $qb = $this->createInFoldersQueryBuilder($folderIds, $trashedAt)->select('COUNT(media.id)');
+        return (int) $qb
+            ->andWhere($qb->expr()->orX(...array_values($used)))
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Pose la date de corbeille des médias des dossiers donnés jetés à $from (hors corbeille si null), sans en faire
+     * des éléments jetés eux-mêmes
+     * @param int[] $folderIds
+     * @param \DateTimeInterface|null $from
+     * @param \DateTimeInterface|null $to null pour les restaurer
+     * @return void
+     */
+    public function setTrashedAtInFolders(array $folderIds, ?\DateTimeInterface $from, ?\DateTimeInterface $to): void
+    {
+        if ($folderIds === []) {
+            return;
+        }
+        $this->createInFoldersQueryBuilder($folderIds, $from)
+            ->update()
+            ->set('media.trashedAt', ':to')
+            ->set('media.trashRoot', ':trashRoot')
+            ->setParameter('to', $to)
+            ->setParameter('trashRoot', false)
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
+     * Supprime les médias des dossiers donnés jetés à $trashedAt, traductions comprises (cascade de la base)
+     * @param int[] $folderIds
+     * @param \DateTimeInterface $trashedAt
+     * @return void
+     */
+    public function deleteInFolders(array $folderIds, \DateTimeInterface $trashedAt): void
+    {
+        if ($folderIds === []) {
+            return;
+        }
+        $this->createInFoldersQueryBuilder($folderIds, $trashedAt)->delete()->getQuery()->execute();
+    }
+
+    /**
+     * Range à la racine tous les médias des dossiers donnés
+     * @param int[] $folderIds
+     * @return void
+     */
+    public function moveToRoot(array $folderIds): void
+    {
+        if ($folderIds === []) {
+            return;
+        }
+        $this->createQueryBuilder('media')
+            ->update()
+            ->set('media.mediaFolder', ':root')
+            ->where('IDENTITY(media.mediaFolder) IN (:folders)')
+            ->setParameter('root', null)
+            ->setParameter('folders', $folderIds)
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
+     * Médias des dossiers donnés, hors corbeille si $trashedAt est null, jetés à cette date avec leur dossier sinon
+     * @param int[] $folderIds
+     * @param \DateTimeInterface|null $trashedAt
+     * @return QueryBuilder
+     */
+    private function createInFoldersQueryBuilder(array $folderIds, ?\DateTimeInterface $trashedAt): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('media')
+            ->where('IDENTITY(media.mediaFolder) IN (:folders)')
+            ->setParameter('folders', $folderIds);
+        return $trashedAt === null
+            ? $qb->andWhere('media.trashedAt IS NULL')
+            : $qb
+                ->andWhere('media.trashedAt = :trashedAt')
+                ->andWhere('media.trashRoot = false')
+                ->setParameter('trashedAt', $trashedAt);
     }
 
     /**
