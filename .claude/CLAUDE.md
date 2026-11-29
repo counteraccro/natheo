@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Nathéo is a CMS built on Symfony 8.1 (PHP 8.2+) with a Vue 3 / TypeScript admin frontend, built via Vite (`vite-plugin-symfony`, `symfony/ux-vue`). It is bilingual French/English in its own codebase (comments, commit-style docblocks and Twig strings are French) and supports FR/EN/ES as content locales.
+Nathéo is a CMS built on Symfony 8.2 (PHP 8.4.1+) with a Vue 3 / TypeScript admin frontend, built via Vite (`vite-plugin-symfony`, `symfony/ux-vue`). It is bilingual French/English in its own codebase (comments, commit-style docblocks and Twig strings are French) and supports FR/EN/ES as content locales.
 
 ## Commands
 
