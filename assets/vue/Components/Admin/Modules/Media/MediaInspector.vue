@@ -143,12 +143,14 @@ const coverFromFile = (event: Event): void => {
   void sendCover(file);
 };
 
-// Une action groupée sur ce média le relit, sa suppression ferme le panneau
+// Une action sur ce média le relit (conflit si modifié), sa suppression ferme le panneau
 const stop = onResourceChange(MEDIA_COLLECTION, (change) => {
   if (change.source === resource || !changeConcerns(change, props.id)) return;
   if (change.deleted) {
     leaveGuard.untrack(LEAVE_KEY);
     void explorer.openMedia(null);
+  } else if (dirty.value) {
+    conflict.value = true;
   } else {
     void load();
   }
