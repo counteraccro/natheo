@@ -114,27 +114,6 @@ class ApiAdminFaqService extends AppApiService
     }
 
     /**
-     * Langues du site, dans l'ordre de app.supported_locales
-     * @return string[]
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getLocales(): array
-    {
-        return $this->getSupportedLocales();
-    }
-
-    /**
-     * @return string
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getDefaultLocale(): string
-    {
-        return $this->getOptionSystemService()->getDefaultLanguage();
-    }
-
-    /**
      * Nombre de pages qui affichent la FAQ
      * @param Faq $faq
      * @return int

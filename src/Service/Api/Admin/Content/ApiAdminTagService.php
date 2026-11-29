@@ -51,27 +51,6 @@ class ApiAdminTagService extends AppApiService
     }
 
     /**
-     * Langues du site, dans l'ordre de app.supported_locales
-     * @return string[]
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getLocales(): array
-    {
-        return $this->getSupportedLocales();
-    }
-
-    /**
-     * @return string
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getDefaultLocale(): string
-    {
-        return $this->getOptionSystemService()->getDefaultLanguage();
-    }
-
-    /**
      * Crée un tag. Une langue du site absente de $labels reçoit un libellé libre tiré d'un libellé fourni
      * @param User|null $user auteur
      * @param array<string, string> $labels libellé par langue, au moins une langue du site

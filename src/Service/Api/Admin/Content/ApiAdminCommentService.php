@@ -157,17 +157,6 @@ class ApiAdminCommentService extends AppApiService
     }
 
     /**
-     * Langue par défaut du site
-     * @return string
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getDefaultLocale(): string
-    {
-        return $this->getOptionSystemService()->getDefaultLanguage();
-    }
-
-    /**
      * @return CommentRepository
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

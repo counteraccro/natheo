@@ -170,6 +170,28 @@ class AppApiService extends AppApiHandlerService
             }
         }
 
+        return $this->getDefaultLocale();
+    }
+
+    /**
+     * Langues du site, dans l'ordre de app.supported_locales
+     * @return string[]
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getLocales(): array
+    {
+        return $this->getSupportedLocales();
+    }
+
+    /**
+     * Langue par défaut du site
+     * @return string
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getDefaultLocale(): string
+    {
         return $this->getOptionSystemService()->getDefaultLanguage();
     }
 
