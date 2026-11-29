@@ -66,6 +66,7 @@ media.error.cover.too_large: "The cover must not exceed {max} pixels per side."
 media.error.delete_not_trashed: 'Move the media to the trash before deleting it.'
 media.error.delete_used: '{count, plural, one {This media is used by # page or FAQ.} other {This media is used by # pages or FAQs.}}'
 media.error.duplicate: "This file is already in the media library."
+media.error.file.pixels: "The image must not exceed {max} million pixels."
 media.error.file.required: "Choose a file."
 media.error.file.size: "The file must not exceed {size} MB."
 media.error.file.type: "This file type is not accepted. Accepted extensions: {extensions}."

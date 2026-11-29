@@ -11,6 +11,7 @@ namespace App\Service\Global\Media;
 
 use App\Enum\Admin\System\Options\OptionSystem;
 use App\Service\Admin\System\OptionSystemService;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class MediaUploadPolicy
 {
@@ -41,6 +42,12 @@ class MediaUploadPolicy
      * @var int
      */
     public const int FILE_MAX_SIZE = 20 * 1024 * 1024;
+
+    /**
+     * Nombre maximal de pixels d'une image, décodée en entier par GD
+     * @var int
+     */
+    public const int IMAGE_MAX_PIXELS = 40_000_000;
 
     /**
      * Largeur ou hauteur maximale déclarée pour une vidéo
@@ -89,29 +96,7 @@ class MediaUploadPolicy
                 1024 *
                 1024
             : self::FILE_MAX_SIZE;
-        foreach (['upload_max_filesize', 'post_max_size'] as $directive) {
-            $limit = $this->iniBytes((string) ini_get($directive));
-            if ($limit > 0) {
-                $max = min($max, $limit);
-            }
-        }
-        return $max;
-    }
-
-    /**
-     * Valeur d'une directive de taille de php.ini en octets, 0 pour aucune limite
-     * @param string $value
-     * @return int
-     */
-    private function iniBytes(string $value): int
-    {
-        $value = trim($value);
-        $number = (int) $value;
-        return match (strtolower(substr($value, -1))) {
-            'g' => $number * 1024 ** 3,
-            'm' => $number * 1024 ** 2,
-            'k' => $number * 1024,
-            default => $number,
-        };
+        $limit = UploadedFile::getMaxFilesize();
+        return $limit > 0 ? (int) min($max, $limit) : $max;
     }
 }

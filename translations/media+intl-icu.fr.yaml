@@ -66,6 +66,7 @@ media.error.cover.too_large: "La couverture ne doit pas dépasser {max} pixels d
 media.error.delete_not_trashed: 'Mettez le média à la corbeille avant de le supprimer.'
 media.error.delete_used: '{count, plural, one {Ce média est utilisé par # page ou FAQ.} other {Ce média est utilisé par # pages ou FAQ.}}'
 media.error.duplicate: "Ce fichier est déjà dans la médiathèque."
+media.error.file.pixels: "L'image ne doit pas dépasser {max} millions de pixels."
 media.error.file.required: "Choisissez un fichier."
 media.error.file.size: "Le fichier ne doit pas dépasser {size} Mo."
 media.error.file.type: "Ce type de fichier n'est pas accepté. Extensions acceptées : {extensions}."

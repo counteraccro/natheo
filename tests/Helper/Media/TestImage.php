@@ -87,6 +87,23 @@ class TestImage
     }
 
     /**
+     * PNG réduit à sa signature et à son en-tête : dimensions annoncées sans pixels à décoder
+     * @param int $width
+     * @param int $height
+     * @return string
+     */
+    public static function pngHeader(int $width, int $height): string
+    {
+        $chunk = static fn(string $type, string $data): string => pack('N', strlen($data)) .
+            $type .
+            $data .
+            pack('N', crc32($type . $data));
+        return "\x89PNG\r\n\x1a\n" .
+            $chunk('IHDR', pack('NN', $width, $height) . "\x08\x02\x00\x00\x00") .
+            $chunk('IEND', '');
+    }
+
+    /**
      * Écrit un contenu dans un fichier temporaire et retourne son chemin
      * @param string $bytes
      * @return string

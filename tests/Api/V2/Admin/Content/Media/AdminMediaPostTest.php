@@ -132,7 +132,7 @@ class AdminMediaPostTest extends AdminMediaTestCase
     }
 
     /**
-     * Fichier absent, type refusé, extension qui ne correspond pas au contenu, dossier à la corbeille,
+     * Fichier absent, type refusé, extension qui ne correspond pas au contenu, image trop grande, dossier à la corbeille,
      * couverture d'un fichier qui n'est pas une vidéo, durée invalide
      * @return void
      */
@@ -145,6 +145,7 @@ class AdminMediaPostTest extends AdminMediaTestCase
             'file' => [[], []],
             'file ' => [[], ['file' => $this->uploadedFile('<?php echo 1;', 'script.php')]],
             'file  ' => [[], ['file' => $this->uploadedFile("%PDF-1.4\n", 'image.png')]],
+            'file   ' => [[], ['file' => $this->uploadedFile(TestImage::pngHeader(20000, 20000), 'grande.png')]],
             'folder' => [
                 ['folder' => '/api/v2/admin/media_folders/' . $trashed->getId()],
                 ['file' => $this->uploadedFile(TestImage::png(), 'a.png')],

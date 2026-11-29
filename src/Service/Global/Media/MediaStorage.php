@@ -68,9 +68,14 @@ class MediaStorage
             $key = $this->generateKey($originalName, $date ?? new \DateTimeImmutable());
             $this->writeFile($this->servedFilesystem(), $key, $workPath);
 
-            $thumbnail = $isImage ? $this->imageProcessor->thumbnail($workPath, $mimeType) : null;
-            if ($thumbnail !== null) {
-                $this->servedFilesystem()->write(MediaStorageConfig::thumbnailKey($key), $thumbnail);
+            try {
+                $thumbnail = $isImage ? $this->imageProcessor->thumbnail($workPath, $mimeType) : null;
+                if ($thumbnail !== null) {
+                    $this->servedFilesystem()->write(MediaStorageConfig::thumbnailKey($key), $thumbnail);
+                }
+            } catch (\Throwable $exception) {
+                $this->delete($key);
+                throw $exception;
             }
 
             return new StoredMediaFile(

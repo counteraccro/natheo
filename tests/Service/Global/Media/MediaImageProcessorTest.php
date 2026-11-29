@@ -102,6 +102,15 @@ class MediaImageProcessorTest extends TestCase
     }
 
     /**
+     * Une image dont le décodage dépasserait memory_limit n'est pas décodée
+     * @return void
+     */
+    public function testThumbnailTooLargeForMemory(): void
+    {
+        $this->assertNull($this->processor->thumbnail($this->file(TestImage::pngHeader(30000, 30000)), 'image/png'));
+    }
+
+    /**
      * La couverture est réencodée en WebP et réduite à 1280 px
      * @return void
      */

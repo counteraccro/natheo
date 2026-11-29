@@ -122,7 +122,27 @@ final class ValidMediaInputValidator extends AbstractTranslatedInputValidator
             );
             return false;
         }
+        if (!$video && $this->exceedsImagePixels($file)) {
+            $this->addViolation(
+                t('media.error.file.pixels', ['{max}' => MediaUploadPolicy::IMAGE_MAX_PIXELS / 1_000_000], 'media'),
+                'file',
+            );
+        }
         return $video;
+    }
+
+    /**
+     * Image dont le nombre de pixels dépasse ce que GD décode, lu dans l'en-tête sans décoder l'image
+     * @param UploadedFile $file
+     * @return bool
+     */
+    private function exceedsImagePixels(UploadedFile $file): bool
+    {
+        if (!in_array($file->getMimeType(), MediaImageProcessor::IMAGE_MIME_TYPES, true)) {
+            return false;
+        }
+        $size = @getimagesize($file->getPathname());
+        return $size !== false && $size[0] * $size[1] > MediaUploadPolicy::IMAGE_MAX_PIXELS;
     }
 
     /**

@@ -46,6 +46,11 @@ class MediaImageProcessor
      */
     private const int JPEG_QUALITY = 90;
 
+    /**
+     * Octets alloués par GD pour un pixel, une copie tournée comprise
+     */
+    private const int BYTES_PER_PIXEL = 10;
+
     public function __construct(private readonly MediaMetadataStripper $metadataStripper) {}
 
     /**
@@ -141,13 +146,17 @@ class MediaImageProcessor
     }
 
     /**
-     * Image GD d'un fichier, null si GD ne sait pas le lire
+     * Image GD d'un fichier, null si GD ne sait pas le lire ou si son décodage dépasserait la mémoire
      * @param string $path
      * @param string $mimeType
      * @return \GdImage|null
      */
     private function load(string $path, string $mimeType): ?\GdImage
     {
+        $dimensions = $this->dimensions($path);
+        if ($dimensions === null || !$this->fitsInMemory($dimensions[0] * $dimensions[1])) {
+            return null;
+        }
         $image = match ($mimeType) {
             'image/jpeg' => @imagecreatefromjpeg($path),
             'image/png' => @imagecreatefrompng($path),
@@ -156,6 +165,17 @@ class MediaImageProcessor
             default => false,
         };
         return $image instanceof \GdImage ? $image : null;
+    }
+
+    /**
+     * Décodage possible sans atteindre memory_limit, qui arrêterait PHP sans exception
+     * @param int $pixels
+     * @return bool
+     */
+    private function fitsInMemory(int $pixels): bool
+    {
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+        return $limit <= 0 || $pixels * self::BYTES_PER_PIXEL < $limit - memory_get_usage();
     }
 
     /**
