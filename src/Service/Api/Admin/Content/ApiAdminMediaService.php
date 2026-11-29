@@ -451,14 +451,17 @@ class ApiAdminMediaService extends AppApiService
      * @param array<int, array{0: string, 1: string, 2: int}> $files chemin dans l'archive, clé, poids
      * @return string
      * @throws FilesystemException
+     * @throws \RuntimeException si l'archive ne peut être créée ou écrite
      */
     private function writeArchive(array $directories, array $files): string
     {
         $archivePath = (string) tempnam(sys_get_temp_dir(), 'media-archive');
         $copies = [];
         $zip = new \ZipArchive();
-        $zip->open($archivePath, \ZipArchive::OVERWRITE);
         try {
+            if ($zip->open($archivePath, \ZipArchive::OVERWRITE) !== true) {
+                throw new \RuntimeException('Archive impossible à créer : ' . $archivePath);
+            }
             foreach ($directories as $directory) {
                 $zip->addEmptyDir($directory);
             }
@@ -469,7 +472,12 @@ class ApiAdminMediaService extends AppApiService
                 $zip->addFile($copy, $name);
                 $zip->setCompressionName($name, \ZipArchive::CM_STORE);
             }
-            $zip->close();
+            if (!$zip->close()) {
+                throw new \RuntimeException('Archive impossible à écrire : ' . $archivePath);
+            }
+        } catch (\Throwable $exception) {
+            @unlink($archivePath);
+            throw $exception;
         } finally {
             foreach ($copies as $copy) {
                 @unlink($copy);
