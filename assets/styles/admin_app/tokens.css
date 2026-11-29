@@ -89,6 +89,10 @@
     --code-identifier: #7cd4f8;
     --code-comment: #8f9ba8;
 
+    /* Pastilles posées sur une image (durée, lecture), rendues translucides */
+    --image-badge: #18181b;
+    --on-image-badge: #ffffff;
+
     --panel-shadow: 0 1px 2px rgb(17 17 20 / 0.04), 0 1px 0 rgb(17 17 20 / 0.02);
     --overlay-shadow: 0 12px 32px -8px rgb(17 17 20 / 0.22), 0 0 0 1px rgb(17 17 20 / 0.06);
     --dialog-shadow: 0 32px 64px -16px rgb(17 17 20 / 0.4), 0 0 0 1px rgb(17 17 20 / 0.05);

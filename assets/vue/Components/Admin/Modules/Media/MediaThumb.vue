@@ -43,14 +43,14 @@ withDefaults(defineProps<{ media: AdminMedia; size?: 'tile' | 'mini' }>(), { siz
     </span>
     <template v-if="media.type === 'video'">
       <span
-        class="absolute top-1/2 left-1/2 grid size-[42px] -translate-1/2 place-items-center rounded-full bg-black/60 text-white backdrop-blur-sm group-hover:bg-primary group-data-selected:hidden"
+        class="absolute top-1/2 left-1/2 grid size-[42px] -translate-1/2 place-items-center rounded-full bg-image-badge/60 text-on-image-badge backdrop-blur-sm group-hover:bg-primary group-hover:text-on-primary group-data-selected:hidden"
         aria-hidden="true"
       >
         <UiIcon name="play" class="ml-0.5 size-5" />
       </span>
       <span
         v-if="media.duration !== null"
-        class="absolute right-2 bottom-2 h-5 rounded-[5px] bg-black/70 px-1.5 text-[11.5px] leading-5 font-[650] text-white tabular-nums group-data-selected:hidden"
+        class="absolute right-2 bottom-2 h-5 rounded-[5px] bg-image-badge/70 px-1.5 text-[11.5px] leading-5 font-[650] text-on-image-badge tabular-nums group-data-selected:hidden"
       >
         {{ formatDuration(media.duration) }}
       </span>

@@ -88,7 +88,7 @@ const onCheck = (event: Event): void => {
       </span>
       <span
         v-if="media.usageCount > 0"
-        class="inline-flex h-[22px] items-center gap-[3px] rounded-full bg-black/70 px-[7px] text-[11.5px] font-[650] text-white"
+        class="inline-flex h-[22px] items-center gap-[3px] rounded-full bg-image-badge/70 px-[7px] text-[11.5px] font-[650] text-on-image-badge"
         :title="t('media.explorer.used_by', { count: media.usageCount })"
       >
         <UiIcon name="link" class="size-[13px]" />{{ media.usageCount }}

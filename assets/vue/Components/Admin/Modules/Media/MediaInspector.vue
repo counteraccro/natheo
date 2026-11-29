@@ -192,7 +192,7 @@ const SECTION = 'grid gap-3 border-b border-line px-5 py-[18px] last:border-b-0'
             controls
             preload="metadata"
             crossorigin="anonymous"
-            class="block max-h-[300px] w-full bg-black"
+            class="block max-h-[300px] w-full bg-code"
             :aria-label="media.title"
           />
           <span v-else class="grid h-40 place-items-center text-on-code-muted"
