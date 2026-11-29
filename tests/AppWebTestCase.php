@@ -55,6 +55,30 @@ class AppWebTestCase extends WebTestCase
     }
 
     /**
+     * Génère l'URL d'une route dont un paramètre contient des segments « . » ou « .. », que le générateur d'URL refuse.
+     * Ces segments sont encodés (%2E), comme le faisait le générateur avant Symfony 8.2
+     * @param string $route
+     * @param string $name Nom du paramètre contenant les segments
+     * @param string $value Valeur du paramètre
+     * @param array $params Autres paramètres de la route
+     * @return string
+     */
+    protected function generateUrlWithDotSegments(string $route, string $name, string $value, array $params = []): string
+    {
+        $placeholder = 'dot-segments-placeholder';
+        $segments = array_map(
+            fn(string $segment) => in_array($segment, ['.', '..'], true) ? str_replace('.', '%2E', $segment) : $segment,
+            explode('/', $value),
+        );
+
+        return str_replace(
+            $placeholder,
+            implode('/', $segments),
+            $this->router->generate($route, [$name => $placeholder] + $params),
+        );
+    }
+
+    /**
      * Vérifie si le user n'a pas accès à la route définie. Si le user est null, utilise le user avec le role ROLE_USER
      * @param string $route
      * @param array $params

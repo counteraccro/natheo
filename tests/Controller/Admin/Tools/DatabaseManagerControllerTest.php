@@ -266,7 +266,7 @@ class DatabaseManagerControllerTest extends AppWebTestCase
         foreach (['..', '.', 'demo.sql', 'demo.php'] as $filename) {
             $this->client->request(
                 'DELETE',
-                $this->router->generate('admin_database_manager_delete_dump_file', ['filename' => $filename]),
+                $this->generateUrlWithDotSegments('admin_database_manager_delete_dump_file', 'filename', $filename),
                 server: $server,
             );
             $content = json_decode($this->client->getResponse()->getContent(), true);
@@ -308,7 +308,7 @@ class DatabaseManagerControllerTest extends AppWebTestCase
         foreach (['unknown.sql', '..', 'demo.php'] as $filename) {
             $this->client->request(
                 'GET',
-                $this->router->generate('admin_database_manager_download_dump_file', ['filename' => $filename]),
+                $this->generateUrlWithDotSegments('admin_database_manager_download_dump_file', 'filename', $filename),
             );
             $this->assertResponseStatusCodeSame(404);
         }
