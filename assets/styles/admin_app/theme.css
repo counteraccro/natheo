@@ -75,6 +75,8 @@
     --color-code-number: var(--code-number);
     --color-on-code-number: var(--on-code-number);
     --color-code-identifier: var(--code-identifier);
+    --color-image-badge: var(--image-badge);
+    --color-on-image-badge: var(--on-image-badge);
     --color-code-comment: var(--code-comment);
 
     --shadow-panel: var(--panel-shadow);

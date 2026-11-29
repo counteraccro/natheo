@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Comment;
 
-use App\Api\V2\Resource\Admin\Content\AdminComment;
+use App\Api\V2\Resource\Admin\Content\Comment\AdminComment;
 use App\Entity\Admin\Content\Comment\Comment;
 use App\Enum\Admin\Comment\CommentStatus;
 
@@ -46,7 +46,12 @@ class AdminCommentPatchTest extends AdminCommentTestCase
         $this->assertNull($content['moderator']);
 
         $this->requestV2('PATCH', $path, body: ['status' => 'wait_validation'], headers: $headers);
-        $this->requestV2('PATCH', $path, body: ['status' => 'wait_validation', 'comment' => 'Merci'], headers: $headers);
+        $this->requestV2(
+            'PATCH',
+            $path,
+            body: ['status' => 'wait_validation', 'comment' => 'Merci'],
+            headers: $headers,
+        );
         $this->assertSame(
             [
                 ['moderate', $id, 'Camille'],

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Comment;
 
-use App\Api\V2\Resource\Admin\Content\AdminComment;
+use App\Api\V2\Resource\Admin\Content\Comment\AdminComment;
 use App\Enum\Admin\Comment\CommentStatus;
 
 class AdminCommentGetTest extends AdminCommentTestCase

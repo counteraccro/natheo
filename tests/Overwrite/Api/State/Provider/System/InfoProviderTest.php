@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Overwrite\Api\State\Provider\System;
 
-use App\Api\V2\Resource\System\Info;
+use App\Api\V2\Resource\System\Info\Info;
 use App\Overwrite\Api\State\Provider\System\InfoProvider;
 use App\Tests\Api\V2\AppApiV2TestCase;
 

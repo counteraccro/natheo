@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Api\V2\Metadata;
 
 use ApiPlatform\Metadata\HttpOperation;
+use ApiPlatform\Metadata\NotExposed;
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
 use ApiPlatform\Metadata\Resource\Factory\ResourceNameCollectionFactoryInterface;
 use ApiPlatform\Metadata\Resource\ResourceNameCollection;
@@ -77,6 +78,10 @@ final class AdminModuleOperationFinder
         foreach ($resourceClasses as $resourceClass) {
             foreach ($this->resourceMetadataCollectionFactory->create($resourceClass) as $resource) {
                 foreach ($resource->getOperations() ?? [] as $operation) {
+                    // Adresse des éléments seulement, sans route à activer
+                    if ($operation instanceof NotExposed) {
+                        continue;
+                    }
                     $extra = $operation->getExtraProperties();
                     $module = $extra[OperationSecurityMetadataFactory::MODULE] ?? null;
                     $name = $operation->getName();

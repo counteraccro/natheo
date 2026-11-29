@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.2
- * Gestes de liste de Natheo-Studio : grille, actions par ligne et barre de sélection
+ * @version 1.3
+ * Gestes de Natheo-Studio : grille, actions par ligne, barre de sélection et barre fixe de l'éditeur
  */
 import { expect } from '@playwright/test';
 import { TAG_LIST, type ListScreen, type ThemeScreens } from './theme';
@@ -47,5 +47,11 @@ export const natheoStudio: ThemeScreens = {
   },
   async bulkAction(page, action) {
     await page.getByRole('button', { name: action }).and(page.locator(':not(tr *)')).click();
+  },
+  async editorInsert(page, scope, command) {
+    await scope
+      .getByRole('toolbar', { name: 'Mise en forme' })
+      .getByRole('button', { name: command, exact: true })
+      .click();
   },
 };

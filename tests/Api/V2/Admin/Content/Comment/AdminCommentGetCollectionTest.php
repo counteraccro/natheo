@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Comment;
 
-use App\Api\V2\Resource\Admin\Content\AdminComment;
+use App\Api\V2\Resource\Admin\Content\Comment\AdminComment;
 use App\Enum\Admin\Comment\CommentStatus;
 use Doctrine\DBAL\Connection;
 
@@ -23,10 +23,13 @@ class AdminCommentGetCollectionTest extends AdminCommentTestCase
     {
         $headers = $this->contributorHeaders($user);
         $page = $this->createTitledPage('Nathéo 2.0');
-        $long = $this->createComment($page, customData: [
-            'comment' => '**Bravo** pour [cette version](https://example.com). ' . str_repeat('Très bien. ', 20),
-            'status' => CommentStatus::VALIDATE->value,
-        ]);
+        $long = $this->createComment(
+            $page,
+            customData: [
+                'comment' => '**Bravo** pour [cette version](https://example.com). ' . str_repeat('Très bien. ', 20),
+                'status' => CommentStatus::VALIDATE->value,
+            ],
+        );
         $moderated = $this->createComment($page, $user, [
             'status' => CommentStatus::MODERATE->value,
             'moderationComment' => 'Publicité',
@@ -71,23 +74,29 @@ class AdminCommentGetCollectionTest extends AdminCommentTestCase
         $headers = $this->contributorHeaders($user);
         $alpha = $this->createTitledPage('Alpha');
         $beta = $this->createTitledPage('Beta');
-        $first = $this->createComment($beta, customData: [
-            'author' => 'Camille',
-            'email' => 'camille@example.com',
-            'comment' => 'Merci !',
-        ]);
+        $first = $this->createComment(
+            $beta,
+            customData: [
+                'author' => 'Camille',
+                'email' => 'camille@example.com',
+                'comment' => 'Merci !',
+            ],
+        );
         $second = $this->createComment($alpha, $user, [
             'author' => 'Promo',
             'email' => 'spam@example.com',
             'comment' => 'Cliquez ici',
             'status' => CommentStatus::MODERATE->value,
         ]);
-        $third = $this->createComment($alpha, customData: [
-            'author' => 'Daniel',
-            'email' => 'daniel@example.com',
-            'comment' => 'Great release',
-            'status' => CommentStatus::VALIDATE->value,
-        ]);
+        $third = $this->createComment(
+            $alpha,
+            customData: [
+                'author' => 'Daniel',
+                'email' => 'daniel@example.com',
+                'comment' => 'Great release',
+                'status' => CommentStatus::VALIDATE->value,
+            ],
+        );
 
         $this->assertSame([$first->getId()], $this->ids('/admin/comments?search=CAMI', $headers));
         $this->assertSame([$first->getId()], $this->ids('/admin/comments?search=merci', $headers));
@@ -118,7 +127,9 @@ class AdminCommentGetCollectionTest extends AdminCommentTestCase
         $translated = $this->createComment($this->createTitledPage('Zeta'));
         $untranslated = $this->createComment($this->createTitledPage('Omega', ['fr']));
 
-        $content = $this->decode($this->requestV2('GET', '/admin/comments?order[page]=asc&locale=en', headers: $headers));
+        $content = $this->decode(
+            $this->requestV2('GET', '/admin/comments?order[page]=asc&locale=en', headers: $headers),
+        );
         $this->assertSame(2, $content['totalItems']);
         $this->assertSame(
             [[$untranslated->getId(), 'Omega'], [$translated->getId(), 'Zeta en']],
@@ -138,7 +149,10 @@ class AdminCommentGetCollectionTest extends AdminCommentTestCase
         $page = $this->createTitledPage("L'été ? 100%");
         $this->createComment($page, customData: ['author' => "L'été \\ a_b"]);
         $this->createComment($page, $user, ['status' => CommentStatus::MODERATE->value]);
-        $this->createComment($this->createTitledPage('Autre', ['fr']), customData: ['status' => CommentStatus::VALIDATE->value]);
+        $this->createComment(
+            $this->createTitledPage('Autre', ['fr']),
+            customData: ['status' => CommentStatus::VALIDATE->value],
+        );
         $connection = $this->container->get(Connection::class);
 
         foreach (

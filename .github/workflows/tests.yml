@@ -56,7 +56,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
-          extensions: ctype, iconv, intl, mbstring, gd, pdo_mysql, pdo_pgsql
+          extensions: ctype, iconv, intl, mbstring, gd, zip, pdo_mysql, pdo_pgsql
           coverage: none
 
       - name: Dossier du cache Composer
@@ -161,7 +161,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
-          extensions: ctype, iconv, intl, mbstring, gd, pdo_mysql
+          extensions: ctype, iconv, intl, mbstring, gd, zip, pdo_mysql
           coverage: none
 
       - name: Dossier du cache Composer

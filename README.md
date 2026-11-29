@@ -98,8 +98,9 @@ Avant de commencer, assurez-vous d'avoir installé les éléments suivants :
 
 ### Extensions PHP recommandées
 ```
-ext-ctype, ext-iconv, ext-pdo, ext-pdo_mysql, ext-json, ext-mbstring
+ext-ctype, ext-iconv, ext-pdo, ext-pdo_mysql, ext-json, ext-mbstring, ext-gd, ext-zip
 ```
+`ext-gd` doit prendre en charge le WebP (miniatures de la médiathèque).
 Avec PostgreSQL, remplacez `ext-pdo_mysql` par `ext-pdo_pgsql`.
 
 ---

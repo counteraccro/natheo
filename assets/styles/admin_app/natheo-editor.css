@@ -150,9 +150,83 @@
         outline: 1px solid var(--line);
     }
 
-    .natheo-editor-content img.ProseMirror-selectednode {
+    /* Image du texte : la taille et l'alignement sont portés par l'enveloppe, l'image la remplit */
+    .natheo-editor-image {
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+        vertical-align: bottom;
+    }
+
+    .natheo-editor-image > img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+    }
+
+    .natheo-editor-image:is(.image-small, .image-medium, .image-large, .image-full) > img,
+    .natheo-editor-image[style*='width'] > img {
+        width: 100%;
+    }
+
+    .natheo-editor-image.ProseMirror-selectednode > img {
         outline: 2px solid var(--primary);
         outline-offset: 2px;
+    }
+
+    .natheo-editor-image-handle {
+        position: absolute;
+        right: -7px;
+        display: none;
+        width: 14px;
+        height: 14px;
+        border: 2px solid var(--canvas);
+        border-radius: 4px;
+        background: var(--primary);
+        touch-action: none;
+    }
+
+    .natheo-editor-image-handle-top {
+        top: -7px;
+        cursor: nesw-resize;
+    }
+
+    .natheo-editor-image-handle-bottom {
+        bottom: -7px;
+        cursor: nwse-resize;
+    }
+
+    .natheo-editor-image[data-handles='left'] .natheo-editor-image-handle {
+        right: auto;
+        left: -7px;
+    }
+
+    .natheo-editor-image[data-handles='left'] .natheo-editor-image-handle-top {
+        cursor: nwse-resize;
+    }
+
+    .natheo-editor-image[data-handles='left'] .natheo-editor-image-handle-bottom {
+        cursor: nesw-resize;
+    }
+
+    .natheo-editor-content[contenteditable='true']
+        .natheo-editor-image.ProseMirror-selectednode
+        .natheo-editor-image-handle {
+        display: block;
+    }
+
+    .natheo-editor-image-label {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: var(--tooltip-bg);
+        color: var(--on-tooltip);
+        font: 600 12px var(--font);
+        white-space: nowrap;
+        transform: translateX(-50%);
+        pointer-events: none;
     }
 
     .natheo-editor-admin hr {

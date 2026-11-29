@@ -14,7 +14,11 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import type { EditorView } from '@tiptap/pm/view';
 import { cleanPastedHtml } from '@/vue/Composables/Admin/Editor/NatheoEditor/natheoEditorPaste';
 import type { AdminEditorProps } from '@/ts/Admin/Editor/AdminEditor.type';
-import type { NatheoEditorModule, NatheoEditorState } from '@/ts/Admin/Editor/NatheoEditor/NatheoEditor.type';
+import type {
+  NatheoEditorModule,
+  NatheoEditorState,
+  NatheoEditorTranslate,
+} from '@/ts/Admin/Editor/NatheoEditor/NatheoEditor.type';
 
 /** Hauteur d'une ligne du contenu, en em */
 const LINE_HEIGHT = 1.65;
@@ -64,11 +68,13 @@ export function markdownOf(editor: Editor | CoreEditor, modules: NatheoEditorMod
  * @param props props du contrat, réactives
  * @param emit émet le Markdown modifié
  * @param modules modules retenus pour le préréglage
+ * @param t traducteur des textes affichés dans le contenu
  */
 export function useNatheoEditor(
   props: AdminEditorProps,
   emit: (value: string) => void,
-  modules: NatheoEditorModule[]
+  modules: NatheoEditorModule[],
+  t?: NatheoEditorTranslate
 ): NatheoEditorState {
   const editable = computed(() => !props.readonly && !props.disabled);
   const words = ref(0);
@@ -115,7 +121,7 @@ export function useNatheoEditor(
         Markdown,
         CharacterCount,
         Placeholder.configure({ placeholder: () => props.placeholder ?? '' }),
-        ...modules.flatMap((module) => module.extensions({ props })),
+        ...modules.flatMap((module) => module.extensions({ props, t })),
       ],
       content: props.modelValue,
       contentType: 'markdown',

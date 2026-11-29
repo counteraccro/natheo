@@ -48,6 +48,7 @@ const Render = defineAsyncComponent(natheoEditorRender(props.theme));
     :editor="view.editor.value"
     :command="view.dialog.value.command"
     :t="t"
+    :lang="props.lang"
     @close="view.closeDialog()"
   />
 </template>

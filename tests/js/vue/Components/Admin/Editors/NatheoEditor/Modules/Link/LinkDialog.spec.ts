@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import LinkDialog from '@admin/Editors/NatheoEditor/Modules/Link/LinkDialog.vue';
 import { mountView, translate } from '@tests/vue/Components/Admin/Editors/NatheoEditor/support';
-import { withLabels } from '@tests/vue/Components/Admin/Ui/support';
+import { labels, withLabels } from '@tests/vue/Components/Admin/Ui/support';
+import { mediaOf, pickerContext } from '@tests/vue/Composables/Admin/Media/support';
+import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
+import { UI_LABELS } from '@/vue/Composables/Admin/Ui/useUiLabels';
 import type { Editor } from '@tiptap/core';
 
 /** happy-dom ne fournit pas showModal */
@@ -58,5 +61,34 @@ describe('LinkDialog', () => {
     const remove = dialog.findAll('button').find((button) => button.text() === 'link_dialog.remove');
     await remove?.trigger('click');
     expect(emitted[emitted.length - 1]).toBe('Voir la page');
+  });
+
+  it('lie un document de la médiathèque, son titre servant de texte', async () => {
+    const { wrapper, editor, emitted } = await mountView(null, { modelValue: 'Un texte' });
+    const doc = mediaOf(11, { title: 'Tarifs', type: 'file', extension: 'pdf', url: '/assets/medias/tarifs.pdf' });
+    const { context, mock } = pickerContext(true, [doc]);
+    editor().commands.setTextSelection(9);
+    const dialog = mount(LinkDialog, {
+      props: { editor: editor(), command: 'link', t: translate, lang: 'fr' },
+      attachTo: document.body,
+      global: { provide: { [UI_LABELS as symbol]: labels, [ADMIN_CONTEXT as symbol]: context } },
+    });
+    unmount = () => (dialog.unmount(), wrapper.unmount());
+    await nextTick();
+    await dialog
+      .findAll('button')
+      .find((button) => button.text() === 'link_dialog.pick')!
+      .trigger('click');
+    await vi.waitFor(() =>
+      expect(mock.getCollection).toHaveBeenCalledWith('/admin/medias', expect.objectContaining({ type: 'file' }))
+    );
+    await flushPromises();
+    await dialog.get('button[aria-pressed="false"]').trigger('dblclick');
+    await flushPromises();
+    const [url, text] = dialog.findAll('form input');
+    expect((url.element as HTMLInputElement).value).toBe('/assets/medias/tarifs.pdf');
+    expect((text.element as HTMLInputElement).value).toBe('Tarifs');
+    await dialog.get('form').trigger('submit');
+    expect(emitted[emitted.length - 1]).toBe('Un texte[Tarifs](/assets/medias/tarifs.pdf)');
   });
 });

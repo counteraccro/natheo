@@ -13,6 +13,7 @@ import type { Editor } from '@tiptap/core';
 import { UiIcon } from '@ui';
 import EditorButton from '@admin/Editors/NatheoEditor/Parts/EditorButton.vue';
 import EditorMenu from '@admin/Editors/NatheoEditor/Parts/EditorMenu.vue';
+import EditorImageBar from '@admin/Editors/NatheoEditor/Parts/EditorImageBar.vue';
 import EditorTableBar from '@admin/Editors/NatheoEditor/Parts/EditorTableBar.vue';
 import EditorSurface from '@admin/Editors/NatheoEditor/Parts/EditorSurface.vue';
 import EditorFooter from '@admin/Editors/NatheoEditor/Parts/EditorFooter.vue';
@@ -247,6 +248,7 @@ watch(
         </span>
       </div>
       <EditorTableBar :view="view" />
+      <EditorImageBar :view="view" />
     </div>
     <EditorSurface :view="view" class="[&_.natheo-editor-content]:px-[22px] [&_.natheo-editor-content]:py-[18px]" />
     <EditorFooter :view="view" />

@@ -72,6 +72,7 @@ class AdminAppControllerTest extends AppWebTestCase
 
         $bootstrap = $this->getBootstrap();
         $this->assertSame('fr', $bootstrap['locale']);
+        $this->assertSame('fr', $bootstrap['defaultLocale']);
         $this->assertSame('/admin/fr/', $bootstrap['basePath']);
         $this->assertSame('/api/v2', $bootstrap['api']['prefix']);
         $this->assertSame($this->router->generate('admin_app_token'), $bootstrap['api']['tokenUrl']);
@@ -92,6 +93,11 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertIsInt($bootstrap['options']['itemsPerPage']);
         $this->assertIsBool($bootstrap['options']['openComment']);
         $this->assertIsBool($bootstrap['options']['commentWaitValidation']);
+        $this->assertSame('/admin/fr/page/update/0', $bootstrap['urls']['pageEdit']);
+        $this->assertContains('png', $bootstrap['options']['media']['extensions']);
+        $this->assertSame(['mp4', 'webm'], $bootstrap['options']['media']['videoExtensions']);
+        $this->assertLessThanOrEqual(20 * 1024 * 1024, $bootstrap['options']['media']['maxSize']);
+        $this->assertIsInt($bootstrap['options']['media']['videoMaxSize']);
         $this->assertSame(['admin_ui', 'admin_app'], array_keys($bootstrap['messages']));
         $this->assertArrayHasKey('admin_ui.dialog.close', $bootstrap['messages']['admin_ui']);
         $this->assertNull($bootstrap['debug']);

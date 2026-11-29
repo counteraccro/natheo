@@ -1,107 +1,229 @@
-media.library.loading: Loading the media library
-media.library.generic.error: An error occurred, please try again.
-media.library.button.new.folder: New folder
-media.library.button.new.media: New media
-media.library.header.trash: 'Trash'
-media.library.nb.files.trash: item(s) in the trash
-media.library.button.filter: 'Sort by'
-media.library.filter.date: Creation date
-media.library.filter.name: Name
-media.library.filter.type: Type
-media.library.search.placeholder: Search (coming soon)
-media.library.disk_size: used
-media.library.success.add.trash: Moved to the trash successfully
-media.library.success.remove.trash: Removed from the trash successfully
-media.library.remove.title: Permanent deletion
-media.library.remove.loading: Deleting...
-media.library.remove.button.cancel: Cancel
-media.library.remove.success: The deletion was completed successfully, the window will close automatically in 3 seconds
-media.library.trash.title: Move to trash confirmation
-media.library.trash.loading: Moving to the trash
-media.library.delete.confirm.title: Delete permanently
-media.library.delete.button.confirm: 'Yes'
-media.library.delete.button.cancel: 'No'
-media.library.trash.link.revert: Restore
-media.library.trash.link.delete: Delete
-media.library.trash.empty.media: The trash is empty
-media.library.media.folder.tag: Folder
-media.library.media.folder.empty: Empty
-media.library.trash.empty.title: The trash is empty
-media.library.trash.empty.title_sub: Deleted items will appear here.
-media.library.move.title: Move to...
-media.library.move.button: Move
-media.library.move.success: Move confirmed!
-media.library.move.button_error: Validation error
-media.library.move.search.placeholder: Filter folders
-media.library.move.search.empty.message: No folder found
-media.library.move.search.empty.message_sub: Try another search term
-media.library.move.toast.success: Moved successfully
-media.library.move.sub.title.media: 'Move the media '
-media.library.move.sub.title.folder: 'Move the folder '
-media.library.move.sub.title.end: ' to...'
-media.library.media.link.info: Information
-media.library.media.link.edit: Edit
-media.library.media.link.move: Move
-media.library.media.link.remove: Trash
-media.library.media.no.media: This folder is empty for now
-media.library.media.table.name: Name
-media.library.media.table.type: Type
-media.library.media.table.size: Size
-media.library.media.table.action: Actions
-media.library.media.table.date: Date
-media.library.media.folder_element: item
-media.library.media.folder_elements: items
-media.library.media.other_img: document
-media.library.trash.confirm.title: Move to trash
-media.library.trash.button.confirm: 'Yes'
-media.library.trash.button.cancel: 'No'
-media.library.folder.empty.title: This folder is empty
-media.library.folder.empty.sub: Add media or create a subfolder to get started.
-media.library.folder.new: New folder
-media.library.folder.edit: Rename the folder
-media.library.folder.button.cancel: Cancel
-media.library.info.title: Information
-media.library.info.size: Size
-media.library.info.dimension: Dimensions
-media.library.info.created_at: Added on
-media.library.info.folder: Folder
-media.library.info.url: URL
-media.library.info.button.copy: Copy the URL
-media.library.info.copy_ok: Copied
-media.library.info.content: Content
-media.library.info.content_file: file(s)
-media.library.info.content_folder: folder(s)
-media.library.upload.title: New media
-media.library.upload.help: Drag a file here
-media.library.upload.input.title: Media name
-media.library.upload.input.title_help: If empty, the file name will be used by default
-media.library.upload.input.description: Media description
-media.library.upload.input.description_help: Short description of your media
-media.library.upload.button.cancel: Cancel
-media.library.upload.button.upload: Upload
-media.library.upload.error.title: Error(s) during the upload
-media.library.upload.error.size: Your file must not be larger than
-media.library.upload.error.ext: 'Your file must have one of the following extensions:'
-media.library.upload.preview: Preview
-media.library.upload.loading.message.success: Media added successfully, this window will close by itself in 3 seconds...
-media.library.edit.title: Editing
-media.library.edit.title_new_folder: New folder
-media.library.edit.input.label.file: File name *
-media.library.edit.input.label.folder: Folder name *
-media.library.edit.input.description: Description
-media.library.edit.input.placeholder: The new name of your file
-media.library.edit.input.placeholder_folder: The name of your folder
-media.library.edit.button.save: Update
-media.library.edit.button.save_new.folder: Create
-media.library.edit.button.error: Validation error
-media.library.edit.button.save_ok: Success! - Reloading...
-media.library.edit.save.media.message.ok: Media updated successfully!
-media.library.folder.error.exist_name: This name is already used by a folder in the media library
-media.library.folder.success: The folder {name} has been created successfully.
-media.library.folder.edit_success: The folder {name} has been renamed to {new_name} successfully.
-media.library.move.label.media: 'Move the media {name} to'
-media.library.move.label.folder: 'Move the folder {name} to'
-media.index.title: Media library
-media.index.description: Manage the media of your site so you can then display them directly in your pages
-media.library.upload.or: 'or'
-media.library.upload.browse: 'browse'
+media.bulk.clear: 'Clear selection'
+media.bulk.delete: 'Delete permanently'
+media.bulk.download: 'Download'
+media.bulk.label: 'Actions on the selection'
+media.bulk.move: 'Move'
+media.bulk.restore: 'Restore'
+media.bulk.selected: '{count, plural, one {# selected} other {# selected}}'
+media.bulk.trash: 'Move to trash'
+media.detail.alt: 'Alternative text'
+media.detail.alt_help: 'Text read instead of the image by screen readers. Leave it empty if the image is decorative.'
+media.detail.author: 'Added by'
+media.detail.close: 'Close the panel'
+media.detail.conflict_text: 'Reload it to see the changes. Your changes will be lost.'
+media.detail.conflict_title: 'This media was changed by another user.'
+media.detail.copy_url: 'Copy address'
+media.detail.cover: 'Cover image'
+media.detail.cover_file: 'Upload an image'
+media.detail.cover_frame: 'Current frame'
+media.detail.cover_help: 'Shown before playback and in thumbnails.'
+media.detail.cover_replaced: 'Cover replaced'
+media.detail.created_at: 'Added on'
+media.detail.delete: 'Delete permanently'
+media.detail.dimensions: 'Dimensions'
+media.detail.download: 'Download'
+media.detail.duration: 'Duration'
+media.detail.folder: 'Folder'
+media.detail.format: 'Format'
+media.detail.languages: 'Language'
+media.detail.loading: 'Loading the media'
+media.detail.move: 'Move'
+media.detail.no_usage: 'No page or FAQ uses this media.'
+media.detail.read_only: 'Added by {login}. Its author or an administrator can change it.'
+media.detail.reload: 'Reload'
+media.detail.restore: 'Restore'
+media.detail.save: 'Save'
+media.detail.saved: 'Media saved'
+media.detail.size: 'Size'
+media.detail.texts: 'Texts'
+media.detail.title: 'Title'
+media.detail.title_help: 'If this field is empty, the {language} title is used.'
+media.detail.trash: 'Move to trash'
+media.detail.trashed: 'Moved to the trash on {date}. The site no longer shows this file.'
+media.detail.url: 'File address'
+media.detail.url_copied: 'Address copied'
+media.detail.usage_faq_text: 'FAQ answer'
+media.detail.usage_page_draft: 'Page draft'
+media.detail.usage_page_header: 'Page header'
+media.detail.usage_page_text: 'Page text'
+media.detail.usages: 'Used in'
+media.dialog.delete_confirm: 'Delete'
+media.dialog.delete_text: '{count, plural, one {The item and its files will be erased.} other {The # items and their files will be erased.}} This cannot be undone.'
+media.dialog.delete_title: '{count, plural, one {Delete permanently?} other {Delete # items permanently?}}'
+media.dialog.empty_trash_confirm: 'Empty the trash'
+media.dialog.empty_trash_text: '{count, plural, one {The item in the trash and its files will be erased.} other {The # items in the trash and their files will be erased.}} Those still used on the site or added by another user will stay. This cannot be undone.'
+media.dialog.empty_trash_title: 'Empty the trash?'
+media.dialog.trash_confirm: 'Move to trash'
+media.dialog.trash_title: 'Move to trash?'
+media.dialog.trash_used: '{count, plural, one {“{title}” is used} other {# media are used}} {usages, plural, one {by # page or FAQ} other {by # pages or FAQs}}. Once in the trash, {count, plural, one {its file will no longer show} other {their files will no longer show}} in these contents.'
+media.error.allow_duplicate: "allowDuplicate is true or false."
+media.error.alt_length: 'The alternative text must not exceed 255 characters.'
+media.error.archive_empty: "Choose at least one media or folder."
+media.error.archive_too_large: "The selection exceeds 1 GB, download it in several parts."
+media.error.cover.invalid: "The cover must be a JPEG, PNG or WebP image."
+media.error.cover.not_video: "Only a video has a cover image."
+media.error.cover.too_large: "The cover must not exceed {max} pixels per side."
+media.error.delete_not_trashed: 'Move the media to the trash before deleting it.'
+media.error.delete_used: '{count, plural, one {This media is used by # page or FAQ.} other {This media is used by # pages or FAQs.}}'
+media.error.duplicate: "This file is already in the media library."
+media.error.file.pixels: "The image must not exceed {max} million pixels."
+media.error.file.required: "Choose a file."
+media.error.file.size: "The file must not exceed {size} MB."
+media.error.file.type: "This file type is not accepted. Accepted extensions: {extensions}."
+media.error.file.upload: "The file was not fully received."
+media.error.folder.delete_not_trashed: 'Move the folder to the trash before deleting it.'
+media.error.folder.delete_used: '{count, plural, one {# media in this folder is used by a page or a FAQ.} other {# media in this folder are used by pages or FAQs.}}'
+media.error.folder.forbidden: "You do not have rights on this folder."
+media.error.folder.forbidden_content: '{count, plural, one {# item in this folder belongs to another user.} other {# items in this folder belong to other users.}}'
+media.error.folder.name_blank: 'The folder name is required.'
+media.error.folder.name_length: 'The folder name must not exceed {max} characters.'
+media.error.folder.name_slash: 'The folder name must not contain a slash.'
+media.error.folder.name_taken: 'A folder "{name}" already exists here.'
+media.error.folder.parent_descendant: 'A folder cannot go into itself or into one of its subfolders.'
+media.error.folder.restore_in_parent: 'Restore the parent folder first, it is in the trash.'
+media.error.folder.trashed: 'Restore this folder before editing it.'
+media.error.folder_not_found: "This folder does not exist."
+media.error.folder_trashed: "This folder is in the trash."
+media.error.forbidden: "You do not have rights on this media."
+media.error.locale: 'The language {locale} is not a site language.'
+media.error.locale_duplicate: 'The language {locale} is sent twice.'
+media.error.not_found: "This media does not exist."
+media.error.restore_in_folder: 'First restore the folder of this media, which is in the trash.'
+media.error.title_length: "The title must not exceed 255 characters."
+media.error.title_required: 'The title is required in the site''s default language.'
+media.error.trashed: 'Restore this media before editing it.'
+media.error.video.dimension: "Width and height range from 1 to {max} pixels."
+media.error.video.duration: "The video duration is not valid."
+media.explorer.add_files: 'Add files'
+media.explorer.back: 'Back to media'
+media.explorer.drop: 'Drop to add to “{folder}”'
+media.explorer.empty_alt_text: 'All images shown here have an alternative text.'
+media.explorer.empty_folder_text: 'This folder is empty. Drag files here from your computer.'
+media.explorer.empty_search_text: 'No media or folder matches this search.'
+media.explorer.empty_trash: 'Empty the trash'
+media.explorer.empty_trash_text: 'The trash is empty.'
+media.explorer.folder_deep_text: '{count, plural, one {# media} other {# media}} with subfolders ({size}), {here, plural, =0 {none} other {#}} directly in this folder'
+media.explorer.folder_prefix: 'Folder:'
+media.explorer.folder_stats: '{count, plural, =0 {Empty} one {# media, {size}} other {# media, {size}}}'
+media.explorer.folder_text: '{count, plural, =0 {No media} one {# media} other {# media}}, {size}'
+media.explorer.folders: 'Folders'
+media.explorer.label: 'Media library content'
+media.explorer.media_count: '{count, plural, =0 {Empty} one {# media} other {# media}}'
+media.explorer.medias: 'Media'
+media.explorer.missing_alt: 'No alternative text'
+media.explorer.missing_alt_filter: 'No alternative text'
+media.explorer.more: 'Show {count} more'
+media.explorer.new_folder: 'New folder'
+media.explorer.results_text: '{medias, plural, =0 {No media} one {# media} other {# media}} and {folders, plural, =0 {no folder} one {# folder} other {# folders}} in the whole library'
+media.explorer.results_title: 'Results for “{search}”'
+media.explorer.root: 'Media library'
+media.explorer.root_text: '{count, plural, =0 {No media in the library} one {# media in the library ({size})} other {# media in the library ({size})}}{count, plural, =0 {} other {, {here, plural, =0 {none} other {#}} at the root}}'
+media.explorer.search_label: 'Search a media or a folder'
+media.explorer.search_placeholder: 'Search the whole library'
+media.explorer.select: 'Select {name}'
+media.explorer.select_all: 'Select all'
+media.explorer.select_folder: 'Select the folder {name}'
+media.explorer.shown: '{shown} of {total}'
+media.explorer.sort_az: 'Name (A to Z)'
+media.explorer.sort_label: 'Sort'
+media.explorer.sort_old: 'Oldest'
+media.explorer.sort_recent: 'Newest'
+media.explorer.sort_size: 'Largest'
+media.explorer.sort_za: 'Name (Z to A)'
+media.explorer.trash_text: '{count, plural, =0 {No item} one {# item} other {# items}}. The site no longer shows files in the trash.'
+media.explorer.trash_title: 'Trash'
+media.explorer.type_all: 'All'
+media.explorer.type_file: 'Documents'
+media.explorer.type_img: 'Images'
+media.explorer.type_label: 'File type'
+media.explorer.type_video: 'Videos'
+media.explorer.used_by: '{count, plural, one {Used by # content} other {Used by # contents}}'
+media.explorer.view_grid: 'Grid'
+media.explorer.view_label: 'Display'
+media.explorer.view_list: 'List'
+media.folder.download: 'Download'
+media.folder.menu: 'Actions of the folder {name}'
+media.folder.move: 'Move'
+media.folder.rename: 'Rename'
+media.folder.trash: 'Move to trash'
+media.folder_dialog.cancel: 'Cancel'
+media.folder_dialog.create: 'Create'
+media.folder_dialog.create_in: 'In “{folder}”.'
+media.folder_dialog.create_title: 'New folder'
+media.folder_dialog.created: 'Folder “{name}” created'
+media.folder_dialog.name: 'Name'
+media.folder_dialog.rename: 'Rename'
+media.folder_dialog.rename_help: 'The addresses of the folder media do not change.'
+media.folder_dialog.rename_title: 'Rename the folder'
+media.folder_dialog.renamed: 'Folder renamed'
+media.index.description: 'Files used by the pages and FAQs of the site. Renaming or moving a folder does not change the address of its files.'
+media.index.title: 'Media library'
+media.list.author: 'Author'
+media.list.created_at: 'Added on'
+media.list.dimensions: 'Dimensions'
+media.list.folder: 'Folder'
+media.list.folder_type: 'Folder'
+media.list.name: 'Name'
+media.list.preview: 'Preview'
+media.list.size: 'Size'
+media.list.trashed_at: 'Trashed on'
+media.list.type: 'Type'
+media.move.cancel: 'Cancel'
+media.move.destination: 'Destination folder'
+media.move.moved: 'moved'
+media.move.root: 'Media library (root)'
+media.move.submit: 'Move here'
+media.move.text: 'Choose the destination folder. File addresses do not change.'
+media.move.title_many: 'Move {count} items'
+media.move.title_one: 'Move “{name}”'
+media.notify.deleted: '{count, plural, one {# item deleted} other {# items deleted}}'
+media.notify.download_failed: 'Download failed'
+media.notify.moved: '{count, plural, one {# item moved} other {# items moved}} to “{folder}”'
+media.notify.not_deleted: '{count, plural, one {# item not deleted} other {# items not deleted}}'
+media.notify.not_moved: '{count, plural, one {# item not moved} other {# items not moved}}'
+media.notify.not_restored: '{count, plural, one {# item not restored} other {# items not restored}}'
+media.notify.not_trashed: '{count, plural, one {# item not moved to trash} other {# items not moved to trash}}'
+media.notify.restored: '{count, plural, one {# item restored} other {# items restored}}'
+media.notify.restored_root: '{count, plural, one {# item put back at the root, because its folder is still in the trash.} other {# items put back at the root, because their folder is still in the trash.}}'
+media.notify.trashed: '{count, plural, one {# item moved to trash} other {# items moved to trash}}'
+media.picker.cancel: 'Cancel'
+media.picker.chosen: 'Chosen: {title}'
+media.picker.empty_file: 'No document in this folder.'
+media.picker.empty_img: 'No image in this folder.'
+media.picker.empty_search_file: 'No document matches this search.'
+media.picker.empty_search_img: 'No image matches this search.'
+media.picker.hint_file: 'Images are inserted with the “Image” button.'
+media.picker.hint_img: 'Documents are inserted with the “Link” button.'
+media.picker.path_label: 'Open folder'
+media.picker.search_file: 'Search a document'
+media.picker.search_img: 'Search an image'
+media.picker.submit: 'Choose'
+media.picker.title_file: 'Choose a document'
+media.picker.title_img: 'Choose an image'
+media.picker.upload_file: 'Add documents'
+media.picker.upload_img: 'Add images'
+media.rail.all: 'All folders'
+media.rail.label: 'Media library folders'
+media.rail.library: '{count, plural, =0 {No file} one {# file, {size}} other {# files, {size}}}'
+media.rail.trash: 'Trash'
+media.upload.close: 'Close'
+media.upload.collapse: 'Collapse the list'
+media.upload.duplicate_add: 'Add anyway'
+media.upload.duplicate_skip: 'Do not add it'
+media.upload.duplicate_text: 'An identical file already exists:'
+media.upload.duplicate_unknown: 'An identical file already exists in the library.'
+media.upload.error_interrupted: 'The upload took too long or was interrupted.'
+media.upload.error_size: 'File too large ({size}), the limit is {max}.'
+media.upload.error_too_large: 'The file exceeds the size accepted by the hosting.'
+media.upload.error_type: 'File type refused ({extension}). Accepted: {extensions}.'
+media.upload.expand: 'Expand the list'
+media.upload.finished: '{done, plural, =0 {No file added} one {# file added} other {# files added}}{failed, plural, =0 {} other {, # failed}}'
+media.upload.hint: 'Images and documents up to {max}, MP4 or WebM videos up to {video_max}'
+media.upload.label: 'File upload'
+media.upload.progress: 'Uploading: {done} of {total}'
+media.upload.progress_label: 'Uploading {name}'
+media.upload.retry: 'Retry'
+media.upload.status_done: 'Added'
+media.upload.status_duplicate: 'Already there'
+media.upload.status_error: 'Failed'
+media.upload.status_wait: 'Waiting'

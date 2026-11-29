@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Tag;
 
-use App\Api\V2\Resource\Admin\Content\AdminTag;
+use App\Api\V2\Resource\Admin\Content\Tag\AdminTag;
 use App\Entity\Admin\Content\Tag\Tag;
 
 class AdminTagPostTest extends AdminTagTestCase

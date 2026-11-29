@@ -72,6 +72,10 @@ const edgeCases: Record<string, string> = {
   'liens P#id et titre': '[page](P#12) et [site](https://natheo.fr "Titre") et <https://natheo.fr>',
   'adresse nue': 'Voir https://natheo.fr ou contact@natheo.fr',
   'image avec titre': '![Logo](/assets/logo.png "Logo")',
+  'images avec taille et alignement':
+    'Texte ![a](/a.png){.image-small} puis ![b](/b.png "B"){.image-medium .image-right}\n\n' +
+    '![c](/c.png){.image-large .image-center}\n\n![d](/d.png){.image-full}\n\n![e](/e.png){.image-left} et texte',
+  'image avec attributs inconnus': '![a](/a.png){.image-geante} et ![b](/b.png){.image-small #ancre}',
   'tableau aligné': '| Gauche | Centre | Droite |\n|:-------|:------:|-------:|\n| a | b | c |',
   'HTML brut': '<div class="encart">\n<p>Texte</p>\n</div>\n\nTexte <br> et <kbd>Ctrl</kbd>',
   attributs: '# Titre {.grand}\n\nParagraphe {#ancre}',

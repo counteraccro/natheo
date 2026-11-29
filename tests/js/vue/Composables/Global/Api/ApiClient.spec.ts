@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient, type ApiClientOptions } from '@/vue/Composables/Global/Api/ApiClient';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 
@@ -127,5 +127,156 @@ describe('ApiClient', () => {
   it('transforme une erreur réseau en ApiError de statut 0', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     await expect(client().get('/me')).rejects.toMatchObject({ status: 0, title: 'Failed to fetch' });
+  });
+
+  it('renvoie le fichier d’un POST avec son nom, filename* en priorité', async () => {
+    const fetchMock = mockFetch(
+      new Response('zip', {
+        status: 200,
+        headers: { 'Content-Disposition': 'attachment; filename="a.zip"; filename*=UTF-8\'\'m%C3%A9dias.zip' },
+      }),
+      new Response('zip', { status: 200, headers: { 'Content-Disposition': 'attachment; filename="b.zip"' } }),
+      new Response('zip', { status: 200 })
+    );
+    const first = await client().postFile('/admin/media_archives', { medias: [] });
+    expect(first.filename).toBe('médias.zip');
+    expect(await first.blob.text()).toBe('zip');
+    expect(fetchMock.mock.calls[0][1]?.body).toBe('{"medias":[]}');
+    expect((await client().postFile('/x', {})).filename).toBe('b.zip');
+    expect((await client().postFile('/x', {})).filename).toBeNull();
+  });
+
+  describe('upload', () => {
+    /** Faux XMLHttpRequest : enregistre la requête, la réponse est donnée par respond() */
+    class FakeXhr {
+      static instances: FakeXhr[] = [];
+      method = '';
+      url = '';
+      headers: Record<string, string> = {};
+      body: unknown = null;
+      status = 0;
+      statusText = '';
+      responseText = '';
+      responseHeaders = '';
+      upload: { onprogress: ((event: ProgressEvent) => void) | null } = { onprogress: null };
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      ontimeout: (() => void) | null = null;
+      onabort: (() => void) | null = null;
+
+      constructor() {
+        FakeXhr.instances.push(this);
+      }
+      open(method: string, url: string) {
+        this.method = method;
+        this.url = url;
+      }
+      setRequestHeader(name: string, value: string) {
+        this.headers[name] = value;
+      }
+      send(body: unknown) {
+        this.body = body;
+      }
+      abort() {
+        this.onabort?.();
+      }
+      getAllResponseHeaders() {
+        return this.responseHeaders;
+      }
+      respond(status: number, body: unknown, headers: string = '') {
+        this.status = status;
+        this.responseText = body === null ? '' : JSON.stringify(body);
+        this.responseHeaders = headers;
+        this.onload?.();
+      }
+    }
+
+    /** Laisse le client lire le token avant d'ouvrir la requête */
+    const opened = async (index: number = 0): Promise<FakeXhr> => {
+      await vi.waitFor(() => expect(FakeXhr.instances[index]).toBeDefined());
+      return FakeXhr.instances[index];
+    };
+
+    beforeEach(() => {
+      FakeXhr.instances = [];
+      vi.stubGlobal('XMLHttpRequest', FakeXhr);
+    });
+
+    it('envoie le formulaire sans Content-Type, avec le token, et renvoie la ressource et son ETag', async () => {
+      const form = new FormData();
+      form.append('file', new Blob(['x']), 'a.png');
+      const promise = client().uploadResource('/admin/medias', form);
+      const xhr = await opened();
+      xhr.respond(201, { id: 9 }, 'ETag: "v1"\r\ncontent-type: application/ld+json\r\n');
+      expect(await promise).toEqual({ data: { id: 9 }, etag: '"v1"' });
+      expect(xhr.method).toBe('POST');
+      expect(xhr.url).toBe('/api/v2/admin/medias?locale=fr');
+      expect(xhr.body).toBe(form);
+      expect(xhr.headers).toEqual({ Accept: 'application/ld+json', Authorization: 'Bearer token-1' });
+    });
+
+    it('donne la progression de l’envoi entre 0 et 1', async () => {
+      const onProgress = vi.fn();
+      const promise = client().upload('/admin/medias', new FormData(), { onProgress });
+      const xhr = await opened();
+      xhr.upload.onprogress?.({ lengthComputable: true, loaded: 25, total: 100 } as ProgressEvent);
+      xhr.upload.onprogress?.({ lengthComputable: false, loaded: 50, total: 0 } as ProgressEvent);
+      xhr.respond(201, { id: 1 });
+      await promise;
+      expect(onProgress.mock.calls).toEqual([[0.25]]);
+    });
+
+    it('garde le corps problem+json dans l’erreur', async () => {
+      const promise = client().upload('/admin/medias', new FormData());
+      (await opened()).respond(409, { title: 'Conflit', detail: 'Déjà présent', instance: '/api/v2/admin/medias/3' });
+      await expect(promise).rejects.toMatchObject({
+        status: 409,
+        title: 'Conflit',
+        body: { instance: '/api/v2/admin/medias/3' },
+      });
+    });
+
+    it('rend une erreur sans corps JSON, comme un 413 du serveur web', async () => {
+      const promise = client().upload('/admin/medias', new FormData());
+      const xhr = await opened();
+      xhr.statusText = 'Payload Too Large';
+      xhr.status = 413;
+      xhr.responseText = '<html>413</html>';
+      xhr.onload?.();
+      await expect(promise).rejects.toMatchObject({ status: 413, title: 'Payload Too Large', body: null });
+    });
+
+    it('rejoue une fois l’envoi après un 401 avec le nouveau token', async () => {
+      let token = 'expiré';
+      const onUnauthorized = vi.fn(async () => {
+        token = 'neuf';
+        return true;
+      });
+      const promise = client({ token: () => token, onUnauthorized }).upload('/admin/medias', new FormData());
+      (await opened(0)).respond(401, { title: 'Unauthorized' });
+      const retry = await opened(1);
+      retry.respond(201, { id: 2 });
+      expect(await promise).toEqual({ id: 2 });
+      expect(retry.headers.Authorization).toBe('Bearer neuf');
+    });
+
+    it('transforme une coupure en ApiError de statut 0', async () => {
+      const promise = client().upload('/admin/medias', new FormData());
+      (await opened()).onerror?.();
+      await expect(promise).rejects.toMatchObject({ status: 0 });
+    });
+
+    it('s’interrompt sur le signal, avant ou pendant l’envoi', async () => {
+      const controller = new AbortController();
+      const promise = client().upload('/admin/medias', new FormData(), { signal: controller.signal });
+      await opened();
+      controller.abort();
+      await expect(promise).rejects.toMatchObject({ status: 0 });
+
+      await expect(
+        client().upload('/admin/medias', new FormData(), { signal: controller.signal })
+      ).rejects.toMatchObject({ status: 0 });
+      expect(FakeXhr.instances).toHaveLength(1);
+    });
   });
 });

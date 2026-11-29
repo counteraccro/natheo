@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Faq;
 
-use App\Api\V2\Resource\Admin\Content\AdminFaq;
+use App\Api\V2\Resource\Admin\Content\Faq\AdminFaq;
 use App\Entity\Admin\Content\Faq\Faq;
 
 class AdminFaqPostTest extends AdminFaqTestCase

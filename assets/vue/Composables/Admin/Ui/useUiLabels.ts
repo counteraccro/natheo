@@ -30,6 +30,11 @@ export function buildUiLabels(t: UiTranslator): UiLabels {
       loading: t('admin_ui.text_editor.loading'),
       loadError: t('admin_ui.text_editor.load_error'),
     },
+    fileDrop: {
+      drop: t('admin_ui.file_drop.drop'),
+      zone: t('admin_ui.file_drop.zone'),
+      choose: t('admin_ui.file_drop.choose'),
+    },
     colorInput: {
       picker: t('admin_ui.color_input.picker'),
       hex: t('admin_ui.color_input.hex'),

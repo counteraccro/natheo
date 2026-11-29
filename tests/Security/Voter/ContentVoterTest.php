@@ -38,6 +38,12 @@ class ContentVoterTest extends AppWebTestCase
         $this->setAllowDelete(true);
     }
 
+    protected function tearDown(): void
+    {
+        $this->clearMediaStorage();
+        parent::tearDown();
+    }
+
     /**
      * Un contributeur gère ses propres contenus (Page, Faq, Menu, Tag)
      * @return void
@@ -61,6 +67,31 @@ class ContentVoterTest extends AppWebTestCase
                 );
             }
         }
+    }
+
+    /**
+     * Médias et dossiers : le propriétaire et l'admin les gèrent, pas un autre contributeur
+     * @return void
+     */
+    public function testMediaAndFolder(): void
+    {
+        $owner = $this->createUserContributeur();
+        $other = $this->createUserContributeur();
+        $admin = $this->createUserAdmin();
+        $folder = $this->createMediaFolder(user: $owner);
+        $subjects = [$folder, $this->createMedia($folder, $owner)];
+
+        foreach ($subjects as $subject) {
+            foreach ([ContentVoter::EDIT, ContentVoter::DELETE] as $attribute) {
+                $label = $subject::class . ' / ' . $attribute;
+                $this->assertSame(VoterInterface::ACCESS_GRANTED, $this->vote($owner, $subject, $attribute), $label);
+                $this->assertSame(VoterInterface::ACCESS_DENIED, $this->vote($other, $subject, $attribute), $label);
+                $this->assertSame(VoterInterface::ACCESS_GRANTED, $this->vote($admin, $subject, $attribute), $label);
+            }
+        }
+
+        $this->setAllowDelete(false);
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $this->vote($admin, $subjects[1], ContentVoter::DELETE));
     }
 
     /**

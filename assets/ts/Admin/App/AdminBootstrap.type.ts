@@ -40,6 +40,8 @@ export interface AdminBootstrapUrls {
   myOptions: string;
   search: string;
   notifications: string;
+  /** Édition d'une page, identifiant 0 à remplacer ; null quand le module Pages est masqué */
+  pageEdit: string | null;
 }
 
 export interface AdminBootstrapOptions {
@@ -51,6 +53,15 @@ export interface AdminBootstrapOptions {
   openComment: boolean;
   /** Nouveaux commentaires en attente de validation (OS_NEW_COMMENT_WAIT_VALIDATION) */
   commentWaitValidation: boolean;
+  media: AdminBootstrapMediaUpload;
+}
+
+/** Fichiers acceptés par la médiathèque, tailles en octets */
+export interface AdminBootstrapMediaUpload {
+  extensions: string[];
+  videoExtensions: string[];
+  maxSize: number;
+  videoMaxSize: number;
 }
 
 export interface AdminDebugUser {
@@ -96,6 +107,8 @@ export interface AdminBootstrap {
   api: AdminBootstrapApi;
   locale: string;
   locales: string[];
+  /** Langue par défaut du site, celle des champs traduits obligatoires */
+  defaultLocale: string;
   /** /admin/<langue>/ */
   basePath: string;
   user: AdminBootstrapUser;

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Module de la médiathèque
  */
 
@@ -52,7 +52,9 @@ final class MediaModule implements AdminModuleInterface
                 icon: 'm3 16 5-7 6 6.5m6.5 2.5L16 13l-4.286 6M14 10h.01M4 19h16a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z',
                 parent: CoreMenu::CONTENT,
                 position: 50,
-                legacyRoute: 'admin_media_index',
+                route: 'media',
+                path: 'media',
+                operation: 'admin_media_get_collection',
             ),
         ];
     }

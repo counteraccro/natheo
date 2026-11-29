@@ -12,10 +12,20 @@ import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 
 /**
  * Groupe d'une commande, dans lequel le rendu la range : heading (paragraphe et titres), block (citation, code),
- * table (commandes affichées dans un tableau)
+ * table (commandes affichées dans un tableau), imageSize et imageAlign (commandes d'une image sélectionnée)
  */
 export type NatheoEditorGroup =
-  'history' | 'heading' | 'block' | 'inline' | 'list' | 'insert' | 'table' | 'keyword' | 'other';
+  | 'history'
+  | 'heading'
+  | 'block'
+  | 'inline'
+  | 'list'
+  | 'insert'
+  | 'table'
+  | 'imageSize'
+  | 'imageAlign'
+  | 'keyword'
+  | 'other';
 
 /** Commande montrée par le rendu (barre, barre flottante, menu « / ») */
 export interface NatheoEditorCommand {
@@ -48,11 +58,15 @@ export interface NatheoEditorDialogProps {
   /** Commande qui l'a ouverte */
   command: string;
   t: NatheoEditorTranslate;
+  /** Langue du texte */
+  lang?: string;
 }
 
 /** Ce que reçoit un module pour construire ses extensions */
 export interface NatheoEditorContext {
   props: AdminEditorProps;
+  /** Traducteur des textes affichés dans le contenu, absent hors de la vue */
+  t?: NatheoEditorTranslate;
 }
 
 /** Module de Natheo-Editor (module.ts de son dossier) */
