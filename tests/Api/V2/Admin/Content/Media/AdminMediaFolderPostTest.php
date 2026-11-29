@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Media;
 
-use App\Api\V2\Resource\Admin\Content\AdminMediaFolder;
+use App\Api\V2\Resource\Admin\Content\Media\AdminMediaFolder;
 use App\Entity\Admin\Content\Media\MediaFolder;
 
 class AdminMediaFolderPostTest extends AdminMediaTestCase

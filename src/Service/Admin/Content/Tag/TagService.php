@@ -13,7 +13,7 @@ use App\Entity\Admin\Content\Tag\Tag;
 use App\Entity\Admin\System\User;
 use App\Repository\Admin\Content\Tag\TagRepository;
 use App\Service\Admin\AppAdminService;
-use App\Service\Api\Admin\Content\ApiAdminTagService;
+use App\Service\Api\Admin\Content\Tag\ApiAdminTagService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;

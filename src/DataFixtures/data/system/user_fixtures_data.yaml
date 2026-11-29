@@ -1,8 +1,8 @@
 user:
   User:
-    email: qroche@briand.fr
-    password: $2y$04$pYVhXm3GhAPQWDLhPTV1JOzuMr4.9VmvlffBW7XIrv48UsTc7j/rG
-    login: emile.mercier
+    email: diane14@free.fr
+    password: $2y$04$clBCbseU8BZFu/YHFIkB8.uxiIEZjeUkPiiNaRFwb/eqdXdSuFDF.
+    login: xvaillant
     firstname: ''
     lastname: ''
     roles: ROLE_SUPER_ADMIN

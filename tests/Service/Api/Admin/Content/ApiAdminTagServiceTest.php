@@ -12,7 +12,7 @@ namespace App\Tests\Service\Api\Admin\Content;
 use App\Api\V2\Exception\ConflictException;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Entity\Admin\Content\Tag\TagTranslation;
-use App\Service\Api\Admin\Content\ApiAdminTagService;
+use App\Service\Api\Admin\Content\Tag\ApiAdminTagService;
 use App\Tests\AppWebTestCase;
 
 class ApiAdminTagServiceTest extends AppWebTestCase

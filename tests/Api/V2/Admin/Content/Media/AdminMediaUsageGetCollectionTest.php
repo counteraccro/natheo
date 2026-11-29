@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Media;
 
-use App\Api\V2\Resource\Admin\Content\AdminMediaUsage;
+use App\Api\V2\Resource\Admin\Content\Media\AdminMediaUsage;
 use App\Service\Global\Media\MediaUrlBuilder;
 
 class AdminMediaUsageGetCollectionTest extends AdminMediaTestCase

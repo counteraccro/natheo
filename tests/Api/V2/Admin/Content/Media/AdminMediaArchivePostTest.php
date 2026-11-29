@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Media;
 
-use App\Service\Api\Admin\Content\ApiAdminMediaService;
+use App\Service\Api\Admin\Content\Media\ApiAdminMediaService;
 use App\Tests\Helper\Media\TestImage;
 
 class AdminMediaArchivePostTest extends AdminMediaTestCase

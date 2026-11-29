@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Faq;
 
-use App\Api\V2\Resource\Admin\Content\AdminFaqCategory;
+use App\Api\V2\Resource\Admin\Content\Faq\AdminFaqCategory;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Faq\FaqCategory;
 use App\Entity\Admin\Content\Faq\FaqQuestion;

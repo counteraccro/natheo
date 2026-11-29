@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Media;
 
-use App\Api\V2\Resource\Admin\Content\AdminMediaLibrary;
+use App\Api\V2\Resource\Admin\Content\Media\AdminMediaLibrary;
 
 class AdminMediaLibraryGetTest extends AdminMediaTestCase
 {

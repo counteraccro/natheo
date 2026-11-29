@@ -12,8 +12,8 @@ namespace App\Overwrite\Api\State\Provider\System;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
-use App\Api\V2\Resource\System\Info;
-use App\Api\V2\State\Provider\System\InfoProvider as BaseInfoProvider;
+use App\Api\V2\Resource\System\Info\Info;
+use App\Api\V2\State\Provider\System\Info\InfoProvider as BaseInfoProvider;
 
 /**
  * @implements ProviderInterface<Info>
