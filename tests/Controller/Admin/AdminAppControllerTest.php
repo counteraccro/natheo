@@ -220,6 +220,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->client->request('GET', '/admin/fr/inconnu', server: self::HTML);
         $this->assertSame(AdminTemplate::NATHEO_ATELIER->value, $this->getBootstrap()['theme']);
 
+        $option = $this->em->find(OptionUserEntity::class, $option->getId());
         $option->setValue('inconnu');
         $this->persistAndFlush($option);
         $this->client->request('GET', '/admin/fr/inconnu', server: self::HTML);
