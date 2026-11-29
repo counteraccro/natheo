@@ -40,7 +40,15 @@ final readonly class AdminMediaProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AdminMedia
     {
-        return $this->map($this->find($uriVariables));
+        $media = $this->find($uriVariables);
+        // Média désigné par son IRI dans un corps de requête : identité et corbeille, sans chemin ni usages
+        if ($context['api_denormalize'] ?? false) {
+            $resource = new AdminMedia();
+            $resource->id = (int) $media->getId();
+            $resource->trashed = $media->isTrashed();
+            return $resource;
+        }
+        return $this->map($media);
     }
 
     /**
