@@ -9,6 +9,8 @@ use App\Entity\Admin\Content\Media\Media;
 use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Repository\Trait\AdminCollectionQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
@@ -239,38 +241,62 @@ class MediaFolderRepository extends ServiceEntityRepository
         if ($folderIds === []) {
             return [];
         }
-        $candidates = fn(string $media) => $media .
-            '.trashedAt IS NULL AND ' .
-            $media .
-            '.hasThumbnail = true AND ' .
-            $media .
-            "_folder.treePath LIKE CONCAT(folder.treePath, '%')";
-        $rows = $this->getEntityManager()
-            ->createQueryBuilder()
-            ->select('folder.id AS folderId', 'media.path AS path')
-            ->from(MediaFolder::class, 'folder')
-            ->from(Media::class, 'media')
-            ->join('media.mediaFolder', 'media_folder')
-            ->where('folder.id IN (:folders)')
-            ->andWhere('folder.trashedAt IS NULL')
-            ->andWhere($candidates('media'))
-            ->andWhere(
-                '(SELECT COUNT(newer.id) FROM ' .
-                    Media::class .
-                    ' newer JOIN newer.mediaFolder newer_folder WHERE newer.id > media.id AND ' .
-                    $candidates('newer') .
-                    ') < ' .
-                    self::PREVIEW_COUNT,
+        $em = $this->getEntityManager();
+        $connection = $em->getConnection();
+        $quote = $connection->getDatabasePlatform()->quoteSingleIdentifier(...);
+        $mediaMeta = $em->getClassMetadata(Media::class);
+        $folderMeta = $this->getClassMetadata();
+        $media = fn(string $field) => 'media.' . $quote($mediaMeta->getColumnName($field));
+        $folder = fn(string $alias, string $field) => $alias . '.' . $quote($folderMeta->getColumnName($field));
+
+        // Rang de chaque média dans le sous-arbre de chaque dossier, calculé en un seul passage
+        $sql =
+            'SELECT folder_id, path FROM (SELECT ' .
+            $folder('folder', 'id') .
+            ' AS folder_id, ' .
+            $media('path') .
+            ' AS path, ROW_NUMBER() OVER (PARTITION BY ' .
+            $folder('folder', 'id') .
+            ' ORDER BY ' .
+            $media('id') .
+            ' DESC) AS position FROM ' .
+            $quote($folderMeta->getTableName()) .
+            ' folder JOIN ' .
+            $quote($folderMeta->getTableName()) .
+            ' media_folder ON ' .
+            $folder('media_folder', 'treePath') .
+            ' LIKE CONCAT(' .
+            $folder('folder', 'treePath') .
+            ", '%') JOIN " .
+            $quote($mediaMeta->getTableName()) .
+            ' media ON media.' .
+            $quote($mediaMeta->getSingleAssociationJoinColumnName('mediaFolder')) .
+            ' = ' .
+            $folder('media_folder', 'id') .
+            ' WHERE ' .
+            $folder('folder', 'id') .
+            ' IN (:folders) AND ' .
+            $folder('folder', 'trashedAt') .
+            ' IS NULL AND ' .
+            $media('trashedAt') .
+            ' IS NULL AND ' .
+            $media('hasThumbnail') .
+            ' = :thumbnail) ranked WHERE position <= :count ORDER BY folder_id ASC, position ASC';
+        $rows = $connection
+            ->executeQuery(
+                $sql,
+                [
+                    'folders' => array_values(array_unique($folderIds)),
+                    'thumbnail' => true,
+                    'count' => self::PREVIEW_COUNT,
+                ],
+                ['folders' => ArrayParameterType::INTEGER, 'thumbnail' => ParameterType::BOOLEAN],
             )
-            ->orderBy('folder.id', 'ASC')
-            ->addOrderBy('media.id', 'DESC')
-            ->setParameter('folders', array_values(array_unique($folderIds)))
-            ->getQuery()
-            ->getArrayResult();
+            ->fetchAllAssociative();
 
         $keys = [];
         foreach ($rows as $row) {
-            $keys[(int) $row['folderId']][] = (string) $row['path'];
+            $keys[(int) $row['folder_id']][] = (string) $row['path'];
         }
         return $keys;
     }
