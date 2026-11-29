@@ -16,7 +16,6 @@ use App\Entity\Admin\System\User;
 use App\Entity\Admin\System\UserData;
 use App\Enum\Admin\System\Options\OptionSystem;
 use App\Repository\Admin\NotificationRepository;
-use App\Repository\Admin\System\OptionUserRepository;
 use App\Repository\Admin\System\UserRepository;
 use App\Service\Admin\System\MailService;
 use App\Service\Admin\System\OptionSystemService;
@@ -78,11 +77,9 @@ class UserControllerTest extends AppWebTestCase
         $this->client->loginUser($user, 'admin');
         $server = ['HTTP_X-CSRF-TOKEN' => $this->getMyOptionCsrfToken()];
 
-        /** @var OptionUserRepository $repo */
-        $repo = $this->em->getRepository(OptionUser::class);
-        $getValue = function (string $key) use ($repo, $user): ?string {
+        $getValue = function (string $key) use ($user): ?string {
             $this->em->clear();
-            $option = $repo->findOneBy(['key' => $key, 'user' => $user->getId()]);
+            $option = $this->em->getRepository(OptionUser::class)->findOneBy(['key' => $key, 'user' => $user->getId()]);
             return $option?->getValue();
         };
 
@@ -120,7 +117,7 @@ class UserControllerTest extends AppWebTestCase
         }
 
         // Option absente en base pour ce user : elle doit être créée
-        $option = $repo->findOneBy([
+        $option = $this->em->getRepository(OptionUser::class)->findOneBy([
             'key' => OptionUserEnum::OU_DEFAULT_PERSONAL_DATA_RENDER->value,
             'user' => $user->getId(),
         ]);
@@ -608,7 +605,7 @@ class UserControllerTest extends AppWebTestCase
         $mailService = $this->container->get(MailService::class);
         /** @var Mail $mail */
         $mail = $mailService->getByKey(MailKey::SELF_DISABLED_ACCOUNT->value);
-        $email = $this->getMailerMessage();
+        $email = $this->getLastMailerMessage();
         $this->assertEmailHtmlBodyContains($email, $mail->getMailTranslationByLocale('fr')->getTitle());
 
         /** @var NotificationRepository $notificationRepository */
@@ -690,7 +687,7 @@ class UserControllerTest extends AppWebTestCase
         $mailService = $this->container->get(MailService::class);
         /** @var Mail $mail */
         $mail = $mailService->getByKey(MailKey::SELF_ANONYMOUS_ACCOUNT->value);
-        $email = $this->getMailerMessage();
+        $email = $this->getLastMailerMessage();
         $this->assertEmailHtmlBodyContains($email, $mail->getMailTranslationByLocale('fr')->getTitle());
 
         //Delete user - delete
@@ -721,7 +718,7 @@ class UserControllerTest extends AppWebTestCase
         $this->assertNull($userToCheck);
 
         $mail = $mailService->getByKey(MailKey::SELF_DELETE_ACCOUNT->value);
-        $email = $this->getMailerMessage();
+        $email = $this->getLastMailerMessage();
         $this->assertEmailHtmlBodyContains($email, $mail->getMailTranslationByLocale('fr')->getTitle());
     }
 
@@ -804,7 +801,7 @@ class UserControllerTest extends AppWebTestCase
 
         $userRepository = $this->em->getRepository(User::class);
         $userToCheck = $userRepository->findOneBy(['id' => $userResetPassword->getId()]);
-        $email = $this->getMailerMessage();
+        $email = $this->getLastMailerMessage();
 
         // Seul le hash de la clé envoyée par mail est stocké
         $this->assertMatchesRegularExpression('#change-password/([A-Za-z0-9]+)#', $email->getHtmlBody());
@@ -820,7 +817,8 @@ class UserControllerTest extends AppWebTestCase
             $this->router->generate('admin_user_reset_password', ['id' => $founder->getId()]),
         );
         $this->assertResponseRedirects($this->router->generate('admin_user_index'));
-        $this->assertQueuedEmailCount(0);
+        // Les mails des requêtes précédentes du test sont comptés : aucun de plus pour le fondateur
+        $this->assertQueuedEmailCount(1);
     }
 
     /**

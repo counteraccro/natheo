@@ -8,6 +8,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Routing\Router;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -40,18 +41,37 @@ class AppWebTestCase extends WebTestCase
 
     public function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->container = static::getContainer();
-        $this->router = $this->container->get('router');
-        $this->translator = $this->container->get(TranslatorInterface::class);
-
-        $this->em = $this->container->get('doctrine')->getManager();
+        $this->client = static::createClient(['configure_container' => $this->useContainer(...)]);
+        $this->useContainer(static::getContainer());
 
         $this->client->request('GET', '/', parameters: ['_locale' => 'fr']);
         $session = $this->client->getRequest()->getSession();
         $session->set('_locale', 'fr');
 
         $this->generateDefaultOptionSystem();
+    }
+
+    /**
+     * Reprend les services du conteneur courant, celui d'avant un redémarrage du kernel étant vidé à son arrêt
+     * @param Container $container
+     * @return void
+     */
+    private function useContainer(Container $container): void
+    {
+        $this->container = $container;
+        $this->router = $container->get('router');
+        $this->translator = $container->get(TranslatorInterface::class);
+        $this->em = $container->get('doctrine')->getManager();
+    }
+
+    /**
+     * Retourne le dernier mail envoyé, les assertions du mailer voyant ceux de toutes les requêtes du test
+     * @return RawMessage|null
+     */
+    protected function getLastMailerMessage(): ?RawMessage
+    {
+        $messages = self::getMailerMessages();
+        return $messages === [] ? null : end($messages);
     }
 
     /**

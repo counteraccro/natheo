@@ -315,6 +315,7 @@ class PageControllerTest extends AppWebTestCase
         $this->assertArrayHasKey('page', $content);
         $this->assertNull($content['page']['id']);
 
+        $user = $this->em->find(User::class, $user->getId());
         $page = $this->createPageAllDataDefault($user);
         $this->client->request('GET', $this->router->generate('admin_page_load_page', ['id' => $page->getId()]));
         $this->assertResponseIsSuccessful();
@@ -359,6 +360,7 @@ class PageControllerTest extends AppWebTestCase
         $this->assertTrue($filesystem->exists($path));
         $pageHistory->removePageHistory();
 
+        $user = $this->em->find(User::class, $user->getId());
         $page = $this->createPage($user);
         $data = ['page' => $this->getDataTest($page->getId())];
         $this->client->request('PUT', $url, server: ['HTTP_X-CSRF-TOKEN' => $csrf], content: json_encode($data));
@@ -401,6 +403,7 @@ class PageControllerTest extends AppWebTestCase
         $this->assertArrayHasKey('user', $content['history'][0]);
         $pageHistory->removePageHistory();
 
+        $user = $this->em->find(User::class, $user->getId());
         $page = $this->createPage($user);
         $pageHistory->save($this->getDataTest($page->getId()));
         $this->client->request('GET', $this->router->generate('admin_page_load_tab_history', ['id' => $page->getId()]));
@@ -513,6 +516,7 @@ class PageControllerTest extends AppWebTestCase
         $this->assertResponseStatusCodeSame(400);
 
         // Retrait de la landing page sans en définir une autre : refusé
+        $user = $this->em->find(User::class, $user->getId());
         $landingPage = $this->createPageWithTranslations($user, ['disabled' => false, 'landingPage' => true]);
         $removeLanding = ['page' => $this->getDataTest($landingPage->getId())];
         $this->client->request(
