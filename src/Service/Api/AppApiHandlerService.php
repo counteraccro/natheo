@@ -21,6 +21,8 @@ use App\Service\Admin\System\User\UserService;
 use App\Service\Api\Content\ApiMenuService;
 use App\Service\Api\Content\Page\ApiPageContentService;
 use App\Service\Api\System\User\UserSessionService;
+use App\Service\Global\Media\MediaStorage;
+use App\Service\Global\Media\MediaUrlBuilder;
 use App\Service\Global\SupportedLocales;
 use App\Translation\Admin\Global\GridTranslate;
 use Doctrine\ORM\EntityManagerInterface;
@@ -70,6 +72,8 @@ class AppApiHandlerService
                 'apiTokenService' => ApiTokenService::class,
                 'moduleActivationService' => ModuleActivationService::class,
                 'adminMenuBuilder' => AdminMenuBuilder::class,
+                'mediaStorage' => MediaStorage::class,
+                'mediaUrlBuilder' => MediaUrlBuilder::class,
                 'apiAuthUserLimiter' => new SubscribedService(
                     'apiAuthUserLimiter',
                     RateLimiterFactoryInterface::class,
@@ -361,5 +365,25 @@ class AppApiHandlerService
     protected function getAdminMenuBuilder(): AdminMenuBuilder
     {
         return $this->handlers->get('adminMenuBuilder');
+    }
+
+    /**
+     * @return MediaStorage
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getMediaStorage(): MediaStorage
+    {
+        return $this->handlers->get('mediaStorage');
+    }
+
+    /**
+     * @return MediaUrlBuilder
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getMediaUrlBuilder(): MediaUrlBuilder
+    {
+        return $this->handlers->get('mediaUrlBuilder');
     }
 }

@@ -17,13 +17,10 @@ use App\Entity\Admin\System\User;
 use App\Repository\Admin\Content\Media\MediaFolderRepository;
 use App\Repository\Admin\Content\Media\MediaRepository;
 use App\Service\Api\AppApiService;
-use App\Service\Global\Media\MediaStorage;
-use App\Service\Global\Media\MediaUrlBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use League\Flysystem\FilesystemException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Symfony\Contracts\Service\Attribute\Required;
 
 class ApiAdminMediaFolderService extends AppApiService
 {
@@ -32,22 +29,6 @@ class ApiAdminMediaFolderService extends AppApiService
      * @var int
      */
     public const int NAME_MAX_LENGTH = 150;
-
-    private MediaStorage $mediaStorage;
-
-    private MediaUrlBuilder $urlBuilder;
-
-    /**
-     * @param MediaStorage $mediaStorage
-     * @param MediaUrlBuilder $urlBuilder
-     * @return void
-     */
-    #[Required]
-    public function setMediaServices(MediaStorage $mediaStorage, MediaUrlBuilder $urlBuilder): void
-    {
-        $this->mediaStorage = $mediaStorage;
-        $this->urlBuilder = $urlBuilder;
-    }
 
     /**
      * Page de la collection d'administration (voir MediaFolderRepository::getAdminCollection())
@@ -106,7 +87,7 @@ class ApiAdminMediaFolderService extends AppApiService
     public function findPreviewUrls(array $folderIds): array
     {
         return array_map(
-            fn(array $keys) => array_map(fn(string $key) => $this->urlBuilder->thumbnailUrl($key), $keys),
+            fn(array $keys) => array_map(fn(string $key) => $this->getMediaUrlBuilder()->thumbnailUrl($key), $keys),
             $this->getFolderRepository()->findPreviewKeys($folderIds),
         );
     }
@@ -277,7 +258,7 @@ class ApiAdminMediaFolderService extends AppApiService
         }
         $this->getEntityManager()->detach($folder);
         foreach ($keys as $key) {
-            $this->mediaStorage->delete($key);
+            $this->getMediaStorage()->delete($key);
         }
     }
 
@@ -338,7 +319,7 @@ class ApiAdminMediaFolderService extends AppApiService
         $connection = $this->getEntityManager()->getConnection();
         try {
             foreach ($keys as $key) {
-                $toTrash ? $this->mediaStorage->trash($key) : $this->mediaStorage->restore($key);
+                $toTrash ? $this->getMediaStorage()->trash($key) : $this->getMediaStorage()->restore($key);
                 $moved[] = $key;
             }
             $connection->beginTransaction();
@@ -351,7 +332,7 @@ class ApiAdminMediaFolderService extends AppApiService
             }
         } catch (\Throwable $exception) {
             foreach ($moved as $key) {
-                $toTrash ? $this->mediaStorage->restore($key) : $this->mediaStorage->trash($key);
+                $toTrash ? $this->getMediaStorage()->restore($key) : $this->getMediaStorage()->trash($key);
             }
             throw $exception;
         }

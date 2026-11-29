@@ -23,14 +23,11 @@ use App\Populate\Admin\Content\Media\MediaPopulate;
 use App\Repository\Admin\Content\Media\MediaRepository;
 use App\Service\Api\AppApiService;
 use App\Service\Global\Media\MediaFileException;
-use App\Service\Global\Media\MediaStorage;
-use App\Service\Global\Media\MediaUrlBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use League\Flysystem\FilesystemException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Contracts\Service\Attribute\Required;
 
 class ApiAdminMediaService extends AppApiService
 {
@@ -39,22 +36,6 @@ class ApiAdminMediaService extends AppApiService
      * @var int
      */
     public const int ARCHIVE_MAX_SIZE = 1024 ** 3;
-
-    private MediaStorage $mediaStorage;
-
-    private MediaUrlBuilder $urlBuilder;
-
-    /**
-     * @param MediaStorage $mediaStorage
-     * @param MediaUrlBuilder $urlBuilder
-     * @return void
-     */
-    #[Required]
-    public function setMediaServices(MediaStorage $mediaStorage, MediaUrlBuilder $urlBuilder): void
-    {
-        $this->mediaStorage = $mediaStorage;
-        $this->urlBuilder = $urlBuilder;
-    }
 
     /**
      * Page de la collection d'administration (voir MediaRepository::getAdminCollection())
@@ -141,7 +122,7 @@ class ApiAdminMediaService extends AppApiService
         }
 
         $name = $file->getClientOriginalName();
-        $stored = $this->mediaStorage->store($file->getPathname(), $name);
+        $stored = $this->getMediaStorage()->store($file->getPathname(), $name);
         try {
             $media = MediaPopulate::fromStoredFile(new Media(), $stored, $name)
                 ->setMediaFolder($folder)
@@ -152,7 +133,7 @@ class ApiAdminMediaService extends AppApiService
                     ->setHeight($videoMetadata['height'] ?? null)
                     ->setDuration($videoMetadata['duration'] ?? null);
                 if ($cover !== null) {
-                    $this->mediaStorage->storeCover($stored->key, $cover->getPathname());
+                    $this->getMediaStorage()->storeCover($stored->key, $cover->getPathname());
                     $media->setHasThumbnail(true);
                 }
             }
@@ -165,7 +146,7 @@ class ApiAdminMediaService extends AppApiService
             $this->getEntityManager()->persist($media);
             $this->getEntityManager()->flush();
         } catch (\Throwable $exception) {
-            $this->mediaStorage->delete($stored->key);
+            $this->getMediaStorage()->delete($stored->key);
             throw $exception;
         }
         return $media;
@@ -232,7 +213,7 @@ class ApiAdminMediaService extends AppApiService
         if ($media->getType() !== MediaType::VIDEO) {
             throw new ConflictException($this->getTranslator()->trans('media.error.cover.not_video', domain: 'media'));
         }
-        $this->mediaStorage->storeCover((string) $media->getPath(), $cover->getPathname());
+        $this->getMediaStorage()->storeCover((string) $media->getPath(), $cover->getPathname());
         $media->setHasThumbnail(true)->setUpdateAt(new \DateTime());
         $this->getEntityManager()->flush();
     }
@@ -250,12 +231,12 @@ class ApiAdminMediaService extends AppApiService
         if ($media->isTrashed()) {
             return;
         }
-        $this->mediaStorage->trash((string) $media->getPath());
+        $this->getMediaStorage()->trash((string) $media->getPath());
         try {
             $media->setTrashedAt(new \DateTime())->setTrashRoot(true);
             $this->getEntityManager()->flush();
         } catch (\Throwable $exception) {
-            $this->mediaStorage->restore((string) $media->getPath());
+            $this->getMediaStorage()->restore((string) $media->getPath());
             throw $exception;
         }
     }
@@ -279,7 +260,7 @@ class ApiAdminMediaService extends AppApiService
                 $this->getTranslator()->trans('media.error.restore_in_folder', domain: 'media'),
             );
         }
-        $this->mediaStorage->restore((string) $media->getPath());
+        $this->getMediaStorage()->restore((string) $media->getPath());
         try {
             if ($media->getMediaFolder()?->isTrashed()) {
                 $media->setMediaFolder(null);
@@ -287,7 +268,7 @@ class ApiAdminMediaService extends AppApiService
             $media->setTrashedAt(null)->setTrashRoot(false);
             $this->getEntityManager()->flush();
         } catch (\Throwable $exception) {
-            $this->mediaStorage->trash((string) $media->getPath());
+            $this->getMediaStorage()->trash((string) $media->getPath());
             throw $exception;
         }
     }
@@ -317,7 +298,7 @@ class ApiAdminMediaService extends AppApiService
         $key = (string) $media->getPath();
         $this->getEntityManager()->remove($media);
         $this->getEntityManager()->flush();
-        $this->mediaStorage->delete($key);
+        $this->getMediaStorage()->delete($key);
     }
 
     /**
@@ -437,7 +418,7 @@ class ApiAdminMediaService extends AppApiService
      */
     public function getUrl(Media $media): ?string
     {
-        return $media->isTrashed() ? null : $this->urlBuilder->url((string) $media->getPath());
+        return $media->isTrashed() ? null : $this->getMediaUrlBuilder()->url((string) $media->getPath());
     }
 
     /**
@@ -449,7 +430,7 @@ class ApiAdminMediaService extends AppApiService
     {
         return $media->isTrashed() || !$media->hasThumbnail()
             ? null
-            : $this->urlBuilder->thumbnailUrl((string) $media->getPath());
+            : $this->getMediaUrlBuilder()->thumbnailUrl((string) $media->getPath());
     }
 
     /**
@@ -486,7 +467,7 @@ class ApiAdminMediaService extends AppApiService
             foreach ($files as [$name, $key]) {
                 $copy = (string) tempnam(sys_get_temp_dir(), 'media-copy');
                 $copies[] = $copy;
-                $this->mediaStorage->copyToLocal($key, $copy);
+                $this->getMediaStorage()->copyToLocal($key, $copy);
                 $zip->addFile($copy, $name);
                 $zip->setCompressionName($name, \ZipArchive::CM_STORE);
             }
