@@ -1,6 +1,11 @@
 <?php
 
 declare(strict_types=1);
+/**
+ * @author Gourdon Aymeric
+ * @version 1.0
+ * Repository des traductions d'un média
+ */
 
 namespace App\Repository\Admin\Content\Media;
 

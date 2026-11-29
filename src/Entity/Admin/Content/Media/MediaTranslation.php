@@ -1,6 +1,11 @@
 <?php
 
 declare(strict_types=1);
+/**
+ * @author Gourdon Aymeric
+ * @version 1.0
+ * Titre et texte alternatif d'un média dans une langue
+ */
 
 namespace App\Entity\Admin\Content\Media;
 
