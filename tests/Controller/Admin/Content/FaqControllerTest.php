@@ -12,6 +12,7 @@ namespace App\Tests\Controller\Admin\Content;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Faq\FaqCategory;
 use App\Entity\Admin\Content\Faq\FaqQuestion;
+use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Faq\FaqStatistiqueKey;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Repository\Admin\Content\Faq\FaqRepository;
@@ -133,6 +134,7 @@ class FaqControllerTest extends AppWebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('h1', $this->translator->trans('faq.add.title', domain: 'faq'));
 
+        $user = $this->em->find(User::class, $user->getId());
         $faq = $this->createFaqAllDataDefault($user);
         $this->client->request('GET', $this->router->generate('admin_faq_update', ['id' => $faq->getId()]));
         $this->assertResponseIsSuccessful();

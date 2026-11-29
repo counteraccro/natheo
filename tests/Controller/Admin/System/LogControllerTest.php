@@ -106,7 +106,7 @@ class LogControllerTest extends AppWebTestCase
         foreach (['toto.log', '*', '../../.env'] as $file) {
             $this->client->request(
                 'GET',
-                $this->router->generate('admin_log_ajax_load_log_file', ['file' => $file, 'page' => 1, 'limit' => 1]),
+                $this->generateUrlWithDotSegments('admin_log_ajax_load_log_file', 'file', $file, ['page' => 1, 'limit' => 1]),
             );
             $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
             $content = json_decode($this->client->getResponse()->getContent(), true);
@@ -188,7 +188,7 @@ class LogControllerTest extends AppWebTestCase
         $this->assertResponseHeaderSame('Content-Disposition', 'attachment; filename=' . basename($logFile));
 
         foreach (['toto.log', '*', '../../composer.json'] as $file) {
-            $this->client->request('GET', $this->router->generate('admin_log_download_log', ['file' => $file]));
+            $this->client->request('GET', $this->generateUrlWithDotSegments('admin_log_download_log', 'file', $file));
             $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
         }
     }

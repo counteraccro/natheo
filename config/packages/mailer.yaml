@@ -1,8 +1,7 @@
-framework:
-    mailer:
-        dsn: '%env(MAILER_DSN)%'
+# yaml-language-server: $schema=../schema.json
+mailer:
+    dsn: '%env(MAILER_DSN)%'
 
 when@dev:
-    framework:
-        mailer:
-            dsn: 'null://null'
+    mailer:
+        dsn: 'null://null'

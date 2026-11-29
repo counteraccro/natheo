@@ -3,7 +3,7 @@
 # Nathéo CMS
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.4%2B-777BB4?style=flat-square&logo=php)](https://www.php.net/)
-[![Symfony](https://img.shields.io/badge/Symfony-8.1-000000?style=flat-square&logo=symfony)](https://symfony.com/)
+[![Symfony](https://img.shields.io/badge/Symfony-8.2-000000?style=flat-square&logo=symfony)](https://symfony.com/)
 [![VueJS](https://img.shields.io/badge/VueJS-3.X-347F5C?style=flat-square&logo=Vue)](https://vuejs.org/)
 [![Tailwindcss](https://img.shields.io/badge/Tailwindcss-4.1-00BCFF?style=flat-square&logo=Tailwindcss)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-GNU-green?style=flat-square)](LICENSE)
@@ -83,7 +83,7 @@ Avant de commencer, assurez-vous d'avoir installé les éléments suivants :
 
 | Composant      | Version requise      | Notes                           |
 |----------------|----------------------|---------------------------------|
-| **PHP**        | 8.4 ou supérieur     | Extensions recommandées ci-dessous |
+| **PHP**        | 8.4.1 ou supérieur   | Extensions recommandées ci-dessous |
 | **Composer**   | 2.8.9 ou supérieur   | Gestionnaire de dépendances PHP |
 | **Yarn**       | 1.22.22 ou supérieur | Gestionnaire de paquets JavaScript |
 | **Base de données** | Voir ci-dessous      | MySQL ou PostgreSQL |
