@@ -46,7 +46,7 @@ final class UpdateAdminCommentProcessor extends AbstractAdminProcessor
     {
         $previous = $context['previous_data'] ?? null;
         $this->changedStatus =
-            $data->status !== null && (!$previous instanceof AdminComment || $previous->status !== $data->status)
+            $data->status !== null && (!($previous instanceof AdminComment) || $previous->status !== $data->status)
                 ? $data->status
                 : null;
         $comment = $this->commentService->update(

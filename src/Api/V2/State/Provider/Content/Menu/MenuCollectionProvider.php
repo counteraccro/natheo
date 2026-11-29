@@ -26,10 +26,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final readonly class MenuCollectionProvider implements ProviderInterface
 {
-    public function __construct(
-        private ApiPageService $apiPageService,
-        private TranslatorInterface $translator,
-    ) {}
+    public function __construct(private ApiPageService $apiPageService, private TranslatorInterface $translator) {}
 
     /**
      * @param Operation $operation

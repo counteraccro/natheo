@@ -97,7 +97,8 @@
         font-size: 0.95rem;
     }
 
-    .sf-prose th, .sf-prose td {
+    .sf-prose th,
+    .sf-prose td {
         text-align: left;
         padding: 0.6rem 0.8rem;
         border-bottom: 1px solid var(--line);

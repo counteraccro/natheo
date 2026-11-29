@@ -32,7 +32,10 @@ $kernel->boot();
 
 $database = (string) $kernel->getContainer()->get('doctrine')->getConnection()->getDatabase();
 if (!str_ends_with($database, '_test')) {
-    fwrite(STDERR, 'Base « ' . $database . ' » refusée : les données de bout en bout ne vont que dans une base *_test' . PHP_EOL);
+    fwrite(
+        STDERR,
+        'Base « ' . $database . ' » refusée : les données de bout en bout ne vont que dans une base *_test' . PHP_EOL,
+    );
     exit(1);
 }
 
@@ -74,10 +77,10 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
             'Achat' => ['Délai de livraison ?', 'Retour possible ?'],
             'Paiement' => ['Moyens de paiement ?'],
         ]);
-        $this->createPageContent(
-            $this->createPage($users['contributor'], ['disabled' => false]),
-            ['type' => PageContentType::FAQ->value, 'typeId' => $usedFaq->getId()],
-        );
+        $this->createPageContent($this->createPage($users['contributor'], ['disabled' => false]), [
+            'type' => PageContentType::FAQ->value,
+            'typeId' => $usedFaq->getId(),
+        ]);
         $this->createFaqWithTree($users['admin'], 'FAQ Interne', ['Équipe' => ['Qui contacter ?']]);
 
         $this->createComments($users['contributor']);
@@ -165,11 +168,8 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
      * @param array<string, string[]> $tree titre de catégorie => titres de ses questions
      * @return Faq
      */
-    private function createFaqWithTree(
-        User $user,
-        string $title,
-        array $tree,
-    ): Faq {
+    private function createFaqWithTree(User $user, string $title, array $tree): Faq
+    {
         $text = fn(string $value, string $locale): string => $locale === 'fr' ? $value : $value . ' ' . $locale;
         $faq = $this->createFaq($user, ['disabled' => false]);
         foreach ($this->locales as $locale) {
@@ -205,12 +205,8 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
      * @param bool $disabled
      * @return Tag
      */
-    private function createTagWithLabels(
-        User $user,
-        string $color,
-        array $labels,
-        bool $disabled = false,
-    ): Tag {
+    private function createTagWithLabels(User $user, string $color, array $labels, bool $disabled = false): Tag
+    {
         $tag = $this->createTag($user, ['color' => $color, 'disabled' => $disabled]);
         foreach ($this->locales as $i => $locale) {
             $this->createTagTranslation($tag, ['locale' => $locale, 'label' => $labels[$i]]);

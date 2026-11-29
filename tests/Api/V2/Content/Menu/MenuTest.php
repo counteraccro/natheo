@@ -65,7 +65,10 @@ class MenuTest extends AppApiV2TestCase
 
         $content = $this->decode($this->requestV2('GET', '/menus/' . $menu->getId() . '?locale=fr'));
         $this->assertCount(1, $content['elements']);
-        $this->assertEquals($published->getPageTranslationByLocale('fr')->getUrl(), $content['elements'][0]['pageSlug']);
+        $this->assertEquals(
+            $published->getPageTranslationByLocale('fr')->getUrl(),
+            $content['elements'][0]['pageSlug'],
+        );
     }
 
     /**

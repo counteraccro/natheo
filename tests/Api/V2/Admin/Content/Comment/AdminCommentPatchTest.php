@@ -46,7 +46,12 @@ class AdminCommentPatchTest extends AdminCommentTestCase
         $this->assertNull($content['moderator']);
 
         $this->requestV2('PATCH', $path, body: ['status' => 'wait_validation'], headers: $headers);
-        $this->requestV2('PATCH', $path, body: ['status' => 'wait_validation', 'comment' => 'Merci'], headers: $headers);
+        $this->requestV2(
+            'PATCH',
+            $path,
+            body: ['status' => 'wait_validation', 'comment' => 'Merci'],
+            headers: $headers,
+        );
         $this->assertSame(
             [
                 ['moderate', $id, 'Camille'],

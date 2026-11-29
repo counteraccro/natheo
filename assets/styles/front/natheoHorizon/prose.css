@@ -51,7 +51,7 @@
 
     /* Puce carrée, comme les cellules du logo */
     .nh-prose ul li::before {
-        content: "";
+        content: '';
         position: absolute;
         left: 0;
         top: 0.62em;
@@ -108,7 +108,8 @@
         font-size: 0.95rem;
     }
 
-    .nh-prose th, .nh-prose td {
+    .nh-prose th,
+    .nh-prose td {
         text-align: left;
         padding: 0.6rem 0.8rem;
         border-bottom: 1px solid var(--line);

@@ -46,12 +46,10 @@ class AdminFaqCategoryTest extends AdminFaqTestCase
     {
         $headers = $this->contributorHeaders($user);
         $faq = $this->createTitledFaq($user, 'Produit', ['Achat' => ['Q1']]);
-        $this->em
-            ->getConnection()
-            ->executeStatement('UPDATE faq SET update_at = :date WHERE id = :id', [
-                'date' => '2020-01-01 00:00:00',
-                'id' => $faq->getId(),
-            ]);
+        $this->em->getConnection()->executeStatement('UPDATE faq SET update_at = :date WHERE id = :id', [
+            'date' => '2020-01-01 00:00:00',
+            'id' => $faq->getId(),
+        ]);
         $body = ['faq' => '/api/v2/admin/faqs/' . $faq->getId(), 'translations' => $this->titles('Livraison')];
 
         $response = $this->requestV2('POST', '/admin/faq_categories', body: $body, headers: $headers);

@@ -26,10 +26,7 @@ use Psr\Container\NotFoundExceptionInterface;
  */
 final readonly class PageCollectionProvider implements ProviderInterface
 {
-    public function __construct(
-        private ApiPageService $apiPageService,
-        private Pagination $pagination,
-    ) {}
+    public function __construct(private ApiPageService $apiPageService, private Pagination $pagination) {}
 
     /**
      * @param Operation $operation

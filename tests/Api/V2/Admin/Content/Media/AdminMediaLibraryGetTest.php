@@ -24,10 +24,13 @@ class AdminMediaLibraryGetTest extends AdminMediaTestCase
         $this->createMedia(null, $user, ['size' => 100]);
         $this->createMedia($this->createMediaFolder($folder, $user), $user, ['size' => 200]);
         $this->createMedia(null, $user, ['size' => 50, 'trashedAt' => new \DateTime(), 'trashRoot' => true]);
-        $trashed = $this->createMediaFolder(user: $user, customData: [
-            'trashedAt' => new \DateTime(),
-            'trashRoot' => true,
-        ]);
+        $trashed = $this->createMediaFolder(
+            user: $user,
+            customData: [
+                'trashedAt' => new \DateTime(),
+                'trashRoot' => true,
+            ],
+        );
         $this->createMediaFolder($trashed, $user, ['trashedAt' => new \DateTime(), 'trashRoot' => false]);
         $this->createMedia($trashed, $user, ['size' => 400, 'trashedAt' => new \DateTime(), 'trashRoot' => false]);
 

@@ -45,8 +45,10 @@ final class AdminMediaLibrary
      * @param int $trashCount médias et dossiers jetés eux-mêmes
      */
     public function __construct(
-        #[ApiProperty(required: true, identifier: false)]
-        #[Groups(['admin_media_library:read'])]
+        #[
+            ApiProperty(required: true, identifier: false),
+            Groups(['admin_media_library:read']),
+        ]
         public int $mediaCount = 0,
         #[ApiProperty(required: true)] #[Groups(['admin_media_library:read'])] public int $size = 0,
         #[ApiProperty(required: true)] #[Groups(['admin_media_library:read'])] public int $trashCount = 0,

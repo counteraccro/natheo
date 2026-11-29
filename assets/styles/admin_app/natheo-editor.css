@@ -209,7 +209,9 @@
         cursor: nesw-resize;
     }
 
-    .natheo-editor-content[contenteditable='true'] .natheo-editor-image.ProseMirror-selectednode .natheo-editor-image-handle {
+    .natheo-editor-content[contenteditable='true']
+        .natheo-editor-image.ProseMirror-selectednode
+        .natheo-editor-image-handle {
         display: block;
     }
 

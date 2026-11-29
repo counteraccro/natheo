@@ -91,10 +91,7 @@ final class ValidTagInputValidator extends AbstractTranslatedInputValidator
             } elseif (mb_strlen($label) > self::LABEL_MAX_LENGTH) {
                 $this->addViolation(t('tag.error.label.length', domain: 'tag'), $path . '.label');
             } elseif ($this->tagService->findByLabel($translation->locale, $label, $excludedTagId) !== null) {
-                $this->addViolation(
-                    t('tag.error.duplicate_label', ['{label}' => $label], 'tag'),
-                    $path . '.label',
-                );
+                $this->addViolation(t('tag.error.duplicate_label', ['{label}' => $label], 'tag'), $path . '.label');
             }
         }
     }

@@ -55,11 +55,14 @@ final class AdminCommentStatusCount
      * @param int $count
      */
     public function __construct(
-        #[ApiProperty(required: true, identifier: true, extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => CommentStatus::class])]
-        #[Groups(['admin_comment_status_count:read'])]
-        public string $status = '',
-        #[ApiProperty(required: true)]
-        #[Groups(['admin_comment_status_count:read'])]
-        public int $count = 0,
+        #[
+            ApiProperty(
+                required: true,
+                identifier: true,
+                extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => CommentStatus::class],
+            ),
+        ]
+        #[Groups(['admin_comment_status_count:read'])] public string $status = '',
+        #[ApiProperty(required: true)] #[Groups(['admin_comment_status_count:read'])] public int $count = 0,
     ) {}
 }

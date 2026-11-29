@@ -142,7 +142,10 @@ class PageTest extends AppApiV2TestCase
 
         $response = $this->requestV2('GET', '/pages?category=inconnue&locale=es');
         $content = $this->assertProblem($response, 422);
-        $this->assertEquals($this->translator->trans('api_errors.title.422', domain: 'api_errors', locale: 'es'), $content['title']);
+        $this->assertEquals(
+            $this->translator->trans('api_errors.title.422', domain: 'api_errors', locale: 'es'),
+            $content['title'],
+        );
         $this->assertContains('Accept-Language', $response->getVary());
 
         $content = $this->assertProblem($this->requestV2('GET', '/pages', self::HEADER_WRONG, headers: $en), 401);
@@ -171,7 +174,10 @@ class PageTest extends AppApiV2TestCase
         $this->assertEquals($other->getId(), $content['member'][0]['id']);
 
         $this->assertEquals(0, $this->decode($this->requestV2('GET', '/pages?slug=page-inexistante'))['totalItems']);
-        $this->assertEquals(0, $this->decode($this->requestV2('GET', '/pages?slug=' . $slug . '&category=blog'))['totalItems']);
+        $this->assertEquals(
+            0,
+            $this->decode($this->requestV2('GET', '/pages?slug=' . $slug . '&category=blog'))['totalItems'],
+        );
         $this->assertEquals(422, $this->requestV2('GET', '/pages?slug=')->getStatusCode());
     }
 
@@ -190,7 +196,10 @@ class PageTest extends AppApiV2TestCase
         $this->assertEquals(1, $content['totalItems']);
         $this->assertEquals($page->getId(), $content['member'][0]['id']);
 
-        $ids = array_column($this->decode($this->requestV2('GET', '/pages?landing=false&itemsPerPage=100'))['member'], 'id');
+        $ids = array_column(
+            $this->decode($this->requestV2('GET', '/pages?landing=false&itemsPerPage=100'))['member'],
+            'id',
+        );
         $this->assertNotContains($page->getId(), $ids);
 
         $this->assertEquals(422, $this->requestV2('GET', '/pages?landing=oui')->getStatusCode());
@@ -236,13 +245,25 @@ class PageTest extends AppApiV2TestCase
 
         $this->em->clear();
         $page = $this->em->getRepository(Page::class)->find($id);
-        $this->assertEquals($reads + 1, (int) $page->getPageStatistiqueByKey(PageStatistics::NB_READ->value)->getValue());
+        $this->assertEquals(
+            $reads + 1,
+            (int) $page->getPageStatistiqueByKey(PageStatistics::NB_READ->value)->getValue(),
+        );
 
-        $this->assertProblem($this->requestV2('POST', '/page_reads', body: ['page' => self::PREFIX . '/pages/' . $draft->getId()]), 404);
-        $this->assertProblem($this->requestV2('POST', '/page_reads', body: ['page' => self::PREFIX . '/pages/999999999']), 404);
+        $this->assertProblem(
+            $this->requestV2('POST', '/page_reads', body: ['page' => self::PREFIX . '/pages/' . $draft->getId()]),
+            404,
+        );
+        $this->assertProblem(
+            $this->requestV2('POST', '/page_reads', body: ['page' => self::PREFIX . '/pages/999999999']),
+            404,
+        );
         $this->assertProblem($this->requestV2('POST', '/page_reads', body: ['page' => '/api/v2/inconnue/1']), 400);
         $this->assertProblem($this->requestV2('POST', '/page_reads', body: []), 422);
-        $this->assertProblem($this->requestV2('POST', '/page_reads', self::HEADER_NONE, ['page' => self::PREFIX . '/pages/' . $id]), 401);
+        $this->assertProblem(
+            $this->requestV2('POST', '/page_reads', self::HEADER_NONE, ['page' => self::PREFIX . '/pages/' . $id]),
+            401,
+        );
     }
 
     /**
@@ -275,7 +296,19 @@ class PageTest extends AppApiV2TestCase
         $this->assertArrayHasKey('next', $content['view']);
         $member = $content['member'][0];
         $this->assertEquals(
-            ['@id', '@type', 'id', 'slug', 'title', 'category', 'headerImage', 'author', 'tags', 'createdAt', 'updatedAt'],
+            [
+                '@id',
+                '@type',
+                'id',
+                'slug',
+                'title',
+                'category',
+                'headerImage',
+                'author',
+                'tags',
+                'createdAt',
+                'updatedAt',
+            ],
             array_keys($member),
         );
         $tagIds = array_column($member['tags'], 'id');
@@ -288,7 +321,10 @@ class PageTest extends AppApiV2TestCase
 
         $this->assertEquals(3, $this->decode($this->requestV2('GET', $tagFilter . '&category=page'))['totalItems']);
         $this->assertEquals(0, $this->decode($this->requestV2('GET', $tagFilter . '&category=blog'))['totalItems']);
-        $this->assertEquals(0, $this->decode($this->requestV2('GET', '/pages?tag=' . $disabledTag->getId()))['totalItems']);
+        $this->assertEquals(
+            0,
+            $this->decode($this->requestV2('GET', '/pages?tag=' . $disabledTag->getId()))['totalItems'],
+        );
 
         $this->assertEquals(422, $this->requestV2('GET', '/pages?category=inconnue')->getStatusCode());
         $this->assertEquals(422, $this->requestV2('GET', '/pages?tag=abc')->getStatusCode());
@@ -312,7 +348,9 @@ class PageTest extends AppApiV2TestCase
         foreach ([2, 6] as $itemsPerPage) {
             $this->em->clear();
             $this->client->enableProfiler();
-            $content = $this->decode($this->requestV2('GET', '/pages?tag=' . $tag->getId() . '&itemsPerPage=' . $itemsPerPage));
+            $content = $this->decode(
+                $this->requestV2('GET', '/pages?tag=' . $tag->getId() . '&itemsPerPage=' . $itemsPerPage),
+            );
             $this->assertCount($itemsPerPage, $content['member']);
             $counts[] = $this->client->getProfile()->getCollector('db')->getQueryCount();
         }

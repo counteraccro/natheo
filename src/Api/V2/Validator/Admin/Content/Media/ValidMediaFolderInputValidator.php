@@ -58,8 +58,12 @@ final class ValidMediaFolderInputValidator extends AbstractTranslatedInputValida
         $parentValid = !$value->isParentSent() || $this->validateParent($value->getParent(), $folder);
         // Un dossier restauré par la même écriture est contrôlé à la place qu'il retrouve
         $restored = $folder->isTrashed() && $value->trashed === false;
-        if (($value->name !== null || $value->isParentSent()) && $nameValid && $parentValid
-            && (!$folder->isTrashed() || $restored)) {
+        if (
+            ($value->name !== null || $value->isParentSent()) &&
+            $nameValid &&
+            $parentValid &&
+            (!$folder->isTrashed() || $restored)
+        ) {
             $this->validateUnique(
                 $value->name ?? (string) $folder->getName(),
                 $value->isParentSent() ? $value->getParent()?->id : $this->restoredParentId($folder),

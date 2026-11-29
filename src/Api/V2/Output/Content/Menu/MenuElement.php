@@ -26,6 +26,10 @@ final readonly class MenuElement
         #[Groups(['menu:read', 'menu:list', 'page:read'])] #[ApiProperty(required: true)] public ?string $pageCategory,
         #[Groups(['menu:read', 'menu:list', 'page:read'])] #[ApiProperty(required: true)] public int $column,
         #[Groups(['menu:read', 'menu:list', 'page:read'])] #[ApiProperty(required: true)] public int $row,
-        #[Groups(['menu:read', 'menu:list', 'page:read'])] #[ApiProperty(genId: false, required: true)] public array $children = [],
+        #[
+            Groups(['menu:read', 'menu:list', 'page:read']),
+            ApiProperty(genId: false, required: true),
+        ]
+        public array $children = [],
     ) {}
 }

@@ -86,7 +86,10 @@ class PageContentTest extends AppApiV2TestCase
         $this->assertEquals([$text->getId()], $ids('fr'));
         $this->assertEquals([], $ids('en'));
 
-        $this->assertEquals(200, $this->requestV2('GET', '/page_contents/' . $text->getId() . '?locale=fr')->getStatusCode());
+        $this->assertEquals(
+            200,
+            $this->requestV2('GET', '/page_contents/' . $text->getId() . '?locale=fr')->getStatusCode(),
+        );
         $this->assertProblem($this->requestV2('GET', '/page_contents/' . $text->getId() . '?locale=en'), 404);
         $this->assertProblem($this->requestV2('GET', '/page_contents/' . $faq->getId() . '?locale=fr'), 404);
     }
@@ -101,7 +104,10 @@ class PageContentTest extends AppApiV2TestCase
         $draft->setStatus(PageStatus::DRAFT->value);
         $this->persistAndFlush($draft);
 
-        $this->assertProblem($this->requestV2('GET', '/page_contents/' . $draft->getPageContents()->first()->getId()), 404);
+        $this->assertProblem(
+            $this->requestV2('GET', '/page_contents/' . $draft->getPageContents()->first()->getId()),
+            404,
+        );
         $this->assertProblem($this->requestV2('GET', '/page_contents/999999999'), 404);
     }
 }

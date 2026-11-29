@@ -54,7 +54,9 @@ final readonly class AdminTagCollectionProvider implements ProviderInterface
                 $row[0],
                 $row['label'],
                 (int) $row['pageCount'],
-                $row['authorId'] === null ? null : new AdminAuthor((int) $row['authorId'], (string) $row['authorLogin']),
+                $row['authorId'] === null
+                    ? null
+                    : new AdminAuthor((int) $row['authorId'], (string) $row['authorLogin']),
                 $this->permissionResolver->forContent($row[0]),
             ),
         );

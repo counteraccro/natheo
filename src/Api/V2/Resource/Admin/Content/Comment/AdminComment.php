@@ -59,12 +59,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                         'modération, par page et par modérateur.',
                 ),
                 normalizationContext: [
-                    'groups' => [
-                        'admin_comment:list',
-                        Permissions::GROUP,
-                        AdminAuthor::GROUP,
-                        AdminCommentPage::GROUP,
-                    ],
+                    'groups' => ['admin_comment:list', Permissions::GROUP, AdminAuthor::GROUP, AdminCommentPage::GROUP],
                 ],
                 provider: AdminCommentCollectionProvider::class,
                 parameters: [
@@ -164,7 +159,12 @@ final class AdminComment implements VersionedResourceInterface
     #[Groups(['admin_comment:read'])]
     public string $userAgent = '';
 
-    #[ApiProperty(required: true, extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => CommentStatus::class])]
+    #[
+        ApiProperty(
+            required: true,
+            extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => CommentStatus::class],
+        ),
+    ]
     #[Groups(['admin_comment:read', 'admin_comment:list'])]
     public string $status = '';
 
