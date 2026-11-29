@@ -148,7 +148,7 @@ class SecurityControllerTest extends AppWebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertQueuedEmailCount(1);
 
-        $email = $this->getMailerMessage();
+        $email = $this->getLastMailerMessage();
         $this->assertEmailHtmlBodyContains($email, $user->getLogin());
     }
 }

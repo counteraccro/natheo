@@ -50,7 +50,7 @@ trait FixturesTrait
     /**
      * @var EntityManagerInterface
      */
-    protected readonly EntityManagerInterface $em;
+    protected EntityManagerInterface $em;
 
     /**
      * Initialise une entité et set ses valeurs en fonction de $data

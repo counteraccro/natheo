@@ -269,7 +269,7 @@ class MailControllerTest extends AppWebTestCase
         );
         $this->assertResponseIsSuccessful();
 
-        $email = $this->getMailerMessage();
+        $email = $this->getLastMailerMessage();
         $this->assertEmailHeaderSame($email, 'Subject', 'Titre non sauvegardé');
         $this->assertEmailHtmlBodyContains($email, 'Contenu non sauvegardé pour ' . $userSuperAdm->getLogin());
     }
@@ -292,7 +292,7 @@ class MailControllerTest extends AppWebTestCase
             server: ['HTTP_X-CSRF-TOKEN' => $token],
         );
         $this->assertResponseIsSuccessful();
-        $email = $this->getMailerMessage();
+        $email = $this->getLastMailerMessage();
         $this->assertEmailHtmlBodyContains($email, $contains);
 
         $response = $this->client->getResponse();
