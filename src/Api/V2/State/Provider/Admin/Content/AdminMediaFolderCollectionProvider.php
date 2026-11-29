@@ -121,9 +121,9 @@ final readonly class AdminMediaFolderCollectionProvider implements ProviderInter
      */
     private function parentPath(MediaFolder $folder): array
     {
-        $ids = array_values(array_filter(explode('/', $folder->getTreePath()), 'is_numeric'));
+        $ids = MediaFolder::idsOf($folder->getTreePath());
         array_pop($ids);
-        return array_map(fn(string $id) => new AdminMediaFolderPathItem((int) $id, ''), $ids);
+        return array_map(fn(int $id) => new AdminMediaFolderPathItem($id, ''), $ids);
     }
 
     /**

@@ -399,9 +399,7 @@ class ApiAdminMediaService extends AppApiService
     {
         $idsByPath = [];
         foreach (array_unique($treePaths) as $treePath) {
-            $idsByPath[$treePath] = array_values(
-                array_map('intval', array_filter(explode('/', $treePath), 'is_numeric')),
-            );
+            $idsByPath[$treePath] = MediaFolder::idsOf($treePath);
         }
         $names = $this->getMediaFolderRepository()->findNamesByIds(array_merge([], ...array_values($idsByPath)));
 
@@ -505,8 +503,8 @@ class ApiAdminMediaService extends AppApiService
      */
     private function parentIdOf(string $treePath): int
     {
-        $ids = array_values(array_filter(explode('/', $treePath), 'is_numeric'));
-        return count($ids) > 1 ? (int) $ids[count($ids) - 2] : 0;
+        $ids = MediaFolder::idsOf($treePath);
+        return $ids[count($ids) - 2] ?? 0;
     }
 
     /**

@@ -151,6 +151,16 @@ class MediaFolder
         return ($this->parent?->getTreePath() ?? '/') . $this->id . '/';
     }
 
+    /**
+     * Identifiants d'un chemin d'identifiants, de la racine au dossier (/3/7/ → [3, 7])
+     * @param string $treePath
+     * @return int[]
+     */
+    public static function idsOf(string $treePath): array
+    {
+        return array_values(array_map('intval', array_filter(explode('/', $treePath), 'is_numeric')));
+    }
+
     public function getTrashedAt(): ?\DateTimeInterface
     {
         return $this->trashedAt;
