@@ -186,6 +186,46 @@ class AdminMediaFolderPatchTest extends AdminMediaTestCase
     }
 
     /**
+     * Restauration accompagnée d'un nom ou d'un parent : l'unicité est contrôlée à la place retrouvée
+     * @return void
+     */
+    public function testRestoreWithNameTaken(): void
+    {
+        $headers = $this->contributorHeaders($user);
+        $folder = $this->createMediaFolder(user: $user, customData: ['name' => 'photos']);
+        $target = $this->createMediaFolder(customData: ['name' => 'archives']);
+        $this->createMediaFolder($target, customData: ['name' => 'Vacances']);
+        $this->createMediaFolder(customData: ['name' => 'Vacances']);
+        $path = '/admin/media_folders/' . $folder->getId();
+        $this->requestV2('PATCH', $path, body: ['trashed' => true], headers: $headers);
+
+        $content = $this->assertProblem(
+            $this->requestV2('PATCH', $path, body: ['trashed' => false, 'name' => 'vacances'], headers: $headers),
+            422,
+        );
+        $this->assertSame(['name'], array_column($content['violations'], 'propertyPath'));
+        $content = $this->assertProblem(
+            $this->requestV2(
+                'PATCH',
+                $path,
+                body: [
+                    'trashed' => false,
+                    'name' => 'Vacances',
+                    'parent' => '/api/v2/admin/media_folders/' . $target->getId(),
+                ],
+                headers: $headers,
+            ),
+            422,
+        );
+        $this->assertSame(['name'], array_column($content['violations'], 'propertyPath'));
+
+        $content = $this->decode(
+            $this->requestV2('PATCH', $path, body: ['trashed' => false, 'name' => 'Été'], headers: $headers),
+        );
+        $this->assertSame(['Été', false], [$content['name'], $content['trashed']]);
+    }
+
+    /**
      * Déplacer ou jeter un dossier exige les droits sur tout son contenu, sauf pour un admin ; If-Match périmé
      * refusé en 412
      * @return void

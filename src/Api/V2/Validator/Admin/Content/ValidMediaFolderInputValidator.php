@@ -56,10 +56,13 @@ final class ValidMediaFolderInputValidator extends AbstractTranslatedInputValida
         }
         $nameValid = $value->name === null || $this->validateName($value->name);
         $parentValid = !$value->isParentSent() || $this->validateParent($value->getParent(), $folder);
-        if (($value->name !== null || $value->isParentSent()) && $nameValid && $parentValid && !$folder->isTrashed()) {
+        // Un dossier restauré par la même écriture est contrôlé à la place qu'il retrouve
+        $restored = $folder->isTrashed() && $value->trashed === false;
+        if (($value->name !== null || $value->isParentSent()) && $nameValid && $parentValid
+            && (!$folder->isTrashed() || $restored)) {
             $this->validateUnique(
                 $value->name ?? (string) $folder->getName(),
-                $value->isParentSent() ? $value->getParent()?->id : $folder->getParent()?->getId(),
+                $value->isParentSent() ? $value->getParent()?->id : $this->restoredParentId($folder),
                 $folder->getId(),
                 $value->name !== null ? 'name' : 'parent',
             );
@@ -127,6 +130,17 @@ final class ValidMediaFolderInputValidator extends AbstractTranslatedInputValida
         if ($this->folderService->isNameTaken($name, $parentId, $excludedId)) {
             $this->addViolation(t('media.error.folder.name_taken', ['{name}' => trim($name)], 'media'), $path);
         }
+    }
+
+    /**
+     * Parent du dossier une fois restauré : la racine quand son parent est encore à la corbeille
+     * @param MediaFolder $folder
+     * @return int|null
+     */
+    private function restoredParentId(MediaFolder $folder): ?int
+    {
+        $parent = $folder->getParent();
+        return $parent === null || $parent->isTrashed() ? null : $parent->getId();
     }
 
     /**
