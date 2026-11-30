@@ -1,6 +1,6 @@
 /*!
  * Author : Gourdon Aymeric
- * Version : 1.1
+ * Version : 1.2
  * Point d'entrée du design du nouveau back-office
  */
 
@@ -10,6 +10,7 @@
 @import './admin_app/base.css';
 @import './admin_app/natheo-editor.css';
 @import './front/image-layout.css';
+@import './front/video.css';
 
 /* Seuls les fichiers du nouveau back-office et de ses surcharges sont scannés */
 @source '../vue/Components/Admin';
