@@ -32,3 +32,15 @@ export function closingBracket(src: string): number {
 export function destinationOf(match: RegExpExecArray): { href: string; title: string | null } {
   return { href: match[1].replace(/^<|>$/g, ''), title: match[2]?.slice(1, -1) ?? null };
 }
+
+/**
+ * Destination écrite avec le premier délimiteur de titre absent du titre, qui en lit un seul sans échappement
+ * @param href
+ * @param title titre lu par destinationOf(), null sans titre
+ */
+export function writeDestination(href: string, title: string | null): string {
+  if (title === null) return href;
+  if (!title.includes('"')) return `${href} "${title}"`;
+  if (!title.includes("'")) return `${href} '${title}'`;
+  return `${href} (${title})`;
+}

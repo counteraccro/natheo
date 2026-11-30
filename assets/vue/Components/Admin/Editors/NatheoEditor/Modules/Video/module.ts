@@ -7,7 +7,12 @@
 import { Node, type Editor } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
 import { defineNatheoEditorModule } from '@/vue/Composables/Admin/Editor/NatheoEditor/defineNatheoEditorModule';
-import { closingBracket, DESTINATION, destinationOf } from '@/vue/Composables/Admin/Editor/NatheoEditor/markdownInline';
+import {
+  closingBracket,
+  DESTINATION,
+  destinationOf,
+  writeDestination,
+} from '@/vue/Composables/Admin/Editor/NatheoEditor/markdownInline';
 import { readImageLayout } from '@/vue/Composables/Admin/Editor/NatheoEditor/imageLayout';
 import { videoNodeView } from '@/vue/Composables/Admin/Editor/NatheoEditor/videoNodeView';
 import { videoSource } from '@/vue/Composables/Global/videoSource';
@@ -95,8 +100,7 @@ export const NatheoVideo = (translate?: NatheoEditorTranslate) =>
 
     renderMarkdown: (node) => {
       const { src, title, markdownTitle, layout } = node.attrs ?? {};
-      const destination = markdownTitle ? `${src} "${markdownTitle}"` : src;
-      return `![${title ?? ''}](${destination})${layout ?? ''}`;
+      return `![${title ?? ''}](${writeDestination(src, markdownTitle ?? null)})${layout ?? ''}`;
     },
 
     addNodeView() {
