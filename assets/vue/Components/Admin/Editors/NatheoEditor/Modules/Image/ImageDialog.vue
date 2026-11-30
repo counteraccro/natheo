@@ -7,6 +7,7 @@
  */
 import { defineAsyncComponent, inject, nextTick, ref, useId } from 'vue';
 import { UiButton, UiDialog, UiField, UiInput, UiSelect, type SelectOption } from '@ui';
+import EditorMediaChoice from '@admin/Editors/NatheoEditor/Parts/EditorMediaChoice.vue';
 import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
 import { canPickMedia, type MediaPickerChoice } from '@/vue/Composables/Admin/Media/useMediaPicker';
 import { IMAGE_SIZE_LABELS } from '@/vue/Composables/Admin/Editor/NatheoEditor/imageNodeView';
@@ -83,34 +84,17 @@ const submit = (): void => {
     @close="emit('close')"
   >
     <form :id="formId" class="grid gap-4" novalidate @submit.prevent="submit">
-      <template v-if="pickable">
-        <div v-if="chosen" class="flex items-center gap-3 rounded-md border border-line p-2.5">
-          <img
-            v-if="chosen.thumbnailUrl"
-            :src="chosen.thumbnailUrl"
-            alt=""
-            class="size-14 shrink-0 rounded-sm bg-surface object-cover"
-          />
-          <span class="grid min-w-0 flex-1 gap-0.5">
-            <b class="truncate text-[13.5px] font-semibold">{{ chosen.title }}</b>
-            <small v-if="chosen.width && chosen.height" class="text-xs text-fg-subtle tabular-nums">
-              {{ chosen.width }} × {{ chosen.height }}
-            </small>
-          </span>
-          <UiButton size="sm" icon="image" @click="picking = true">
-            {{ t('admin_ui.natheo_editor.image_dialog.change') }}
-          </UiButton>
-        </div>
-        <template v-else>
-          <UiButton icon="image" autofocus @click="picking = true">
-            {{ t('admin_ui.natheo_editor.image_dialog.pick') }}
-          </UiButton>
-          <p class="m-0 flex items-center gap-3 text-xs text-fg-subtle" aria-hidden="true">
-            <span class="h-px flex-1 bg-line" />{{ t('admin_ui.natheo_editor.image_dialog.or') }}
-            <span class="h-px flex-1 bg-line" />
-          </p>
-        </template>
-      </template>
+      <EditorMediaChoice
+        v-if="pickable"
+        :chosen="chosen"
+        icon="image"
+        :pick-label="t('admin_ui.natheo_editor.image_dialog.pick')"
+        :change-label="t('admin_ui.natheo_editor.image_dialog.change')"
+        :or-label="t('admin_ui.natheo_editor.image_dialog.or')"
+        :detail="chosen?.width && chosen.height ? `${chosen.width} × ${chosen.height}` : undefined"
+        autofocus
+        @pick="picking = true"
+      />
       <UiField :label="t('admin_ui.natheo_editor.image_dialog.url')" :error="error" required>
         <UiInput
           v-model="src"
