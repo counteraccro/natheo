@@ -53,6 +53,29 @@ final readonly class MediaStorageConfig
     }
 
     /**
+     * Clé d'un fichier du stockage d'après son URL (avec ou sans hôte), null pour une URL hors du stockage
+     * @param string $url
+     * @return string|null
+     */
+    public function keyFromUrl(string $url): ?string
+    {
+        $url = (string) preg_replace('/[?#].*$/s', '', trim($url));
+        foreach (array_unique([$this->url(''), $this->path('')]) as $prefix) {
+            if (!str_starts_with($url, $prefix . '/')) {
+                continue;
+            }
+            $key = rawurldecode(substr($url, strlen($prefix) + 1));
+
+            // Rejette « .. », segments vides et antislashs, que segments() aurait réécrits
+            return $key !== '' && implode('/', self::segments($key)) === $key && !str_contains($key, '\\')
+                ? $key
+                : null;
+        }
+
+        return null;
+    }
+
+    /**
      * Clé de la miniature (ou de la couverture) d'un fichier : même clé, extension webp
      * @param string $key
      * @return string

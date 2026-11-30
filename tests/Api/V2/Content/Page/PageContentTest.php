@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Tests de la ressource PageContent de l'API v2
  */
 
@@ -13,7 +13,10 @@ use App\Api\V2\Resource\Content\Page\PageContent as PageContentResource;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Content\Page\PageStatus;
+use App\Service\Global\Media\MediaStorage;
+use App\Service\Global\Media\MediaUrlBuilder;
 use App\Tests\Api\V2\AppApiV2TestCase;
+use App\Tests\Helper\Media\TestImage;
 
 class PageContentTest extends AppApiV2TestCase
 {
@@ -92,6 +95,63 @@ class PageContentTest extends AppApiV2TestCase
         );
         $this->assertProblem($this->requestV2('GET', '/page_contents/' . $text->getId() . '?locale=en'), 404);
         $this->assertProblem($this->requestV2('GET', '/page_contents/' . $faq->getId() . '?locale=fr'), 404);
+    }
+
+    /**
+     * Vidéos d'un bloc texte et d'une réponse de FAQ : lecteur avec la couverture de la médiathèque,
+     * figure YouTube sans iframe
+     * @return void
+     */
+    public function testRenderedVideos(): void
+    {
+        try {
+            $media = $this->createMedia(content: 'video', fileName: 'visite.mp4');
+            $cover = TestImage::file(TestImage::png());
+            $this->container->get(MediaStorage::class)->storeCover($media->getPath(), $cover);
+            @unlink($cover);
+            $urlBuilder = $this->container->get(MediaUrlBuilder::class);
+            $video = $urlBuilder->path($media->getPath());
+            $poster = $urlBuilder->thumbnailUrl($media->getPath());
+
+            $page = $this->createPage(customData: ['status' => PageStatus::PUBLISH->value, 'disabled' => false]);
+            $this->createPageTranslation($page, ['locale' => 'fr']);
+            $text = $this->createPageContent($page);
+            $this->createPageContentTranslation($text, [
+                'locale' => 'fr',
+                'text' => '![Visite](' . $video . ")\n\n![Présentation](https://youtu.be/dQw4w9WgXcQ)",
+            ]);
+            $faq = $this->createFaq(customData: ['disabled' => false]);
+            $this->createFaqQuestionTranslation(
+                $this->createFaqQuestion(
+                    $this->createFaqCategory($faq, customData: ['disabled' => false]),
+                    customData: [
+                        'disabled' => false,
+                    ],
+                ),
+                ['locale' => 'fr', 'answer' => '![Visite](' . $video . ')'],
+            );
+            $faqBlock = $this->createPageContent($page, [
+                'type' => PageContentType::FAQ->value,
+                'typeId' => $faq->getId(),
+                'renderOrder' => 2,
+            ]);
+
+            $html = $this->decode($this->requestV2('GET', '/page_contents/' . $text->getId() . '?locale=fr'))[
+                'content'
+            ]['html'];
+            $this->assertMatchesResourceItemJsonSchema(PageContentResource::class);
+            $this->assertStringContainsString('poster="' . $poster . '" src="' . $video . '"', $html);
+            $this->assertStringContainsString('data-video-provider="youtube" data-video-id="dQw4w9WgXcQ"', $html);
+            $this->assertStringNotContainsString('<iframe', $html);
+
+            $content = $this->decode($this->requestV2('GET', '/page_contents/' . $faqBlock->getId() . '?locale=fr'));
+            $this->assertStringContainsString(
+                'poster="' . $poster . '"',
+                $content['content']['categories'][0]['questions'][0]['answer'],
+            );
+        } finally {
+            $this->clearMediaStorage();
+        }
     }
 
     /**

@@ -3,12 +3,14 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Conversion du Markdown en HTML
  */
 
 namespace App\Service\Global;
 
+use App\Service\Global\Markdown\Video\VideoExtension;
+use App\Service\Global\Markdown\Video\VideoPosterResolver;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Exception\CommonMarkException;
 use League\CommonMark\Extension\Attributes\AttributesExtension;
@@ -20,9 +22,14 @@ use League\CommonMark\MarkdownConverter;
 class MarkdownService
 {
     /**
+     * @param VideoPosterResolver|null $videoPosterResolver couverture des vidéos de la médiathèque, absente sans lui
+     */
+    public function __construct(private readonly ?VideoPosterResolver $videoPosterResolver = null) {}
+
+    /**
      * Permet de convertir du Markdown en HTML
      * Le mode strict est à utiliser pour les contenus saisis par les visiteurs (commentaires) :
-     * HTML échappé, liens dangereux (javascript:, data:...) supprimés et attributs personnalisés interdits
+     * HTML échappé, liens dangereux (javascript:, data:...) supprimés, attributs personnalisés et vidéos interdits
      * @param string $text
      * @param bool $strict
      * @return string
@@ -38,6 +45,7 @@ class MarkdownService
         $environment->addExtension(new StrikethroughExtension());
         if (!$strict) {
             $environment->addExtension(new AttributesExtension());
+            $environment->addExtension(new VideoExtension($this->videoPosterResolver));
         }
         $converter = new MarkdownConverter($environment);
         return $converter->convert($text)->getContent();
