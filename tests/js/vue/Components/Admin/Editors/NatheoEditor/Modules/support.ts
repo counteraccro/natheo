@@ -1,8 +1,7 @@
 import { afterEach } from 'vitest';
 import { Editor } from '@tiptap/core';
-import { Markdown } from '@tiptap/markdown';
 import { modulesForPreset, natheoEditorModules } from '@/vue/Composables/Admin/Editor/NatheoEditor/natheoEditorModules';
-import { markdownOf } from '@/vue/Composables/Admin/Editor/NatheoEditor/useNatheoEditor';
+import { markdownExtension, markdownOf } from '@/vue/Composables/Admin/Editor/NatheoEditor/useNatheoEditor';
 import { editorProps } from '@tests/vue/Composables/Admin/Editor/NatheoEditor/support';
 import type { AdminEditorProps } from '@/ts/Admin/Editor/AdminEditor.type';
 import type { NatheoEditorCommand } from '@/ts/Admin/Editor/NatheoEditor/NatheoEditor.type';
@@ -24,7 +23,7 @@ export function coreEditor(markdown: string, overrides: Partial<AdminEditorProps
   const modules = modulesForPreset(natheoEditorModules(), props.preset);
   const editor = new Editor({
     element: document.createElement('div'),
-    extensions: [Markdown, ...modules.flatMap((module) => module.extensions({ props }))],
+    extensions: [markdownExtension(), ...modules.flatMap((module) => module.extensions({ props }))],
     content: markdown,
     contentType: 'markdown',
   });
