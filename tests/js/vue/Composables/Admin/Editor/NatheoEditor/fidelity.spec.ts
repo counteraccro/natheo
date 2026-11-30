@@ -75,6 +75,10 @@ const edgeCases: Record<string, string> = {
   'images avec taille et alignement':
     'Texte ![a](/a.png){.image-small} puis ![b](/b.png "B"){.image-medium .image-right}\n\n' +
     '![c](/c.png){.image-large .image-center}\n\n![d](/d.png){.image-full}\n\n![e](/e.png){.image-left} et texte',
+  vidéos:
+    '![Visite](/assets/natheotheque/2026/11/visite.mp4)\n\n' +
+    'Avant ![Démo](https://www.youtube.com/watch?v=dQw4w9WgXcQ) et ![Démo \\[2\\]](https://dai.ly/x8abcd1)\n\n' +
+    '![Visite](/v.webm){.image-small}\n\n![Autre](https://vimeo.com/123)',
   'image avec attributs inconnus': '![a](/a.png){.image-geante} et ![b](/b.png){.image-small #ancre}',
   'tableau aligné': '| Gauche | Centre | Droite |\n|:-------|:------:|-------:|\n| a | b | c |',
   'HTML brut': '<div class="encart">\n<p>Texte</p>\n</div>\n\nTexte <br> et <kbd>Ctrl</kbd>',

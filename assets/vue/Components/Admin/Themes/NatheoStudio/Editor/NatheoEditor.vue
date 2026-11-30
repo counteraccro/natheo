@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Natheo-Editor dans Natheo-Studio : barre d'outils fixe en haut du champ, commandes groupées et séparées, menu des
  * titres et des mots-clés, sous-barre « Tableau », pied avec le mode Markdown et le nombre de mots
  */
@@ -9,6 +9,7 @@ import { computed } from 'vue';
 import EditorButton from '@admin/Editors/NatheoEditor/Parts/EditorButton.vue';
 import EditorMenu from '@admin/Editors/NatheoEditor/Parts/EditorMenu.vue';
 import EditorImageBar from '@admin/Editors/NatheoEditor/Parts/EditorImageBar.vue';
+import EditorVideoBar from '@admin/Editors/NatheoEditor/Parts/EditorVideoBar.vue';
 import EditorTableBar from '@admin/Editors/NatheoEditor/Parts/EditorTableBar.vue';
 import EditorSurface from '@admin/Editors/NatheoEditor/Parts/EditorSurface.vue';
 import EditorFooter from '@admin/Editors/NatheoEditor/Parts/EditorFooter.vue';
@@ -83,6 +84,7 @@ const heading = computed(
       </div>
       <EditorTableBar :view="view" />
       <EditorImageBar :view="view" />
+      <EditorVideoBar :view="view" />
     </div>
     <EditorSurface :view="view" />
     <EditorFooter :view="view" />

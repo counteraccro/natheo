@@ -90,6 +90,7 @@ admin_ui.natheo_editor.command.table_delete: 'Delete the table'
 admin_ui.natheo_editor.command.table_delete_column: 'Delete the column'
 admin_ui.natheo_editor.command.table_delete_row: 'Delete the row'
 admin_ui.natheo_editor.command.undo: 'Undo'
+admin_ui.natheo_editor.command.video: "Video"
 admin_ui.natheo_editor.hint.blockquote: 'Highlighted text'
 admin_ui.natheo_editor.hint.bullet_list: 'Simple list'
 admin_ui.natheo_editor.hint.code_block: 'Code on several lines'
@@ -102,6 +103,7 @@ admin_ui.natheo_editor.hint.link: 'Web address or site page'
 admin_ui.natheo_editor.hint.ordered_list: 'Ordered list'
 admin_ui.natheo_editor.hint.paragraph: 'Body text'
 admin_ui.natheo_editor.hint.table: '3 columns, header included'
+admin_ui.natheo_editor.hint.video: "Media library, YouTube or Dailymotion"
 admin_ui.natheo_editor.image_align.center: 'Centered'
 admin_ui.natheo_editor.image_align.left: 'Left of the text'
 admin_ui.natheo_editor.image_align.none: 'In line with the text'
@@ -165,6 +167,28 @@ admin_ui.natheo_editor.slash.search: 'Type to filter'
 admin_ui.natheo_editor.slash_hint: 'Shortcut: / on an empty line'
 admin_ui.natheo_editor.table_toolbar: 'Table'
 admin_ui.natheo_editor.toolbar: 'Formatting'
+admin_ui.natheo_editor.video.source_file: "Video file"
+admin_ui.natheo_editor.video.source_media: "Media library"
+admin_ui.natheo_editor.video_dialog.cancel: "Cancel"
+admin_ui.natheo_editor.video_dialog.change: "Change"
+admin_ui.natheo_editor.video_dialog.or: "or"
+admin_ui.natheo_editor.video_dialog.pick: "Choose from the media library"
+admin_ui.natheo_editor.video_dialog.source_embed: "{provider} video · {id}"
+admin_ui.natheo_editor.video_dialog.source_file: "Video file of the site"
+admin_ui.natheo_editor.video_dialog.submit_edit: "Edit the video"
+admin_ui.natheo_editor.video_dialog.submit_new: "Insert the video"
+admin_ui.natheo_editor.video_dialog.title: "Video title"
+admin_ui.natheo_editor.video_dialog.title_edit: "Edit the video"
+admin_ui.natheo_editor.video_dialog.title_help: "Read by screen readers and shown on the thumbnail of YouTube and Dailymotion videos."
+admin_ui.natheo_editor.video_dialog.title_new: "Insert a video"
+admin_ui.natheo_editor.video_dialog.title_required: "Enter the title of the video."
+admin_ui.natheo_editor.video_dialog.url: "Video address"
+admin_ui.natheo_editor.video_dialog.url_help: "Video file of the site (MP4, WebM), YouTube or Dailymotion link."
+admin_ui.natheo_editor.video_dialog.url_invalid: "Unrecognized address: use an MP4 or WebM file of the site, a YouTube link or a Dailymotion link."
+admin_ui.natheo_editor.video_dialog.url_required: "Enter the address of the video."
+admin_ui.natheo_editor.video_edit: "Edit the video"
+admin_ui.natheo_editor.video_remove: "Remove the video"
+admin_ui.natheo_editor.video_toolbar: "Video"
 admin_ui.natheo_editor.words: '{count, plural, =0 {No words} one {# word} other {# words}}'
 admin_ui.pagination.items_per_page: 'Rows per page'
 admin_ui.pagination.nav: Pagination

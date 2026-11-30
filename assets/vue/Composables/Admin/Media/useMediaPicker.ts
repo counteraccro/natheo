@@ -34,6 +34,8 @@ export interface MediaPickerChoice {
   thumbnailUrl: string | null;
   width: number | null;
   height: number | null;
+  /** Durée d'une vidéo en secondes */
+  duration: number | null;
 }
 
 export interface MediaPickerDeps {
@@ -90,6 +92,7 @@ export function pickerChoice(media: AdminMedia): MediaPickerChoice {
     thumbnailUrl: media.thumbnailUrl,
     width: media.width,
     height: media.height,
+    duration: media.duration,
   };
 }
 

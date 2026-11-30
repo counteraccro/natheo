@@ -1135,6 +1135,11 @@
     "after": "Texte ![a](/a.png){.image-small} puis ![b](/b.png \"B\"){.image-medium .image-right}\n\n![c](/c.png){.image-large .image-center}\n\n![d](/d.png){.image-full}\n\n![e](/e.png){.image-left} et texte"
   },
   {
+    "name": "cas limite : vidéos",
+    "before": "![Visite](/assets/natheotheque/2026/11/visite.mp4)\n\nAvant ![Démo](https://www.youtube.com/watch?v=dQw4w9WgXcQ) et ![Démo \\[2\\]](https://dai.ly/x8abcd1)\n\n![Visite](/v.webm){.image-small}\n\n![Autre](https://vimeo.com/123)",
+    "after": "![Visite](/assets/natheotheque/2026/11/visite.mp4)\n\nAvant ![Démo](https://www.youtube.com/watch?v=dQw4w9WgXcQ) et ![Démo \\[2\\]](https://dai.ly/x8abcd1)\n\n![Visite](/v.webm){.image-small}\n\n![Autre](https://vimeo.com/123)"
+  },
+  {
     "name": "cas limite : image avec attributs inconnus",
     "before": "![a](/a.png){.image-geante} et ![b](/b.png){.image-small #ancre}",
     "after": "![a](/a.png){.image-geante} et ![b](/b.png){.image-small #ancre}"

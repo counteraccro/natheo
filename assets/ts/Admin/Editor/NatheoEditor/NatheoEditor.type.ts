@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Types de Natheo-Editor : modules, commandes et état passé au rendu du thème
  */
 import type { Component, ComputedRef, Ref, ShallowRef } from 'vue';
@@ -12,7 +12,8 @@ import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 
 /**
  * Groupe d'une commande, dans lequel le rendu la range : heading (paragraphe et titres), block (citation, code),
- * table (commandes affichées dans un tableau), imageSize et imageAlign (commandes d'une image sélectionnée)
+ * table (commandes affichées dans un tableau), imageSize et imageAlign (commandes d'une image sélectionnée), video
+ * (commandes d'une vidéo sélectionnée)
  */
 export type NatheoEditorGroup =
   | 'history'
@@ -24,6 +25,7 @@ export type NatheoEditorGroup =
   | 'table'
   | 'imageSize'
   | 'imageAlign'
+  | 'video'
   | 'keyword'
   | 'other';
 
@@ -48,8 +50,10 @@ export interface NatheoEditorCommand {
   run?: (editor: Editor) => void;
   isActive?: (editor: Editor) => boolean;
   isEnabled?: (editor: Editor) => boolean;
-  /** Commande montrée seulement selon la position du curseur */
+  /** Commande montrée seulement selon la position du curseur ; son raccourci n'agit qu'à ces positions */
   visible?: (editor: Editor) => boolean;
+  /** Nom du nœud dont le double-clic ouvre la fenêtre du module (commande sans run) */
+  doubleClick?: string;
 }
 
 /** Props de la fenêtre d'un module, qui émet close */
