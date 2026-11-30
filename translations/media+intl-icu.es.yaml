@@ -97,6 +97,7 @@ media.error.video.duration: "La duración del vídeo no es válida."
 media.explorer.add_files: 'Añadir archivos'
 media.explorer.back: 'Volver a los medios'
 media.explorer.drop: 'Suelte para añadir a «{folder}»'
+media.explorer.duration: 'Duración {duration}'
 media.explorer.empty_alt_text: 'Todas las imágenes mostradas aquí tienen texto alternativo.'
 media.explorer.empty_folder_text: 'Esta carpeta está vacía. Arrastre archivos aquí desde su ordenador.'
 media.explorer.empty_search_text: 'Ningún medio ni carpeta coincide con esta búsqueda.'

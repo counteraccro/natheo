@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Vignette d'un média : miniature d'une image, couverture d'une vidéo avec sa durée, feuille portant l'extension
  * d'un document
  */
@@ -50,6 +50,7 @@ withDefaults(defineProps<{ media: AdminMedia; size?: 'tile' | 'mini' }>(), { siz
       </span>
       <span
         v-if="media.duration !== null"
+        aria-hidden="true"
         class="absolute right-2 bottom-2 h-5 rounded-[5px] bg-image-badge/70 px-1.5 text-[11.5px] leading-5 font-[650] text-on-image-badge tabular-nums group-data-selected:hidden"
       >
         {{ formatDuration(media.duration) }}

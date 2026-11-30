@@ -81,4 +81,21 @@ describe('MediaPickerDialog', () => {
     expect(wrapper.find('input[type="file"]').attributes('accept')).toBe('video/*');
     wrapper.unmount();
   });
+
+  it('annonce la durée d’une vidéo après son titre, pastille masquée aux lecteurs d’écran', async () => {
+    const { context, mock } = pickerContext(true);
+    mock.getCollection.mockImplementation(async (path: string) => ({
+      members: path === '/admin/medias' ? [mediaOf(10, { title: 'Visite', type: 'video', duration: 75 })] : [],
+      total: 1,
+      page: 1,
+      lastPage: 1,
+    }));
+    const wrapper = mountPicker(context, 'video');
+    await flushPromises();
+    const tile = wrapper.get('button[aria-pressed="false"]');
+    const spoken = tile.findAll('span:not([aria-hidden="true"]):not(:has(*))').map((span) => span.text());
+    expect(spoken).toEqual(['Visite', 'media.explorer.duration']);
+    expect(tile.get('[aria-hidden="true"].tabular-nums').text()).toBe('1:15');
+    wrapper.unmount();
+  });
 });

@@ -97,6 +97,7 @@ media.error.video.duration: "The video duration is not valid."
 media.explorer.add_files: 'Add files'
 media.explorer.back: 'Back to media'
 media.explorer.drop: 'Drop to add to “{folder}”'
+media.explorer.duration: 'Duration {duration}'
 media.explorer.empty_alt_text: 'All images shown here have an alternative text.'
 media.explorer.empty_folder_text: 'This folder is empty. Drag files here from your computer.'
 media.explorer.empty_search_text: 'No media or folder matches this search.'

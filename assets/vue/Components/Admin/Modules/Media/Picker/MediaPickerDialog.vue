@@ -10,7 +10,7 @@ import { UiButton, UiDialog, UiEmptyState, UiFileDrop, UiIcon, UiProgress, UiSke
 import MediaThumb from '@admin/Modules/Media/MediaThumb.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { CONTROL_CLASSES } from '@/vue/Composables/Admin/Ui/controlClasses';
-import { formatSize, mediaRatio, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
+import { formatDuration, formatSize, mediaRatio, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
 import { FOLDER_COLLECTION } from '@/vue/Composables/Admin/Media/useMediaExplorer';
 import {
   createMediaPicker,
@@ -284,6 +284,9 @@ onBeforeUnmount(() => window.clearTimeout(timer));
                 </span>
                 <span class="grid min-w-0 gap-px px-0.5">
                   <span class="truncate text-[13px] font-[550]">{{ media.title }}</span>
+                  <span v-if="media.duration !== null" class="sr-only">{{
+                    t('media.explorer.duration', { duration: formatDuration(media.duration) })
+                  }}</span>
                   <small v-if="caption(media)" class="truncate text-xs text-fg-subtle">{{ caption(media) }}</small>
                 </span>
               </button>

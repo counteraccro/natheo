@@ -46,7 +46,7 @@ test.describe('administrateur', () => {
 
     const picker = page.getByRole('dialog', { name: 'Choisir une vidéo' });
     await picker.getByRole('button', { name: 'Vidéos', exact: true }).click();
-    await picker.getByRole('button', { name: /Logo animé$/ }).click();
+    await picker.getByRole('button', { name: /^Logo animé/ }).click();
     await expect(picker).toContainText('Choix : Logo animé');
     await picker.getByRole('button', { name: 'Choisir' }).click();
 

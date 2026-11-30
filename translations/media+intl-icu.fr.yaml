@@ -97,6 +97,7 @@ media.error.video.duration: "La durée de la vidéo n'est pas valide."
 media.explorer.add_files: 'Ajouter des fichiers'
 media.explorer.back: 'Retour aux médias'
 media.explorer.drop: 'Déposez pour ajouter à « {folder} »'
+media.explorer.duration: 'Durée {duration}'
 media.explorer.empty_alt_text: 'Toutes les images affichées ici ont un texte alternatif.'
 media.explorer.empty_folder_text: 'Ce dossier est vide. Glissez des fichiers ici depuis votre ordinateur.'
 media.explorer.empty_search_text: 'Aucun média ni dossier ne correspond à cette recherche.'
