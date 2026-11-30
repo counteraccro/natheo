@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Natheo-Editor dans Natheo-Atelier : rien au repos, barre compacte pendant la saisie (menus « Paragraphe » et
  * « Insérer », gras, italique, effacer la mise en forme, lien), barre flottante sur une sélection et menu « / » sur une ligne vide
  */
@@ -56,8 +56,41 @@ const focused = ref(false);
 const menus = ref(0);
 const active = computed(() => focused.value || menus.value > 0 || view.dialog.value !== null);
 
+let pressed = false;
+const onPointerdown = (): void => {
+  pressed = true;
+};
+const onPointerup = (): void => {
+  pressed = false;
+};
+const blurIfOutside = (): void => {
+  if (!root.value?.contains(document.activeElement)) focused.value = false;
+};
+onMounted(() => {
+  window.addEventListener('pointerdown', onPointerdown, true);
+  window.addEventListener('pointerup', onPointerup, true);
+  window.addEventListener('pointercancel', onPointerup, true);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('pointerdown', onPointerdown, true);
+  window.removeEventListener('pointerup', onPointerup, true);
+  window.removeEventListener('pointercancel', onPointerup, true);
+});
+
 const onFocusout = (event: FocusEvent): void => {
-  if (!root.value?.contains(event.relatedTarget as Node | null)) focused.value = false;
+  if (root.value?.contains(event.relatedTarget as Node | null)) return;
+  // Barre retirée après le clic : retirée à l'appui, elle ferait remonter le bouton visé hors du pointeur
+  if (!pressed) {
+    focused.value = false;
+    return;
+  }
+  const release = (): void => {
+    window.removeEventListener('pointerup', release);
+    window.removeEventListener('pointercancel', release);
+    window.setTimeout(blurIfOutside);
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
 };
 
 /**
