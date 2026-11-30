@@ -15,6 +15,13 @@
 
     /* Style du back-office, remplacé par la classe de texte du thème du site dans le rendu du site */
     .natheo-editor-admin {
+        --video-bg: var(--code-bg);
+        --video-fg: var(--on-code);
+        --video-play-bg: var(--on-code);
+        --video-play-fg: var(--code-bg);
+        --video-focus: var(--on-code);
+        --video-chip-bg: var(--code-raised);
+        --video-radius: 8px;
         font-size: 15px;
         line-height: 1.65;
         color: var(--fg);
