@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Tests de GET /admin/media_usages
  */
 
@@ -53,6 +53,32 @@ class AdminMediaUsageGetCollectionTest extends AdminMediaTestCase
         $content = $this->decode($this->requestV2('GET', '/admin/media_usages?media=999999', headers: $headers));
         $this->assertSame([], $content['member']);
         $this->assertProblem($this->requestV2('GET', '/admin/media_usages', headers: $headers), 422);
+    }
+
+    /**
+     * Vidéo citée dans un bloc texte : la page apparaît dans ses usages
+     * @return void
+     */
+    public function testVideoInText(): void
+    {
+        $headers = $this->contributorHeaders($user);
+        $media = $this->createMedia(null, $user, content: 'video', fileName: 'visite.mp4');
+        $path = $this->container->get(MediaUrlBuilder::class)->path($media->getPath());
+
+        $page = $this->createPage();
+        $this->createPageTranslation($page, ['locale' => 'fr', 'titre' => 'Tutoriel']);
+        $this->createPageContentTranslation($this->createPageContent($page), [
+            'locale' => 'fr',
+            'text' => "Avant\n\n![Visite](" . $path . ')',
+        ]);
+
+        $content = $this->decode(
+            $this->requestV2('GET', '/admin/media_usages?media=' . $media->getId(), headers: $headers),
+        );
+        $this->assertSame(
+            [['page_text', $page->getId(), 'Tutoriel']],
+            array_map(fn(array $usage) => [$usage['type'], $usage['id'], $usage['title']], $content['member']),
+        );
     }
 
     /**

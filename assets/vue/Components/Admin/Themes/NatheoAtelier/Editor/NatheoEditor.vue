@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.2
  * Natheo-Editor dans Natheo-Atelier : rien au repos, barre compacte pendant la saisie (menus « Paragraphe » et
  * « Insérer », gras, italique, effacer la mise en forme, lien), barre flottante sur une sélection et menu « / » sur une ligne vide
  */
@@ -14,6 +14,7 @@ import { UiIcon } from '@ui';
 import EditorButton from '@admin/Editors/NatheoEditor/Parts/EditorButton.vue';
 import EditorMenu from '@admin/Editors/NatheoEditor/Parts/EditorMenu.vue';
 import EditorImageBar from '@admin/Editors/NatheoEditor/Parts/EditorImageBar.vue';
+import EditorVideoBar from '@admin/Editors/NatheoEditor/Parts/EditorVideoBar.vue';
 import EditorTableBar from '@admin/Editors/NatheoEditor/Parts/EditorTableBar.vue';
 import EditorSurface from '@admin/Editors/NatheoEditor/Parts/EditorSurface.vue';
 import EditorFooter from '@admin/Editors/NatheoEditor/Parts/EditorFooter.vue';
@@ -55,8 +56,39 @@ const focused = ref(false);
 const menus = ref(0);
 const active = computed(() => focused.value || menus.value > 0 || view.dialog.value !== null);
 
+let pressed = false;
+let blurOnRelease = false;
+const blurIfOutside = (): void => {
+  if (!root.value?.contains(document.activeElement)) focused.value = false;
+};
+const onPointerdown = (): void => {
+  pressed = true;
+};
+const onPointerup = (): void => {
+  pressed = false;
+  if (!blurOnRelease) return;
+  blurOnRelease = false;
+  window.setTimeout(blurIfOutside);
+};
+onMounted(() => {
+  window.addEventListener('pointerdown', onPointerdown, true);
+  window.addEventListener('pointerup', onPointerup, true);
+  window.addEventListener('pointercancel', onPointerup, true);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('pointerdown', onPointerdown, true);
+  window.removeEventListener('pointerup', onPointerup, true);
+  window.removeEventListener('pointercancel', onPointerup, true);
+});
+
 const onFocusout = (event: FocusEvent): void => {
-  if (!root.value?.contains(event.relatedTarget as Node | null)) focused.value = false;
+  if (root.value?.contains(event.relatedTarget as Node | null)) return;
+  // Barre retirée après le clic : retirée à l'appui, elle ferait remonter le bouton visé hors du pointeur
+  if (!pressed) {
+    focused.value = false;
+    return;
+  }
+  blurOnRelease = true;
 };
 
 /**
@@ -249,6 +281,7 @@ watch(
       </div>
       <EditorTableBar :view="view" />
       <EditorImageBar :view="view" />
+      <EditorVideoBar :view="view" />
     </div>
     <EditorSurface :view="view" class="[&_.natheo-editor-content]:px-[22px] [&_.natheo-editor-content]:py-[18px]" />
     <EditorFooter :view="view" />

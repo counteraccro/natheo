@@ -11,3 +11,5 @@ media_folder:
         parent: Folder_captures
     Folder_documents:
         name: documents
+    Folder_videos:
+        name: videos

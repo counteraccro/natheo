@@ -36,6 +36,16 @@ class MediaUrlBuilder
     }
 
     /**
+     * Clé d'un fichier d'après son URL, null pour une URL hors du stockage
+     * @param string $url URL avec ou sans hôte
+     * @return string|null
+     */
+    public function keyFromUrl(string $url): ?string
+    {
+        return $this->configResolver->resolve()->keyFromUrl($url);
+    }
+
+    /**
      * URL de la miniature ou de la couverture d'un fichier
      * @param string $key clé du fichier dans le stockage
      * @return string

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Page de l'application Vue du back-office et renouvellement de son access token
  */
 
@@ -99,8 +99,8 @@ class AdminAppController extends AppAdminController
     }
 
     /**
-     * Politique de sécurité du contenu de la page : scripts du site avec le nonce de la page, images
-     * externes en HTTPS (textes de l'éditeur), serveur Vite en dev
+     * Politique de sécurité du contenu de la page : scripts du site avec le nonce de la page, images et vidéos
+     * externes en HTTPS (textes de l'éditeur, médiathèque servie par un autre hôte), serveur Vite en dev
      * @param string $nonce
      * @param string|null $viteServer origine du serveur Vite quand il tourne, null pour les fichiers construits
      * @return string
@@ -117,6 +117,7 @@ class AdminAppController extends AppAdminController
             'script-src' => ["'self'", "'nonce-" . $nonce . "'", ...$vite],
             'style-src' => [...$styles, ...$vite],
             'img-src' => ["'self'", 'data:', 'https:'],
+            'media-src' => ["'self'", 'https:'],
             'font-src' => ["'self'", ...$vite],
             'connect-src' => ["'self'", ...$vite, ...$viteSocket],
             'object-src' => ["'none'"],

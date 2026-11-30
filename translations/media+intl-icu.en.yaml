@@ -97,6 +97,7 @@ media.error.video.duration: "The video duration is not valid."
 media.explorer.add_files: 'Add files'
 media.explorer.back: 'Back to media'
 media.explorer.drop: 'Drop to add to “{folder}”'
+media.explorer.duration: 'Duration {duration}'
 media.explorer.empty_alt_text: 'All images shown here have an alternative text.'
 media.explorer.empty_folder_text: 'This folder is empty. Drag files here from your computer.'
 media.explorer.empty_search_text: 'No media or folder matches this search.'
@@ -192,16 +193,22 @@ media.picker.empty_file: 'No document in this folder.'
 media.picker.empty_img: 'No image in this folder.'
 media.picker.empty_search_file: 'No document matches this search.'
 media.picker.empty_search_img: 'No image matches this search.'
+media.picker.empty_search_video: "No video matches this search."
+media.picker.empty_video: "No video in this folder."
 media.picker.hint_file: 'Images are inserted with the “Image” button.'
 media.picker.hint_img: 'Documents are inserted with the “Link” button.'
+media.picker.hint_video: "A YouTube or Dailymotion video is inserted by its address, in the “Video” window."
 media.picker.path_label: 'Open folder'
 media.picker.search_file: 'Search a document'
 media.picker.search_img: 'Search an image'
+media.picker.search_video: "Search for a video"
 media.picker.submit: 'Choose'
 media.picker.title_file: 'Choose a document'
 media.picker.title_img: 'Choose an image'
+media.picker.title_video: "Choose a video"
 media.picker.upload_file: 'Add documents'
 media.picker.upload_img: 'Add images'
+media.picker.upload_video: "Add videos"
 media.rail.all: 'All folders'
 media.rail.label: 'Media library folders'
 media.rail.library: '{count, plural, =0 {No file} one {# file, {size}} other {# files, {size}}}'

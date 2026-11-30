@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Vue de Natheo-Editor passée au rendu du thème : commandes des modules résolues, traduites et rangées par groupe,
  * fenêtres des modules, raccourcis des commandes à fenêtre, infobulles des liens vers une page ou un mot-clé
  */
@@ -120,6 +120,7 @@ export function useNatheoEditorView(
                 command.shortcut as string,
                 () => {
                   if (!state.editable.value || state.source.value) return false;
+                  if (command.visible && !command.visible(editor())) return false;
                   openDialog(command);
                   return true;
                 },
@@ -137,6 +138,19 @@ export function useNatheoEditorView(
               props: {
                 decorations(editorState) {
                   return this.getState(editorState);
+                },
+              },
+            }),
+            new Plugin({
+              key: new PluginKey('natheoEditorDoubleClick'),
+              props: {
+                handleDoubleClickOn(_, __, node) {
+                  const command = commandsOf(modules, context).find(
+                    (item) => item.run === undefined && item.doubleClick === node.type.name
+                  );
+                  if (!command || !state.editable.value || state.source.value) return false;
+                  openDialog(command);
+                  return true;
                 },
               },
             }),

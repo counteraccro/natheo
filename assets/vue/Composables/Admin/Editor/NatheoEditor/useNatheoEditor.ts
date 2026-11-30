@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Moteur de Natheo-Editor : instance TipTap construite depuis les modules, Markdown émis (texte reçu rendu tel quel
  * tant que le document n'a pas changé), mode source, comptage des mots, lecture seule, hauteur, collage nettoyé
  */
@@ -8,6 +8,7 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { Editor } from '@tiptap/vue-3';
 import type { Editor as CoreEditor } from '@tiptap/core';
 import { Markdown } from '@tiptap/markdown';
+import { Marked } from 'marked';
 import { CharacterCount, Placeholder } from '@tiptap/extensions';
 import { EditorState } from '@tiptap/pm/state';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
@@ -52,6 +53,18 @@ export function editableAttributes(props: AdminEditorProps): Record<string, stri
  */
 export function countWords(markdown: string): number {
   return markdown.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+}
+
+/** Options de l'extension Markdown de TipTap */
+type MarkdownOptions = NonNullable<Parameters<typeof Markdown.configure>[0]>;
+
+/**
+ * Lecture et écriture du Markdown sur une instance de marked propre à l'éditeur : les tokenizers de ses modules ne
+ * s'appliquent pas aux autres éditeurs de la page
+ */
+export function markdownExtension() {
+  // Option typée sur le marked de @tiptap/markdown (17), dont l'instance du projet (18) a les méthodes utilisées
+  return Markdown.configure({ marked: new Marked() as unknown as MarkdownOptions['marked'] });
 }
 
 /**
@@ -118,7 +131,7 @@ export function useNatheoEditor(
   const editor = shallowRef(
     new Editor({
       extensions: [
-        Markdown,
+        markdownExtension(),
         CharacterCount,
         Placeholder.configure({ placeholder: () => props.placeholder ?? '' }),
         ...modules.flatMap((module) => module.extensions({ props, t })),

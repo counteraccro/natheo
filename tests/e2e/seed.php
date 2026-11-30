@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Données des tests de bout en bout : options du site, comptes de accounts.json, tags, FAQ, commentaires et médias
  * des parcours
  */
@@ -18,6 +18,7 @@ use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\System\Options\OptionSystem as OptionSystemEnum;
 use App\Kernel;
+use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
 use App\Tests\Helper\Fixtures\FixturesTrait;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -82,6 +83,8 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
             'typeId' => $usedFaq->getId(),
         ]);
         $this->createFaqWithTree($users['admin'], 'FAQ Interne', ['Équipe' => ['Qui contacter ?']]);
+        // Une question par thème du back-office : chaque projet enregistre sa vidéo dans la sienne
+        $this->createFaqWithTree($users['admin'], 'FAQ Vidéo', ['Médias' => ['Question vidéo', 'Question vidéo A']]);
 
         $this->createComments($users['contributor']);
         $this->createMedias($users['admin'], $users['contributor']);
@@ -110,6 +113,28 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
             $url = $this->container->get(MediaUrlBuilder::class)->url((string) $used->getPath());
             $this->createPage($contributor, ['disabled' => false, 'headerImg' => $url]);
         }
+        $this->createVideo($this->createMediaFolder(null, $admin, ['name' => 'Vidéos']), $admin);
+    }
+
+    /**
+     * Vidéo de démonstration avec sa couverture, dimensions et durée données comme le ferait le navigateur
+     * @param MediaFolder $folder
+     * @param User $user
+     * @return void
+     */
+    private function createVideo(MediaFolder $folder, User $user): void
+    {
+        $source = dirname(__DIR__, 2) . '/public/assets/fixtures/natheo-logo-animation';
+        $media = $this->createMedia(
+            $folder,
+            $user,
+            ['width' => 1280, 'height' => 720, 'duration' => 10, 'hasThumbnail' => true],
+            (string) file_get_contents($source . '.mp4'),
+            'logo-anime.mp4',
+        );
+        $this->container->get(MediaStorage::class)->storeCover((string) $media->getPath(), $source . '-cover.jpg');
+        $media->getMediaTranslations()->first()->setTitle('Logo animé');
+        $this->em->flush();
     }
 
     /**

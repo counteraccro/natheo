@@ -13,6 +13,7 @@ use App\DataFixtures\AppFixtures;
 use App\Entity\Admin\Content\Media\Media;
 use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Entity\Admin\Content\Media\MediaTranslation;
+use App\Enum\Admin\Content\Media\MediaType;
 use App\Populate\Admin\Content\Media\MediaPopulate;
 use App\Service\Global\Media\MediaStorage;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
@@ -75,6 +76,9 @@ class MediaFixtures extends AppFixtures implements FixtureGroupInterface, Ordere
             );
             $media = MediaPopulate::fromStoredFile(new Media(), $stored, $dataMedia['file']);
             $media->setUser($this->getUserReference($dataMedia['user'] ?? 'User'));
+            if ($media->getType() === MediaType::VIDEO) {
+                $this->applyVideoData($media, $stored->key, $dataMedia, $sourceFolder);
+            }
             if (!empty($dataMedia['folder'])) {
                 $media->setMediaFolder($this->getReference($dataMedia['folder'], MediaFolder::class));
             }
@@ -90,6 +94,27 @@ class MediaFixtures extends AppFixtures implements FixtureGroupInterface, Ordere
             $this->addReference($ref, $media);
         }
         $manager->flush();
+    }
+
+    /**
+     * Dimensions, durée et couverture d'une vidéo, que le serveur ne lit jamais dans le fichier
+     * @param Media $media
+     * @param string $key
+     * @param array<string, mixed> $dataMedia
+     * @param string $sourceFolder
+     * @return void
+     * @throws FilesystemException
+     */
+    private function applyVideoData(Media $media, string $key, array $dataMedia, string $sourceFolder): void
+    {
+        $media
+            ->setWidth($dataMedia['width'] ?? null)
+            ->setHeight($dataMedia['height'] ?? null)
+            ->setDuration($dataMedia['duration'] ?? null);
+        if (!empty($dataMedia['cover'])) {
+            $this->mediaStorage->storeCover($key, $sourceFolder . DIRECTORY_SEPARATOR . $dataMedia['cover']);
+            $media->setHasThumbnail(true);
+        }
     }
 
     public static function getGroups(): array

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Média de la planche : vignette à ses proportions, titre, case de sélection, repères d'usage et de texte
  * alternatif manquant ; se glisse sur un dossier ou la corbeille
  */
@@ -10,7 +10,14 @@ import { UiIcon } from '@ui';
 import MediaThumb from '@admin/Modules/Media/MediaThumb.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useMediaScreen } from '@/vue/Composables/Admin/Media/mediaScreen';
-import { formatSize, mediaKey, mediaRatio, missesAlt, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
+import {
+  formatDuration,
+  formatSize,
+  mediaKey,
+  mediaRatio,
+  missesAlt,
+  pathLabel,
+} from '@/vue/Composables/Admin/Media/mediaFormat';
 import type { AdminMedia } from '@/ts/Admin/Api/AdminMedia.type';
 
 const props = defineProps<{ media: AdminMedia }>();
@@ -61,6 +68,9 @@ const onCheck = (event: Event): void => {
       </span>
       <span class="grid min-w-0 gap-px px-0.5">
         <span class="truncate text-[13px] font-[550]" :class="current && 'text-primary'">{{ media.title }}</span>
+        <span v-if="media.duration !== null" class="sr-only">{{
+          t('media.explorer.duration', { duration: formatDuration(media.duration) })
+        }}</span>
         <small v-if="caption" class="truncate text-xs text-fg-subtle">{{ caption }}</small>
       </span>
     </button>

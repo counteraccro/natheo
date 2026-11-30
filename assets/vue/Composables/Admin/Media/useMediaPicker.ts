@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * État du sélecteur de médias : dossier ouvert ou recherche, médias d'un type, « Afficher plus », envoi dans le
  * dossier ouvert et média choisi
  */
@@ -15,8 +15,8 @@ import type { AdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminMedia, AdminMediaFolder, AdminMediaFolderPathItem } from '@/ts/Admin/Api/AdminMedia.type';
 
-/** Médias proposés : images pour une image du texte, documents pour un lien */
-export type MediaPickerType = 'img' | 'file';
+/** Médias proposés : images pour une image du texte, documents pour un lien, vidéos pour une vidéo */
+export type MediaPickerType = 'img' | 'file' | 'video';
 
 /** Médias lus par page */
 export const PICKER_PAGE_SIZE = 24;
@@ -34,6 +34,8 @@ export interface MediaPickerChoice {
   thumbnailUrl: string | null;
   width: number | null;
   height: number | null;
+  /** Durée d'une vidéo en secondes */
+  duration: number | null;
 }
 
 export interface MediaPickerDeps {
@@ -90,6 +92,7 @@ export function pickerChoice(media: AdminMedia): MediaPickerChoice {
     thumbnailUrl: media.thumbnailUrl,
     width: media.width,
     height: media.height,
+    duration: media.duration,
   };
 }
 
@@ -100,7 +103,9 @@ export function pickerChoice(media: AdminMedia): MediaPickerChoice {
  */
 export function acceptsFile(file: File, type: MediaPickerType): boolean {
   const image = file.type.startsWith('image/');
-  return type === 'img' ? image : !image && !file.type.startsWith('video/');
+  const video = file.type.startsWith('video/');
+  if (type === 'img') return image;
+  return type === 'video' ? video : !image && !video;
 }
 
 /**

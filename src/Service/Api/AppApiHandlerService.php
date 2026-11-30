@@ -23,6 +23,7 @@ use App\Service\Api\Content\Page\ApiPageContentService;
 use App\Service\Api\System\User\UserSessionService;
 use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
+use App\Service\Global\MarkdownService;
 use App\Service\Global\SupportedLocales;
 use App\Translation\Admin\Global\GridTranslate;
 use Doctrine\ORM\EntityManagerInterface;
@@ -74,6 +75,7 @@ class AppApiHandlerService
                 'adminMenuBuilder' => AdminMenuBuilder::class,
                 'mediaStorage' => MediaStorage::class,
                 'mediaUrlBuilder' => MediaUrlBuilder::class,
+                'markdownService' => MarkdownService::class,
                 'apiAuthUserLimiter' => new SubscribedService(
                     'apiAuthUserLimiter',
                     RateLimiterFactoryInterface::class,
@@ -385,5 +387,15 @@ class AppApiHandlerService
     protected function getMediaUrlBuilder(): MediaUrlBuilder
     {
         return $this->handlers->get('mediaUrlBuilder');
+    }
+
+    /**
+     * @return MarkdownService
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getMarkdownService(): MarkdownService
+    {
+        return $this->handlers->get('markdownService');
     }
 }

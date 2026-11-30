@@ -95,6 +95,7 @@ const PAIRS: [string, string, number][] = [
     '--code-identifier',
     '--code-comment',
   ].map((fg): [string, string, number] => [fg, '--code-bg', 4.5]),
+  ['--on-code', '--code-raised', 4.5],
   ['--on-code-muted', '--code-raised', 4.5],
   ['--on-code-number', '--code-number', 4.5],
   ['--on-image-badge', '--image-badge', 4.5],

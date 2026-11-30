@@ -129,6 +129,11 @@ describe('useMediaPicker : aides', () => {
       true,
       false,
     ]);
+    expect([acceptsFile(image, 'video'), acceptsFile(pdf, 'video'), acceptsFile(video, 'video')]).toEqual([
+      false,
+      false,
+      true,
+    ]);
   });
 
   it('rend le média choisi, texte alternatif vide sans valeur', () => {

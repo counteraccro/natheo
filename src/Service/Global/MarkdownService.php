@@ -3,12 +3,14 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Conversion du Markdown en HTML
  */
 
 namespace App\Service\Global;
 
+use App\Service\Global\Markdown\Video\VideoExtension;
+use App\Service\Global\Markdown\Video\VideoPosterResolver;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Exception\CommonMarkException;
 use League\CommonMark\Extension\Attributes\AttributesExtension;
@@ -20,9 +22,14 @@ use League\CommonMark\MarkdownConverter;
 class MarkdownService
 {
     /**
+     * @param VideoPosterResolver|null $videoPosterResolver couverture des vidéos de la médiathèque, absente sans lui
+     */
+    public function __construct(private readonly ?VideoPosterResolver $videoPosterResolver = null) {}
+
+    /**
      * Permet de convertir du Markdown en HTML
      * Le mode strict est à utiliser pour les contenus saisis par les visiteurs (commentaires) :
-     * HTML échappé, liens dangereux (javascript:, data:...) supprimés et attributs personnalisés interdits
+     * HTML échappé, liens dangereux (javascript:, data:...) supprimés, attributs personnalisés et vidéos interdits
      * @param string $text
      * @param bool $strict
      * @return string
@@ -30,17 +37,18 @@ class MarkdownService
      */
     public function convertMarkdownToHtml(string $text, bool $strict = false): string
     {
-        $config = $strict ? ['html_input' => 'escape', 'allow_unsafe_links' => false] : [];
+        return $this->convert($text, $strict, false);
+    }
 
-        $environment = new Environment($config);
-        $environment->addExtension(new CommonMarkCoreExtension());
-        $environment->addExtension(new TableExtension());
-        $environment->addExtension(new StrikethroughExtension());
-        if (!$strict) {
-            $environment->addExtension(new AttributesExtension());
-        }
-        $converter = new MarkdownConverter($environment);
-        return $converter->convert($text)->getContent();
+    /**
+     * Convertit le Markdown d'un email en HTML : une vidéo, que les messageries ne lisent pas, devient un lien
+     * @param string $text
+     * @return string
+     * @throws CommonMarkException
+     */
+    public function convertMarkdownToMailHtml(string $text): string
+    {
+        return $this->convert($text, false, true);
     }
 
     /**
@@ -54,5 +62,29 @@ class MarkdownService
         $html = $this->convertMarkdownToHtml($text, true);
         $plain = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         return trim(preg_replace('/\s+/u', ' ', $plain));
+    }
+
+    /**
+     * Conversion commune, extensions choisies selon le mode
+     * @param string $text
+     * @param bool $strict
+     * @param bool $videoAsLink vidéo rendue en simple lien
+     * @return string
+     * @throws CommonMarkException
+     */
+    private function convert(string $text, bool $strict, bool $videoAsLink): string
+    {
+        $config = $strict ? ['html_input' => 'escape', 'allow_unsafe_links' => false] : [];
+
+        $environment = new Environment($config);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new TableExtension());
+        $environment->addExtension(new StrikethroughExtension());
+        if (!$strict) {
+            $environment->addExtension(new AttributesExtension());
+            $environment->addExtension(new VideoExtension($this->videoPosterResolver, $videoAsLink));
+        }
+        $converter = new MarkdownConverter($environment);
+        return $converter->convert($text)->getContent();
     }
 }

@@ -27,6 +27,27 @@ describe('Natheo-Editor dans Natheo-Atelier', () => {
     expect(wrapper.text()).toContain('slash_hint');
   });
 
+  it('garde la barre compacte jusqu’au relâchement d’un clic hors du champ', async () => {
+    const { wrapper } = await mountView(AtelierEditor, { modelValue: 'texte' });
+    unmount = () => wrapper.unmount();
+    const frame = wrapper.get('.natheo-editor-atelier');
+    const outside = document.body.appendChild(document.createElement('button'));
+
+    await frame.trigger('focusin');
+    window.dispatchEvent(new Event('pointerdown'));
+    await frame.trigger('focusout', { relatedTarget: outside });
+    expect(wrapper.find('[role="toolbar"]').exists()).toBe(true);
+
+    outside.focus();
+    window.dispatchEvent(new Event('pointerup'));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(wrapper.find('[role="toolbar"]').exists()).toBe(false);
+
+    await frame.trigger('focusin');
+    await frame.trigger('focusout', { relatedTarget: outside });
+    expect(wrapper.find('[role="toolbar"]').exists()).toBe(false);
+  });
+
   it('ouvre le menu « / » sur une ligne vide et insère la commande choisie', async () => {
     const { wrapper, editor, emitted } = await mountView(AtelierEditor, { modelValue: 'texte' });
     unmount = () => wrapper.unmount();

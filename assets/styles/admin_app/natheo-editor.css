@@ -1,6 +1,6 @@
 /*!
  * Author : Gourdon Aymeric
- * Version : 1.0
+ * Version : 1.1
  * Contenu de Natheo-Editor : mise en page commune, style du back-office (.natheo-editor-admin), éléments gardés tels quels
  */
 
@@ -15,6 +15,13 @@
 
     /* Style du back-office, remplacé par la classe de texte du thème du site dans le rendu du site */
     .natheo-editor-admin {
+        --video-bg: var(--code-bg);
+        --video-fg: var(--on-code);
+        --video-play-bg: var(--on-code);
+        --video-play-fg: var(--code-bg);
+        --video-focus: var(--on-code);
+        --video-chip-bg: var(--code-raised);
+        --video-radius: 8px;
         font-size: 15px;
         line-height: 1.65;
         color: var(--fg);
@@ -148,6 +155,61 @@
         max-width: 100%;
         border-radius: 6px;
         outline: 1px solid var(--line);
+    }
+
+    /* Vidéo du texte : lecteur ou figure à la largeur du texte, légende avec le titre et la source */
+    .natheo-editor-video {
+        display: grid;
+        gap: 6px;
+        margin-inline: -4px;
+        padding: 4px;
+        border-radius: 12px;
+        cursor: default;
+        user-select: none;
+    }
+
+    .natheo-editor-video:hover {
+        background: var(--surface);
+    }
+
+    .natheo-editor-video.ProseMirror-selectednode {
+        outline: 2px solid var(--primary);
+        background: var(--primary-soft);
+    }
+
+    .natheo-editor-video .natheo-video-link {
+        cursor: default;
+    }
+
+    .natheo-editor-video-caption {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        padding: 0 4px;
+        color: var(--fg-muted);
+        font: 400 13px/1.4 var(--font);
+    }
+
+    .natheo-editor-video-caption b {
+        overflow: hidden;
+        color: var(--fg);
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .natheo-editor-video-caption span {
+        flex: none;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--surface);
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+    .natheo-editor-video.ProseMirror-selectednode .natheo-editor-video-caption span {
+        background: var(--bg);
     }
 
     /* Image du texte : la taille et l'alignement sont portés par l'enveloppe, l'image la remplit */
