@@ -57,14 +57,18 @@ const menus = ref(0);
 const active = computed(() => focused.value || menus.value > 0 || view.dialog.value !== null);
 
 let pressed = false;
+let blurOnRelease = false;
+const blurIfOutside = (): void => {
+  if (!root.value?.contains(document.activeElement)) focused.value = false;
+};
 const onPointerdown = (): void => {
   pressed = true;
 };
 const onPointerup = (): void => {
   pressed = false;
-};
-const blurIfOutside = (): void => {
-  if (!root.value?.contains(document.activeElement)) focused.value = false;
+  if (!blurOnRelease) return;
+  blurOnRelease = false;
+  window.setTimeout(blurIfOutside);
 };
 onMounted(() => {
   window.addEventListener('pointerdown', onPointerdown, true);
@@ -84,13 +88,7 @@ const onFocusout = (event: FocusEvent): void => {
     focused.value = false;
     return;
   }
-  const release = (): void => {
-    window.removeEventListener('pointerup', release);
-    window.removeEventListener('pointercancel', release);
-    window.setTimeout(blurIfOutside);
-  };
-  window.addEventListener('pointerup', release);
-  window.addEventListener('pointercancel', release);
+  blurOnRelease = true;
 };
 
 /**
