@@ -6,16 +6,10 @@
  */
 import type { NodeViewRenderer } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
-import { videoSource } from '@/vue/Composables/Global/videoSource';
+import { VIDEO_PROVIDERS, videoSource } from '@/vue/Composables/Global/videoSource';
 import { translationKey as t } from '@/vue/Composables/Admin/Screen/defineScreen';
 import type { NatheoEditorTranslate } from '@/ts/Admin/Editor/NatheoEditor/NatheoEditor.type';
 import type { VideoSource } from '@/ts/Global/Video/VideoSource.type';
-
-/** Nom affiché de chaque hébergeur, comme sur le site */
-export const VIDEO_PROVIDERS: Record<'youtube' | 'dailymotion', string> = {
-  youtube: 'YouTube',
-  dailymotion: 'Dailymotion',
-};
 
 /**
  * Titre lu dans le Markdown, sans les barres obliques d'échappement
@@ -26,11 +20,11 @@ export function videoTitleText(raw: string): string {
 }
 
 /**
- * Titre écrit entre crochets, crochets et barres obliques échappés
+ * Titre écrit entre crochets, ponctuation de mise en forme échappée pour être affiché tel quel sur le site
  * @param title
  */
 export function videoTitleMarkdown(title: string): string {
-  return title.replace(/([\\[\]])/g, '\\$1');
+  return title.replace(/([\\[\]*_`~<&])/g, '\\$1');
 }
 
 /**

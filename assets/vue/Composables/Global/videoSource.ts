@@ -12,6 +12,12 @@ const YOUTUBE =
 
 const DAILYMOTION = /^https?:\/\/(?:(?:www|m)\.)?(?:dailymotion\.com\/video\/|dai\.ly\/)(x[A-Za-z0-9]+)(?:[_?#/]\S*)?$/;
 
+/** Nom affiché de chaque hébergeur, comme sur le site */
+export const VIDEO_PROVIDERS: Record<Exclude<VideoProvider, 'file'>, string> = {
+  youtube: 'YouTube',
+  dailymotion: 'Dailymotion',
+};
+
 /** Identifiant valable par hébergeur, revérifié avant de construire un lecteur */
 const IDS: Record<Exclude<VideoProvider, 'file'>, RegExp> = {
   youtube: /^[A-Za-z0-9_-]{11}$/,

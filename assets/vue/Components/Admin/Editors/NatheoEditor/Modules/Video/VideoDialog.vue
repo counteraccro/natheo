@@ -11,12 +11,8 @@ import EditorMediaChoice from '@admin/Editors/NatheoEditor/Parts/EditorMediaChoi
 import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
 import { canPickMedia, type MediaPickerChoice } from '@/vue/Composables/Admin/Media/useMediaPicker';
 import { formatDuration } from '@/vue/Composables/Admin/Media/mediaFormat';
-import {
-  VIDEO_PROVIDERS,
-  videoTitleMarkdown,
-  videoTitleText,
-} from '@/vue/Composables/Admin/Editor/NatheoEditor/videoNodeView';
-import { videoSource } from '@/vue/Composables/Global/videoSource';
+import { videoTitleMarkdown, videoTitleText } from '@/vue/Composables/Admin/Editor/NatheoEditor/videoNodeView';
+import { VIDEO_PROVIDERS, videoSource } from '@/vue/Composables/Global/videoSource';
 import type { NatheoEditorDialogProps } from '@/ts/Admin/Editor/NatheoEditor/NatheoEditor.type';
 
 const props = defineProps<NatheoEditorDialogProps>();

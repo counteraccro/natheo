@@ -34,5 +34,8 @@ describe('videoNodeView', () => {
   it('lit et écrit le titre avec ses échappements', () => {
     expect(videoTitleText('a \\[b\\] \\* c')).toBe('a [b] * c');
     expect(videoTitleMarkdown('a [b] \\ c')).toBe('a \\[b\\] \\\\ c');
+    const typed = 'a *b* _c_ `d` ~e~ R&D <x>';
+    expect(videoTitleMarkdown(typed)).toBe('a \\*b\\* \\_c\\_ \\`d\\` \\~e\\~ R\\&D \\<x>');
+    expect(videoTitleText(videoTitleMarkdown(typed))).toBe(typed);
   });
 });
