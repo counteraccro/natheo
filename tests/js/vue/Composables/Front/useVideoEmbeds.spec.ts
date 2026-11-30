@@ -92,4 +92,12 @@ describe('useVideoEmbeds', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(document.querySelector('a')?.getAttribute('aria-label')).toBe('Lire « Démo » sur Dailymotion');
   });
+
+  it('recopie le titre tel quel, sans motif de remplacement ni paramètre', () => {
+    document.body.innerHTML = figure('youtube', 'dQw4w9WgXcQ', "Prix 5$& HT $' {provider}");
+    stop = useVideoEmbeds(translate);
+    expect(document.querySelector('a')?.getAttribute('aria-label')).toBe(
+      "Lire « Prix 5$& HT $' {provider} » sur YouTube",
+    );
+  });
 });
