@@ -15,9 +15,9 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.dispatchEvent(new Event('close'));
 };
 
-function mountPicker(context: AdminContext) {
+function mountPicker(context: AdminContext, type: 'img' | 'file' | 'video' = 'img') {
   return mount(MediaPickerDialog, {
-    props: { open: true, type: 'img', locale: 'fr' },
+    props: { open: true, type, locale: 'fr' },
     attachTo: document.body,
     global: { provide: { [UI_LABELS as symbol]: labels, [ADMIN_CONTEXT as symbol]: context } },
   });
@@ -65,6 +65,20 @@ describe('MediaPickerDialog', () => {
     await flushPromises();
     expect(wrapper.text()).toContain('media.picker.empty_img');
     expect(wrapper.text()).not.toContain('media.picker.upload_img');
+    wrapper.unmount();
+  });
+
+  it('propose les vidéos : requête, textes et fichiers acceptés du type', async () => {
+    const { context, mock } = pickerContext(true);
+    mock.getCollection.mockResolvedValue({ members: [], total: 0, page: 1, lastPage: 1 });
+    const wrapper = mountPicker(context, 'video');
+    await flushPromises();
+    expect(mock.getCollection).toHaveBeenCalledWith('/admin/medias', expect.objectContaining({ type: 'video' }));
+    expect(wrapper.text()).toContain('media.picker.title_video');
+    expect(wrapper.text()).toContain('media.picker.empty_video');
+    expect(wrapper.text()).toContain('media.picker.hint_video');
+    expect(wrapper.get('input[type="search"]').attributes('aria-label')).toBe('media.picker.search_video');
+    expect(wrapper.find('input[type="file"]').attributes('accept')).toBe('video/*');
     wrapper.unmount();
   });
 });

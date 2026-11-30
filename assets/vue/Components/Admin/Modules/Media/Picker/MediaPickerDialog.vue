@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Sélecteur de médias : dossiers, recherche dans toute la médiathèque, envoi dans le dossier ouvert, choix d'une image
- * ou d'un document ; émet le média choisi dans la langue du texte
+ * @version 1.1
+ * Sélecteur de médias : dossiers, recherche dans toute la médiathèque, envoi dans le dossier ouvert, choix d'une image,
+ * d'un document ou d'une vidéo ; émet le média choisi dans la langue du texte
  */
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { UiButton, UiDialog, UiEmptyState, UiFileDrop, UiIcon, UiProgress, UiSkeleton } from '@ui';
@@ -45,10 +45,37 @@ const term = ref('');
 const loadingMore = ref(false);
 let timer = 0;
 
-const images = props.type === 'img';
 // Recalculé une fois le domaine media chargé
-const title = computed(() => (images ? t('media.picker.title_img') : t('media.picker.title_file')));
-const accept = images ? 'image/*' : undefined;
+const labels = computed(
+  () =>
+    ({
+      img: {
+        title: t('media.picker.title_img'),
+        search: t('media.picker.search_img'),
+        upload: t('media.picker.upload_img'),
+        empty: t('media.picker.empty_img'),
+        emptySearch: t('media.picker.empty_search_img'),
+        hint: t('media.picker.hint_img'),
+      },
+      file: {
+        title: t('media.picker.title_file'),
+        search: t('media.picker.search_file'),
+        upload: t('media.picker.upload_file'),
+        empty: t('media.picker.empty_file'),
+        emptySearch: t('media.picker.empty_search_file'),
+        hint: t('media.picker.hint_file'),
+      },
+      video: {
+        title: t('media.picker.title_video'),
+        search: t('media.picker.search_video'),
+        upload: t('media.picker.upload_video'),
+        empty: t('media.picker.empty_video'),
+        emptySearch: t('media.picker.empty_search_video'),
+        hint: t('media.picker.hint_video'),
+      },
+    })[props.type]
+);
+const accept = { img: 'image/*', video: 'video/*', file: undefined }[props.type];
 const searching = computed(() => picker.search.value.trim() !== '');
 const empty = computed(() => !loading.value && folders.value.length === 0 && medias.value.length === 0);
 const uploads = computed(() => upload?.items.filter((item) => item.status !== 'done') ?? []);
@@ -95,7 +122,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 </script>
 
 <template>
-  <UiDialog v-model:open="open" :title="title" size="xl">
+  <UiDialog v-model:open="open" :title="labels.title" size="xl">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
       <p v-if="searching" class="m-0 min-w-0 flex-[1_1_240px] truncate text-sm font-semibold">
         {{ t('media.explorer.results_title', { search: picker.search.value }) }}
@@ -137,15 +164,15 @@ onBeforeUnmount(() => window.clearTimeout(timer));
           v-model="term"
           type="search"
           autocomplete="off"
-          :placeholder="images ? t('media.picker.search_img') : t('media.picker.search_file')"
-          :aria-label="images ? t('media.picker.search_img') : t('media.picker.search_file')"
+          :placeholder="labels.search"
+          :aria-label="labels.search"
           :class="[CONTROL_CLASSES, 'h-8 pr-3 pl-9 text-sm']"
           @input="onSearch"
           @keydown.esc.stop="((term = ''), onSearch())"
         />
       </div>
       <UiButton v-if="upload" size="sm" icon="upload" @click="fileDrop?.open()">
-        {{ images ? t('media.picker.upload_img') : t('media.picker.upload_file') }}
+        {{ labels.upload }}
       </UiButton>
     </div>
 
@@ -201,18 +228,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
         :aria-busy="loading || undefined"
       >
         <UiSkeleton v-if="loading && empty" variant="block" />
-        <UiEmptyState
-          v-else-if="empty"
-          :title="
-            searching
-              ? images
-                ? t('media.picker.empty_search_img')
-                : t('media.picker.empty_search_file')
-              : images
-                ? t('media.picker.empty_img')
-                : t('media.picker.empty_file')
-          "
-        />
+        <UiEmptyState v-else-if="empty" :title="searching ? labels.emptySearch : labels.empty" />
         <template v-else>
           <ul
             v-if="folders.length"
@@ -288,8 +304,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
     <template #footer>
       <p class="m-0 mr-auto min-w-0 self-center truncate text-[13px] text-fg-muted" aria-live="polite">
         <template v-if="chosen">{{ t('media.picker.chosen', { title: chosen.title }) }}</template>
-        <template v-else-if="images">{{ t('media.picker.hint_img') }}</template>
-        <template v-else>{{ t('media.picker.hint_file') }}</template>
+        <template v-else>{{ labels.hint }}</template>
       </p>
       <UiButton size="sm" icon="close" @click="open = false">{{ t('media.picker.cancel') }}</UiButton>
       <UiButton variant="primary" size="sm" icon="check" :disabled="!chosen" @click="submit">

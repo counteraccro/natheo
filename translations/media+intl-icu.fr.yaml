@@ -192,16 +192,22 @@ media.picker.empty_file: 'Aucun document dans ce dossier.'
 media.picker.empty_img: 'Aucune image dans ce dossier.'
 media.picker.empty_search_file: 'Aucun document ne correspond à cette recherche.'
 media.picker.empty_search_img: 'Aucune image ne correspond à cette recherche.'
+media.picker.empty_search_video: "Aucune vidéo ne correspond à cette recherche."
+media.picker.empty_video: "Aucune vidéo dans ce dossier."
 media.picker.hint_file: 'Les images s’insèrent avec le bouton « Image ».'
 media.picker.hint_img: 'Les documents s’insèrent avec le bouton « Lien ».'
+media.picker.hint_video: "Une vidéo YouTube ou Dailymotion s’insère par son adresse, dans la fenêtre « Vidéo »."
 media.picker.path_label: 'Dossier ouvert'
 media.picker.search_file: 'Rechercher un document'
 media.picker.search_img: 'Rechercher une image'
+media.picker.search_video: "Rechercher une vidéo"
 media.picker.submit: 'Choisir'
 media.picker.title_file: 'Choisir un document'
 media.picker.title_img: 'Choisir une image'
+media.picker.title_video: "Choisir une vidéo"
 media.picker.upload_file: 'Ajouter des documents'
 media.picker.upload_img: 'Ajouter des images'
+media.picker.upload_video: "Ajouter des vidéos"
 media.rail.all: 'Tous les dossiers'
 media.rail.label: 'Dossiers de la médiathèque'
 media.rail.library: '{count, plural, =0 {Aucun fichier} one {# fichier, {size}} other {# fichiers, {size}}}'
