@@ -282,7 +282,7 @@ class MailService extends AppAdminService
             true,
         );
         $markdown = new MarkdownService();
-        $content = $markdown->convertMarkdownToHtml($content);
+        $content = $markdown->convertMarkdownToMailHtml($content);
         $content = $content . $signature;
 
         $body = array_merge((array) $body, ['content' => $content]);

@@ -16,7 +16,11 @@ use League\CommonMark\Node\Block\Paragraph;
 
 final readonly class VideoExtension implements ExtensionInterface
 {
-    public function __construct(private ?VideoPosterResolver $posterResolver = null) {}
+    /**
+     * @param VideoPosterResolver|null $posterResolver
+     * @param bool $asLink vidéo rendue en simple lien vers son adresse (emails)
+     */
+    public function __construct(private ?VideoPosterResolver $posterResolver = null, private bool $asLink = false) {}
 
     /**
      * Rendu prioritaire sur celui des images et des paragraphes, qui reprennent la main hors vidéo
@@ -25,7 +29,7 @@ final readonly class VideoExtension implements ExtensionInterface
      */
     public function register(EnvironmentBuilderInterface $environment): void
     {
-        $renderer = new VideoRenderer(new VideoSourceParser(), $this->posterResolver);
+        $renderer = new VideoRenderer(new VideoSourceParser(), $this->posterResolver, $this->asLink);
         $environment->addRenderer(Image::class, $renderer, 10);
         $environment->addRenderer(Paragraph::class, $renderer, 10);
     }

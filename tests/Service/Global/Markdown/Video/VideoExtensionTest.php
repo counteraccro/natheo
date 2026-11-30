@@ -169,4 +169,37 @@ class VideoExtensionTest extends TestCase
         $this->assertStringStartsWith('<video class="natheo-video"', $html);
         $this->assertStringNotContainsString('image-medium', $html);
     }
+
+    /**
+     * Ponctuation échappée par la fenêtre de l'éditeur : titre affiché tel qu'il a été saisi
+     * @return void
+     * @throws CommonMarkException
+     */
+    public function testTitleWithEscapedFormatting(): void
+    {
+        $html = (new MarkdownService())->convertMarkdownToHtml('![a \*b\* \_c\_ \`d\` \~e\~ R\&D](' . self::FILE . ')');
+
+        $this->assertStringContainsString('aria-label="a *b* _c_ `d` ~e~ R&amp;D"', $html);
+    }
+
+    /**
+     * Email : chaque vidéo devient un lien vers son adresse, dans son paragraphe
+     * @return void
+     * @throws CommonMarkException
+     */
+    public function testMailRendersLink(): void
+    {
+        $html = (new MarkdownService())->convertMarkdownToMailHtml(
+            '![Visite](' . self::FILE . ")\n\nVoir ![Démo <1>](https://youtu.be/dQw4w9WgXcQ) ici",
+        );
+
+        $this->assertSame(
+            '<p><a href="' .
+                self::FILE .
+                '">Visite</a></p>' .
+                "\n" .
+                '<p>Voir <a href="https://youtu.be/dQw4w9WgXcQ">Démo &lt;1&gt;</a> ici</p>',
+            trim($html),
+        );
+    }
 }

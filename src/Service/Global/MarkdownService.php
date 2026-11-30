@@ -37,18 +37,18 @@ class MarkdownService
      */
     public function convertMarkdownToHtml(string $text, bool $strict = false): string
     {
-        $config = $strict ? ['html_input' => 'escape', 'allow_unsafe_links' => false] : [];
+        return $this->convert($text, $strict, false);
+    }
 
-        $environment = new Environment($config);
-        $environment->addExtension(new CommonMarkCoreExtension());
-        $environment->addExtension(new TableExtension());
-        $environment->addExtension(new StrikethroughExtension());
-        if (!$strict) {
-            $environment->addExtension(new AttributesExtension());
-            $environment->addExtension(new VideoExtension($this->videoPosterResolver));
-        }
-        $converter = new MarkdownConverter($environment);
-        return $converter->convert($text)->getContent();
+    /**
+     * Convertit le Markdown d'un email en HTML : une vidéo, que les messageries ne lisent pas, devient un lien
+     * @param string $text
+     * @return string
+     * @throws CommonMarkException
+     */
+    public function convertMarkdownToMailHtml(string $text): string
+    {
+        return $this->convert($text, false, true);
     }
 
     /**
@@ -62,5 +62,29 @@ class MarkdownService
         $html = $this->convertMarkdownToHtml($text, true);
         $plain = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         return trim(preg_replace('/\s+/u', ' ', $plain));
+    }
+
+    /**
+     * Conversion commune, extensions choisies selon le mode
+     * @param string $text
+     * @param bool $strict
+     * @param bool $videoAsLink vidéo rendue en simple lien
+     * @return string
+     * @throws CommonMarkException
+     */
+    private function convert(string $text, bool $strict, bool $videoAsLink): string
+    {
+        $config = $strict ? ['html_input' => 'escape', 'allow_unsafe_links' => false] : [];
+
+        $environment = new Environment($config);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new TableExtension());
+        $environment->addExtension(new StrikethroughExtension());
+        if (!$strict) {
+            $environment->addExtension(new AttributesExtension());
+            $environment->addExtension(new VideoExtension($this->videoPosterResolver, $videoAsLink));
+        }
+        $converter = new MarkdownConverter($environment);
+        return $converter->convert($text)->getContent();
     }
 }

@@ -24,7 +24,16 @@ use League\CommonMark\Util\Xml;
 
 final readonly class VideoRenderer implements NodeRendererInterface
 {
-    public function __construct(private VideoSourceParser $parser, private ?VideoPosterResolver $posterResolver) {}
+    /**
+     * @param VideoSourceParser $parser
+     * @param VideoPosterResolver|null $posterResolver
+     * @param bool $asLink vidéo rendue en simple lien vers son adresse, dans son paragraphe
+     */
+    public function __construct(
+        private VideoSourceParser $parser,
+        private ?VideoPosterResolver $posterResolver,
+        private bool $asLink = false,
+    ) {}
 
     /**
      * Vidéo rendue, ou null pour laisser le rendu par défaut (image, paragraphe sans vidéo seule)
@@ -34,7 +43,7 @@ final readonly class VideoRenderer implements NodeRendererInterface
      */
     public function render(Node $node, ChildNodeRendererInterface $childRenderer): \Stringable|string|null
     {
-        if ($node instanceof Paragraph) {
+        if ($node instanceof Paragraph && !$this->asLink) {
             // Une vidéo seule sort du paragraphe : une figure n'a pas sa place dans un <p>
             return $this->aloneVideo($node) !== null ? $childRenderer->renderNodes($node->children()) : null;
         }
@@ -48,6 +57,9 @@ final readonly class VideoRenderer implements NodeRendererInterface
         }
         $title = $this->title($node);
 
+        if ($this->asLink) {
+            return new HtmlElement('a', ['href' => $source->url], Xml::escape($title));
+        }
         if ($source->provider === VideoProvider::FILE) {
             return $this->fileVideo($source, $title);
         }
