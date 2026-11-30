@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Class pour la génération des traductions pour les scripts vue du front
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  */
 
 namespace App\Translation\Front;
@@ -85,6 +85,10 @@ class FrontTranslate extends AppTranslate
                 'button' => $this->trans('front.thread.button'),
                 // Paramètre laissé tel quel : le titre de la page est placé dans le navigateur
                 'opened' => $this->trans('front.thread.opened', ['title' => '{title}']),
+            ],
+            'video' => [
+                // Paramètres laissés tels quels : titre et hébergeur sont lus dans la figure par le navigateur
+                'play' => $this->trans('front.video.play', ['title' => '{title}', 'provider' => '{provider}']),
             ],
         ];
     }

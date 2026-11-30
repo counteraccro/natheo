@@ -83,6 +83,7 @@ front.thread.more: 'Voir plus'
 front.thread.end: 'Toutes les pages sont affichées'
 front.thread.button: 'Liste'
 front.thread.opened: 'Page ouverte : {title}'
+front.video.play: "Lire la vidéo « {title} » sur {provider}"
 front.category.page: 'Pages'
 front.category.article: 'Articles'
 front.category.projet: 'Projets'

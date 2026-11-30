@@ -1,12 +1,13 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Contexte du site public partagé par les composables : props du thème, client API et cache des chargements
  */
 import { getCurrentInstance, inject, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue';
 import { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { reloadOnExpiredToken } from '@/vue/Composables/Front/reloadOnExpiredToken';
+import { useVideoEmbeds } from '@/vue/Composables/Front/useVideoEmbeds';
 import type { FrontThemeDatas, FrontThemeProps, FrontThemeUrls } from '@/ts/Front/FrontProps.type';
 import type { FrontTranslate } from '@/ts/Front/FrontTranslate.type';
 import type { Page } from '@/ts/Front/Api/Page.type';
@@ -101,6 +102,7 @@ export function createFrontContext(props: FrontThemeProps): FrontContext {
     throw new Error('createFrontContext() doit être appelé dans le setup du composant racine du thème');
   }
   app.provide(FRONT_CONTEXT_KEY, context);
+  app.onUnmount(useVideoEmbeds(props.translate.video));
   return context;
 }
 
