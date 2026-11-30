@@ -607,3 +607,19 @@ media:
             fr: 'Fiche produit de Nathéo'
             en: 'Nathéo product sheet'
             es: 'Ficha de producto de Nathéo'
+    vid-logo-animation:
+        folder: Folder_videos
+        user: User
+        file: natheo-logo-animation.mp4
+        cover: natheo-logo-animation-cover.jpg
+        width: 1280
+        height: 720
+        duration: 10
+        title:
+            fr: 'Logo de Nathéo animé'
+            en: 'Animated Nathéo logo'
+            es: 'Logotipo de Nathéo animado'
+        alt:
+            fr: 'Les blocs du logo se posent un à un dans la grille, puis le nom Nathéo apparaît'
+            en: 'The logo blocks settle into the grid one by one, then the name Nathéo appears'
+            es: 'Los bloques del logotipo se colocan uno a uno en la cuadrícula y luego aparece el nombre Nathéo'
