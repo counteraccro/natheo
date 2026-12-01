@@ -24,6 +24,27 @@ class MenuRepository extends ServiceEntityRepository
     }
 
     /**
+     * Menus affichés par les pages $ids, par position puis nom
+     * @param int[] $ids
+     * @return array<int, array{pageId: int, id: int, name: string, position: int}>
+     */
+    public function findSummariesByPages(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        return $this->createQueryBuilder('menu')
+            ->select('page.id AS pageId', 'menu.id', 'menu.name', 'menu.position')
+            ->innerJoin('menu.pages', 'page')
+            ->where('page.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->orderBy('menu.position')
+            ->addOrderBy('menu.name')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
      * @param Menu $entity
      * @param bool $flush
      * @return void

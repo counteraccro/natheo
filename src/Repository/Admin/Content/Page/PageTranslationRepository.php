@@ -24,6 +24,29 @@ class PageTranslationRepository extends ServiceEntityRepository
     }
 
     /**
+     * Titre et slug de chaque langue des pages $ids
+     * @param int[] $ids
+     * @return array<int, array{pageId: int, locale: string, title: string, slug: string}>
+     */
+    public function findTitlesByPages(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        return $this->createQueryBuilder('translation')
+            ->select(
+                'IDENTITY(translation.page) AS pageId',
+                'translation.locale',
+                'translation.titre AS title',
+                'translation.url AS slug',
+            )
+            ->where('translation.page IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
      * Vérifie qu'aucune autre page n'utilise déjà l'url dans la locale
      * @param string $url
      * @param string $locale

@@ -12,7 +12,10 @@ use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
+use App\Dto\Api\Admin\AdminCollectionQuery;
+use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\OrderedQueryTrait;
+use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -28,7 +31,9 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class PageRepository extends ServiceEntityRepository
 {
+    use AdminCollectionQueryTrait;
     use OrderedQueryTrait;
+    use TranslatedFieldQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -42,6 +47,30 @@ class PageRepository extends ServiceEntityRepository
         if ($flush) {
             $this->getEntityManager()->flush();
         }
+    }
+
+    /**
+     * Page de la collection d'administration. Chaque ligne vaut [0 => Page, 'title' => titre de $locale, à défaut
+     * de $defaultLocale] ; l'auteur reste un proxy non chargé
+     * @param AdminCollectionQuery $query
+     * @param string $locale
+     * @param string $defaultLocale
+     * @return Paginator
+     */
+    public function getAdminCollection(AdminCollectionQuery $query, string $locale, string $defaultLocale): Paginator
+    {
+        $qb = $this->createQueryBuilder('page');
+        $title = $this->joinTranslatedField($qb, 'page.pageTranslations', 'titre', $locale, $defaultLocale);
+        $qb->addSelect($title . ' AS title');
+
+        return $this->paginateAdminCollection(
+            $qb,
+            $query,
+            ['id' => 'page.id', 'title' => $title, 'updatedAt' => 'page.updateAt'],
+            null,
+            'page.id',
+            orderFields: ['title' => 'title'],
+        );
     }
 
     public function remove(Page $entity, bool $flush = false): void
