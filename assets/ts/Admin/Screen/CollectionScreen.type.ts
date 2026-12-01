@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Description d'un écran de liste, état calculé par useCollectionScreen() et affiché par le thème
  */
 import type { Component, Ref, ShallowRef } from 'vue';
@@ -133,6 +133,8 @@ export interface CollectionScreenDescriptor<T extends ScreenItem = ScreenItem> {
   rowLabel: (row: T) => string;
   /** État qui empêche la suppression malgré le droit (tag utilisé…) */
   deletable?: (row: T) => boolean;
+  /** État qui empêche la désactivation malgré le droit (menu par défaut…) */
+  disableable?: (row: T) => boolean;
   messages: CollectionMessages;
 }
 

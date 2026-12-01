@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.5
+ * @version 1.6
  * État et actions d'un écran de liste décrit par des données : colonnes, filtres, recherche, page et tri gardés dans
  * l'adresse et repris par les liens vers ses éléments, actions visibles selon les droits (dont les modifications de
  * ligne du module), confirmations, requêtes, notifications et actions groupées (une requête par élément, quatre à la fois, dialogue du module)
@@ -286,6 +286,7 @@ export function createCollectionScreen<T extends ScreenItem>(
   const canPatch = (action: CollectionRowPatchAction<T>, row: T): boolean =>
     can.can('edit', action.operation, row) && (action.eligible?.(row) ?? true);
   const label = (row: T): string => descriptor.rowLabel(row);
+  const disableable = (row: T): boolean => descriptor.disableable?.(row) ?? true;
   // Textes exigés par defineCollectionScreen quand leur action est déclarée
   const message = (key: keyof CollectionMessages, row: T): string =>
     t(descriptor.messages[key] ?? '', { label: label(row) });
@@ -332,11 +333,11 @@ export function createCollectionScreen<T extends ScreenItem>(
       .forEach((action) => actions.push({ id: action.id, label: t(action.label), icon: action.icon }));
     const toggle = actionOf('toggle');
     if (toggle && can.can('disable', toggle.operation, row)) {
-      actions.push(
-        row.disabled
-          ? { id: 'enable', label: t('admin_app.screen.action_enable'), icon: 'check-circle' }
-          : { id: 'disable', label: t('admin_app.screen.action_disable'), icon: 'ban' }
-      );
+      if (row.disabled) {
+        actions.push({ id: 'enable', label: t('admin_app.screen.action_enable'), icon: 'check-circle' });
+      } else if (disableable(row)) {
+        actions.push({ id: 'disable', label: t('admin_app.screen.action_disable'), icon: 'ban' });
+      }
     }
     const remove = actionOf('delete');
     if (remove && can.can('delete', remove.operation, row)) {
@@ -498,7 +499,9 @@ export function createCollectionScreen<T extends ScreenItem>(
     const eligible = rows.filter((row) =>
       isDelete
         ? can.can('delete', action.operation, row) && (descriptor.deletable?.(row) ?? true)
-        : can.can('disable', action.operation, row) && !!row.disabled !== (action.type === 'disable')
+        : can.can('disable', action.operation, row) &&
+          !!row.disabled !== (action.type === 'disable') &&
+          (action.type === 'enable' || disableable(row))
     );
     const kept = keys.length - eligible.length;
     if (eligible.length === 0) {

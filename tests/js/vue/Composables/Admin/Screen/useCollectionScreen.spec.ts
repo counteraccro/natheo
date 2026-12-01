@@ -224,6 +224,23 @@ describe('createCollectionScreen', () => {
     expect(api.patch).toHaveBeenCalledWith('/admin/tags/1', { disabled: true });
   });
 
+  it('ne propose pas de désactiver un élément que son état protège, ni en ligne ni en groupe', async () => {
+    const protectedFirst = { ...descriptor, disableable: (row: Tag) => row.id !== 1 };
+    const { screen, api, collection } = screenWith([tag(1), tag(2), tag(3, { disabled: true })], {
+      descriptor: protectedFirst,
+    });
+    expect(screen.actionsFor(tag(1)).map((action) => action.id)).toEqual(['edit', 'delete']);
+    expect(screen.actionsFor(tag(3, { disabled: true })).map((action) => action.id)).toEqual([
+      'edit',
+      'enable',
+      'delete',
+    ]);
+    await collection.load();
+    await screen.runBulk('disable', [1, 2, 3]);
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    expect(api.patch).toHaveBeenCalledWith('/admin/tags/2', { disabled: true });
+  });
+
   it('lie les filtres génériques à la collection', async () => {
     const { screen, api } = screenWith([]);
     screen.filter.status.value = 'disabled';
