@@ -30,7 +30,7 @@ export function toApiMenu(source: MenuPreviewInput): ApiMenu | null {
 
 function toApiElements(elements: MenuElement[], source: MenuPreviewInput): ApiMenuElement[] {
   return [...elements]
-    .sort((a, b) => a.columnPosition - b.columnPosition || a.rowPosition - b.rowPosition)
+    .sort((a, b) => a.renderOrder - b.renderOrder)
     .flatMap((element) => {
       const pageId = Number(element.page);
       const hasPage = pageId > 0;
@@ -48,8 +48,8 @@ function toApiElements(elements: MenuElement[], source: MenuPreviewInput): ApiMe
           url: hasPage ? null : translation?.externalLink || null,
           pageSlug: hasPage ? (source.pages[String(pageId)]?.[source.locale]?.url ?? null) : null,
           pageCategory: previewPage?.category ?? null,
-          column: element.columnPosition,
-          row: element.rowPosition,
+          column: 1,
+          row: element.renderOrder,
           children: toApiElements(element.children ?? [], source),
         },
       ];

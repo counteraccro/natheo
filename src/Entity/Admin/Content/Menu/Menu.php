@@ -40,9 +40,6 @@ class Menu
     private ?int $position = null;
 
     #[ORM\Column]
-    private ?int $renderOrder = null;
-
-    #[ORM\Column]
     private ?bool $defaultMenu = false;
 
     #[ORM\Column]
@@ -58,7 +55,7 @@ class Menu
      * @var Collection<int, MenuElement>
      */
     #[ORM\OneToMany(mappedBy: 'menu', targetEntity: MenuElement::class, cascade: ['persist'], orphanRemoval: true)]
-    #[ORM\OrderBy(['columnPosition' => \SortDirection::Ascending, 'rowPosition' => \SortDirection::Ascending])]
+    #[ORM\OrderBy(['renderOrder' => \SortDirection::Ascending])]
     private Collection $menuElements;
 
     /**
@@ -135,18 +132,6 @@ class Menu
     public function setPosition(int $position): static
     {
         $this->position = $position;
-
-        return $this;
-    }
-
-    public function getRenderOrder(): ?int
-    {
-        return $this->renderOrder;
-    }
-
-    public function setRenderOrder(int $renderOrder): static
-    {
-        $this->renderOrder = $renderOrder;
 
         return $this;
     }

@@ -60,8 +60,8 @@ final readonly class MenuMapper
                 $page === null ? ($translation?->getExternalLink() ?: null) : null,
                 $page?->getPageTranslationByLocale($this->locale)?->getUrl(),
                 $page === null ? null : PageCategory::tryFrom((int) $page->getCategory())?->getSlug(),
-                (int) $element->getColumnPosition(),
-                (int) $element->getRowPosition(),
+                1,
+                (int) $element->getRenderOrder(),
                 $this->mapElements($element->getChildren()),
             );
         }

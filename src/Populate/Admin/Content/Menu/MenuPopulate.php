@@ -26,13 +26,13 @@ class MenuPopulate
      * Champs modifiables de Menu
      * @var string[]
      */
-    private const array FIELDS_MENU = ['name', 'type', 'position', 'renderOrder', 'defaultMenu', 'disabled'];
+    private const array FIELDS_MENU = ['name', 'type', 'position', 'defaultMenu', 'disabled'];
 
     /**
      * Champs modifiables de MenuElement
      * @var string[]
      */
-    private const array FIELDS_MENU_ELEMENT = ['columnPosition', 'rowPosition', 'linkTarget', 'disabled'];
+    private const array FIELDS_MENU_ELEMENT = ['linkTarget', 'disabled'];
 
     /**
      * Champs modifiables de MenuElementTranslation
@@ -168,8 +168,8 @@ class MenuPopulate
 
         $this->collectExistingElements($this->menu->getMenuElements()->toArray());
 
-        foreach ($this->populate[self::KEY_MENU_ELEMENTS] as $populateMenuElement) {
-            $this->populateOneMenuElement($populateMenuElement, null);
+        foreach (array_values($this->populate[self::KEY_MENU_ELEMENTS]) as $index => $populateMenuElement) {
+            $this->populateOneMenuElement($populateMenuElement, null, $index + 1);
         }
 
         foreach ($this->existingElements as $id => $menuElement) {
@@ -199,11 +199,12 @@ class MenuPopulate
      * Met à jour (ou crée si son id est inconnu) un menuElement et ses enfants
      * @param array $populateElement données de l'élément
      * @param MenuElement|null $parent parent de l'élément, null pour un élément de premier niveau
+     * @param int $renderOrder rang de l'élément parmi ses frères, d'après l'ordre des données
      * @return MenuElement
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function populateOneMenuElement(array $populateElement, ?MenuElement $parent): MenuElement
+    private function populateOneMenuElement(array $populateElement, ?MenuElement $parent, int $renderOrder): MenuElement
     {
         // Les nouveaux éléments arrivent avec un id temporaire négatif
         $id = (int) ($populateElement['id'] ?? 0);
@@ -216,6 +217,7 @@ class MenuPopulate
         $this->menu->addMenuElement($menuElement);
 
         $this->mergeData($menuElement, $populateElement, self::FIELDS_MENU_ELEMENT);
+        $menuElement->setRenderOrder($renderOrder);
         $this->setPageToMenuElement($menuElement, $populateElement['page'] ?? null);
         $this->populateMenuElementTranslation(
             $populateElement[self::KEY_MENU_ELEMENTS_TRANSLATIONS] ?? [],
@@ -230,8 +232,8 @@ class MenuPopulate
             $parent?->addChild($menuElement);
         }
 
-        foreach ($populateElement[self::KEY_MENU_ELEMENTS_CHILDREN] ?? [] as $populateChild) {
-            $this->populateOneMenuElement($populateChild, $menuElement);
+        foreach (array_values($populateElement[self::KEY_MENU_ELEMENTS_CHILDREN] ?? []) as $index => $populateChild) {
+            $this->populateOneMenuElement($populateChild, $menuElement, $index + 1);
         }
         return $menuElement;
     }

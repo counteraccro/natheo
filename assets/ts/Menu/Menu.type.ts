@@ -117,8 +117,7 @@ export interface MenuElementTranslation {
 
 export interface MenuElement {
   id: number;
-  columnPosition: number;
-  rowPosition: number;
+  renderOrder: number;
   linkTarget: '_self' | '_blank';
   disabled: boolean;
   parent: number | '';
@@ -132,7 +131,6 @@ export interface Menu {
   name: string;
   type: number;
   position: number;
-  renderOrder: number;
   defaultMenu: boolean;
   disabled: boolean;
   pageMenu: number[];

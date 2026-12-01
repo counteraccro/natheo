@@ -35,15 +35,12 @@ class MenuPopulateTest extends AppWebTestCase
             'name' => 'Unit-test',
             'type' => MenuType::FOOTER_1_ROW_CENTER->value,
             'position' => MenuPosition::POSITION_FOOTER->value,
-            'renderOrder' => 1,
             'defaultMenu' => false,
             'disabled' => true,
             'pageMenu' => ['-1'],
             'menuElements' => [
                 [
                     'id' => '1',
-                    'columnPosition' => 1,
-                    'rowPosition' => 1,
                     'linkTarget' => '_self',
                     'disabled' => false,
                     'parent' => '',
@@ -83,7 +80,6 @@ class MenuPopulateTest extends AppWebTestCase
         $this->assertEquals($data['name'], $menuPopulate->getName());
         $this->assertEquals($data['type'], $menuPopulate->getType());
         $this->assertEquals($data['position'], $menuPopulate->getPosition());
-        $this->assertEquals($data['renderOrder'], $menuPopulate->getRenderOrder());
         $this->assertEquals($data['defaultMenu'], $menuPopulate->isDefaultMenu());
         $this->assertEquals($data['disabled'], $menuPopulate->isDisabled());
         $this->assertTrue($menuPopulate->getPages()->isEmpty());
@@ -91,8 +87,7 @@ class MenuPopulateTest extends AppWebTestCase
 
         $menuElements = $menuPopulate->getMenuElements()->first();
         $dataMenuElements = $data['menuElements'][0];
-        $this->assertEquals($dataMenuElements['columnPosition'], $menuElements->getColumnPosition());
-        $this->assertEquals($dataMenuElements['rowPosition'], $menuElements->getRowPosition());
+        $this->assertEquals(1, $menuElements->getRenderOrder());
         $this->assertEquals($dataMenuElements['linkTarget'], $menuElements->getLinkTarget());
         $this->assertEquals($dataMenuElements['disabled'], $menuElements->isDisabled());
         $this->assertNull($menuElements->getParent());
@@ -104,5 +99,40 @@ class MenuPopulateTest extends AppWebTestCase
         $this->assertEquals($translate->getLocale(), $dataTranslate['locale']);
         $this->assertEquals($translate->getTextLink(), $dataTranslate['textLink']);
         $this->assertEquals($translate->getExternalLink(), $dataTranslate['externalLink']);
+    }
+
+    /**
+     * Test méthode populate() : le rang de chaque élément suit l'ordre des données parmi ses frères
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testPopulateRenderOrder(): void
+    {
+        $menu = $this->createMenu();
+        $element = fn(int $id, string $label, array $children = []) => [
+            'id' => $id,
+            'linkTarget' => '_self',
+            'disabled' => false,
+            'menuElementTranslations' => [['locale' => 'fr', 'textLink' => $label, 'externalLink' => '#']],
+            'children' => $children,
+        ];
+        $data = [
+            'menuElements' => [
+                $element(-1, 'premier'),
+                $element(-2, 'second', [$element(-3, 'enfant 1'), $element(-4, 'enfant 2')]),
+            ],
+        ];
+
+        $menuService = $this->getContainer()->get(MenuService::class);
+        $menu = (new MenuPopulate($menu, $data, $menuService))->populate()->getMenu();
+
+        $orders = [];
+        foreach ($menu->getMenuElements() as $menuElement) {
+            $orders[
+                $menuElement->getMenuElementTranslationByLocale('fr')->getTextLink()
+            ] = $menuElement->getRenderOrder();
+        }
+        $this->assertSame(['premier' => 1, 'second' => 2, 'enfant 1' => 1, 'enfant 2' => 2], $orders);
     }
 }

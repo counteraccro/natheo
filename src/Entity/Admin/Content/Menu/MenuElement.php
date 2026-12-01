@@ -35,7 +35,7 @@ class MenuElement
      * @var Collection<int, self>
      */
     #[ORM\OneToMany(mappedBy: 'parent', targetEntity: self::class, cascade: ['remove', 'persist'])]
-    #[ORM\OrderBy(['columnPosition' => \SortDirection::Ascending, 'rowPosition' => \SortDirection::Ascending])]
+    #[ORM\OrderBy(['renderOrder' => \SortDirection::Ascending])]
     private Collection $children;
 
     /**
@@ -54,11 +54,8 @@ class MenuElement
     #[ORM\ManyToOne(cascade: ['persist'], inversedBy: 'menuElements')]
     private ?Page $page = null;
 
-    #[ORM\Column]
-    private ?int $columnPosition = null;
-
-    #[ORM\Column]
-    private ?int $rowPosition = null;
+    #[ORM\Column(name: 'render_order')]
+    private ?int $renderOrder = null;
 
     #[ORM\Column(length: 100)]
     private ?string $linkTarget = null;
@@ -137,8 +134,10 @@ class MenuElement
      * @param string|null $defaultLocale
      * @return MenuElementTranslation|null
      */
-    public function getMenuElementTranslationByLocale(string $locale, ?string $defaultLocale = null): ?MenuElementTranslation
-    {
+    public function getMenuElementTranslationByLocale(
+        string $locale,
+        ?string $defaultLocale = null,
+    ): ?MenuElementTranslation {
         return $this->findTranslationByLocale($this->getMenuElementTranslations(), $locale, $defaultLocale);
     }
 
@@ -196,26 +195,14 @@ class MenuElement
         return $this;
     }
 
-    public function getColumnPosition(): ?int
+    public function getRenderOrder(): ?int
     {
-        return $this->columnPosition;
+        return $this->renderOrder;
     }
 
-    public function setColumnPosition(int $columnPosition): static
+    public function setRenderOrder(int $renderOrder): static
     {
-        $this->columnPosition = $columnPosition;
-
-        return $this;
-    }
-
-    public function getRowPosition(): ?int
-    {
-        return $this->rowPosition;
-    }
-
-    public function setRowPosition(int $rowPosition): static
-    {
-        $this->rowPosition = $rowPosition;
+        $this->renderOrder = $renderOrder;
 
         return $this;
     }

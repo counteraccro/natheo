@@ -68,9 +68,7 @@ class MenuElementRepository extends ServiceEntityRepository
             $queryB->andWhere('me.disabled = :disabled')->setParameter('disabled', false);
         }
 
-        $queryB
-            ->addOrderBy('me.columnPosition', \SortDirection::Ascending)
-            ->addOrderBy('me.rowPosition', \SortDirection::Ascending);
+        $queryB->addOrderBy('me.renderOrder', \SortDirection::Ascending);
 
         return $queryB->getQuery()->getResult();
     }

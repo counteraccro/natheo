@@ -38,7 +38,6 @@ class MenuFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
             $menu->setName($data['name']);
             $menu->setType($this->enumValue(MenuType::class, $data['type']));
             $menu->setPosition($this->enumValue(MenuPosition::class, $data['position']));
-            $menu->setRenderOrder($data['renderOrder'] ?? 1);
             $menu->setDefaultMenu($data['defaultMenu'] ?? false);
             $menu->setDisabled($data['disabled'] ?? false);
             $this->addMenuElements($menu, $data['elements'] ?? []);
@@ -63,8 +62,7 @@ class MenuFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
             $page = isset($data['page']) ? $this->getReference($data['page'], Page::class) : null;
 
             $menuElement = new MenuElement();
-            $menuElement->setColumnPosition(1);
-            $menuElement->setRowPosition($index + 1);
+            $menuElement->setRenderOrder($index + 1);
             $menuElement->setDisabled($data['disabled'] ?? false);
             $menuElement->setLinkTarget(
                 $data['newTab'] ?? false

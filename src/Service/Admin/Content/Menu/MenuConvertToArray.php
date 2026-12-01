@@ -47,7 +47,6 @@ class MenuConvertToArray
         $return['position'] = MenuPosition::POSITION_HEADER->value;
         $return['type'] = MenuType::HEADER_SIDE_BAR->value;
         $return['defaultMenu'] = false;
-        $return['renderOrder'] = 1;
         $return['disabled'] = true;
         $return['name'] = '';
         if ($id !== null) {

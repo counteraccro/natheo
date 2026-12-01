@@ -476,7 +476,6 @@ class MenuControllerTest extends AppWebTestCase
                 'name' => 'Unit-test',
                 'type' => MenuType::FOOTER_1_ROW_CENTER->value,
                 'position' => MenuPosition::POSITION_FOOTER->value,
-                'renderOrder' => 1,
                 'defaultMenu' => false,
                 'disabled' => true,
                 'pageMenu' => [],
@@ -505,8 +504,7 @@ class MenuControllerTest extends AppWebTestCase
         }
         return [
             'id' => $id,
-            'columnPosition' => 1,
-            'rowPosition' => 1,
+            'renderOrder' => 1,
             'linkTarget' => '_self',
             'disabled' => false,
             'parent' => '',

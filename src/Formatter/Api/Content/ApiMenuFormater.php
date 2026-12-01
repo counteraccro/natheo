@@ -73,8 +73,8 @@ class ApiMenuFormater
                 'url' => $url,
                 'slug' => $slug,
                 'category' => $category,
-                'columnPosition' => $element->getColumnPosition(),
-                'rowPosition' => $element->getRowPosition(),
+                'columnPosition' => 1,
+                'rowPosition' => $element->getRenderOrder(),
             ];
 
             if (!$element->getChildren()->isEmpty()) {

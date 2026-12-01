@@ -384,36 +384,6 @@ class MenuService extends AppAdminService
     }
 
     /**
-     * Retourne le nombre de column et rowMax par column pour la liste en paramètre
-     * @param array $menuElements
-     * @param array $exclude
-     * @return array
-     */
-    private function getTabColumnAndRowMax(array $menuElements, array $exclude = []): array
-    {
-        $return = [];
-        foreach ($menuElements as $menuElement) {
-            /** @var MenuElement $menuElement */
-
-            if (in_array($menuElement->getId(), $exclude)) {
-                continue;
-            }
-
-            if (!isset($return[$menuElement->getColumnPosition()])) {
-                $return[$menuElement->getColumnPosition()] = [
-                    'column' => $menuElement->getColumnPosition(),
-                    'row' => 0,
-                ];
-            }
-
-            if ($return[$menuElement->getColumnPosition()]['row'] < $menuElement->getRowPosition()) {
-                $return[$menuElement->getColumnPosition()]['row'] = $menuElement->getRowPosition();
-            }
-        }
-        return $return;
-    }
-
-    /**
      * Retourne sous la forme id => [nom menu, disabled ou enabled], la liste des menus disponibles
      * @return array
      * @throws ContainerExceptionInterface

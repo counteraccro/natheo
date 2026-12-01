@@ -212,7 +212,7 @@ export default defineComponent({
             items.splice(newIndex, 0, moved);
 
             items.forEach((el, index) => {
-              el.rowPosition = index + 1;
+              el.renderOrder = index + 1;
             });
 
             this.menu.menuElements = items;
@@ -238,7 +238,7 @@ export default defineComponent({
       siblings.splice(payload.newIndex, 0, moved);
 
       siblings.forEach((el, index) => {
-        el.columnPosition = index + 1;
+        el.renderOrder = index + 1;
       });
     },
 
@@ -283,8 +283,7 @@ export default defineComponent({
     newEmptyMenuElement(parentId: number | null = null): MenuElement {
       return {
         id: -Date.now(), // id temporaire négatif
-        columnPosition: 1,
-        rowPosition: 1,
+        renderOrder: 1,
         linkTarget: '_self',
         disabled: false,
         parent: parentId ?? '',
@@ -308,12 +307,12 @@ export default defineComponent({
       const newElement = this.newEmptyMenuElement(parentId);
 
       if (parentId === null) {
-        newElement.rowPosition = this.menu.menuElements.length + 1;
+        newElement.renderOrder = this.menu.menuElements.length + 1;
         this.menu.menuElements.push(newElement);
       } else {
         const children = this.findChildren(this.menu.menuElements, parentId);
         if (children !== null) {
-          newElement.rowPosition = children.length + 1;
+          newElement.renderOrder = children.length + 1;
           children.push(newElement);
         }
       }
@@ -338,7 +337,7 @@ export default defineComponent({
       if (index !== -1) {
         elements.splice(index, 1);
         elements.forEach((el, i) => {
-          el.rowPosition = i + 1;
+          el.renderOrder = i + 1;
         });
         return true;
       }

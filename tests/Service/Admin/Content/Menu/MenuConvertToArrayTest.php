@@ -48,8 +48,6 @@ class MenuConvertToArrayTest extends AppWebTestCase
         $this->assertEquals($menu->getType(), $menuArray['type']);
         $this->assertArrayHasKey('position', $menuArray);
         $this->assertEquals($menu->getPosition(), $menuArray['position']);
-        $this->assertArrayHasKey('renderOrder', $menuArray);
-        $this->assertEquals($menu->getRenderOrder(), $menuArray['renderOrder']);
         $this->assertArrayHasKey('defaultMenu', $menuArray);
         $this->assertEquals($menu->isDefaultMenu(), $menuArray['defaultMenu']);
         $this->assertArrayHasKey('disabled', $menuArray);
@@ -60,10 +58,8 @@ class MenuConvertToArrayTest extends AppWebTestCase
         $menuElement = $menu->getMenuElements()->first();
         $this->assertArrayHasKey('id', $menuElementArray);
         $this->assertEquals($menuElement->getId(), $menuElementArray['id']);
-        $this->assertArrayHasKey('columnPosition', $menuElementArray);
-        $this->assertEquals($menuElement->getColumnPosition(), $menuElementArray['columnPosition']);
-        $this->assertArrayHasKey('rowPosition', $menuElementArray);
-        $this->assertEquals($menuElement->getRowPosition(), $menuElementArray['rowPosition']);
+        $this->assertArrayHasKey('renderOrder', $menuElementArray);
+        $this->assertEquals($menuElement->getRenderOrder(), $menuElementArray['renderOrder']);
         $this->assertArrayHasKey('linkTarget', $menuElementArray);
         $this->assertEquals($menuElement->getLinkTarget(), $menuElementArray['linkTarget']);
 
