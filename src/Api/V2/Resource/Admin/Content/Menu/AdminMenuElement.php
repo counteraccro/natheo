@@ -11,10 +11,18 @@ namespace App\Api\V2\Resource\Admin\Content\Menu;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use ApiPlatform\Validator\Exception\ValidationException;
 use App\Api\V2\Concurrency\VersionedResourceInterface;
+use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
+use App\Api\V2\Exception\PreconditionFailedException;
+use App\Api\V2\Input\Admin\Content\Menu\CreateMenuElementInput;
+use App\Api\V2\Input\Admin\Content\Menu\UpdateMenuElementInput;
 use App\Api\V2\Metadata\AcceptLanguageParameter;
 use App\Api\V2\Metadata\LocaleParameter;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
@@ -23,6 +31,9 @@ use App\Api\V2\Output\Admin\Content\Menu\AdminMenuElementTranslation;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageTranslation;
 use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Resource\Admin\Trait\AdminTranslationsTrait;
+use App\Api\V2\State\Processor\Admin\Content\Menu\CreateAdminMenuElementProcessor;
+use App\Api\V2\State\Processor\Admin\Content\Menu\DeleteAdminMenuElementProcessor;
+use App\Api\V2\State\Processor\Admin\Content\Menu\UpdateAdminMenuElementProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Menu\AdminMenuElementProvider;
 use App\Enum\Admin\Content\Menu\MenuLinkTarget;
 use App\Enum\Admin\Module\CoreModuleId;
@@ -52,6 +63,55 @@ use Symfony\Component\Serializer\Attribute\Groups;
                     description: 'Les éléments d\'un menu se lisent avec le menu.',
                 ),
                 provider: AdminMenuElementProvider::class,
+                parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
+            ),
+            new Post(
+                name: 'admin_menu_element_post',
+                uriTemplate: '/admin/menu_elements',
+                read: false,
+                errors: [ForbiddenException::class, NotFoundException::class, ValidationException::class],
+                openapi: new OpenApiOperation(
+                    summary: 'Crée un élément de menu',
+                    description: 'Ajouté en dernière position de son parent. Libellé exigé dans chaque langue, ' .
+                        'avec une page ou un lien externe par langue (« # » accepté).',
+                ),
+                input: CreateMenuElementInput::class,
+                processor: CreateAdminMenuElementProcessor::class,
+                parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
+            ),
+            new Patch(
+                name: 'admin_menu_element_patch',
+                uriTemplate: '/admin/menu_elements/{id}',
+                requirements: ['id' => '\d+'],
+                errors: [
+                    ForbiddenException::class,
+                    NotFoundException::class,
+                    PreconditionFailedException::class,
+                    ValidationException::class,
+                ],
+                openapi: new OpenApiOperation(
+                    summary: 'Modifie un élément de menu',
+                    description: 'Un champ absent reste inchangé. parent déplace l\'élément sous un autre élément ' .
+                        'du même menu (null pour le premier niveau), jamais sous lui-même ni sous un de ses ' .
+                        'descendants ; position le place parmi les éléments du même parent. disabled ne change ' .
+                        'pas l\'état des sous-éléments.',
+                ),
+                input: UpdateMenuElementInput::class,
+                provider: AdminMenuElementProvider::class,
+                processor: UpdateAdminMenuElementProcessor::class,
+                parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
+            ),
+            new Delete(
+                name: 'admin_menu_element_delete',
+                uriTemplate: '/admin/menu_elements/{id}',
+                requirements: ['id' => '\d+'],
+                errors: [ForbiddenException::class, NotFoundException::class, PreconditionFailedException::class],
+                openapi: new OpenApiOperation(
+                    summary: 'Supprime un élément de menu',
+                    description: 'Ses sous-éléments sont supprimés avec lui.',
+                ),
+                provider: AdminMenuElementProvider::class,
+                processor: DeleteAdminMenuElementProcessor::class,
                 parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
             ),
         ],
@@ -87,7 +147,7 @@ final class AdminMenuElement implements VersionedResourceInterface
     public int $position = 0;
 
     /**
-     * Élément masqué sur le site, ses sous-éléments avec lui
+     * Élément masqué sur le site, ses sous-éléments avec lui sans que leur propre état change
      */
     #[ApiProperty(required: true)]
     #[Groups(['admin_menu_element:read', 'admin_menu:read'])]

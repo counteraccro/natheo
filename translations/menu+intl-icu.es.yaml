@@ -149,3 +149,12 @@ menu.error.page_forbidden: 'No tiene permisos para modificar la página «{title
 menu.error.page_validation: 'La página «{title}» está publicada y la validación de páginas está activa. Solo un administrador puede cambiar sus menús.'
 menu.error.page_pending: 'La página «{title}» está pendiente de validación. Solo un administrador puede cambiar sus menús.'
 menu.error.page_archived: 'La página «{title}» está archivada. Solo un administrador puede cambiar sus menús.'
+menu.error.locale: 'Idioma no admitido: {locale}.'
+menu.error.locale_duplicate: El idioma {locale} se envía dos veces.
+menu.error.label_blank: La etiqueta es obligatoria.
+menu.error.label_length: La etiqueta supera los {max} caracteres.
+menu.error.translations_required: 'Indique la etiqueta de cada idioma. Falta: {locales}.'
+menu.error.url_blank: El enlace externo es obligatorio.
+menu.error.url_required: 'Indique el enlace externo de cada idioma. Falta: {locales}.'
+menu.error.parent_other_menu: El padre debe ser un elemento del mismo menú.
+menu.error.parent_cycle: Un elemento no se puede colocar bajo sí mismo ni bajo uno de sus subelementos.

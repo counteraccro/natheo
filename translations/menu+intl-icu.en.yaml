@@ -149,3 +149,12 @@ menu.error.page_forbidden: 'You are not allowed to modify the page "{title}".'
 menu.error.page_validation: 'The page "{title}" is online and page validation is enabled. Only an administrator can change its menus.'
 menu.error.page_pending: 'The page "{title}" is awaiting validation. Only an administrator can change its menus.'
 menu.error.page_archived: 'The page "{title}" is archived. Only an administrator can change its menus.'
+menu.error.locale: 'Unsupported language: {locale}.'
+menu.error.locale_duplicate: The language {locale} is sent twice.
+menu.error.label_blank: The label is required.
+menu.error.label_length: The label is longer than {max} characters.
+menu.error.translations_required: 'Fill in the label of each language. Missing: {locales}.'
+menu.error.url_blank: The external link is required.
+menu.error.url_required: 'Fill in the external link of each language. Missing: {locales}.'
+menu.error.parent_other_menu: The parent must be an item of the same menu.
+menu.error.parent_cycle: An item cannot be placed under itself or under one of its sub-items.

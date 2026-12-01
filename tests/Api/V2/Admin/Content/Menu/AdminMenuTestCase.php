@@ -114,6 +114,22 @@ abstract class AdminMenuTestCase extends AppApiV2TestCase
     }
 
     /**
+     * Traductions d'un élément envoyées à l'API : libellé « $label » en français, suffixé ailleurs, même lien dans
+     * chaque langue
+     * @param string $label
+     * @param string $url
+     * @return array<int, array{locale: string, label: string, url: string}>
+     */
+    protected function elementTranslations(string $label, string $url): array
+    {
+        return [
+            ['locale' => 'fr', 'label' => $label, 'url' => $url],
+            ['locale' => 'en', 'label' => $label . ' en', 'url' => $url],
+            ['locale' => 'es', 'label' => $label . ' es', 'url' => $url],
+        ];
+    }
+
+    /**
      * En-têtes d'une session back-office d'un nouveau contributeur
      * @param User|null $user rempli avec le contributeur créé
      * @return array<string, string>

@@ -14,6 +14,7 @@ use App\Api\V2\Exception\ForbiddenException;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Menu\MenuElement;
+use App\Entity\Admin\Content\Menu\MenuElementTranslation;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageDraft;
 use App\Entity\Admin\Content\Page\PageTranslation;
@@ -196,6 +197,223 @@ class ApiAdminMenuService extends AppApiService
             $this->getEntityManager()->remove($menu);
             $this->getEntityManager()->flush();
         });
+    }
+
+    /**
+     * Vrai si $candidate est l'élément $elementId ou l'un de ses descendants
+     * @param MenuElement $candidate
+     * @param int $elementId
+     * @return bool
+     */
+    public function isSelfOrDescendant(MenuElement $candidate, int $elementId): bool
+    {
+        for ($element = $candidate; $element !== null; $element = $element->getParent()) {
+            if ((int) $element->getId() === $elementId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Crée un élément en dernière position de son parent
+     * @param Menu $menu
+     * @param MenuElement|null $parent élément du même menu, premier niveau si null
+     * @param array<string, array{label: string, url: string|null}> $texts libellé et lien par langue
+     * @param Page|null $page page liée, lien externe si null
+     * @param string $target valeur de MenuLinkTarget
+     * @param bool $disabled
+     * @return MenuElement
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function createElement(
+        Menu $menu,
+        ?MenuElement $parent,
+        array $texts,
+        ?Page $page,
+        string $target,
+        bool $disabled = false,
+    ): MenuElement {
+        $element = (new MenuElement())
+            ->setPage($page)
+            ->setLinkTarget($target)
+            ->setDisabled($disabled)
+            ->setRenderOrder(count($this->getSiblings($menu, $parent)) + 1);
+        $menu->addMenuElement($element);
+        $parent?->addChild($element);
+        $this->applyElementTexts($element, $texts);
+        $menu->setUpdateAt(new \DateTime());
+
+        $this->getEntityManager()->persist($element);
+        $this->getEntityManager()->flush();
+        return $element;
+    }
+
+    /**
+     * Modifie un élément, une valeur null restant inchangée. Changer de parent renumérote l'ancien et le nouveau
+     * niveau, l'élément arrivant en dernier sauf position donnée
+     * @param MenuElement $element
+     * @param array<string, array{label: string, url: string|null}> $texts libellés et liens modifiés par langue
+     * @param bool|null $disabled
+     * @param string|null $target
+     * @param array{0: MenuElement|null}|null $parent nouveau parent dans un tableau, null pour le garder
+     * @param array{0: Page|null}|null $page nouvelle page dans un tableau, null pour la garder
+     * @param int|null $position
+     * @return MenuElement
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function updateElement(
+        MenuElement $element,
+        array $texts = [],
+        ?bool $disabled = null,
+        ?string $target = null,
+        ?array $parent = null,
+        ?array $page = null,
+        ?int $position = null,
+    ): MenuElement {
+        $menu = $element->getMenu();
+        if ($menu === null) {
+            return $element;
+        }
+        if ($disabled !== null) {
+            $element->setDisabled($disabled);
+        }
+        if ($target !== null) {
+            $element->setLinkTarget($target);
+        }
+        if ($page !== null) {
+            $element->setPage($page[0]);
+        }
+        $this->applyElementTexts($element, $texts);
+
+        $source = $element->getParent();
+        if ($parent !== null && $parent[0] !== $source) {
+            $source?->getChildren()->removeElement($element);
+            $this->renumber(array_filter($this->getSiblings($menu, $source), fn($sibling) => $sibling !== $element));
+            $element->setParent(null);
+            $parent[0]?->addChild($element);
+            $element->setRenderOrder(PHP_INT_MAX);
+            $position ??= PHP_INT_MAX;
+        }
+        if ($position !== null) {
+            $this->moveElementTo($this->getSiblings($menu, $element->getParent()), $element, $position);
+        }
+        $menu->setUpdateAt(new \DateTime());
+        $this->getEntityManager()->flush();
+        return $element;
+    }
+
+    /**
+     * Supprime un élément avec ses descendants, les éléments suivants remontent
+     * @param MenuElement $element
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function deleteElement(MenuElement $element): void
+    {
+        $menu = $element->getMenu();
+        $parent = $element->getParent();
+        $parent?->getChildren()->removeElement($element);
+        if ($menu !== null) {
+            $this->renumber(array_filter($this->getSiblings($menu, $parent), fn($sibling) => $sibling !== $element));
+            $this->removeWithDescendants($menu, $element);
+            $menu->setUpdateAt(new \DateTime());
+        }
+        $this->getEntityManager()->flush();
+    }
+
+    /**
+     * Éléments d'un niveau triés par position puis identifiant, en mémoire
+     * @param Menu $menu
+     * @param MenuElement|null $parent premier niveau si null
+     * @return MenuElement[]
+     */
+    private function getSiblings(Menu $menu, ?MenuElement $parent): array
+    {
+        $siblings =
+            $parent?->getChildren()->toArray() ??
+            $menu->getMenuElements()->filter(fn(MenuElement $element) => $element->getParent() === null)->toArray();
+        usort(
+            $siblings,
+            fn(MenuElement $a, MenuElement $b) => [$a->getRenderOrder(), $a->getId() ?? PHP_INT_MAX] <=> [
+                $b->getRenderOrder(),
+                $b->getId() ?? PHP_INT_MAX,
+            ],
+        );
+        return $siblings;
+    }
+
+    /**
+     * Place $element à $position parmi $siblings ($element compris) puis les renumérote à partir de 1
+     * @param MenuElement[] $siblings
+     * @param MenuElement $element
+     * @param int $position
+     * @return void
+     */
+    private function moveElementTo(array $siblings, MenuElement $element, int $position): void
+    {
+        $siblings = array_values(array_filter($siblings, fn($sibling) => $sibling !== $element));
+        array_splice($siblings, max(0, min($position - 1, count($siblings))), 0, [$element]);
+        $this->renumber($siblings);
+    }
+
+    /**
+     * @param MenuElement[] $elements éléments triés
+     * @return void
+     */
+    private function renumber(array $elements): void
+    {
+        foreach (array_values($elements) as $i => $element) {
+            $element->setRenderOrder($i + 1);
+        }
+    }
+
+    /**
+     * Retire l'élément et ses descendants du menu, pour que l'orphanRemoval les supprime avec leurs traductions
+     * @param Menu $menu
+     * @param MenuElement $element
+     * @return void
+     */
+    private function removeWithDescendants(Menu $menu, MenuElement $element): void
+    {
+        foreach ($element->getChildren()->toArray() as $child) {
+            $this->removeWithDescendants($menu, $child);
+        }
+        $menu->removeMenuElement($element);
+    }
+
+    /**
+     * Libellé et lien de chaque langue reçue ; le lien externe est vidé quand l'élément mène à une page
+     * @param MenuElement $element
+     * @param array<string, array{label: string, url: string|null}> $texts
+     * @return void
+     */
+    private function applyElementTexts(MenuElement $element, array $texts): void
+    {
+        $existing = [];
+        foreach ($element->getMenuElementTranslations() as $translation) {
+            $existing[(string) $translation->getLocale()] = $translation;
+        }
+        foreach ($texts as $locale => $text) {
+            $translation = $existing[$locale] ?? null;
+            if ($translation === null) {
+                $translation = (new MenuElementTranslation())->setLocale($locale);
+                $element->addMenuElementTranslation($translation);
+                $existing[$locale] = $translation;
+            }
+            $translation->setTextLink(trim($text['label']));
+            if ($text['url'] !== null) {
+                $translation->setExternalLink(trim($text['url']));
+            }
+        }
+        if ($element->getPage() !== null) {
+            foreach ($existing as $translation) {
+                $translation->setExternalLink('');
+            }
+        }
     }
 
     /**

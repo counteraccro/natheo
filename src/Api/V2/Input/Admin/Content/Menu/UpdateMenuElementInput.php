@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * @author Gourdon Aymeric
+ * @version 1.0
+ * Corps de PATCH /admin/menu_elements/{id}, un champ absent restant inchangé
+ */
+
+namespace App\Api\V2\Input\Admin\Content\Menu;
+
+use App\Api\V2\Input\Admin\StatusInputInterface;
+use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
+use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
+use App\Api\V2\Validator\Admin\Content\Menu\ValidMenuElementInput;
+use App\Enum\Admin\Content\Menu\MenuLinkTarget;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ValidMenuElementInput]
+final class UpdateMenuElementInput implements StatusInputInterface
+{
+    /**
+     * Masque l'élément sur le site, sans changer l'état de ses sous-éléments
+     */
+    public ?bool $disabled = null;
+
+    #[Assert\Choice(callback: [MenuLinkTarget::class, 'getValues'])]
+    public ?string $target = null;
+
+    /**
+     * Position parmi les éléments du même parent, à partir de 1 ; au-delà du dernier, placé en dernier
+     */
+    #[Assert\Positive]
+    public ?int $position = null;
+
+    /**
+     * Libellés et liens modifiés, une langue absente reste inchangée
+     * @var MenuElementTranslationInput[]|null
+     */
+    public ?array $translations = null;
+
+    private ?AdminMenuElement $parent = null;
+
+    private bool $parentSent = false;
+
+    private ?AdminPage $page = null;
+
+    private bool $pageSent = false;
+
+    /**
+     * Élément parent du même menu par son IRI, null pour le premier niveau
+     * @return AdminMenuElement|null
+     */
+    public function getParent(): ?AdminMenuElement
+    {
+        return $this->parent;
+    }
+
+    /**
+     * @param AdminMenuElement|null $parent
+     * @return void
+     */
+    public function setParent(?AdminMenuElement $parent): void
+    {
+        $this->parent = $parent;
+        $this->parentSent = true;
+    }
+
+    /**
+     * Vrai quand parent est envoyé, même à null
+     * @return bool
+     */
+    public function isParentSent(): bool
+    {
+        return $this->parentSent;
+    }
+
+    /**
+     * Page liée par son IRI, null pour passer à un lien externe
+     * @return AdminPage|null
+     */
+    public function getPage(): ?AdminPage
+    {
+        return $this->page;
+    }
+
+    /**
+     * @param AdminPage|null $page
+     * @return void
+     */
+    public function setPage(?AdminPage $page): void
+    {
+        $this->page = $page;
+        $this->pageSent = true;
+    }
+
+    /**
+     * Vrai quand page est envoyée, même à null
+     * @return bool
+     */
+    public function isPageSent(): bool
+    {
+        return $this->pageSent;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function getDisabled(): ?bool
+    {
+        return $this->disabled;
+    }
+
+    /**
+     * Vrai quand seul le statut est modifié
+     * @return bool
+     */
+    public function isStatusOnly(): bool
+    {
+        return $this->disabled !== null &&
+            $this->target === null &&
+            $this->position === null &&
+            $this->translations === null &&
+            !$this->parentSent &&
+            !$this->pageSent;
+    }
+}
