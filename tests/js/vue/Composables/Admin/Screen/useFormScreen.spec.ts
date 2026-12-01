@@ -309,6 +309,52 @@ describe('createFormScreen', () => {
     expect(postResource.mock.calls[0][1]).toEqual({ disabled: false });
   });
 
+  it('envoie les propriétés d’un composant avec submit, name sans names, rien sans submit ni masqué', async () => {
+    const withComponents = defineFormScreen<Tag>({
+      ...descriptor,
+      sections: [
+        {
+          title: 'style',
+          fields: [
+            { type: 'component', name: 'color', component: {}, submit: true },
+            { type: 'component', name: 'preview', component: {} },
+            { type: 'component', name: 'tree', component: {}, submit: true, names: ['disabled', 'translations'] },
+            { type: 'component', name: 'hidden', component: {}, submit: true, visibleWhen: () => false },
+          ],
+        },
+      ],
+    });
+    const postResource = vi.fn().mockResolvedValue({
+      data: { id: 9, color: '#112233', disabled: false, translations: [] },
+      etag: '"v1"',
+    });
+    const { screen, resource } = screenWith(null, { postResource }, withComponents);
+    await resource.load();
+    await screen.save();
+    expect(postResource.mock.calls[0][1]).toEqual({ color: '#112233', disabled: false, translations: [] });
+  });
+
+  it('sépare les sections wide, placées après les autres, et envoie leurs champs', async () => {
+    const wide = defineFormScreen<Tag>({
+      ...descriptor,
+      sections: [
+        { title: 'tree', wide: true, fields: [{ type: 'switch', name: 'disabled' }] },
+        { title: 'label', fields: [labelField] },
+        { title: 'pages', wide: true, on: 'edit', fields: [{ type: 'color', name: 'color' }] },
+      ],
+    });
+    const postResource = vi.fn().mockResolvedValue({
+      data: { id: 9, color: '#112233', disabled: false, translations: [] },
+      etag: '"v1"',
+    });
+    const { screen, resource } = screenWith(null, { postResource }, wide);
+    expect(screen.sections.value.map((section) => section.title)).toEqual(['label']);
+    expect(screen.wideSections.value.map((section) => section.title)).toEqual(['tree']);
+    await resource.load();
+    await screen.save();
+    expect(Object.keys(postResource.mock.calls[0][1])).toEqual(['disabled', 'translations']);
+  });
+
   it('se passe de création et de suppression sans leurs textes', async () => {
     const readOnly = defineFormScreen<Tag>({
       ...descriptor,

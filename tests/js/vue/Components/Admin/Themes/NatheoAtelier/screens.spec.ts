@@ -5,15 +5,19 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import AtelierList from '@/vue/Components/Admin/Themes/NatheoAtelier/AtelierList.vue';
 import { ATELIER_PANE_TOP } from '@/vue/Components/Admin/Themes/NatheoAtelier/atelier';
 import CollectionScreen from '@/vue/Components/Admin/Themes/NatheoAtelier/Screens/CollectionScreen.vue';
+import FormScreen from '@/vue/Components/Admin/Themes/NatheoAtelier/Screens/FormScreen.vue';
 import { ADMIN_CONTEXT, createAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { defineCollectionScreen } from '@/vue/Composables/Admin/Screen/defineScreen';
 import { notifyResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
 import { bootstrap } from '@tests/vue/Composables/Admin/support';
+import { wideScreen } from '@tests/vue/Components/Admin/Themes/support';
+import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { labels } from '@tests/vue/Components/Admin/Ui/support';
 import { UI_LABELS } from '@/vue/Composables/Admin/Ui/useUiLabels';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminCan } from '@/vue/Composables/Admin/useCan';
 import type { CollectionScreenDescriptor, CollectionScreenState } from '@/ts/Admin/Screen/CollectionScreen.type';
+import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
 
 type Tag = {
   id: number;
@@ -187,5 +191,30 @@ describe('CollectionScreen (Natheo-Atelier)', () => {
     expect(wrapper.get('h1').text()).toBe('tag.index.title');
     expect(wrapper.get('a[href="/admin/fr/tags/new"]').text()).toContain('tag.index.button_new');
     expect(load).not.toHaveBeenCalled();
+  });
+});
+
+describe('FormScreen (Natheo-Atelier)', () => {
+  it('garde une section wide dans le volet, après les autres, et donne pane à son composant', async () => {
+    const { screen } = await wideScreen(t, 'menu_wide_atelier');
+    const router = createRouter({
+      history: createMemoryHistory('/admin/fr/'),
+      routes: [{ path: '/tags', name: 'tag_index', component: { render: () => null } }],
+    });
+    const wrapper = mount(FormScreen, {
+      props: { screen: screen as unknown as FormScreenState },
+      global: {
+        plugins: [router],
+        provide: {
+          [ADMIN_CONTEXT as symbol]: { ...createAdminContext(bootstrap()), t },
+          [UI_LABELS as symbol]: labels,
+        },
+      },
+    });
+    await flushPromises();
+    const titles = wrapper.findAll('form section h2').map((title) => title.text());
+    expect(titles).toEqual(['menu.form.section_status', 'menu.form.section_tree']);
+    expect(wrapper.get('.wide-field').attributes('data-placement')).toBe('pane');
+    leaveGuard.untrack('menu_wide_atelier');
   });
 });

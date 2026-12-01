@@ -1,9 +1,10 @@
 <script setup lang="ts" generic="T extends ScreenItem">
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Rendu Natheo-Atelier d'un écran de formulaire, dans le volet : actions en haut, sections séparées par des filets,
- * informations de l'élément en pied ; lien de retour à la liste sur écran étroit
+ * sections wide après les autres, titre au-dessus du contenu, informations de l'élément en pied ; lien de retour à la
+ * liste sur écran étroit
  */
 import { computed, useId } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -24,7 +25,7 @@ const route = useRoute();
 const group = useScreenGroup();
 const descriptor = props.screen.descriptor;
 const { data, errors, loading, saving, conflict } = props.screen.resource;
-const { isNew, title, description, sections, canEdit, canDelete, dirty } = props.screen;
+const { isNew, title, description, sections, wideSections, canEdit, canDelete, dirty } = props.screen;
 const meta = useFormMeta(props.screen);
 const formId = useId();
 const backHref = computed(() => router.resolve({ name: descriptor.back, query: route.query }).href);
@@ -86,7 +87,11 @@ const backHref = computed(() => router.resolve({ name: descriptor.back, query: r
       <UiErrorSummary />
 
       <template v-if="loading || !data">
-        <div v-for="section in sections" :key="section.title" class="border-t border-line py-[22px]">
+        <div
+          v-for="section in [...sections, ...wideSections]"
+          :key="section.title"
+          class="border-t border-line py-[22px]"
+        >
           <UiSkeleton :lines="3" />
         </div>
       </template>
@@ -104,6 +109,21 @@ const backHref = computed(() => router.resolve({ name: descriptor.back, query: r
           <ScreenFormFields :screen="screen" :fields="section.fields" />
         </div>
       </section>
+      <template v-if="!loading && data">
+        <section
+          v-for="section in wideSections"
+          :key="section.title"
+          class="grid gap-3.5 border-t border-line py-[22px]"
+        >
+          <div>
+            <h2 class="m-0 text-sm font-[650]">{{ t(section.title) }}</h2>
+            <p v-if="section.description" class="m-0 mt-1 text-[13px] text-fg-subtle">{{ t(section.description) }}</p>
+          </div>
+          <div class="flex min-w-0 flex-col gap-4">
+            <ScreenFormFields :screen="screen" :fields="section.fields" placement="pane" />
+          </div>
+        </section>
+      </template>
     </UiForm>
 
     <dl
