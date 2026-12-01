@@ -138,3 +138,9 @@ menu.error.switch.default.disabled: Un menú desactivado no puede convertirse en
 menu.error.delete.used: Este menú se utiliza en {nb, plural, one {# página} other {# páginas}}, no se puede eliminar.
 menu.error.external_link: 'Enlace externo no válido: solo se aceptan enlaces http://, https://, mailto:, tel: o una ruta que empiece por /.'
 menu.form.invalid.external.link.error: 'Enlace no válido: utilice http://, https://, mailto:, tel: o una ruta que empiece por /'
+menu.error.name_blank: El nombre del menú es obligatorio.
+menu.error.name_length: El nombre del menú supera los {max} caracteres.
+menu.error.type_position: Este tipo de menú no existe para esta posición.
+menu.error.delete_online: Este menú se muestra en {nb, plural, one {# página publicada} other {# páginas publicadas}}, no se puede eliminar.
+menu.error.element_not_found: Este elemento de menú no existe o ha sido eliminado.
+menu.error.position_invalid: Esta posición de menú no existe.

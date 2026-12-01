@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Repository\Admin\Content\Menu;
 
+use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Menu\Menu;
+use App\Entity\Admin\Content\Menu\MenuElement;
+use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\OrderedQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
@@ -16,11 +19,90 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class MenuRepository extends ServiceEntityRepository
 {
+    use AdminCollectionQueryTrait;
     use OrderedQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Menu::class);
+    }
+
+    /**
+     * Page de la collection d'administration. Chaque ligne vaut [0 => Menu, 'elementCount' => nombre d'éléments,
+     * sous-éléments compris, 'pageCount' => nombre de pages qui l'affichent, 'authorId', 'authorLogin'] ; l'auteur
+     * reste un proxy non chargé
+     * @param AdminCollectionQuery $query
+     * @param int|null $position valeur de MenuPosition, null pour toutes les positions
+     * @return Paginator
+     */
+    public function getAdminCollection(AdminCollectionQuery $query, ?int $position): Paginator
+    {
+        $qb = $this->createQueryBuilder('menu')
+            ->addSelect(
+                'author.id AS authorId',
+                'author.login AS authorLogin',
+                '(SELECT COUNT(element.id) FROM ' .
+                    MenuElement::class .
+                    ' element WHERE element.menu = menu) AS elementCount',
+                'SIZE(menu.pages) AS pageCount',
+            )
+            ->leftJoin('menu.user', 'author');
+        if ($position !== null) {
+            $qb->andWhere('menu.position = :position')->setParameter('position', $position);
+        }
+
+        return $this->paginateAdminCollection(
+            $qb,
+            $query,
+            [
+                'id' => 'menu.id',
+                'name' => 'menu.name',
+                'position' => 'menu.position',
+                'createdAt' => 'menu.createdAt',
+                'updatedAt' => 'menu.updateAt',
+            ],
+            'menu.disabled',
+            'menu.id',
+            'menu.user',
+        );
+    }
+
+    /**
+     * Nombre de menus par défaut actifs de chaque position qui en a
+     * @return array<int, int> nombre indexé par valeur de MenuPosition
+     */
+    public function countActiveDefaultsByPosition(): array
+    {
+        $rows = $this->createQueryBuilder('menu')
+            ->select('menu.position', 'COUNT(menu.id) AS nb')
+            ->where('menu.defaultMenu = :default')
+            ->andWhere('menu.disabled = :disabled')
+            ->setParameter('default', true)
+            ->setParameter('disabled', false)
+            ->groupBy('menu.position')
+            ->getQuery()
+            ->getArrayResult();
+        return array_map('intval', array_column($rows, 'nb', 'position'));
+    }
+
+    /**
+     * Menus par défaut de la position $position, sauf $excludeId
+     * @param int $position
+     * @param int|null $excludeId
+     * @return Menu[]
+     */
+    public function findDefaultsByPosition(int $position, ?int $excludeId): array
+    {
+        $qb = $this->createQueryBuilder('menu')
+            ->where('menu.defaultMenu = :default')
+            ->andWhere('menu.position = :position')
+            ->setParameter('default', true)
+            ->setParameter('position', $position)
+            ->orderBy('menu.id');
+        if ($excludeId !== null) {
+            $qb->andWhere('menu.id != :exclude')->setParameter('exclude', $excludeId);
+        }
+        return $qb->getQuery()->getResult();
     }
 
     /**

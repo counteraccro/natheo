@@ -138,3 +138,9 @@ menu.error.switch.default.disabled: A disabled menu cannot become the default me
 menu.error.delete.used: This menu is used by {nb, plural, one {# page} other {# pages}}, it cannot be deleted.
 menu.error.external_link: 'Invalid external link: only http://, https://, mailto:, tel: links or a path starting with / are accepted.'
 menu.form.invalid.external.link.error: 'Invalid link: use http://, https://, mailto:, tel: or a path starting with /'
+menu.error.name_blank: The menu name is required.
+menu.error.name_length: The menu name is longer than {max} characters.
+menu.error.type_position: This menu type does not exist for this position.
+menu.error.delete_online: This menu is shown by {nb, plural, one {# online page} other {# online pages}}, it cannot be deleted.
+menu.error.element_not_found: This menu item does not exist or has been deleted.
+menu.error.position_invalid: This menu position does not exist.

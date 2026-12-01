@@ -73,6 +73,24 @@ class PageRepository extends ServiceEntityRepository
         );
     }
 
+    /**
+     * Statut, état et catégorie des pages $ids
+     * @param int[] $ids
+     * @return array<int, array{id: int, status: int, disabled: bool, category: int}>
+     */
+    public function findAdminStates(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        return $this->createQueryBuilder('page')
+            ->select('page.id', 'page.status', 'page.disabled', 'page.category')
+            ->where('page.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
     public function remove(Page $entity, bool $flush = false): void
     {
         $this->getEntityManager()->remove($entity);
