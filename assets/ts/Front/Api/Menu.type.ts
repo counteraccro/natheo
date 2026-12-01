@@ -28,8 +28,7 @@ export interface MenuElement {
   url: string | null;
   pageSlug: string | null;
   pageCategory: PageCategory | null;
-  column: number;
-  row: number;
+  position: number;
   children: MenuElement[];
 }
 

@@ -48,8 +48,7 @@ function toApiElements(elements: MenuElement[], source: MenuPreviewInput): ApiMe
           url: hasPage ? null : translation?.externalLink || null,
           pageSlug: hasPage ? (source.pages[String(pageId)]?.[source.locale]?.url ?? null) : null,
           pageCategory: previewPage?.category ?? null,
-          column: 1,
-          row: element.renderOrder,
+          position: element.renderOrder,
           children: toApiElements(element.children ?? [], source),
         },
       ];

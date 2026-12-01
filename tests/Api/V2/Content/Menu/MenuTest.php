@@ -36,9 +36,13 @@ class MenuTest extends AppApiV2TestCase
         $this->assertCount(3, $content['elements']);
         $this->assertEquals('enfant', $content['elements'][2]['children'][0]['label']);
         $this->assertEquals(
-            ['@type', 'id', 'label', 'target', 'url', 'pageSlug', 'pageCategory', 'column', 'row', 'children'],
+            ['@type', 'id', 'label', 'target', 'url', 'pageSlug', 'pageCategory', 'position', 'children'],
             array_keys($content['elements'][0]),
         );
+        $positions = array_column($content['elements'], 'position');
+        $sorted = $positions;
+        sort($sorted);
+        $this->assertSame($sorted, $positions);
 
         $this->assertProblem($this->requestV2('GET', '/menus/' . $disabled->getId()), 404);
         $this->assertProblem($this->requestV2('GET', '/menus/999999999'), 404);
