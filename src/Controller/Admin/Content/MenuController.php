@@ -146,7 +146,7 @@ class MenuController extends AppAdminController
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    #[Route('/ajax/delete/{id}', name: 'delete', methods: ['DELETE'])]
+    #[Route('/ajax/delete/{id}', name: 'delete_ajax', methods: ['DELETE'])]
     public function delete(
         #[MapEntity(id: 'id')] Menu $menu,
         MenuService $menuService,

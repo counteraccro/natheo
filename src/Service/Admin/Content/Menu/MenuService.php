@@ -185,7 +185,7 @@ class MenuService extends AppAdminService
                 ],
                 'color' => 'danger',
                 'type' => 'delete',
-                'url' => $router->generate('admin_menu_delete', ['id' => $menu->getId()]),
+                'url' => $router->generate('admin_menu_delete_ajax', ['id' => $menu->getId()]),
                 'ajax' => true,
                 'confirm' => true,
                 'msgConfirm' => $translator->trans('menu.confirm.delete.message', ['label' => $label], 'menu'),

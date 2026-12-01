@@ -140,10 +140,10 @@ class MenuControllerTest extends AppWebTestCase
         $usedMenu = $this->createMenu($user, ['disabled' => false]);
         $this->createPageMenu(menu: $usedMenu);
         $this->createPageMenu(menu: $usedMenu);
-        $this->checkNoAccess('admin_menu_delete', ['id' => $menu->getId()], methode: 'DELETE');
+        $this->checkNoAccess('admin_menu_delete_ajax', ['id' => $menu->getId()], methode: 'DELETE');
 
         $this->client->loginUser($user, 'admin');
-        $url = $this->router->generate('admin_menu_delete', ['id' => $menu->getId()]);
+        $url = $this->router->generate('admin_menu_delete_ajax', ['id' => $menu->getId()]);
 
         $this->client->request('DELETE', $url);
         $this->assertResponseStatusCodeSame(403, 'Action sans jeton refusée');
@@ -154,7 +154,7 @@ class MenuControllerTest extends AppWebTestCase
         $otherMenu = $this->createMenu(customData: ['disabled' => false]);
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_menu_delete', ['id' => $otherMenu->getId()]),
+            $this->router->generate('admin_menu_delete_ajax', ['id' => $otherMenu->getId()]),
             server: ['HTTP_X-CSRF-TOKEN' => $csrf],
         );
         $this->assertResponseStatusCodeSame(403);
@@ -163,7 +163,7 @@ class MenuControllerTest extends AppWebTestCase
         // Menu par défaut
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_menu_delete', ['id' => $defaultMenu->getId()]),
+            $this->router->generate('admin_menu_delete_ajax', ['id' => $defaultMenu->getId()]),
             server: ['HTTP_X-CSRF-TOKEN' => $csrf],
         );
         $this->assertResponseStatusCodeSame(403);
@@ -172,7 +172,7 @@ class MenuControllerTest extends AppWebTestCase
         // Menu utilisé par 2 pages : refus avec le nombre de pages
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_menu_delete', ['id' => $usedMenu->getId()]),
+            $this->router->generate('admin_menu_delete_ajax', ['id' => $usedMenu->getId()]),
             server: ['HTTP_X-CSRF-TOKEN' => $csrf],
         );
         $this->assertResponseStatusCodeSame(403);
