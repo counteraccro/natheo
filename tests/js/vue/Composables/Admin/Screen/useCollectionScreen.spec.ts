@@ -375,6 +375,81 @@ describe('filtres et actions groupées du module', () => {
   });
 });
 
+describe('modification de ligne du module', () => {
+  type Menu = Tag & { position: string; defaultMenu: boolean };
+  const menu = (id: number, values: Partial<Menu> = {}): Menu => ({
+    ...tag(id),
+    position: 'header',
+    defaultMenu: false,
+    ...values,
+  });
+  const menuScreen = defineCollectionScreen<Menu>({
+    ...(descriptor as unknown as ReturnType<typeof defineCollectionScreen<Menu>>),
+    actions: [
+      { type: 'edit', route: 'menu_edit', operation: 'admin_tag_patch' },
+      {
+        type: 'patch',
+        id: 'default',
+        label: 'menu.action.default',
+        icon: 'check',
+        operation: 'admin_tag_patch',
+        payload: { defaultMenu: true },
+        eligible: (row) => !row.defaultMenu && !row.disabled,
+        confirm: 'menu.confirm.default',
+        success: 'menu.notify.default',
+        related: (row, rows) =>
+          rows.filter((other) => other.defaultMenu && other.position === row.position).map((other) => other.id),
+      },
+      { type: 'toggle', operation: 'admin_tag_patch' },
+    ],
+  });
+  const withMenus = (rows: Menu[], options: { confirm?: boolean; operations?: string[] } = {}) =>
+    screenWith(rows as Tag[], { ...options, descriptor: menuScreen as unknown as typeof descriptor });
+
+  it('montre l’action après l’édition, sur les lignes modifiables et concernées', () => {
+    const { screen } = withMenus([]);
+    const ids = (row: Menu) => screen.actionsFor(row as Tag).map((action) => action.id);
+    expect(ids(menu(1))).toEqual(['edit', 'default', 'disable']);
+    expect(screen.actionsFor(menu(1) as Tag)[1]).toEqual({
+      id: 'default',
+      label: 'menu.action.default',
+      icon: 'check',
+    });
+    expect(ids(menu(2, { defaultMenu: true }))).toEqual(['edit', 'disable']);
+    expect(ids(menu(3, { permissions: { ...all, edit: false } }))).toEqual(['view', 'disable']);
+  });
+
+  it('envoie le corps après confirmation, annonce la ligne et les autres éléments touchés, puis recharge', async () => {
+    const rows = [menu(1, { defaultMenu: true }), menu(2), menu(3, { position: 'footer', defaultMenu: true })];
+    const { screen, api, confirm, collection } = withMenus(rows);
+    const notify = vi.spyOn(toast, 'notify');
+    const changed = vi.fn();
+    const stop = onResourceChange('/admin/tags', changed);
+    await collection.load();
+    api.getCollection.mockClear();
+
+    await screen.runAction('default', rows[1] as Tag);
+    expect(confirm.mock.lastCall?.[0]).toMatchObject({
+      title: 'menu.confirm.default {"label":"Tag 2"}',
+      confirmLabel: 'menu.action.default',
+    });
+    expect(api.patch).toHaveBeenCalledWith('/admin/tags/2', { defaultMenu: true });
+    expect(changed).toHaveBeenCalledWith({ ids: [2, 1], deleted: false, source: collection });
+    expect(notify).toHaveBeenCalledWith('success', 'menu.notify.default {"label":"Tag 2"}');
+    expect(api.getCollection).toHaveBeenCalledOnce();
+    stop();
+    notify.mockRestore();
+  });
+
+  it('n’envoie rien sans confirmation ni sur une ligne qui n’est pas concernée', async () => {
+    const { screen, api, collection } = withMenus([menu(1), menu(2, { defaultMenu: true })], { confirm: false });
+    await collection.load();
+    await screen.runAction('default', menu(1) as Tag);
+    await screen.runAction('default', menu(2, { defaultMenu: true }) as Tag);
+    expect(api.patch).not.toHaveBeenCalled();
+  });
+});
+
 describe('état de la liste dans l’adresse', () => {
   const params = ['moderation', 'pageId'];
   const emptyApi = {
