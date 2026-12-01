@@ -3,8 +3,8 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Processor de DELETE /admin/menu_elements/{id} : l'élément part avec ses descendants, droit de modification du menu
+ * @version 1.1
+ * Processor de DELETE /admin/menu_elements/{id} : l'élément part avec ses descendants, droit de suppression du menu
  */
 
 namespace App\Api\V2\State\Processor\Admin\Content\Menu;
@@ -27,7 +27,7 @@ final class DeleteAdminMenuElementProcessor extends AbstractAdminMenuElementProc
     protected function write(mixed $data, Operation $operation, array $uriVariables, array $context): null
     {
         $element = $this->findElement((int) ($uriVariables['id'] ?? 0));
-        $this->denyUnlessGranted(ContentVoter::EDIT, $element->getMenu());
+        $this->denyUnlessGranted(ContentVoter::DELETE, $element->getMenu());
         $this->menuService->deleteElement($element);
         return null;
     }

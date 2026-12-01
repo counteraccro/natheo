@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Tests de DELETE /admin/menu_elements/{id}
  */
 
@@ -21,6 +21,7 @@ class AdminMenuElementDeleteTest extends AdminMenuTestCase
      */
     public function testDelete(): void
     {
+        $this->setAllowDelete(true);
         $headers = $this->contributorHeaders($user);
         $menu = $this->createNamedMenu($user, 'Principal');
         $a = $this->createLabelledElement($menu, 'A', 1);
@@ -41,12 +42,14 @@ class AdminMenuElementDeleteTest extends AdminMenuTestCase
     }
 
     /**
-     * Élément du menu d'un autre contributeur : 403 ; élément inconnu : 404
+     * Élément du menu d'un autre contributeur ou sans droit de suppression : 403 ; élément inconnu : 404
      * @return void
      */
     public function testRights(): void
     {
-        $headers = $this->contributorHeaders();
+        $this->setAllowDelete(true);
+        $headers = $this->contributorHeaders($user);
+        $mine = $this->createLabelledElement($this->createNamedMenu($user, 'Principal'), 'A', 1);
         $foreign = $this->createLabelledElement(
             $this->createNamedMenu($this->createUserContributeur(), 'Autre'),
             'X',
@@ -59,5 +62,12 @@ class AdminMenuElementDeleteTest extends AdminMenuTestCase
         );
         $this->assertProblem($this->requestV2('DELETE', '/admin/menu_elements/999999', headers: $headers), 404);
         $this->assertNotNull($this->reload(MenuElement::class, $foreign->getId()));
+
+        $this->setAllowDelete(false);
+        $this->assertProblem(
+            $this->requestV2('DELETE', '/admin/menu_elements/' . $mine->getId(), headers: $headers),
+            403,
+        );
+        $this->assertNotNull($this->reload(MenuElement::class, $mine->getId()));
     }
 }
