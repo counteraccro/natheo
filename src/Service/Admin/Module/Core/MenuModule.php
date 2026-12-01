@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Module des menus du site public
  */
 
@@ -60,7 +60,9 @@ final class MenuModule implements AdminModuleInterface
                 icon: SvgIcon::LIST->value,
                 parent: self::ID,
                 position: 10,
-                legacyRoute: 'admin_menu_index',
+                route: 'menu_index',
+                path: 'menus',
+                operation: 'admin_menu_get_collection',
             ),
             new AdminMenuItem(
                 id: 'menu_new',
@@ -68,8 +70,10 @@ final class MenuModule implements AdminModuleInterface
                 icon: SvgIcon::PLUS->value,
                 parent: self::ID,
                 position: 20,
-                legacyRoute: 'admin_menu_add',
+                route: 'menu_new',
+                path: 'menus/new',
                 shortcut: true,
+                operation: 'admin_menu_post',
             ),
         ];
     }

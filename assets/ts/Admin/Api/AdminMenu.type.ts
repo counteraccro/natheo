@@ -1,0 +1,100 @@
+/**
+ * @author Gourdon Aymeric
+ * @version 1.0
+ * Ressources AdminMenu, AdminMenuElement et AdminMenuDefaultCount de l'API v2 (GET /admin/menus)
+ */
+import type { ScreenAuthor } from '@/ts/Admin/Screen/Screen.type';
+import type { MenuPosition, MenuType } from '@/ts/Front/Api/Menu.type';
+import type {
+  AdminPageMenu,
+  AdminPagePermissions,
+  AdminPageStatus,
+  AdminPageTranslation,
+} from '@/ts/Admin/Api/AdminPage.type';
+
+/** Valeurs de MenuLinkTarget */
+export type MenuLinkTarget = '_self' | '_blank';
+
+export interface AdminMenuPermissions {
+  edit: boolean;
+  disable: boolean;
+  delete: boolean;
+}
+
+/** Page qui affiche le menu */
+export interface AdminMenuPage {
+  id: number;
+  title: string;
+  status: AdminPageStatus;
+  disabled: boolean;
+  permissions: AdminPagePermissions;
+}
+
+/** Page vers laquelle mène un élément */
+export interface AdminMenuElementPage {
+  id: number;
+  title: string;
+  status: AdminPageStatus;
+  disabled: boolean;
+  /** Slug de PageCategory */
+  category: string;
+  translations: AdminPageTranslation[];
+}
+
+export interface AdminMenuElementTranslation {
+  locale: string;
+  label: string;
+  /** Lien externe, null quand l'élément mène à une page */
+  url: string | null;
+}
+
+/** Élément de l'arbre d'un menu */
+export interface AdminMenuTreeElement {
+  '@id': string;
+  id: number;
+  position: number;
+  disabled: boolean;
+  target: MenuLinkTarget;
+  /** Libellé dans la langue de contenu */
+  label: string;
+  translations: AdminMenuElementTranslation[];
+  page: AdminMenuElementPage | null;
+  /** ETag de l'élément */
+  version: string | null;
+  children: AdminMenuTreeElement[];
+}
+
+/** Page retirée d'un autre menu de la même position par l'enregistrement */
+export interface AdminMenuMovedPage {
+  id: number;
+  title: string;
+  /** Menu que la page a quitté */
+  menu: AdminPageMenu;
+}
+
+export interface AdminMenu {
+  id: number;
+  name: string;
+  position: MenuPosition;
+  type: MenuType;
+  defaultMenu: boolean;
+  disabled: boolean;
+  elementCount: number;
+  pageCount: number;
+  author: ScreenAuthor | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  permissions: AdminMenuPermissions;
+  /** Lecture d'un élément seulement */
+  pages?: AdminMenuPage[];
+  /** Lecture d'un élément seulement */
+  elements?: AdminMenuTreeElement[];
+  /** Réponse d'une modification seulement */
+  movedPages?: AdminMenuMovedPage[];
+}
+
+/** Nombre de menus par défaut actifs d'une position */
+export interface AdminMenuDefaultCount {
+  position: MenuPosition;
+  count: number;
+}

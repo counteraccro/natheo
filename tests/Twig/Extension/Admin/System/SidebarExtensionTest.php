@@ -60,11 +60,11 @@ class SidebarExtensionTest extends AppWebTestCase
     public function testCreatePage(): void
     {
         $this->client->loginUser($this->createUserContributeur(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_menu_add'));
+        $this->client->request('GET', $this->router->generate('admin_page_add'));
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('#submenu-content.open #submenu-menu.open');
-        $this->assertSelectorExists('#sidebar a.active[href="' . $this->router->generate('admin_menu_add') . '"]');
+        $this->assertSelectorExists('#submenu-content.open #submenu-page.open');
+        $this->assertSelectorExists('#sidebar a.active[href="' . $this->router->generate('admin_page_add') . '"]');
         $this->assertCount(1, $this->client->getCrawler()->filter('#sidebar a.active'));
     }
 
@@ -75,13 +75,13 @@ class SidebarExtensionTest extends AppWebTestCase
     public function testEditPage(): void
     {
         $user = $this->createUserContributeur();
-        $menu = $this->createMenu($user);
+        $page = $this->createPage($user);
         $this->client->loginUser($user, 'admin');
-        $this->client->request('GET', $this->router->generate('admin_menu_update', ['id' => $menu->getId()]));
+        $this->client->request('GET', $this->router->generate('admin_page_update', ['id' => $page->getId()]));
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists(
-            '#submenu-menu.open a.active[href="' . $this->router->generate('admin_menu_index') . '"]',
+            '#submenu-page.open a.active[href="' . $this->router->generate('admin_page_index') . '"]',
         );
     }
 
@@ -142,7 +142,7 @@ class SidebarExtensionTest extends AppWebTestCase
         $this->assertResponseIsSuccessful();
         $links = $this->client->getCrawler()->filter('#newContentDropdown a')->each(fn($link) => $link->attr('href'));
         $expected = [
-            $this->router->generate('admin_menu_add'),
+            $this->router->generate('admin_app', ['path' => 'menus/new']),
             $this->router->generate('admin_page_add'),
             $this->router->generate('admin_app', ['path' => 'tags/new']),
             $this->router->generate('admin_app', ['path' => 'faqs/new']),
