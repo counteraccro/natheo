@@ -35,6 +35,12 @@ export function buildUiLabels(t: UiTranslator): UiLabels {
       zone: t('admin_ui.file_drop.zone'),
       choose: t('admin_ui.file_drop.choose'),
     },
+    combobox: {
+      loading: t('admin_ui.combobox.loading'),
+      empty: t('admin_ui.combobox.empty'),
+      error: t('admin_ui.combobox.error'),
+      results: (count) => t('admin_ui.combobox.results', { count }),
+    },
     colorInput: {
       picker: t('admin_ui.color_input.picker'),
       hex: t('admin_ui.color_input.hex'),

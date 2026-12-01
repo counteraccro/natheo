@@ -6,6 +6,10 @@ admin_ui.color_input.more: 'Otros colores'
 admin_ui.color_input.picker: 'Elegir un color'
 admin_ui.color_input.suggestions: 'Colores sugeridos'
 admin_ui.color_input.use: 'Elegir {color}'
+admin_ui.combobox.empty: 'Ningún resultado'
+admin_ui.combobox.error: 'La búsqueda ha fallado. Inténtelo de nuevo.'
+admin_ui.combobox.loading: Buscando…
+admin_ui.combobox.results: '{count, plural, =0 {Ningún resultado} one {# resultado} other {# resultados}}'
 admin_ui.confirm_dialog.cancel: Cancelar
 admin_ui.confirm_dialog.confirm: Confirmar
 admin_ui.data_table.actions: Acciones

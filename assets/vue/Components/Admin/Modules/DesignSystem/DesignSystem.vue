@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 2.0
+ * @version 2.1
  * Catalogue des composants du design system (environnement dev) : chaque composant dans ses états, dans le layout du
  * thème ; couleur et mode depuis le menu Apparence de la barre du haut
  */
@@ -14,6 +14,7 @@ import {
   UiButton,
   UiCheckbox,
   UiColorInput,
+  UiCombobox,
   UiConfirmDialog,
   UiDataTable,
   UiDialog,
@@ -38,6 +39,7 @@ import {
   notify,
   useFormErrors,
   type ApiViolation,
+  type ComboboxOption,
   type DataTableAction,
   type DataTableColumn,
   type DataTableSort,
@@ -74,6 +76,40 @@ const comment = ref('Un commentaire **court** avec une [adresse](https://natheo.
 const color = ref('#6530e0');
 const locale = ref<string | number | null>('fr');
 const enabled = ref(true);
+
+/** Pages fictives de la recherche, l'une refusée et l'autre déjà affichée par un autre menu */
+const DEMO_PAGES: ComboboxOption<number>[] = [
+  { value: 1, label: 'Accueil', description: '/fr/page/accueil', badge: { label: 'En ligne', tone: 'success' } },
+  {
+    value: 2,
+    label: 'Équipe',
+    description: '/fr/page/equipe',
+    note: 'Affiche « Menu du haut », qu’elle quittera pour ce menu',
+    badge: { label: 'Brouillon', tone: 'neutral' },
+  },
+  {
+    value: 3,
+    label: 'Mentions légales',
+    description: '/fr/page/mentions-legales',
+    note: 'Page archivée : réservé à un administrateur',
+    disabled: true,
+    badge: { label: 'Archivée', tone: 'neutral' },
+  },
+  { value: 4, label: 'Contact', description: '/fr/page/contact', badge: { label: 'En ligne', tone: 'success' } },
+];
+const pickedPages = ref<ComboboxOption<number>[]>([]);
+/** Recherche simulée, lente d'une demi-seconde ; « erreur » simule un échec de l'API */
+const searchPages = (term: string, signal: AbortSignal): Promise<ComboboxOption<number>[]> =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      if (term === 'erreur') reject(new Error(term));
+      else resolve(DEMO_PAGES.filter((page) => page.label.toLowerCase().includes(term.toLowerCase())));
+    }, 500);
+    signal.addEventListener('abort', () => clearTimeout(timer));
+  });
+const pickPage = (option: ComboboxOption<number>): void => {
+  if (!pickedPages.value.some((page) => page.value === option.value)) pickedPages.value.push(option);
+};
 const accepted = ref(false);
 const formErrors = useFormErrors();
 const TAB_PREFIXES = { fr: 'translations[fr]', en: 'translations[en]', es: 'translations[es]' };
@@ -349,6 +385,21 @@ const PANEL_TITLE = 'm-0 text-md font-[650]';
             ]"
           />
         </UiField>
+        <UiField
+          label="Rattacher une page"
+          help="Résultats chargés par le module ; « erreur » simule un échec, une page archivée ne peut pas être choisie"
+        >
+          <UiCombobox
+            :search="searchPages"
+            placeholder="Rechercher une page par son titre"
+            empty-text="Aucune page ne correspond à cette recherche."
+            @select="pickPage"
+          />
+        </UiField>
+        <p v-if="pickedPages.length" class="m-0 flex flex-wrap gap-2 text-sm text-fg-muted">
+          Choisies :
+          <UiBadge v-for="page in pickedPages" :key="page.value" tone="primary">{{ page.label }}</UiBadge>
+        </p>
         <UiSwitch v-model="enabled" label="Actif" description="Un tag désactivé n'est plus proposé dans les pages." />
         <UiCheckbox
           v-model="accepted"

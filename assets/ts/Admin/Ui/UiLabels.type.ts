@@ -19,6 +19,7 @@ export interface UiLabels {
   input: { counter: (count: number, max: number) => string };
   textEditor: { loading: string; loadError: string };
   fileDrop: { drop: string; zone: string; choose: string };
+  combobox: { loading: string; empty: string; error: string; results: (count: number) => string };
   colorInput: { picker: string; hex: string; suggestions: string; more: string; use: (color: string) => string };
   pagination: {
     nav: string;
