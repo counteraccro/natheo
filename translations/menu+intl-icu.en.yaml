@@ -144,3 +144,8 @@ menu.error.type_position: This menu type does not exist for this position.
 menu.error.delete_online: This menu is shown by {nb, plural, one {# online page} other {# online pages}}, it cannot be deleted.
 menu.error.element_not_found: This menu item does not exist or has been deleted.
 menu.error.position_invalid: This menu position does not exist.
+menu.error.disabled_new_page: A disabled menu cannot receive a new page.
+menu.error.page_forbidden: 'You are not allowed to modify the page "{title}".'
+menu.error.page_validation: 'The page "{title}" is online and page validation is enabled. Only an administrator can change its menus.'
+menu.error.page_pending: 'The page "{title}" is awaiting validation. Only an administrator can change its menus.'
+menu.error.page_archived: 'The page "{title}" is archived. Only an administrator can change its menus.'

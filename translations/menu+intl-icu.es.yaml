@@ -144,3 +144,8 @@ menu.error.type_position: Este tipo de menú no existe para esta posición.
 menu.error.delete_online: Este menú se muestra en {nb, plural, one {# página publicada} other {# páginas publicadas}}, no se puede eliminar.
 menu.error.element_not_found: Este elemento de menú no existe o ha sido eliminado.
 menu.error.position_invalid: Esta posición de menú no existe.
+menu.error.disabled_new_page: Un menú desactivado no puede recibir una página nueva.
+menu.error.page_forbidden: 'No tiene permisos para modificar la página «{title}».'
+menu.error.page_validation: 'La página «{title}» está publicada y la validación de páginas está activa. Solo un administrador puede cambiar sus menús.'
+menu.error.page_pending: 'La página «{title}» está pendiente de validación. Solo un administrador puede cambiar sus menús.'
+menu.error.page_archived: 'La página «{title}» está archivada. Solo un administrador puede cambiar sus menús.'

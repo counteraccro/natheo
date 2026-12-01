@@ -24,6 +24,19 @@ use Psr\Container\NotFoundExceptionInterface;
 class ApiAdminPageService extends AppApiService
 {
     /**
+     * @param int $id
+     * @return Page|null
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function find(int $id): ?Page
+    {
+        /** @var Page|null $page */
+        $page = $this->getRepository(Page::class)->find($id);
+        return $page;
+    }
+
+    /**
      * Page de la collection d'administration dans la langue de contenu (voir PageRepository::getAdminCollection())
      * @param AdminCollectionQuery $query
      * @return Paginator

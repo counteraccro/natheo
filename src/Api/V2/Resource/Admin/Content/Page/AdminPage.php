@@ -26,6 +26,7 @@ use App\Api\V2\Output\Admin\Content\Page\AdminPageMenu;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageTranslation;
 use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageCollectionProvider;
+use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageProvider;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
@@ -69,7 +70,11 @@ use Symfony\Component\Serializer\Attribute\Groups;
                     new AcceptLanguageParameter(),
                 ],
             ),
-            new NotExposed(uriTemplate: '/admin/pages/{id}', requirements: ['id' => '\d+']),
+            new NotExposed(
+                uriTemplate: '/admin/pages/{id}',
+                requirements: ['id' => '\d+'],
+                provider: AdminPageProvider::class,
+            ),
         ],
     ),
 ]

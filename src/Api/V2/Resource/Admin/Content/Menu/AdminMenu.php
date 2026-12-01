@@ -37,7 +37,9 @@ use App\Api\V2\Metadata\LocaleParameter;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
 use App\Api\V2\Output\Admin\Content\Menu\AdminMenuElementPage;
 use App\Api\V2\Output\Admin\Content\Menu\AdminMenuElementTranslation;
+use App\Api\V2\Output\Admin\Content\Menu\AdminMenuMovedPage;
 use App\Api\V2\Output\Admin\Content\Menu\AdminMenuPage;
+use App\Api\V2\Output\Admin\Content\Page\AdminPageMenu;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageTranslation;
 use App\Api\V2\Output\Admin\Global\AdminAuthor;
 use App\Api\V2\Output\Admin\Global\Permissions;
@@ -55,17 +57,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     ApiResource(
         shortName: 'AdminMenu',
         extraProperties: [OperationSecurityMetadataFactory::MODULE => CoreModuleId::MENU->value],
-        normalizationContext: [
-            'groups' => [
-                'admin_menu:read',
-                Permissions::GROUP,
-                AdminAuthor::GROUP,
-                AdminMenuPage::GROUP,
-                AdminMenuElementTranslation::GROUP,
-                AdminMenuElementPage::GROUP,
-                AdminPageTranslation::GROUP,
-            ],
-        ],
+        normalizationContext: ['groups' => self::READ_GROUPS],
         operations: [
             new GetCollection(
                 name: 'admin_menu_get_collection',
@@ -146,8 +138,19 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 openapi: new OpenApiOperation(
                     summary: 'Modifie un menu',
                     description: 'Un champ absent reste inchangé. Le type doit exister pour la position ; le menu ' .
-                        'par défaut ne se désactive pas (409). Les éléments ont leurs propres opérations.',
+                        'par défaut ne se désactive pas (409). pages est la liste complète des pages qui ' .
+                        'affichent le menu : une page ajoutée quitte l\'autre menu de la même position (movedPages), ' .
+                        'un menu désactivé ne reçoit pas de nouvelle page (409). Les éléments ont leurs propres ' .
+                        'opérations.',
                 ),
+                normalizationContext: [
+                    'groups' => [
+                        ...self::READ_GROUPS,
+                        'admin_menu:moved',
+                        AdminMenuMovedPage::GROUP,
+                        AdminPageMenu::GROUP,
+                    ],
+                ],
                 input: UpdateMenuInput::class,
                 provider: AdminMenuProvider::class,
                 processor: UpdateAdminMenuProcessor::class,
@@ -177,6 +180,20 @@ use Symfony\Component\Serializer\Attribute\Groups;
 ]
 final class AdminMenu implements VersionedResourceInterface
 {
+    /**
+     * Groupes de sérialisation de la lecture d'un menu
+     * @var string[]
+     */
+    public const array READ_GROUPS = [
+        'admin_menu:read',
+        Permissions::GROUP,
+        AdminAuthor::GROUP,
+        AdminMenuPage::GROUP,
+        AdminMenuElementTranslation::GROUP,
+        AdminMenuElementPage::GROUP,
+        AdminPageTranslation::GROUP,
+    ];
+
     #[ApiProperty(required: true, identifier: true)]
     #[Groups(['admin_menu:read', 'admin_menu:list'])]
     public int $id = 0;
@@ -262,6 +279,14 @@ final class AdminMenu implements VersionedResourceInterface
     #[ApiProperty(required: true)]
     #[Groups(['admin_menu:read'])]
     public array $elements = [];
+
+    /**
+     * Pages du menu qui ont quitté un autre menu de la même position lors de la modification
+     * @var AdminMenuMovedPage[]
+     */
+    #[ApiProperty(required: true, genId: false)]
+    #[Groups(['admin_menu:moved'])]
+    public array $movedPages = [];
 
     /**
      * Empreinte des champs propres du menu et de ses pages, sans l'arbre : une écriture dans un élément ne bloque

@@ -12,6 +12,7 @@ namespace App\Api\V2\Input\Admin\Content\Menu;
 use ApiPlatform\Metadata\ApiProperty;
 use App\Api\V2\Input\Admin\StatusInputInterface;
 use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
+use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
 use App\Api\V2\Validator\Admin\Content\Menu\ValidMenuInput;
 use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
@@ -41,6 +42,13 @@ final class UpdateMenuInput implements StatusInputInterface
     public ?bool $defaultMenu = null;
 
     /**
+     * Liste complète des pages qui affichent le menu, par leur IRI (/api/v2/admin/pages/{id}). Une page ajoutée
+     * quitte l'autre menu de la même position
+     * @var AdminPage[]|null
+     */
+    public ?array $pages = null;
+
+    /**
      * @return bool|null
      */
     public function getDisabled(): ?bool
@@ -58,6 +66,7 @@ final class UpdateMenuInput implements StatusInputInterface
             $this->name === null &&
             $this->position === null &&
             $this->type === null &&
-            $this->defaultMenu === null;
+            $this->defaultMenu === null &&
+            $this->pages === null;
     }
 }

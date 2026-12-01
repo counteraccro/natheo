@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Service\Api\Admin\Content\Menu;
 
 use App\Api\V2\Exception\ConflictException;
+use App\Api\V2\Exception\ForbiddenException;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Menu\MenuElement;
@@ -19,10 +20,14 @@ use App\Entity\Admin\Content\Page\PageTranslation;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
+use App\Enum\Admin\Content\Page\PageStatus;
+use App\Enum\Admin\Content\Page\PageValidationStatus;
+use App\Enum\Admin\System\User\Role;
 use App\Repository\Admin\Content\Menu\MenuElementRepository;
 use App\Repository\Admin\Content\Menu\MenuRepository;
 use App\Repository\Admin\Content\Page\PageRepository;
 use App\Repository\Admin\Content\Page\PageTranslationRepository;
+use App\Security\Voter\ContentVoter;
 use App\Service\Api\AppApiService;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Psr\Container\ContainerExceptionInterface;
@@ -65,6 +70,22 @@ class ApiAdminMenuService extends AppApiService
         /** @var MenuElement|null $element */
         $element = $this->getRepository(MenuElement::class)->find($id);
         return $element;
+    }
+
+    /**
+     * @param int[] $ids
+     * @return Page[]
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function findPages(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        /** @var Page[] $pages */
+        $pages = $this->getRepository(Page::class)->findBy(['id' => $ids]);
+        return $pages;
     }
 
     /**
@@ -131,117 +152,21 @@ class ApiAdminMenuService extends AppApiService
     }
 
     /**
-     * Nombre de menus par défaut actifs de chaque position, dans l'ordre des positions
-     * @return array<string, int> nombre indexé par slug de MenuPosition
+     * Titre des pages $ids dans la langue de contenu, à défaut dans la langue par défaut du site
+     * @param int[] $ids
+     * @return array<int, string>
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function countActiveDefaults(): array
+    public function getPageTitles(array $ids): array
     {
-        $counts = $this->getMenuRepository()->countActiveDefaultsByPosition();
-        $result = [];
-        foreach (MenuPosition::cases() as $position) {
-            $result[$position->getSlug()] = $counts[$position->value] ?? 0;
+        $locale = $this->getContentLocale();
+        $defaultLocale = $this->getDefaultLocale();
+        $titles = [];
+        foreach ($this->getPageTranslations($ids) as $id => $translations) {
+            $titles[$id] = $translations[$locale]['title'] ?? ($translations[$defaultLocale]['title'] ?? '');
         }
-        return $result;
-    }
-
-    /**
-     * Crée un menu sans élément
-     * @param User|null $user auteur
-     * @param string $name
-     * @param MenuPosition $position
-     * @param MenuType $type
-     * @param bool $disabled
-     * @param bool $defaultMenu
-     * @return array{0: Menu, 1: Menu[]} menu créé et menus qui ont perdu le défaut
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function create(
-        ?User $user,
-        string $name,
-        MenuPosition $position,
-        MenuType $type,
-        bool $disabled = false,
-        bool $defaultMenu = false,
-    ): array {
-        $menu = (new Menu())
-            ->setUser($user)
-            ->setName(trim($name))
-            ->setPosition($position->value)
-            ->setType($type->value)
-            ->setDisabled($disabled)
-            ->setDefaultMenu($defaultMenu);
-
-        $unset = [];
-        $this->getEntityManager()->wrapInTransaction(function () use ($menu, &$unset) {
-            $this->getEntityManager()->persist($menu);
-            $unset = $this->unsetOtherDefaults($menu);
-            $this->getEntityManager()->flush();
-        });
-        return [$menu, $unset];
-    }
-
-    /**
-     * Modifie un menu, une valeur null restant inchangée. Un menu par défaut, nouveau ou déplacé, retire le défaut des
-     * autres menus de sa position
-     * @param Menu $menu
-     * @param string|null $name
-     * @param MenuPosition|null $position
-     * @param MenuType|null $type
-     * @param bool|null $disabled
-     * @param bool|null $defaultMenu
-     * @return Menu[] menus qui ont perdu le défaut
-     * @throws ConflictException menu par défaut désactivé, ou menu désactivé défini par défaut
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function update(
-        Menu $menu,
-        ?string $name = null,
-        ?MenuPosition $position = null,
-        ?MenuType $type = null,
-        ?bool $disabled = null,
-        ?bool $defaultMenu = null,
-    ): array {
-        $willBeDefault = $defaultMenu ?? (bool) $menu->isDefaultMenu();
-        $willBeDisabled = $disabled ?? (bool) $menu->isDisabled();
-        if ($willBeDefault && $willBeDisabled) {
-            throw new ConflictException(
-                $this->getTranslator()->trans(
-                    $defaultMenu === null ? 'menu.error.default.disabled' : 'menu.error.switch.default.disabled',
-                    domain: 'menu',
-                ),
-            );
-        }
-
-        $claimsDefault =
-            $willBeDefault &&
-            (!$menu->isDefaultMenu() || ($position !== null && $position->value !== $menu->getPosition()));
-        if ($name !== null) {
-            $menu->setName(trim($name));
-        }
-        if ($position !== null) {
-            $menu->setPosition($position->value);
-        }
-        if ($type !== null) {
-            $menu->setType($type->value);
-        }
-        if ($disabled !== null) {
-            $menu->setDisabled($disabled);
-        }
-        $menu->setDefaultMenu($willBeDefault);
-        $menu->setUpdateAt(new \DateTime());
-
-        $unset = [];
-        $this->getEntityManager()->wrapInTransaction(function () use ($menu, $claimsDefault, &$unset) {
-            if ($claimsDefault) {
-                $unset = $this->unsetOtherDefaults($menu);
-            }
-            $this->getEntityManager()->flush();
-        });
-        return $unset;
+        return $titles;
     }
 
     /**
@@ -312,6 +237,291 @@ class ApiAdminMenuService extends AppApiService
             $data['menus'] = array_values(array_filter($menus, fn(int $id) => $id !== $menuId));
             $draft->setData($data);
         }
+    }
+
+    /**
+     * Nombre de menus par défaut actifs de chaque position, dans l'ordre des positions
+     * @return array<string, int> nombre indexé par slug de MenuPosition
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function countActiveDefaults(): array
+    {
+        $counts = $this->getMenuRepository()->countActiveDefaultsByPosition();
+        $result = [];
+        foreach (MenuPosition::cases() as $position) {
+            $result[$position->getSlug()] = $counts[$position->value] ?? 0;
+        }
+        return $result;
+    }
+
+    /**
+     * Crée un menu sans élément
+     * @param User|null $user auteur
+     * @param string $name
+     * @param MenuPosition $position
+     * @param MenuType $type
+     * @param bool $disabled
+     * @param bool $defaultMenu
+     * @return array{0: Menu, 1: Menu[]} menu créé et menus qui ont perdu le défaut
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function create(
+        ?User $user,
+        string $name,
+        MenuPosition $position,
+        MenuType $type,
+        bool $disabled = false,
+        bool $defaultMenu = false,
+    ): array {
+        $menu = (new Menu())
+            ->setUser($user)
+            ->setName(trim($name))
+            ->setPosition($position->value)
+            ->setType($type->value)
+            ->setDisabled($disabled)
+            ->setDefaultMenu($defaultMenu);
+
+        $unset = [];
+        $this->getEntityManager()->wrapInTransaction(function () use ($menu, &$unset) {
+            $this->getEntityManager()->persist($menu);
+            $unset = $this->unsetOtherDefaults($menu);
+            $this->getEntityManager()->flush();
+        });
+        return [$menu, $unset];
+    }
+
+    /**
+     * Modifie un menu, une valeur null restant inchangée. Un menu par défaut, nouveau ou déplacé, retire le défaut des
+     * autres menus de sa position ; une page du menu, ajoutée ou gardée lors d'un changement de position, quitte
+     * l'autre menu de la position
+     * @param Menu $menu
+     * @param string|null $name
+     * @param MenuPosition|null $position
+     * @param MenuType|null $type
+     * @param bool|null $disabled
+     * @param bool|null $defaultMenu
+     * @param Page[]|null $pages liste complète des pages qui affichent le menu
+     * @return array{unset: Menu[], moved: list<array{page: Page, from: Menu}>} menus qui ont perdu le défaut, pages
+     *   qui ont quitté un autre menu
+     * @throws ConflictException menu par défaut désactivé, menu désactivé défini par défaut ou qui reçoit une page,
+     *   page dont l'état réserve ses menus à un administrateur
+     * @throws ForbiddenException page que l'utilisateur ne peut pas modifier
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function update(
+        Menu $menu,
+        ?string $name = null,
+        ?MenuPosition $position = null,
+        ?MenuType $type = null,
+        ?bool $disabled = null,
+        ?bool $defaultMenu = null,
+        ?array $pages = null,
+    ): array {
+        $willBeDefault = $defaultMenu ?? (bool) $menu->isDefaultMenu();
+        $willBeDisabled = $disabled ?? (bool) $menu->isDisabled();
+        if ($willBeDefault && $willBeDisabled) {
+            throw new ConflictException(
+                $this->getTranslator()->trans(
+                    $defaultMenu === null ? 'menu.error.default.disabled' : 'menu.error.switch.default.disabled',
+                    domain: 'menu',
+                ),
+            );
+        }
+
+        $newPosition = $position?->value ?? (int) $menu->getPosition();
+        $pageChanges = $this->getPageChanges($menu, $pages, $newPosition);
+        if ($willBeDisabled && $pageChanges['added'] !== []) {
+            throw new ConflictException($this->getTranslator()->trans('menu.error.disabled_new_page', domain: 'menu'));
+        }
+        $this->denyPageChanges($pageChanges);
+
+        $claimsDefault =
+            $willBeDefault &&
+            (!$menu->isDefaultMenu() || ($position !== null && $position->value !== $menu->getPosition()));
+        if ($name !== null) {
+            $menu->setName(trim($name));
+        }
+        if ($position !== null) {
+            $menu->setPosition($position->value);
+        }
+        if ($type !== null) {
+            $menu->setType($type->value);
+        }
+        if ($disabled !== null) {
+            $menu->setDisabled($disabled);
+        }
+        $menu->setDefaultMenu($willBeDefault);
+        $menu->setUpdateAt(new \DateTime());
+
+        $unset = [];
+        $this->getEntityManager()->wrapInTransaction(function () use ($menu, $claimsDefault, $pageChanges, &$unset) {
+            if ($claimsDefault) {
+                $unset = $this->unsetOtherDefaults($menu);
+            }
+            $this->applyPageChanges($menu, $pageChanges);
+            $this->getEntityManager()->flush();
+        });
+        return ['unset' => $unset, 'moved' => $pageChanges['moved']];
+    }
+
+    /**
+     * Pages ajoutées et retirées du menu, pages gardées quand sa position change, et pages qui quittent un autre menu
+     * de la position $position
+     * @param Menu $menu
+     * @param Page[]|null $pages liste complète demandée, null pour garder les pages actuelles
+     * @param int $position position du menu après la modification
+     * @return array{added: array<int, Page>, removed: array<int, Page>, repositioned: array<int, Page>,
+     *   moved: list<array{page: Page, from: Menu}>}
+     */
+    private function getPageChanges(Menu $menu, ?array $pages, int $position): array
+    {
+        $current = [];
+        foreach ($menu->getPages() as $page) {
+            $current[(int) $page->getId()] = $page;
+        }
+        $target = $current;
+        if ($pages !== null) {
+            $target = [];
+            foreach ($pages as $page) {
+                $target[(int) $page->getId()] = $page;
+            }
+        }
+        $added = array_diff_key($target, $current);
+        $repositioned = $position !== (int) $menu->getPosition() ? array_intersect_key($target, $current) : [];
+
+        $moved = [];
+        foreach ($added + $repositioned as $page) {
+            foreach ($page->getMenus() as $other) {
+                if ($other !== $menu && (int) $other->getPosition() === $position) {
+                    $moved[] = ['page' => $page, 'from' => $other];
+                }
+            }
+        }
+
+        return [
+            'added' => $added,
+            'removed' => array_diff_key($current, $target),
+            'repositioned' => $repositioned,
+            'moved' => $moved,
+        ];
+    }
+
+    /**
+     * Refuse le changement des menus d'une page que l'utilisateur ne peut pas modifier (403), ou dont l'état réserve
+     * ses menus à un administrateur (409) : en ligne avec la validation des pages active, en attente, archivée
+     * @param array{added: array<int, Page>, removed: array<int, Page>, repositioned: array<int, Page>,
+     *   moved: list<array{page: Page, from: Menu}>} $changes
+     * @return void
+     * @throws ConflictException
+     * @throws ForbiddenException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function denyPageChanges(array $changes): void
+    {
+        $touched = $changes['added'] + $changes['removed'];
+        foreach ($changes['moved'] as $move) {
+            $touched[(int) $move['page']->getId()] = $move['page'];
+        }
+        if ($touched === []) {
+            return;
+        }
+
+        $security = $this->getSecurity();
+        $translator = $this->getTranslator();
+        $isAdmin = $security->isGranted(Role::ADMIN->value);
+        $validation = $this->getOptionSystemService()->isPageValidationActive();
+        $titles = $this->getPageTitles(array_keys($touched));
+        foreach ($touched as $id => $page) {
+            $params = ['title' => $titles[$id] ?? (string) $id];
+            if (!$security->isGranted(ContentVoter::EDIT, $page)) {
+                throw new ForbiddenException($translator->trans('menu.error.page_forbidden', $params, 'menu'));
+            }
+            if ($isAdmin) {
+                continue;
+            }
+            $key = match (true) {
+                $page->getStatus() === PageStatus::ARCHIVED->value => 'menu.error.page_archived',
+                $page->getValidationStatus() === PageValidationStatus::PENDING->value => 'menu.error.page_pending',
+                $validation && $page->isPublished() => 'menu.error.page_validation',
+                default => null,
+            };
+            if ($key !== null) {
+                throw new ConflictException($translator->trans($key, $params, 'menu'));
+            }
+        }
+    }
+
+    /**
+     * Rattache et détache les pages, retire les pages déplacées de leur ancien menu, puis reporte ces changements
+     * dans les brouillons des pages
+     * @param Menu $menu
+     * @param array{added: array<int, Page>, removed: array<int, Page>, repositioned: array<int, Page>,
+     *   moved: list<array{page: Page, from: Menu}>} $changes
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function applyPageChanges(Menu $menu, array $changes): void
+    {
+        foreach ($changes['removed'] as $page) {
+            $page->removeMenu($menu);
+        }
+        foreach ($changes['added'] as $page) {
+            $page->addMenu($menu);
+        }
+        foreach ($changes['moved'] as $move) {
+            $move['page']->removeMenu($move['from']);
+            $move['from']->setUpdateAt(new \DateTime());
+        }
+
+        $pages = $changes['added'] + $changes['removed'] + $changes['repositioned'];
+        if ($pages === []) {
+            return;
+        }
+        /** @var PageDraft[] $drafts */
+        $drafts = $this->getRepository(PageDraft::class)->findBy(['page' => array_values($pages)]);
+        foreach ($drafts as $draft) {
+            $pageId = (int) $draft->getPage()?->getId();
+            $this->syncDraftMenus(
+                $draft,
+                $menu,
+                isset($changes['added'][$pageId]) ? true : (isset($changes['removed'][$pageId]) ? false : null),
+            );
+        }
+    }
+
+    /**
+     * Reporte les menus d'une page dans son brouillon, sinon la publication du brouillon annulerait le changement.
+     * Un brouillon qui affiche le menu perd les autres menus de sa position
+     * @param PageDraft $draft
+     * @param Menu $menu
+     * @param bool|null $attach true pour ajouter le menu, false pour le retirer, null pour le garder tel quel
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function syncDraftMenus(PageDraft $draft, Menu $menu, ?bool $attach): void
+    {
+        $data = $draft->getData();
+        // Sans liste, la publication du brouillon garde les menus de la page en ligne
+        if (!isset($data['menus']) || !is_array($data['menus'])) {
+            return;
+        }
+        $menuId = (int) $menu->getId();
+        $ids = array_values(array_filter(array_map('intval', $data['menus']), fn(int $id) => $id > 0));
+        $shown = $attach ?? in_array($menuId, $ids, true);
+        $ids = array_values(array_filter($ids, fn(int $id) => $id !== $menuId));
+        if ($shown) {
+            $others = $this->getMenuRepository()->findBy(['id' => $ids, 'position' => $menu->getPosition()]);
+            $otherIds = array_map(fn(Menu $other) => (int) $other->getId(), $others);
+            $ids = [...array_values(array_diff($ids, $otherIds)), $menuId];
+        }
+        $data['menus'] = $ids;
+        $draft->setData($data);
     }
 
     /**
