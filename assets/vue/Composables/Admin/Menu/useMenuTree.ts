@@ -4,7 +4,7 @@
  * Arbre des éléments d'un menu dans son formulaire : déplacements, masquages et suppressions enregistrés aussitôt
  * (arbre relu après chaque écriture), une ligne ouverte à la fois pour modifier ou ajouter un élément
  */
-import { computed, getCurrentInstance, onBeforeUnmount, ref, shallowRef, type Ref, type ShallowRef } from 'vue';
+import { computed, getCurrentInstance, onBeforeUnmount, ref, shallowRef, toRaw, type Ref, type ShallowRef } from 'vue';
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
@@ -306,7 +306,7 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
             const data: AdminMenuElement = {
               ...fields,
               translations: allLocales(fields.translations),
-              page: fields.page ? structuredClone(fields.page) : null,
+              page: fields.page ? structuredClone(toRaw(fields.page)) : null,
             };
             return { data, etag: version };
           }
