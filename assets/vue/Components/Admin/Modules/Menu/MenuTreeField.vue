@@ -1,46 +1,28 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Arbre des éléments d'un menu dans son formulaire : déplacements (poignée ou menu de la ligne), masquages et
  * suppressions enregistrés aussitôt, élément modifié dans sa ligne ; lecture seule sans poignée ni action
  */
-import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef } from 'vue';
 import { UiButton, UiIcon } from '@ui';
 import MenuElementEditor from '@admin/Modules/Menu/MenuElementEditor.vue';
 import MenuMoveDialog from '@admin/Modules/Menu/MenuMoveDialog.vue';
 import MenuTreeNode from '@admin/Modules/Menu/MenuTreeNode.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
-import { useMenuTree, type MenuTreePlacement } from '@/vue/Composables/Admin/Menu/useMenuTree';
+import type { MenuTree, MenuTreePlacement } from '@/vue/Composables/Admin/Menu/useMenuTree';
 import { provideMenuTreeView } from '@/vue/Composables/Admin/Menu/menuTreeView';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
 import type { AdminMenu, AdminMenuTreeElement } from '@/ts/Admin/Api/AdminMenu.type';
 
-const props = defineProps<{ data: Partial<AdminMenu>; screen: FormScreenState<AdminMenu> }>();
+const props = defineProps<{ data: Partial<AdminMenu>; screen: FormScreenState<AdminMenu>; tree: MenuTree }>();
 
 const { t, bootstrap } = useAdminContext();
-const tree = useMenuTree(
-  Number(props.data.id),
-  props.data.elements ?? [],
-  props.screen.resource,
-  () => props.data.type,
-  // Le formulaire ignore les écritures qu'il annonce lui-même : ses informations sont reprises du menu relu
-  (menu) =>
-    leaveGuard.amend(props.screen.descriptor.leaveKey, (data) => {
-      data.elementCount = menu.elementCount;
-      data.updatedAt = menu.updatedAt;
-    })
-);
+const tree = props.tree;
 const { elements, line, busy, savedAt, count } = tree;
 const moving = shallowRef<AdminMenuTreeElement | null>(null);
 const moveOpen = ref(false);
-
-// Le menu relu par le formulaire apporte l'arbre à jour
-watch(
-  () => props.data.elements,
-  (list) => tree.setElements(list ?? [])
-);
 
 const readOnly = computed(() => !props.screen.canEdit.value);
 const permissions = computed(() => props.data.permissions ?? { edit: false, disable: false, delete: false });

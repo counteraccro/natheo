@@ -158,7 +158,7 @@ export const menuForm = defineFormScreen<AdminMenu>({
         {
           type: 'component',
           name: 'elements',
-          component: () => import('@admin/Modules/Menu/MenuTreeField.vue'),
+          component: () => import('@admin/Modules/Menu/MenuWorkbenchField.vue'),
         },
       ],
     },
