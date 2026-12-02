@@ -92,7 +92,9 @@ const addChild = async (): Promise<void> => {
         class="grid size-[26px] shrink-0 place-items-center rounded-md border-0 bg-transparent text-fg-subtle hover:bg-bench-hover hover:text-fg"
         :aria-expanded="open"
         :aria-label="
-          open ? t('menu.structure.collapse', { label: element.label }) : t('menu.structure.expand', { label: element.label })
+          open
+            ? t('menu.structure.collapse', { label: element.label })
+            : t('menu.structure.expand', { label: element.label })
         "
         @click="view.toggleOpen(element.id)"
       >
@@ -148,21 +150,21 @@ const addChild = async (): Promise<void> => {
         <UiDropdownItem
           icon="arrow-up"
           :disabled="element.position <= 1"
-          @select="tree.move(element, { parentId: parent?.id ?? null, position: element.position - 1 })"
+          @select="view.move(element, { parentId: parent?.id ?? null, position: element.position - 1 })"
         >
           {{ t('menu.structure.action_up') }}
         </UiDropdownItem>
         <UiDropdownItem
           icon="arrow-down"
           :disabled="element.position >= siblingCount"
-          @select="tree.move(element, { parentId: parent?.id ?? null, position: element.position + 1 })"
+          @select="view.move(element, { parentId: parent?.id ?? null, position: element.position + 1 })"
         >
           {{ t('menu.structure.action_down') }}
         </UiDropdownItem>
         <UiDropdownItem icon="folder-move" @select="view.openMove(element)">
           {{ t('menu.structure.action_move') }}
         </UiDropdownItem>
-        <UiDropdownItem v-if="parent" icon="chevron-left" @select="tree.outdent(element)">
+        <UiDropdownItem v-if="parent" icon="chevron-left" @select="view.outdent(element)">
           {{ t('menu.structure.action_outdent', { label: parent.label }) }}
         </UiDropdownItem>
         <template v-if="permissions.disable || permissions.delete">

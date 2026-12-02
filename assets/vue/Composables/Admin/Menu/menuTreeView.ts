@@ -4,8 +4,13 @@
  * État d'affichage de l'arbre d'un menu partagé avec ses lignes : niveaux repliés, glisser-déposer et actions qui
  * ouvrent une ligne ou un dialogue
  */
-import { inject, provide, reactive, type InjectionKey } from 'vue';
-import { dropPlacement, type MenuDropPlace, type MenuTree } from '@/vue/Composables/Admin/Menu/useMenuTree';
+import { inject, nextTick, provide, reactive, type InjectionKey } from 'vue';
+import {
+  dropPlacement,
+  type MenuDropPlace,
+  type MenuTree,
+  type MenuTreePlacement,
+} from '@/vue/Composables/Admin/Menu/useMenuTree';
 import type { AdminMenuPermissions, AdminMenuTreeElement } from '@/ts/Admin/Api/AdminMenu.type';
 
 /** Part haute et basse d'une ligne où le dépôt se fait avant ou après elle, le milieu la prend pour parent */
@@ -23,6 +28,9 @@ export interface MenuTreeView {
   openElement(element: AdminMenuTreeElement): Promise<void>;
   openNew(parentId: number | null): Promise<void>;
   openMove(element: AdminMenuTreeElement): void;
+  /** Déplacement choisi au clavier : le focus revient au menu de la ligne déplacée */
+  move(element: AdminMenuTreeElement, placement: MenuTreePlacement): Promise<void>;
+  outdent(element: AdminMenuTreeElement): Promise<void>;
   dragStart(element: AdminMenuTreeElement, event: DragEvent): void;
   /** Ligne survolée : place du dépôt selon la hauteur du pointeur, rien quand le dépôt est impossible */
   dragOver(element: AdminMenuTreeElement, event: DragEvent): void;
@@ -61,6 +69,12 @@ export function provideMenuTreeView(
     return dropPlacement(tree.elements.value, drag.id, element.id, place) ? place : null;
   };
 
+  // La ligne déplacée dans le DOM perd le focus
+  const focusActions = async (id: number): Promise<void> => {
+    await nextTick();
+    document.querySelector<HTMLElement>(`[data-menu-node="${id}"] > div [aria-haspopup="menu"]`)?.focus();
+  };
+
   const view: MenuTreeView = {
     tree,
     ...options,
@@ -69,6 +83,15 @@ export function provideMenuTreeView(
     toggleOpen(id): void {
       if (closed.has(id)) closed.delete(id);
       else closed.add(id);
+    },
+    async move(element, placement): Promise<void> {
+      if (placement.parentId !== null) closed.delete(placement.parentId);
+      await tree.move(element, placement);
+      await focusActions(element.id);
+    },
+    async outdent(element): Promise<void> {
+      await tree.outdent(element);
+      await focusActions(element.id);
     },
     dragStart(element, event): void {
       drag.id = element.id;

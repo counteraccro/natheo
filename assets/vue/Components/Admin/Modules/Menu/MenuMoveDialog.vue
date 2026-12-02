@@ -5,7 +5,7 @@
  * Choix du nouveau parent d'un élément de menu, rangé à la fin de ce niveau ; l'élément et ses descendants ne sont
  * pas proposés
  */
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { UiButton, UiDialog, UiIcon } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { moveTargets, type MenuTree, type MenuTreePlacement } from '@/vue/Composables/Admin/Menu/useMenuTree';
@@ -18,18 +18,19 @@ const emit = defineEmits<{ move: [placement: MenuTreePlacement] }>();
 const { t } = useAdminContext();
 const ROOT = '';
 const destination = ref(ROOT);
+const list = ref<HTMLElement | null>(null);
 
-const currentParent = computed(() =>
-  props.element ? (props.tree.find(props.element.id)?.parent?.id ?? null) : null
-);
+const currentParent = computed(() => (props.element ? (props.tree.find(props.element.id)?.parent?.id ?? null) : null));
 const rows = computed(() => (props.element ? moveTargets(props.tree.elements.value, props.element.id) : []));
 const title = computed(() => t('menu.move.title', { label: props.element?.label ?? '' }));
-const text = computed(() =>
-  t('menu.move.text', { count: props.element ? props.element.children.length : 0 })
-);
+const text = computed(() => t('menu.move.text', { count: props.element ? props.element.children.length : 0 }));
 
-watch(open, (value) => {
-  if (value) destination.value = currentParent.value === null ? ROOT : String(currentParent.value);
+// Le dialogue natif donne le focus à la liste défilante, où les flèches ne changent pas le choix
+watch(open, async (value) => {
+  if (!value) return;
+  destination.value = currentParent.value === null ? ROOT : String(currentParent.value);
+  await nextTick();
+  list.value?.querySelector<HTMLInputElement>('input:checked')?.focus();
 });
 
 const submit = (): void => {
@@ -47,6 +48,7 @@ const ROW = 'flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-[8px]
   <UiDialog v-model:open="open" :title="title" size="lg">
     <p class="m-0 text-fg-muted">{{ text }}</p>
     <ul
+      ref="list"
       class="m-0 grid max-h-[340px] list-none gap-px overflow-auto rounded-[10px] border border-line p-1"
       role="radiogroup"
       :aria-label="t('menu.move.destination')"

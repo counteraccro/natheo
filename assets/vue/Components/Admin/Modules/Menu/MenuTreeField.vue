@@ -68,8 +68,7 @@ const view = provideMenuTreeView(tree, {
 
 const moveTo = async (placement: MenuTreePlacement): Promise<void> => {
   if (!moving.value) return;
-  if (placement.parentId !== null) view.closed.delete(placement.parentId);
-  await tree.move(moving.value, placement);
+  await view.move(moving.value, placement);
 };
 
 const addRoot = async (): Promise<void> => {
