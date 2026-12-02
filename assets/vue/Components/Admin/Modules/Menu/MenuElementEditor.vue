@@ -34,6 +34,8 @@ import type { AdminPage } from '@/ts/Admin/Api/AdminPage.type';
 const props = defineProps<{ tree: MenuTree; line: MenuTreeLine; readOnly: boolean }>();
 
 const MODES: MenuElementMode[] = ['page', 'url'];
+/** Début d'adresse proposé, gardé hors du template où vue-tsc lit « // » comme un commentaire */
+const URL_PLACEHOLDER = 'https://';
 
 const { t, api, bootstrap } = useAdminContext();
 const locales = bootstrap.locales;
@@ -194,7 +196,7 @@ const useTitle = (locale: string): void => {
               <UiInput
                 :model-value="rowOf(tab.id)?.url ?? ''"
                 :disabled="readOnly"
-                placeholder="https://"
+                :placeholder="URL_PLACEHOLDER"
                 @update:model-value="setText(tab.id, 'url', $event)"
                 @keydown.enter.prevent
               />
