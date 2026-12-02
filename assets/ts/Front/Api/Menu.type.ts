@@ -21,6 +21,9 @@ export type MenuType =
   | 'footer_1_row_right'
   | 'footer_1_row_center';
 
+/** Mise en page du sous-menu propre à un élément de premier niveau d'un menu du haut de page */
+export type MenuElementLayout = Extract<MenuType, `header_menu_deroulant${string}`>;
+
 export interface MenuElement {
   id: number;
   label: string;
@@ -29,6 +32,8 @@ export interface MenuElement {
   pageSlug: string | null;
   pageCategory: PageCategory | null;
   position: number;
+  /** Null pour la mise en page du menu */
+  layout: MenuElementLayout | null;
   children: MenuElement[];
 }
 

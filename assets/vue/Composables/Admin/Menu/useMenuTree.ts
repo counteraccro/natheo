@@ -295,6 +295,7 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
         position: 0,
         disabled: false,
         target: '_self',
+        layout: null,
         label: '',
         translations: allLocales([]),
         page: null,

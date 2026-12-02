@@ -4,7 +4,7 @@
  * Ressources AdminMenu, AdminMenuElement et AdminMenuDefaultCount de l'API v2 (GET /admin/menus)
  */
 import type { ScreenAuthor } from '@/ts/Admin/Screen/Screen.type';
-import type { MenuPosition, MenuType } from '@/ts/Front/Api/Menu.type';
+import type { MenuElementLayout, MenuPosition, MenuType } from '@/ts/Front/Api/Menu.type';
 import type {
   AdminPageMenu,
   AdminPagePermissions,
@@ -55,6 +55,8 @@ export interface AdminMenuTreeElement {
   position: number;
   disabled: boolean;
   target: MenuLinkTarget;
+  /** Mise en page du sous-menu, null pour celle du menu */
+  layout: MenuElementLayout | null;
   /** Libellé dans la langue de contenu */
   label: string;
   translations: AdminMenuElementTranslation[];
