@@ -11,14 +11,13 @@ namespace App\Tests\Api\V2\Admin\Content\Menu;
 
 use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Menu\MenuElement;
-use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageDraft;
 use App\Enum\Admin\Content\Page\PageStatus;
 
 class AdminMenuDeleteTest extends AdminMenuTestCase
 {
     /**
-     * Le menu part avec ses éléments, quitte les pages hors ligne qui l'affichent et la liste des brouillons
+     * Le menu part avec ses éléments et quitte la liste des menus des brouillons
      * @return void
      */
     public function testDelete(): void
@@ -29,8 +28,6 @@ class AdminMenuDeleteTest extends AdminMenuTestCase
         $kept = $this->createNamedMenu(null, 'Gardé');
         $parent = $this->createLabelledElement($menu, 'Contact', 1);
         $child = $this->createLabelledElement($menu, 'Équipe', 1, $parent);
-        $offline = $this->createTitledPage(null, 'Brouillon', ['status' => PageStatus::DRAFT->value]);
-        $this->createPageMenu($offline, $menu);
         $published = $this->createTitledPage(null, 'Accueil');
         $draft = $this->createPageDraft($published, [$kept->getId(), $menu->getId()]);
         $menuId = $menu->getId();
@@ -42,14 +39,13 @@ class AdminMenuDeleteTest extends AdminMenuTestCase
         foreach ($elementIds as $id) {
             $this->assertNull($this->reload(MenuElement::class, $id));
         }
-        $this->assertCount(0, $this->reload(Page::class, $offline->getId())->getMenus());
         $this->assertSame([$kept->getId()], $this->reload(PageDraft::class, $draft->getId())->getData()['menus']);
         $this->assertSame([['delete', 'AdminMenu', (string) $menuId, 'Principal']], $this->logs());
     }
 
     /**
-     * Refusé pour le menu par défaut, un menu affiché par une page en ligne, le menu d'un autre ou sans droit de
-     * suppression
+     * Refusé pour le menu par défaut, un menu affiché par une page même hors ligne, le menu d'un autre ou sans droit
+     * de suppression
      * @return void
      */
     public function testRefused(): void
@@ -59,6 +55,11 @@ class AdminMenuDeleteTest extends AdminMenuTestCase
         $default = $this->createNamedMenu($user, 'Défaut', ['defaultMenu' => true]);
         $used = $this->createNamedMenu($user, 'Utilisé');
         $this->createPageMenu($this->createTitledPage(null, 'Accueil'), $used);
+        $offline = $this->createNamedMenu($user, 'Hors ligne');
+        $this->createPageMenu(
+            $this->createTitledPage(null, 'Brouillon', ['status' => PageStatus::DRAFT->value]),
+            $offline,
+        );
         $other = $this->createNamedMenu($this->createUserContributeur(), 'Autre');
         $mine = $this->createNamedMenu($user, 'Libre');
 
@@ -68,9 +69,10 @@ class AdminMenuDeleteTest extends AdminMenuTestCase
             409,
         );
         $this->assertSame(
-            $this->translator->trans('menu.error.delete_online', ['nb' => 1], 'menu'),
+            $this->translator->trans('menu.error.delete_pages', ['nb' => 1], 'menu'),
             $content['detail'],
         );
+        $this->assertProblem($this->requestV2('DELETE', '/admin/menus/' . $offline->getId(), headers: $headers), 409);
         $this->assertProblem($this->requestV2('DELETE', '/admin/menus/' . $other->getId(), headers: $headers), 403);
 
         $this->setAllowDelete(false);

@@ -11,7 +11,7 @@ menu.error.external_link: 'Le lien externe doit commencer par http://, https://,
 menu.error.name_blank: 'Le nom du menu est obligatoire.'
 menu.error.name_length: 'Le nom du menu dépasse {max} caractères.'
 menu.error.type_position: 'Ce type de menu n''existe pas pour cette position.'
-menu.error.delete_online: 'Ce menu est affiché par {nb, plural, one {# page en ligne} other {# pages en ligne}}, il ne peut pas être supprimé.'
+menu.error.delete_pages: 'Ce menu est affiché par {nb, plural, one {# page} other {# pages}}. Détachez-les depuis le formulaire du menu avant de le supprimer.'
 menu.error.element_not_found: 'Cet élément de menu n''existe pas ou a été supprimé.'
 menu.error.position_invalid: 'Cette position de menu n''existe pas.'
 menu.error.disabled_new_page: 'Un menu désactivé ne peut pas recevoir de nouvelle page.'

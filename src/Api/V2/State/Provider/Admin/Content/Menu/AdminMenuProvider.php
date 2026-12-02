@@ -14,6 +14,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Mapper\Admin\Content\Menu\AdminMenuElementMapper;
 use App\Api\V2\Mapper\Admin\Content\Menu\AdminMenuMapper;
+use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenu;
 use App\Api\V2\Security\AdminPermissionResolver;
 use App\Entity\Admin\Content\Menu\Menu;
@@ -68,6 +69,7 @@ final readonly class AdminMenuProvider implements ProviderInterface
         $pages = $menu->getPages()->toArray();
         usort($pages, fn(Page $a, Page $b) => $a->getId() <=> $b->getId());
 
+        $locker = $this->menuService->getPageMenuLocker();
         $locale = $this->menuService->getContentLocale();
         $defaultLocale = $this->menuService->getDefaultLocale();
         return (new AdminMenuMapper($locale, $defaultLocale))->map(
@@ -82,7 +84,7 @@ final readonly class AdminMenuProvider implements ProviderInterface
             $pages,
             $this->menuService->getPageTranslations(array_map(fn(Page $page) => (int) $page->getId(), $pages)),
             fn(Page $page) => $this->permissionResolver->forContent($page),
-            fn(Page $page) => $this->menuService->getPageMenuLock($page)?->getSlug(),
+            fn(Page $page, Permissions $rights) => $locker($page, $rights->edit)?->getSlug(),
             $this->permissionResolver->forContent($menu),
         );
     }

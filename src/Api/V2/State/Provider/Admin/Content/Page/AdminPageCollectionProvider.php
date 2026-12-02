@@ -43,21 +43,23 @@ final readonly class AdminPageCollectionProvider implements ProviderInterface
     {
         $query = $this->queryReader->read($operation, $context);
         $mapper = new AdminPageMapper($this->pageService->getLocales());
+        $locker = $this->menuService->getPageMenuLocker();
         $translations = [];
         $menus = [];
         return $this->paginator->paginate(
             $operation,
             $query,
             $this->pageService->getCollection($query),
-            function (array $row) use ($mapper, &$translations, &$menus) {
+            function (array $row) use ($mapper, $locker, &$translations, &$menus) {
                 $id = (int) $row[0]->getId();
+                $permissions = $this->permissionResolver->forContent($row[0]);
                 return $mapper->mapSummary(
                     $row[0],
                     $row['title'],
                     $translations[$id] ?? [],
                     $menus[$id] ?? [],
-                    $this->permissionResolver->forContent($row[0]),
-                    $this->menuService->getPageMenuLock($row[0])?->getSlug(),
+                    $permissions,
+                    $locker($row[0], $permissions->edit)?->getSlug(),
                 );
             },
             function (array $rows) use (&$translations, &$menus): void {

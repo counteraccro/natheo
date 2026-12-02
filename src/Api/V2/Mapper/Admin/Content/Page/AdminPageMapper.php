@@ -51,15 +51,7 @@ final readonly class AdminPageMapper
         $resource->disabled = (bool) $page->isDisabled();
         $resource->validationStatus = PageValidationStatus::tryFrom($page->getValidationStatus())?->getSlug() ?? '';
         $resource->category = PageCategory::tryFrom((int) $page->getCategory())?->getSlug() ?? '';
-        foreach ($this->locales as $locale) {
-            if (isset($translations[$locale])) {
-                $resource->translations[] = new AdminPageTranslation(
-                    $locale,
-                    $translations[$locale]['title'],
-                    $translations[$locale]['slug'],
-                );
-            }
-        }
+        $resource->translations = self::translationsOf($this->locales, $translations);
         $resource->menus = array_map(
             fn(array $menu) => new AdminPageMenu(
                 (int) $menu['id'],
@@ -72,5 +64,38 @@ final readonly class AdminPageMapper
         $resource->permissions = $permissions;
         $resource->menuLock = $menuLock;
         return $resource;
+    }
+
+    /**
+     * Titre de la page dans la langue de contenu, à défaut dans la langue par défaut du site
+     * @param array<string, array{title: string, slug: string}> $translations titre et slug par langue
+     * @param string $locale langue de contenu
+     * @param string $defaultLocale langue par défaut du site
+     * @return string
+     */
+    public static function titleOf(array $translations, string $locale, string $defaultLocale): string
+    {
+        return $translations[$locale]['title'] ?? ($translations[$defaultLocale]['title'] ?? '');
+    }
+
+    /**
+     * Traductions de la page dans l'ordre des langues du site, une langue sans traduction étant absente
+     * @param string[] $locales langues du site
+     * @param array<string, array{title: string, slug: string}> $translations titre et slug par langue
+     * @return AdminPageTranslation[]
+     */
+    public static function translationsOf(array $locales, array $translations): array
+    {
+        $outputs = [];
+        foreach ($locales as $locale) {
+            if (isset($translations[$locale])) {
+                $outputs[] = new AdminPageTranslation(
+                    $locale,
+                    $translations[$locale]['title'],
+                    $translations[$locale]['slug'],
+                );
+            }
+        }
+        return $outputs;
     }
 }

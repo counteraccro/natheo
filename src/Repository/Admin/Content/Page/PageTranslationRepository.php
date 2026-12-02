@@ -24,16 +24,16 @@ class PageTranslationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Titre et slug de chaque langue des pages $ids
+     * Titre et slug par langue des pages $ids, indexés par page puis par langue
      * @param int[] $ids
-     * @return array<int, array{pageId: int, locale: string, title: string, slug: string}>
+     * @return array<int, array<string, array{title: string, slug: string}>>
      */
     public function findTitlesByPages(array $ids): array
     {
         if ($ids === []) {
             return [];
         }
-        return $this->createQueryBuilder('translation')
+        $rows = $this->createQueryBuilder('translation')
             ->select(
                 'IDENTITY(translation.page) AS pageId',
                 'translation.locale',
@@ -44,6 +44,14 @@ class PageTranslationRepository extends ServiceEntityRepository
             ->setParameter('ids', $ids)
             ->getQuery()
             ->getArrayResult();
+        $translations = [];
+        foreach ($rows as $row) {
+            $translations[(int) $row['pageId']][$row['locale']] = [
+                'title' => (string) $row['title'],
+                'slug' => (string) $row['slug'],
+            ];
+        }
+        return $translations;
     }
 
     /**

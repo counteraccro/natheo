@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Api\V2\Mapper\Admin\Content\Menu;
 
+use App\Api\V2\Mapper\Admin\Content\Page\AdminPageMapper;
 use App\Api\V2\Output\Admin\Content\Menu\AdminMenuPage;
 use App\Api\V2\Output\Admin\Global\AdminAuthor;
 use App\Api\V2\Output\Admin\Global\Permissions;
@@ -37,7 +38,7 @@ final readonly class AdminMenuMapper
      * @param array<int, array<string, array{title: string, slug: string}>> $pageTranslations titre et slug par page
      *   puis par langue
      * @param callable(Page): Permissions $pagePermissions droits de l'utilisateur sur une page
-     * @param callable(Page): ?string $pageMenuLock slug de MenuPageLock d'une page
+     * @param callable(Page, Permissions): ?string $pageMenuLock slug de MenuPageLock d'une page, d'après ses droits
      * @param Permissions $permissions
      * @return AdminMenu
      */
@@ -61,14 +62,18 @@ final readonly class AdminMenuMapper
         );
         $resource->elements = $elementMapper->mapTree($elements);
         foreach ($pages as $page) {
-            $translations = $pageTranslations[(int) $page->getId()] ?? [];
+            $rights = $pagePermissions($page);
             $resource->pages[] = new AdminMenuPage(
                 (int) $page->getId(),
-                $translations[$this->locale]['title'] ?? ($translations[$this->defaultLocale]['title'] ?? ''),
+                AdminPageMapper::titleOf(
+                    $pageTranslations[(int) $page->getId()] ?? [],
+                    $this->locale,
+                    $this->defaultLocale,
+                ),
                 PageStatus::tryFrom((int) $page->getStatus())?->getSlug() ?? '',
                 (bool) $page->isDisabled(),
-                $pagePermissions($page),
-                $pageMenuLock($page),
+                $rights,
+                $pageMenuLock($page, $rights),
             );
         }
         return $resource;

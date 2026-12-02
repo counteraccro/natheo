@@ -11,9 +11,9 @@ namespace App\Api\V2\Mapper\Admin\Content\Menu;
 
 use App\Api\V2\Concurrency\Etag;
 use App\Api\V2\Mapper\Admin\AdminTranslationMapper;
+use App\Api\V2\Mapper\Admin\Content\Page\AdminPageMapper;
 use App\Api\V2\Output\Admin\Content\Menu\AdminMenuElementPage;
 use App\Api\V2\Output\Admin\Content\Menu\AdminMenuElementTranslation;
-use App\Api\V2\Output\Admin\Content\Page\AdminPageTranslation;
 use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenu;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
@@ -137,26 +137,13 @@ final readonly class AdminMenuElementMapper
         if ($state === null) {
             return null;
         }
-        $translations = [];
-        foreach ($this->locales as $locale) {
-            if (isset($state['translations'][$locale])) {
-                $translations[] = new AdminPageTranslation(
-                    $locale,
-                    $state['translations'][$locale]['title'],
-                    $state['translations'][$locale]['slug'],
-                );
-            }
-        }
-        $title =
-            $state['translations'][$this->locale]['title'] ??
-            ($state['translations'][$this->defaultLocale]['title'] ?? '');
         return new AdminMenuElementPage(
             $id,
-            $title,
+            AdminPageMapper::titleOf($state['translations'], $this->locale, $this->defaultLocale),
             PageStatus::tryFrom($state['status'])?->getSlug() ?? '',
             $state['disabled'],
             PageCategory::tryFrom($state['category'])?->getSlug() ?? '',
-            $translations,
+            AdminPageMapper::translationsOf($this->locales, $state['translations']),
         );
     }
 }

@@ -11,7 +11,7 @@ menu.error.external_link: 'The external link must start with http://, https://, 
 menu.error.name_blank: The menu name is required.
 menu.error.name_length: The menu name is longer than {max} characters.
 menu.error.type_position: This menu type does not exist for this position.
-menu.error.delete_online: This menu is shown by {nb, plural, one {# online page} other {# online pages}}, it cannot be deleted.
+menu.error.delete_pages: 'This menu is shown by {nb, plural, one {# page} other {# pages}}. Detach them from the menu form before deleting it.'
 menu.error.element_not_found: This menu item does not exist or has been deleted.
 menu.error.position_invalid: This menu position does not exist.
 menu.error.disabled_new_page: A disabled menu cannot receive a new page.

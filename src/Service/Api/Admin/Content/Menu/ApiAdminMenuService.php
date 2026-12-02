@@ -11,6 +11,7 @@ namespace App\Service\Api\Admin\Content\Menu;
 
 use App\Api\V2\Exception\ConflictException;
 use App\Api\V2\Exception\ForbiddenException;
+use App\Api\V2\Mapper\Admin\Content\Page\AdminPageMapper;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Menu\MenuElement;
@@ -28,6 +29,7 @@ use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\System\User\Role;
 use App\Repository\Admin\Content\Menu\MenuElementRepository;
 use App\Repository\Admin\Content\Menu\MenuRepository;
+use App\Repository\Admin\Content\Page\PageDraftRepository;
 use App\Repository\Admin\Content\Page\PageRepository;
 use App\Repository\Admin\Content\Page\PageTranslationRepository;
 use App\Security\Voter\ContentVoter;
@@ -144,14 +146,7 @@ class ApiAdminMenuService extends AppApiService
     {
         /** @var PageTranslationRepository $repository */
         $repository = $this->getRepository(PageTranslation::class);
-        $translations = [];
-        foreach ($repository->findTitlesByPages($ids) as $row) {
-            $translations[(int) $row['pageId']][$row['locale']] = [
-                'title' => (string) $row['title'],
-                'slug' => (string) $row['slug'],
-            ];
-        }
-        return $translations;
+        return $repository->findTitlesByPages($ids);
     }
 
     /**
@@ -165,18 +160,17 @@ class ApiAdminMenuService extends AppApiService
     {
         $locale = $this->getContentLocale();
         $defaultLocale = $this->getDefaultLocale();
-        $titles = [];
-        foreach ($this->getPageTranslations($ids) as $id => $translations) {
-            $titles[$id] = $translations[$locale]['title'] ?? ($translations[$defaultLocale]['title'] ?? '');
-        }
-        return $titles;
+        return array_map(
+            fn(array $translations) => AdminPageMapper::titleOf($translations, $locale, $defaultLocale),
+            $this->getPageTranslations($ids),
+        );
     }
 
     /**
      * Supprime un menu, ses éléments avec lui, et le retire des brouillons de pages
      * @param Menu $menu
      * @return void
-     * @throws ConflictException menu par défaut, ou affiché par une page en ligne
+     * @throws ConflictException menu par défaut, ou affiché par une page
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -186,15 +180,12 @@ class ApiAdminMenuService extends AppApiService
         if ($menu->isDefaultMenu()) {
             throw new ConflictException($translator->trans('menu.error.default.delete', domain: 'menu'));
         }
-        $online = $menu->getPages()->filter(fn(Page $page) => $page->isPublished())->count();
-        if ($online > 0) {
-            throw new ConflictException($translator->trans('menu.error.delete_online', ['nb' => $online], 'menu'));
+        $pages = $menu->getPages()->count();
+        if ($pages > 0) {
+            throw new ConflictException($translator->trans('menu.error.delete_pages', ['nb' => $pages], 'menu'));
         }
 
         $this->getEntityManager()->wrapInTransaction(function () use ($menu) {
-            foreach ($menu->getPages()->toArray() as $page) {
-                $page->removeMenu($menu);
-            }
             $this->removeFromDrafts((int) $menu->getId());
             $this->getEntityManager()->remove($menu);
             $this->getEntityManager()->flush();
@@ -465,9 +456,9 @@ class ApiAdminMenuService extends AppApiService
      */
     private function removeFromDrafts(int $menuId): void
     {
-        /** @var PageDraft[] $drafts */
-        $drafts = $this->getRepository(PageDraft::class)->findAll();
-        foreach ($drafts as $draft) {
+        /** @var PageDraftRepository $repository */
+        $repository = $this->getRepository(PageDraft::class);
+        foreach ($repository->findContaining((string) $menuId) as $draft) {
             $data = $draft->getData();
             $menus = array_map('intval', $data['menus'] ?? []);
             if (!in_array($menuId, $menus, true)) {
@@ -693,19 +684,35 @@ class ApiAdminMenuService extends AppApiService
      */
     public function getPageMenuLock(Page $page): ?MenuPageLock
     {
-        $security = $this->getSecurity();
-        if (!$security->isGranted(ContentVoter::EDIT, $page)) {
-            return MenuPageLock::FORBIDDEN;
-        }
-        if ($security->isGranted(Role::ADMIN->value)) {
-            return null;
-        }
-        return match (true) {
-            $page->getStatus() === PageStatus::ARCHIVED->value => MenuPageLock::ARCHIVED,
-            $page->getValidationStatus() === PageValidationStatus::PENDING->value => MenuPageLock::PENDING,
-            $page->isPublished() && $this->getOptionSystemService()->isPageValidationActive()
-                => MenuPageLock::VALIDATION,
-            default => null,
+        return $this->getPageMenuLocker()($page, $this->getSecurity()->isGranted(ContentVoter::EDIT, $page));
+    }
+
+    /**
+     * Calcul de getPageMenuLock() pour plusieurs pages : rôle administrateur lu une fois, validation des pages au
+     * premier besoin
+     * @return \Closure(Page, bool): ?MenuPageLock page et droit de la modifier → raison du refus
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getPageMenuLocker(): \Closure
+    {
+        $admin = $this->getSecurity()->isGranted(Role::ADMIN->value);
+        $optionSystemService = $this->getOptionSystemService();
+        $validation = null;
+        return function (Page $page, bool $canEdit) use ($admin, $optionSystemService, &$validation): ?MenuPageLock {
+            if (!$canEdit) {
+                return MenuPageLock::FORBIDDEN;
+            }
+            if ($admin) {
+                return null;
+            }
+            return match (true) {
+                $page->getStatus() === PageStatus::ARCHIVED->value => MenuPageLock::ARCHIVED,
+                $page->getValidationStatus() === PageValidationStatus::PENDING->value => MenuPageLock::PENDING,
+                $page->isPublished() && ($validation ??= $optionSystemService->isPageValidationActive())
+                    => MenuPageLock::VALIDATION,
+                default => null,
+            };
         };
     }
 
@@ -738,11 +745,16 @@ class ApiAdminMenuService extends AppApiService
         }
         /** @var PageDraft[] $drafts */
         $drafts = $this->getRepository(PageDraft::class)->findBy(['page' => array_values($pages)]);
+        if ($drafts === []) {
+            return;
+        }
+        $positionIds = $this->getMenuRepository()->findIdsByPosition((int) $menu->getPosition());
         foreach ($drafts as $draft) {
             $pageId = (int) $draft->getPage()?->getId();
             $this->syncDraftMenus(
                 $draft,
                 $menu,
+                $positionIds,
                 isset($changes['added'][$pageId]) ? true : (isset($changes['removed'][$pageId]) ? false : null),
             );
         }
@@ -753,12 +765,11 @@ class ApiAdminMenuService extends AppApiService
      * Un brouillon qui affiche le menu perd les autres menus de sa position
      * @param PageDraft $draft
      * @param Menu $menu
+     * @param int[] $positionIds ids des menus de la position du menu
      * @param bool|null $attach true pour ajouter le menu, false pour le retirer, null pour le garder tel quel
      * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
      */
-    private function syncDraftMenus(PageDraft $draft, Menu $menu, ?bool $attach): void
+    private function syncDraftMenus(PageDraft $draft, Menu $menu, array $positionIds, ?bool $attach): void
     {
         $data = $draft->getData();
         // Sans liste, la publication du brouillon garde les menus de la page en ligne
@@ -770,9 +781,7 @@ class ApiAdminMenuService extends AppApiService
         $shown = $attach ?? in_array($menuId, $ids, true);
         $ids = array_values(array_filter($ids, fn(int $id) => $id !== $menuId));
         if ($shown) {
-            $others = $this->getMenuRepository()->findBy(['id' => $ids, 'position' => $menu->getPosition()]);
-            $otherIds = array_map(fn(Menu $other) => (int) $other->getId(), $others);
-            $ids = [...array_values(array_diff($ids, $otherIds)), $menuId];
+            $ids = [...array_values(array_diff($ids, $positionIds)), $menuId];
         }
         $data['menus'] = $ids;
         $draft->setData($data);

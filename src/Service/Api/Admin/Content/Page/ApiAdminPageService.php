@@ -61,14 +61,7 @@ class ApiAdminPageService extends AppApiService
     {
         /** @var PageTranslationRepository $repository */
         $repository = $this->getRepository(PageTranslation::class);
-        $translations = [];
-        foreach ($repository->findTitlesByPages($ids) as $row) {
-            $translations[(int) $row['pageId']][$row['locale']] = [
-                'title' => (string) $row['title'],
-                'slug' => (string) $row['slug'],
-            ];
-        }
-        return $translations;
+        return $repository->findTitlesByPages($ids);
     }
 
     /**

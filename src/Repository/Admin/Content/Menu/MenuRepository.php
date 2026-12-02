@@ -105,6 +105,24 @@ class MenuRepository extends ServiceEntityRepository
     }
 
     /**
+     * Ids des menus de la position $position
+     * @param int $position
+     * @return int[]
+     */
+    public function findIdsByPosition(int $position): array
+    {
+        return array_map(
+            'intval',
+            $this->createQueryBuilder('menu')
+                ->select('menu.id')
+                ->where('menu.position = :position')
+                ->setParameter('position', $position)
+                ->getQuery()
+                ->getSingleColumnResult(),
+        );
+    }
+
+    /**
      * Menus affichés par les pages $ids, par position puis nom
      * @param int[] $ids
      * @return array<int, array{pageId: int, id: int, name: string, position: int}>
