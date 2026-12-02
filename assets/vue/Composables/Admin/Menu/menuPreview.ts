@@ -5,6 +5,7 @@
  * élément désactivé ou lien vers une page non publiée masqué avec ses enfants
  */
 import { allowsElementLayout } from '@/vue/Composables/Admin/Menu/menuLayouts';
+import { isPublishedPage } from '@/vue/Composables/Admin/Menu/menuPageStatus';
 import type {
   Menu as ApiMenu,
   MenuElement as ApiMenuElement,
@@ -35,10 +36,7 @@ export function adminMenuToApiMenu(source: AdminMenuPreviewSource, locale: strin
   const layouts = allowsElementLayout(source.type);
   const convert = (elements: AdminMenuTreeElement[], depth: number): ApiMenuElement[] =>
     elements
-      .filter(
-        (element) =>
-          !element.disabled && (element.page === null || (element.page.status === 'publish' && !element.page.disabled))
-      )
+      .filter((element) => !element.disabled && isPublishedPage(element.page))
       .map((element) => {
         const translation = element.translations.find((row) => row.locale === locale);
         const layout = source.line?.id === element.id ? source.line.layout : element.layout;

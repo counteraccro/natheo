@@ -47,7 +47,7 @@ describe('createMenuPages', () => {
 
     const options = await state.search('p');
 
-    expect(getCollection).toHaveBeenCalledWith('/admin/pages', { search: 'p', itemsPerPage: 8 });
+    expect(getCollection).toHaveBeenCalledWith('/admin/pages', { search: 'p', itemsPerPage: 8 }, { signal: undefined });
     expect(options.map((option) => [option.value, option.disabled, option.note])).toEqual([
       [3, false, 'menu.pages.other_menu {"name":"Haut"}'],
       [4, false, undefined],

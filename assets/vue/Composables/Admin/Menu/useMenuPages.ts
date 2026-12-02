@@ -5,17 +5,12 @@
  * autre menu de la même position ; enregistrées avec le menu
  */
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
-import { pagePath, pageStatusBadge } from '@/vue/Composables/Admin/Menu/menuPageStatus';
+import { createMenuPageSearch, pageOption } from '@/vue/Composables/Admin/Menu/menuPageSearch';
 import type { ComboboxOption } from '@/ts/Admin/Ui/Form/UiCombobox.type';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type { AdminMenuMovedPage, AdminMenuPage } from '@/ts/Admin/Api/AdminMenu.type';
 import type { AdminPage, AdminPageMenuLock } from '@/ts/Admin/Api/AdminPage.type';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
-
-/** Collection des pages */
-export const PAGE_COLLECTION = '/admin/pages';
-/** Nombre de résultats de la recherche d'une page */
-const SEARCH_SIZE = 8;
 
 /**
  * Raison pour laquelle l'utilisateur ne peut pas rattacher ou détacher la page
@@ -60,7 +55,7 @@ export interface MenuPages {
   leaving: Ref<Map<number, string>>;
   ids: ComputedRef<Set<number>>;
   /** Résultats de la recherche : pages déjà rattachées exclues, pages refusées non sélectionnables */
-  search(term: string): Promise<ComboboxOption<number>[]>;
+  search(term: string, signal?: AbortSignal): Promise<ComboboxOption<number>[]>;
   /** Rattache une page trouvée par la dernière recherche */
   attach(id: number): void;
   detach(id: number): void;
@@ -75,26 +70,19 @@ export interface MenuPages {
 export function createMenuPages(deps: MenuPagesDeps): MenuPages {
   const { api, t, locale } = deps;
   const leaving = ref(new Map<number, string>());
-  const found = new Map<number, AdminPage>();
+  const finder = createMenuPageSearch(api);
   const ids = computed(() => new Set(deps.pages().map((page) => page.id)));
 
   return {
     leaving,
     ids,
-    async search(term): Promise<ComboboxOption<number>[]> {
-      const result = await api.getCollection<AdminPage>(PAGE_COLLECTION, { search: term, itemsPerPage: SEARCH_SIZE });
-      found.clear();
-      return result.members
+    async search(term, signal): Promise<ComboboxOption<number>[]> {
+      return (await finder.search(term, signal))
         .filter((page) => !ids.value.has(page.id))
         .map((page) => {
-          found.set(page.id, page);
           const other = otherMenuOf(page, deps.menuId(), deps.position());
-          const slug = page.translations.find((translation) => translation.locale === locale)?.slug ?? '';
           return {
-            value: page.id,
-            label: page.title,
-            description: pagePath(locale, page.category, slug),
-            badge: pageStatusBadge(t, page),
+            ...pageOption(t, locale, page),
             disabled: page.menuLock !== null,
             note:
               page.menuLock !== null
@@ -107,7 +95,7 @@ export function createMenuPages(deps: MenuPagesDeps): MenuPages {
         .sort((a, b) => Number(a.disabled) - Number(b.disabled));
     },
     attach(id): void {
-      const page = found.get(id);
+      const page = finder.find(id);
       if (!page || page.menuLock !== null || ids.value.has(id)) return;
       const other = otherMenuOf(page, deps.menuId(), deps.position());
       if (other) leaving.value.set(id, other.name);

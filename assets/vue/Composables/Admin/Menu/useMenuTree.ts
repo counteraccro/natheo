@@ -12,7 +12,9 @@ import { createAdminResource, type AdminResource } from '@/vue/Composables/Admin
 import { notifyResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
+import { useCan } from '@/vue/Composables/Admin/useCan';
 import { allowsElementLayout } from '@/vue/Composables/Admin/Menu/menuLayouts';
+import { PAGE_COLLECTION, PAGE_SEARCH_OPERATION } from '@/vue/Composables/Admin/Menu/menuPageSearch';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type {
@@ -29,7 +31,6 @@ import type { MenuType } from '@/ts/Front/Api/Menu.type';
 /** Collection des menus, annoncée après chaque écriture pour la liste voisine et l'aperçu */
 export const MENU_RESOURCE = '/admin/menus';
 const ELEMENT_RESOURCE = '/admin/menu_elements';
-const PAGE_RESOURCE = '/admin/pages';
 /** Clé de la ligne ouverte dans le suivi du départ */
 export const MENU_LINE_LEAVE_KEY = 'menu_tree_line';
 
@@ -99,13 +100,6 @@ export const containsElement = (element: AdminMenuTreeElement, id: number): bool
   element.children.some((child) => child.id === id || containsElement(child, id));
 
 /**
- * Page affichée sur le site : publiée et active ; un lien externe l'est toujours
- * @param page
- */
-export const isPublishedPage = (page: AdminMenuElementPage | null): boolean =>
-  page === null || (page.status === 'publish' && !page.disabled);
-
-/**
  * Place de l'élément déposé avant, après ou dans la ligne survolée ; null quand le dépôt est impossible (sur
  * lui-même ou dans un de ses descendants)
  * @param list arbre
@@ -161,6 +155,8 @@ export interface MenuTreeDeps {
   menuType: () => string | undefined;
   /** Menu relu après une écriture de l'arbre, pour ses compteurs et sa date dans le formulaire */
   onMenuRead?: (menu: AdminMenu) => void;
+  /** Une page du site se cherche ; sans elle, un nouvel élément est un lien externe */
+  canPickPage?: boolean;
 }
 
 export interface MenuTree {
@@ -210,6 +206,7 @@ export interface MenuTree {
  */
 export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement[]): MenuTree {
   const { api, t, confirm, menuId, apiPrefix, locales, source, menuType, onMenuRead } = deps;
+  const newLink: MenuElementMode = deps.canPickPage === false ? 'url' : 'page';
   const elements = ref<AdminMenuTreeElement[]>(initial);
   const busy = ref(false);
   const savedAt = ref<Date | null>(null);
@@ -324,7 +321,7 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
         disabled: false,
         target: '_self',
         layout: null,
-        link: 'page',
+        link: newLink,
         label: '',
         translations: allLocales([]),
         page: null,
@@ -342,7 +339,7 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
         : undefined,
       leaveKey: MENU_LINE_LEAVE_KEY,
     });
-    line.value = { id, parentId, resource, mode: ref(seed?.link ?? 'page') };
+    line.value = { id, parentId, resource, mode: ref(seed?.link ?? newLink) };
     await resource.load();
     lineContent = contentOf(resource.data.value);
     return true;
@@ -508,7 +505,7 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
       const fields = {
         link,
         translations,
-        page: link === 'page' && data.page ? iri(PAGE_RESOURCE, data.page.id) : null,
+        page: link === 'page' && data.page ? iri(PAGE_COLLECTION, data.page.id) : null,
         target: data.target,
         ...(tree.lineLayout.value ? { layout: data.layout } : {}),
       };
@@ -562,6 +559,7 @@ export function useMenuTree(
       source,
       menuType,
       onMenuRead,
+      canPickPage: useCan().canOperation(PAGE_SEARCH_OPERATION),
     },
     initial
   );

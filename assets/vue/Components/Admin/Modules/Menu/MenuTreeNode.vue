@@ -11,7 +11,8 @@ import MenuElementEditor from '@admin/Modules/Menu/MenuElementEditor.vue';
 import MenuTreeNode from '@admin/Modules/Menu/MenuTreeNode.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useMenuTreeView } from '@/vue/Composables/Admin/Menu/menuTreeView';
-import { countElements, isPublishedPage } from '@/vue/Composables/Admin/Menu/useMenuTree';
+import { countElements } from '@/vue/Composables/Admin/Menu/useMenuTree';
+import { isPublishedPage } from '@/vue/Composables/Admin/Menu/menuPageStatus';
 import type { AdminMenuElementLink, AdminMenuTreeElement } from '@/ts/Admin/Api/AdminMenu.type';
 
 const props = defineProps<{

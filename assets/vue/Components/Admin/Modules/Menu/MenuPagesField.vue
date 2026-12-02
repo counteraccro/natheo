@@ -9,6 +9,8 @@ import { computed, watch } from 'vue';
 import { UiBadge, UiButton, UiCombobox, UiField, UiIcon } from '@ui';
 import { notify } from '@/vue/Composables/Global/toast';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { useCan } from '@/vue/Composables/Admin/useCan';
+import { PAGE_SEARCH_OPERATION } from '@/vue/Composables/Admin/Menu/menuPageSearch';
 import { pageStatusBadge } from '@/vue/Composables/Admin/Menu/menuPageStatus';
 import { createMenuPages, lockReason } from '@/vue/Composables/Admin/Menu/useMenuPages';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
@@ -20,6 +22,7 @@ const emit = defineEmits<{ 'update:pages': [AdminMenuPage[]] }>();
 
 const { api, t, bootstrap } = useAdminContext();
 const { canEdit } = props.screen;
+const canAttach = useCan().canOperation(PAGE_SEARCH_OPERATION);
 const list = computed(() => props.pages ?? []);
 const state = createMenuPages({
   api,
@@ -87,7 +90,7 @@ const pick = (option: ComboboxOption<number>): void => state.attach(option.value
       <p v-if="data.disabled" class="m-0 flex gap-1.5 text-sm text-fg-muted">
         <UiIcon name="ban" class="mt-px size-4 shrink-0" />{{ t('menu.pages.disabled_menu') }}
       </p>
-      <UiField v-else name="pages" :label="t('menu.pages.attach')" :help="t('menu.pages.attach_help')">
+      <UiField v-else-if="canAttach" name="pages" :label="t('menu.pages.attach')" :help="t('menu.pages.attach_help')">
         <UiCombobox
           :search="state.search"
           :placeholder="t('menu.pages.attach_placeholder')"

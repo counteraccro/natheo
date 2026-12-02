@@ -65,7 +65,7 @@ const initialTree = (): AdminMenuTreeElement[] => [
   element(3, [], 2),
 ];
 
-function treeOf(api: Record<string, unknown> = {}, confirmed = true) {
+function treeOf(api: Record<string, unknown> = {}, confirmed = true, canPickPage = true) {
   const source = {};
   const confirm = vi.fn().mockResolvedValue(confirmed);
   const client = {
@@ -84,6 +84,7 @@ function treeOf(api: Record<string, unknown> = {}, confirmed = true) {
       locales: ['fr', 'en', 'es'],
       source,
       menuType: () => 'header_menu_deroulant',
+      canPickPage,
     },
     initialTree()
   );
@@ -352,6 +353,13 @@ describe('createMenuTree : ligne ouverte', () => {
     const { tree } = treeOf();
     await tree.openElement({ ...tree.find(3)!.element, link: 'none', page: null });
     expect(tree.line.value!.mode.value).toBe('none');
+  });
+
+  it('ouvre un nouvel élément sur « Lien externe » quand aucune page ne peut être cherchée', async () => {
+    const { tree } = treeOf({}, true, false);
+    await tree.openNew(null);
+    expect(tree.line.value!.mode.value).toBe('url');
+    expect(tree.line.value!.resource.data.value!.link).toBe('url');
   });
 
   it('garde la ligne ouverte en conflit (412), puis la relit avec la nouvelle version', async () => {

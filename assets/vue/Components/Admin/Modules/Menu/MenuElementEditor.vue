@@ -22,17 +22,13 @@ import {
   type IconName,
 } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { useCan } from '@/vue/Composables/Admin/useCan';
 import { localeName } from '@/vue/Composables/Admin/Screen/screenFormat';
-import {
-  isPublishedPage,
-  type MenuElementMode,
-  type MenuTree,
-  type MenuTreeLine,
-} from '@/vue/Composables/Admin/Menu/useMenuTree';
-import { pageStatusBadge, pagePath } from '@/vue/Composables/Admin/Menu/menuPageStatus';
+import { type MenuElementMode, type MenuTree, type MenuTreeLine } from '@/vue/Composables/Admin/Menu/useMenuTree';
+import { isPublishedPage, pageStatusBadge, pagePath } from '@/vue/Composables/Admin/Menu/menuPageStatus';
+import { createMenuPageSearch, pageOption, PAGE_SEARCH_OPERATION } from '@/vue/Composables/Admin/Menu/menuPageSearch';
 import { MENU_ELEMENT_LAYOUTS, menuTypeLabel } from '@/vue/Composables/Admin/Menu/menuLayouts';
 import MenuLayoutThumbnail from '@admin/Modules/Menu/MenuLayoutThumbnail.vue';
-import type { AdminPage } from '@/ts/Admin/Api/AdminPage.type';
 
 const props = defineProps<{ tree: MenuTree; line: MenuTreeLine; readOnly: boolean }>();
 
@@ -40,7 +36,9 @@ const props = defineProps<{ tree: MenuTree; line: MenuTreeLine; readOnly: boolea
 const URL_PLACEHOLDER = 'https://';
 
 const { t, api, bootstrap } = useAdminContext();
-const MODES: { value: MenuElementMode; icon: IconName; label: string }[] = [
+/** Sans le module Pages, une page déjà liée reste affichée sans pouvoir être choisie */
+const canPickPage = useCan().canOperation(PAGE_SEARCH_OPERATION);
+const ALL_MODES: { value: MenuElementMode; icon: IconName; label: string }[] = [
   { value: 'page', icon: 'file', label: t('menu.line.mode_page') },
   { value: 'url', icon: 'globe', label: t('menu.line.mode_url') },
   { value: 'none', icon: 'heading', label: t('menu.line.mode_none') },
@@ -53,8 +51,9 @@ const { data, errors, loading, saving, conflict } = props.line.resource;
 const mode = props.line.mode;
 const isNew = props.line.id === null;
 const searching = ref(false);
-/** Pages de la dernière recherche, pour retrouver celle choisie */
-const found = new Map<number, AdminPage>();
+const finder = createMenuPageSearch(api);
+// Un élément lié à une page garde ce choix pour pouvoir y revenir
+const modes = ALL_MODES.filter((choice) => canPickPage || choice.value !== 'page' || mode.value === 'page');
 
 const parentLabel = computed(() =>
   props.line.parentId === null ? null : (props.tree.find(props.line.parentId)?.element.label ?? null)
@@ -80,30 +79,19 @@ const layoutChoices = computed(() => [
   ...MENU_ELEMENT_LAYOUTS.map((layout) => ({ value: layout.value, label: t(layout.label), thumbnail: layout.value })),
 ]);
 const page = computed(() => data.value?.page ?? null);
-const showSearch = computed(() => !props.readOnly && (page.value === null || searching.value));
+const canChoose = computed(() => !props.readOnly && canPickPage);
+const showSearch = computed(() => canChoose.value && (page.value === null || searching.value));
 const rowOf = (locale: string) => data.value?.translations.find((row) => row.locale === locale);
 const pageTitle = (locale: string): string =>
   page.value?.translations.find((translation) => translation.locale === locale)?.title ?? page.value?.title ?? '';
 const pageSlug = (locale: string): string =>
   page.value?.translations.find((translation) => translation.locale === locale)?.slug ?? '';
 
-const search = async (term: string): Promise<ComboboxOption<number>[]> => {
-  const result = await api.getCollection<AdminPage>('/admin/pages', { search: term, itemsPerPage: 8 });
-  found.clear();
-  return result.members.map((candidate) => {
-    found.set(candidate.id, candidate);
-    const slug = candidate.translations.find((translation) => translation.locale === bootstrap.locale)?.slug ?? '';
-    return {
-      value: candidate.id,
-      label: candidate.title,
-      description: pagePath(bootstrap.locale, candidate.category, slug),
-      badge: pageStatusBadge(t, candidate),
-    };
-  });
-};
+const search = async (term: string, signal: AbortSignal): Promise<ComboboxOption<number>[]> =>
+  (await finder.search(term, signal)).map((candidate) => pageOption(t, bootstrap.locale, candidate));
 
 const pick = (option: ComboboxOption<number>): void => {
-  const chosen = found.get(option.value);
+  const chosen = finder.find(option.value);
   if (!chosen) return;
   props.tree.selectPage(chosen);
   searching.value = false;
@@ -157,7 +145,7 @@ const useTitle = (locale: string): void => {
           :aria-labelledby="`menu-element-mode-${line.id ?? 'new'}`"
         >
           <button
-            v-for="choice in MODES"
+            v-for="choice in modes"
             :key="choice.value"
             type="button"
             role="radio"
@@ -200,7 +188,7 @@ const useTitle = (locale: string): void => {
             </span>
           </span>
           <UiBadge :tone="pageStatusBadge(t, page).tone">{{ pageStatusBadge(t, page).label }}</UiBadge>
-          <UiButton v-if="!readOnly" size="sm" @click="searching = true">{{ t('menu.line.page_change') }}</UiButton>
+          <UiButton v-if="canChoose" size="sm" @click="searching = true">{{ t('menu.line.page_change') }}</UiButton>
         </div>
         <p v-if="page && !isPublishedPage(page)" class="m-0 mt-2 flex gap-1.5 text-xs text-warning">
           <UiIcon name="exclamation-circle" class="size-4 shrink-0" />{{ t('menu.line.page_unpublished') }}

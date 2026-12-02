@@ -1,11 +1,12 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * État d'une page affiché par le module Menus : badge de statut et adresse sur le site
+ * État d'une page affiché par le module Menus : badge de statut, page en ligne et adresse sur le site
  */
 import type { BadgeTone } from '@/ts/Admin/Ui/Display/UiBadge.type';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type { AdminPageStatus } from '@/ts/Admin/Api/AdminPage.type';
+import type { AdminMenuElementPage } from '@/ts/Admin/Api/AdminMenu.type';
 
 /**
  * Badge du statut d'une page : désactivée avant son statut, en ligne seulement publiée et active
@@ -29,3 +30,10 @@ export function pageStatusBadge(
  * @param slug
  */
 export const pagePath = (locale: string, category: string, slug: string): string => `/${locale}/${category}/${slug}`;
+
+/**
+ * Page affichée sur le site : publiée et active ; un lien externe l'est toujours
+ * @param page
+ */
+export const isPublishedPage = (page: AdminMenuElementPage | null): boolean =>
+  page === null || (page.status === 'publish' && !page.disabled);
