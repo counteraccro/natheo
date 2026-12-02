@@ -158,6 +158,8 @@ export interface MenuTreeDeps {
   source: object;
   /** Type du menu, qui dit si la mise en page du sous-menu se choisit */
   menuType: () => string | undefined;
+  /** Menu relu après une écriture de l'arbre, pour ses compteurs et sa date dans le formulaire */
+  onMenuRead?: (menu: AdminMenu) => void;
 }
 
 export interface MenuTree {
@@ -206,7 +208,7 @@ export interface MenuTree {
  * @param initial éléments lus avec le menu
  */
 export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement[]): MenuTree {
-  const { api, t, confirm, menuId, apiPrefix, locales, source, menuType } = deps;
+  const { api, t, confirm, menuId, apiPrefix, locales, source, menuType, onMenuRead } = deps;
   const elements = ref<AdminMenuTreeElement[]>(initial);
   const busy = ref(false);
   const savedAt = ref<Date | null>(null);
@@ -224,6 +226,7 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
   const reload = async (): Promise<void> => {
     const menu = await api.get<AdminMenu>(`${MENU_RESOURCE}/${menuId}`);
     elements.value = menu.elements ?? [];
+    onMenuRead?.(menu);
   };
 
   /** Reprend position, statut et version de la ligne ouverte depuis l'arbre relu */
@@ -528,12 +531,14 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
  * @param initial éléments lus avec le menu
  * @param source ressource du formulaire du menu
  * @param menuType type du menu du formulaire
+ * @param onMenuRead menu relu après une écriture de l'arbre
  */
 export function useMenuTree(
   menuId: number,
   initial: AdminMenuTreeElement[],
   source: object,
-  menuType: () => string | undefined
+  menuType: () => string | undefined,
+  onMenuRead?: (menu: AdminMenu) => void
 ): MenuTree {
   const { api, t, bootstrap } = useAdminContext();
   const tree = createMenuTree(
@@ -546,6 +551,7 @@ export function useMenuTree(
       locales: bootstrap.locales,
       source,
       menuType,
+      onMenuRead,
     },
     initial
   );

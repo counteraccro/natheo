@@ -148,6 +148,33 @@ describe('createMenuTree : écritures de l’arbre', () => {
     stop();
   });
 
+  it('donne le menu relu après une écriture, pour les informations du formulaire', async () => {
+    const onMenuRead = vi.fn();
+    const menu = { elements: initialTree(), elementCount: 4 };
+    const client = {
+      get: vi.fn().mockResolvedValue(menu),
+      patch: vi.fn().mockResolvedValue({}),
+    } as unknown as ApiClient;
+    const tree = createMenuTree(
+      {
+        api: client,
+        t,
+        confirm: vi.fn(),
+        menuId: 3,
+        apiPrefix: '/api/v2',
+        locales: ['fr'],
+        source: {},
+        menuType: () => 'header_menu_deroulant',
+        onMenuRead,
+      },
+      initialTree()
+    );
+
+    await tree.toggle(tree.find(3)!.element);
+
+    expect(onMenuRead).toHaveBeenCalledWith(menu);
+  });
+
   it('affiche le nouvel ordre avant la réponse de l’API', async () => {
     let answer: (value: unknown) => void = () => undefined;
     const { tree } = treeOf({ patch: vi.fn(() => new Promise((resolve) => (answer = resolve))) });

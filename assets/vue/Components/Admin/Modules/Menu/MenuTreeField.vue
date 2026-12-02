@@ -11,6 +11,7 @@ import MenuElementEditor from '@admin/Modules/Menu/MenuElementEditor.vue';
 import MenuMoveDialog from '@admin/Modules/Menu/MenuMoveDialog.vue';
 import MenuTreeNode from '@admin/Modules/Menu/MenuTreeNode.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { useMenuTree, type MenuTreePlacement } from '@/vue/Composables/Admin/Menu/useMenuTree';
 import { provideMenuTreeView } from '@/vue/Composables/Admin/Menu/menuTreeView';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
@@ -23,7 +24,13 @@ const tree = useMenuTree(
   Number(props.data.id),
   props.data.elements ?? [],
   props.screen.resource,
-  () => props.data.type
+  () => props.data.type,
+  // Le formulaire ignore les écritures qu'il annonce lui-même : ses informations sont reprises du menu relu
+  (menu) =>
+    leaveGuard.amend(props.screen.descriptor.leaveKey, (data) => {
+      data.elementCount = menu.elementCount;
+      data.updatedAt = menu.updatedAt;
+    })
 );
 const { elements, line, busy, savedAt, count } = tree;
 const moving = shallowRef<AdminMenuTreeElement | null>(null);
@@ -48,7 +55,9 @@ const addsRoot = computed(() => line.value !== null && line.value.id === null &&
 
 const focusLine = async (): Promise<void> => {
   await nextTick();
-  document.querySelector<HTMLElement>('[data-menu-line] input:not([disabled]), [data-menu-line] button')?.focus();
+  // Premier champ de saisie (recherche de page, libellé) plutôt que le choix de destination placé avant
+  const line = document.querySelector<HTMLElement>('[data-menu-line]');
+  (line?.querySelector<HTMLElement>('input:not([disabled])') ?? line?.querySelector<HTMLElement>('button'))?.focus();
 };
 
 const view = provideMenuTreeView(tree, {
