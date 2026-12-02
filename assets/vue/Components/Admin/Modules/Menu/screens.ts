@@ -9,7 +9,8 @@ import {
   translationKey as t,
 } from '@/vue/Composables/Admin/Screen/defineScreen';
 import { MENU_POSITIONS } from '@/vue/Composables/Admin/Menu/menuLayouts';
-import type { AdminMenu } from '@/ts/Admin/Api/AdminMenu.type';
+import { PAGE_COLLECTION } from '@/vue/Composables/Admin/Menu/useMenuPages';
+import type { AdminMenu, AdminMenuPage } from '@/ts/Admin/Api/AdminMenu.type';
 
 const RESOURCE = '/admin/menus';
 const PATCH = 'admin_menu_patch';
@@ -127,6 +128,23 @@ export const menuForm = defineFormScreen<AdminMenu>({
           component: () => import('@admin/Modules/Menu/MenuLayoutField.vue'),
           submit: true,
           names: ['position', 'type'],
+        },
+      ],
+    },
+    {
+      title: t('menu.editor.section_pages'),
+      description: t('menu.editor.section_pages_description'),
+      kind: 'pages',
+      on: 'edit',
+      fields: [
+        {
+          type: 'component',
+          name: 'pages',
+          component: () => import('@admin/Modules/Menu/MenuPagesField.vue'),
+          submit: true,
+          serialize: (menu, iri) => ({
+            pages: ((menu.pages as AdminMenuPage[] | undefined) ?? []).map((page) => iri(PAGE_COLLECTION, page.id)),
+          }),
         },
       ],
     },
