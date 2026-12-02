@@ -87,7 +87,7 @@ final readonly class AdminMenuElementMapper
                 $resource->parent = new AdminMenuElement();
                 $resource->parent->id = $parentId;
             }
-            $resource->version = Etag::of($resource);
+            $resource->etag = Etag::of($resource);
             $resource->children = $this->mapLevel($children, (int) $element->getId());
             $level[] = $resource;
         }

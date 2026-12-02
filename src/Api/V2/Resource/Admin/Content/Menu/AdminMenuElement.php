@@ -38,6 +38,7 @@ use App\Api\V2\State\Provider\Admin\Content\Menu\AdminMenuElementProvider;
 use App\Enum\Admin\Content\Menu\MenuLinkTarget;
 use App\Enum\Admin\Module\CoreModuleId;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 #[
     ApiResource(
@@ -188,11 +189,13 @@ final class AdminMenuElement implements VersionedResourceInterface
     public ?AdminMenuElementPage $page = null;
 
     /**
-     * ETag de l'élément dans l'arbre, à envoyer dans If-Match sans relire l'élément
+     * ETag de l'élément dans l'arbre, à envoyer dans If-Match sans relire l'élément ; nommé autrement que
+     * getVersion(), que le sérialiseur lirait à sa place
      */
     #[ApiProperty(required: true)]
     #[Groups(['admin_menu:read'])]
-    public ?string $version = null;
+    #[SerializedName('version')]
+    public ?string $etag = null;
 
     /**
      * Sous-éléments triés

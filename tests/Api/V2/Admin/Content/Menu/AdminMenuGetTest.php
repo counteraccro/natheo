@@ -56,8 +56,9 @@ class AdminMenuGetTest extends AdminMenuTestCase
                 array_column($homeItem['page']['translations'], 'slug'),
             ],
         );
-        $this->assertNotNull($homeItem['version']);
         $this->assertArrayNotHasKey('parent', $homeItem);
+        $elementResponse = $this->requestV2('GET', '/admin/menu_elements/' . $first->getId(), headers: $headers);
+        $this->assertSame($elementResponse->headers->get('ETag'), $homeItem['version']);
 
         $this->assertNull($contactItem['page']);
         $this->assertSame('/contact', $contactItem['translations'][0]['url']);
