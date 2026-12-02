@@ -42,6 +42,8 @@ export interface AdminResourceOptions<T> {
   initial?: () => T;
   /** Clé du formulaire dans le suivi du départ */
   leaveKey?: string;
+  /** Ressource déjà lue (données et ETag), prise à la place de sa lecture */
+  seed?: () => ApiResource<T>;
 }
 
 /**
@@ -108,7 +110,7 @@ export function createAdminResource<T extends object>(
           data.value = options.initial?.() ?? null;
           etag.value = null;
         } else {
-          accept(await api.getResource<T>(itemPath()));
+          accept(options.seed?.() ?? (await api.getResource<T>(itemPath())));
         }
         conflict.value = false;
         errors.clearAll();

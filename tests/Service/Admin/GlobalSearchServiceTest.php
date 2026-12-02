@@ -67,6 +67,7 @@ class GlobalSearchServiceTest extends AppWebTestCase
         $this->assertCount(1, $result['elements']);
         $this->assertArrayHasKey('id', $result['elements'][0]);
         $this->assertEquals($menu->getId(), $result['elements'][0]['id']);
+        $this->assertSame('/admin/fr/menus/' . $menu->getId(), $result['elements'][0]['urls']['edit']);
 
         $tag = $this->createTag();
         foreach ($this->locales as $locale) {

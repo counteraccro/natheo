@@ -81,6 +81,10 @@ const PAIRS: [string, string, number][] = [
     [`--${state}`, `--${state}-soft`, 4.5],
     [`--${state}`, '--bg', 4.5],
   ]),
+  // Résultat refusé et échec de UiCombobox, ligne active comprise
+  ['--warning', '--surface-raised', 4.5],
+  ['--warning', '--surface', 4.5],
+  ['--danger', '--surface-raised', 4.5],
   ['--bg', '--danger', 4.5],
   ['--on-tooltip', '--tooltip-bg', 4.5],
   ['--field', '--bg', 3],

@@ -23,6 +23,11 @@ export interface ApiWriteOptions {
   ifMatch?: string | null;
 }
 
+export interface ApiReadOptions {
+  /** Interrompt la lecture */
+  signal?: AbortSignal;
+}
+
 export interface ApiUploadOptions {
   /** Part du corps déjà envoyée, entre 0 et 1 */
   onProgress?: (progress: number) => void;
@@ -42,6 +47,7 @@ interface ApiRequest {
   body?: object;
   contentType?: string;
   ifMatch?: string | null;
+  signal?: AbortSignal;
 }
 
 export class ApiClient {
@@ -69,9 +75,10 @@ export class ApiClient {
   /**
    * Collection Hydra, avec sa position dans la pagination
    */
-  async getCollection<T>(path: string, query: ApiQuery = {}): Promise<Paginated<T>> {
+  async getCollection<T>(path: string, query: ApiQuery = {}, options: ApiReadOptions = {}): Promise<Paginated<T>> {
     const url = this.buildUrl(path, query);
-    const collection = (await (await this.send({ method: 'GET', url })).json()) as HydraCollection<T>;
+    const response = await this.send({ method: 'GET', url, signal: options.signal });
+    const collection = (await response.json()) as HydraCollection<T>;
     const page = ApiClient.pageOf(url) ?? 1;
     const lastPage = collection.view?.last ? (ApiClient.pageOf(collection.view.last) ?? page) : page;
     return { members: collection.member, total: collection.totalItems, page, lastPage, sql: collection.sql };
@@ -153,6 +160,7 @@ export class ApiClient {
           method: request.method,
           headers,
           body: request.body === undefined ? undefined : JSON.stringify(request.body),
+          signal: request.signal,
         });
       } catch (error) {
         throw ApiError.fromNetwork(error);

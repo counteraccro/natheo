@@ -3,18 +3,21 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.4
- * Données des tests de bout en bout : options du site, comptes de accounts.json, tags, FAQ, commentaires et médias
- * des parcours
+ * @version 1.5
+ * Données des tests de bout en bout : options du site, comptes de accounts.json, tags, FAQ, commentaires, médias et
+ * menus des parcours
  */
 
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Media\Media;
 use App\Entity\Admin\Content\Media\MediaFolder;
+use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Entity\Admin\System\OptionSystem;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Comment\CommentStatus;
+use App\Enum\Admin\Content\Menu\MenuPosition;
+use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\System\Options\OptionSystem as OptionSystemEnum;
 use App\Kernel;
@@ -88,6 +91,54 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
 
         $this->createComments($users['contributor']);
         $this->createMedias($users['admin'], $users['contributor']);
+        $this->createMenus($users['admin']);
+    }
+
+    /**
+     * Menus des parcours : menu du haut de page par défaut avec un élément, pages publiées à mettre dans un menu
+     * @param User $admin
+     * @return void
+     */
+    private function createMenus(User $admin): void
+    {
+        $home = $this->createTitledPage($admin, 'Accueil du parcours', 'accueil-parcours');
+        $this->createTitledPage($admin, 'Page à rattacher', 'page-a-rattacher');
+
+        $menu = $this->createMenu($admin, [
+            'name' => 'Menu principal',
+            'type' => MenuType::HEADER_MENU_DEROULANT->value,
+            'position' => MenuPosition::POSITION_HEADER->value,
+            'defaultMenu' => true,
+            'disabled' => false,
+        ]);
+        $element = $this->createMenuElement($menu, page: $home, customData: ['disabled' => false]);
+        foreach ($this->locales as $locale) {
+            $this->createMenuElementTranslation($element, [
+                'locale' => $locale,
+                'textLink' => 'Accueil',
+                'externalLink' => null,
+            ]);
+        }
+    }
+
+    /**
+     * Page publiée au même titre dans chaque langue
+     * @param User $user
+     * @param string $title
+     * @param string $slug
+     * @return Page
+     */
+    private function createTitledPage(User $user, string $title, string $slug): Page
+    {
+        $page = $this->createPage($user, ['disabled' => false, 'category' => 1]);
+        foreach ($this->locales as $locale) {
+            $this->createPageTranslation($page, [
+                'locale' => $locale,
+                'titre' => $title,
+                'url' => $slug . '-' . $locale,
+            ]);
+        }
+        return $page;
     }
 
     /**

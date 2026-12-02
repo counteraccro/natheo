@@ -31,6 +31,7 @@ class ExtractedKeysTest extends KernelTestCase
         'demo_overwrite',
         'faq',
         'media',
+        'menu',
         'module_activation',
         'tag',
     ];

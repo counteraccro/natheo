@@ -13,6 +13,7 @@ import { createFormScreen } from '@/vue/Composables/Admin/Screen/useFormScreen';
 import { defineCollectionScreen, defineFormScreen } from '@/vue/Composables/Admin/Screen/defineScreen';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { bootstrap } from '@tests/vue/Composables/Admin/support';
+import { wideScreen } from '@tests/vue/Components/Admin/Themes/support';
 import { labels } from '@tests/vue/Components/Admin/Ui/support';
 import { UI_LABELS } from '@/vue/Composables/Admin/Ui/useUiLabels';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
@@ -375,5 +376,26 @@ describe('FormScreen (Natheo-Studio)', () => {
     expect(link.attributes('href')).toBe('/fr/page/tag');
     expect(wrapper.get('aside').text()).toContain('—');
     leaveGuard.untrack('tag_visible_test');
+  });
+
+  it('affiche une section wide sous la grille, sur toute la largeur, et envoie les propriétés de son composant', async () => {
+    const { screen, patchResource } = await wideScreen(t, 'menu_wide_studio');
+    const wrapper = mount(FormScreen, { props: { screen: screen as unknown as FormScreenState }, ...mountOptions() });
+    await flushPromises();
+    const grid = wrapper.get('form > .grid');
+    expect(grid.text()).toContain('menu.form.section_status');
+    expect(grid.text()).not.toContain('menu.form.section_tree');
+    const wide = wrapper.get('form > section');
+    expect(wide.text()).toContain('menu.form.section_tree');
+    const field = wide.get('.wide-field');
+    expect(field.attributes('data-placement')).toBe('page');
+    expect(field.text()).toBe('#112233');
+
+    await field.trigger('click');
+    expect(field.text()).toBe('#445566');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(patchResource.mock.calls[0][1]).toEqual({ color: '#445566', disabled: false });
+    leaveGuard.untrack('menu_wide_studio');
   });
 });

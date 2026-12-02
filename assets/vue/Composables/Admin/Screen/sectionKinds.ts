@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Types de section des écrans décrits par des données : une icône par type, la même sur tous les écrans
  */
 import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
@@ -18,6 +18,10 @@ export const SECTION_ICONS = {
   seo: 'search',
   /** Droits, utilisateurs */
   rights: 'user',
+  /** Arbre des éléments (liens d'un menu…) */
+  structure: 'list',
+  /** Pages qui affichent l'élément */
+  pages: 'file',
   /** Informations sur l'élément (auteur, dates) */
   info: 'info',
 } as const satisfies Record<string, IconName>;

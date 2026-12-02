@@ -1,9 +1,9 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.6
  * État et actions d'un écran de liste décrit par des données : colonnes, filtres, recherche, page et tri gardés dans
- * l'adresse et repris par les liens vers ses éléments, actions visibles selon les droits, confirmations, requêtes,
- * notifications et actions groupées (une requête par élément, quatre à la fois, dialogue du module)
+ * l'adresse et repris par les liens vers ses éléments, actions visibles selon les droits (dont les modifications de
+ * ligne du module), confirmations, requêtes, notifications et actions groupées (une requête par élément, quatre à la fois, dialogue du module)
  */
 import { computed, nextTick, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type RouteLocationNormalizedLoaded, type Router } from 'vue-router';
@@ -31,6 +31,7 @@ import type {
   CollectionMessages,
   CollectionPatchAction,
   CollectionRowAction,
+  CollectionRowPatchAction,
   CollectionScreenDescriptor,
   CollectionScreenState,
 } from '@/ts/Admin/Screen/CollectionScreen.type';
@@ -276,9 +277,16 @@ export function createCollectionScreen<T extends ScreenItem>(
   const term = deps.term ?? ref(collection.search.value);
   const listQuery = deps.listQuery ?? (() => ({}));
   const itemPath = (row: T): string => `${descriptor.resource}/${row.id}`;
-  const actionOf = <K extends CollectionRowAction['type']>(type: K) =>
-    descriptor.actions?.find((action) => action.type === type) as Extract<CollectionRowAction, { type: K }> | undefined;
+  const actionOf = <K extends Exclude<CollectionRowAction['type'], 'patch'>>(type: K) =>
+    descriptor.actions?.find((action) => action.type === type) as
+      Extract<CollectionRowAction<T>, { type: K }> | undefined;
+  const rowPatches = (descriptor.actions ?? []).filter(
+    (action): action is CollectionRowPatchAction<T> => action.type === 'patch'
+  );
+  const canPatch = (action: CollectionRowPatchAction<T>, row: T): boolean =>
+    can.can('edit', action.operation, row) && (action.eligible?.(row) ?? true);
   const label = (row: T): string => descriptor.rowLabel(row);
+  const disableable = (row: T): boolean => descriptor.disableable?.(row) ?? true;
   // Textes exigés par defineCollectionScreen quand leur action est déclarée
   const message = (key: keyof CollectionMessages, row: T): string =>
     t(descriptor.messages[key] ?? '', { label: label(row) });
@@ -320,13 +328,16 @@ export function createCollectionScreen<T extends ScreenItem>(
           : { id: 'view', label: t('admin_app.screen.action_view'), icon: 'eye' }
       );
     }
+    rowPatches
+      .filter((action) => canPatch(action, row))
+      .forEach((action) => actions.push({ id: action.id, label: t(action.label), icon: action.icon }));
     const toggle = actionOf('toggle');
     if (toggle && can.can('disable', toggle.operation, row)) {
-      actions.push(
-        row.disabled
-          ? { id: 'enable', label: t('admin_app.screen.action_enable'), icon: 'check-circle' }
-          : { id: 'disable', label: t('admin_app.screen.action_disable'), icon: 'ban' }
-      );
+      if (row.disabled) {
+        actions.push({ id: 'enable', label: t('admin_app.screen.action_enable'), icon: 'check-circle' });
+      } else if (disableable(row)) {
+        actions.push({ id: 'disable', label: t('admin_app.screen.action_disable'), icon: 'ban' });
+      }
     }
     const remove = actionOf('delete');
     if (remove && can.can('delete', remove.operation, row)) {
@@ -351,6 +362,30 @@ export function createCollectionScreen<T extends ScreenItem>(
       await api.patch(itemPath(row), { disabled });
       announce([row.id], false);
       notify('success', message(disabled ? 'disabled' : 'enabled', row));
+      await collection.load();
+    } catch (caught) {
+      fail(caught);
+    }
+  };
+
+  const patchRow = async (action: CollectionRowPatchAction<T>, row: T): Promise<void> => {
+    if (
+      action.confirm &&
+      !(await confirm({
+        title: t(action.confirm, { label: label(row) }),
+        icon: action.icon,
+        confirmLabel: t(action.label),
+        confirmIcon: action.icon,
+      }))
+    ) {
+      return;
+    }
+    // Lus avant le rechargement, qui change les lignes
+    const related = action.related?.(row, collection.items.value) ?? [];
+    try {
+      await api.patch(itemPath(row), { ...action.payload });
+      announce([row.id, ...related.filter((id) => String(id) !== String(row.id))], false);
+      notify('success', t(action.success, { label: label(row) }));
       await collection.load();
     } catch (caught) {
       fail(caught);
@@ -464,7 +499,9 @@ export function createCollectionScreen<T extends ScreenItem>(
     const eligible = rows.filter((row) =>
       isDelete
         ? can.can('delete', action.operation, row) && (descriptor.deletable?.(row) ?? true)
-        : can.can('disable', action.operation, row) && !!row.disabled !== (action.type === 'disable')
+        : can.can('disable', action.operation, row) &&
+          !!row.disabled !== (action.type === 'disable') &&
+          (action.type === 'enable' || disableable(row))
     );
     const kept = keys.length - eligible.length;
     if (eligible.length === 0) {
@@ -549,6 +586,9 @@ export function createCollectionScreen<T extends ScreenItem>(
         await setDisabled(row, id === 'disable');
       } else if (id === 'delete') {
         await remove(row);
+      } else {
+        const action = rowPatches.find((candidate) => candidate.id === id);
+        if (action && canPatch(action, row)) await patchRow(action, row);
       }
     },
     runBulk,

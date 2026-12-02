@@ -43,6 +43,22 @@ describe('defineCollectionScreen', () => {
     const patch = { type: 'patch', id: 'validate', label: 'l', icon: 'check', operation: 'x' } as const;
     expect(() => defineCollectionScreen({ ...collection, bulkActions: [patch, patch] })).toThrow(/en double/);
   });
+
+  it('refuse une modification de ligne en double ou qui reprend une action du socle', () => {
+    const patch = {
+      type: 'patch',
+      id: 'default',
+      label: 'l',
+      icon: 'check',
+      operation: 'x',
+      success: 's',
+    } as const;
+    expect(defineCollectionScreen({ ...collection, actions: [patch] }).actions).toEqual([patch]);
+    expect(() => defineCollectionScreen({ ...collection, actions: [patch, patch] })).toThrow(/Action de ligne/);
+    expect(() => defineCollectionScreen({ ...collection, actions: [{ ...patch, id: 'delete' }] })).toThrow(
+      /Action de ligne/
+    );
+  });
 });
 
 describe('defineFormScreen', () => {

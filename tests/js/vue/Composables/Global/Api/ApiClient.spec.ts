@@ -53,6 +53,13 @@ describe('ApiClient', () => {
     expect(page).toEqual({ members: [{ id: 1 }], total: 45, page: 2, lastPage: 3 });
   });
 
+  it('transmet à fetch le signal de la lecture d’une collection', async () => {
+    const fetchMock = mockFetch(json({ member: [], totalItems: 0 }));
+    const controller = new AbortController();
+    await client().getCollection('/tags', {}, { signal: controller.signal });
+    expect(fetchMock.mock.calls[0][1]?.signal).toBe(controller.signal);
+  });
+
   it('renvoie la ressource avec son ETag', async () => {
     mockFetch(json({ id: 4 }, 200, { ETag: 'W/"abc"' }));
     expect(await client().getResource('/admin/tags/4')).toEqual({ data: { id: 4 }, etag: 'W/"abc"' });

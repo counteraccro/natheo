@@ -41,7 +41,6 @@ class AdminAccessTest extends AppWebTestCase
         $this->checkNoAccess($route, user: $this->createUserContributeur());
 
         $admin = $this->createUserAdmin();
-        $this->generateDefaultOptionUser($admin);
         $this->client->loginUser($admin, 'admin');
         $this->client->request('GET', $this->router->generate($route));
         $this->assertResponseIsSuccessful();

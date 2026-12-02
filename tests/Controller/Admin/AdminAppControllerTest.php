@@ -169,9 +169,7 @@ class AdminAppControllerTest extends AppWebTestCase
     public function testIndexDuringImpersonation(): void
     {
         $superAdmin = $this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]);
-        $this->generateDefaultOptionUser($superAdmin);
         $target = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
-        $this->generateDefaultOptionUser($target);
         $this->client->loginUser($superAdmin, 'admin');
 
         $this->client->request(
@@ -268,7 +266,6 @@ class AdminAppControllerTest extends AppWebTestCase
     private function loginContributeur(array $customData = []): User
     {
         $user = $this->createUserContributeur(['disabled' => false, 'anonymous' => false, ...$customData]);
-        $this->generateDefaultOptionUser($user);
         $this->client->loginUser($user, 'admin');
         return $user;
     }

@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Déclaration des écrans d'un module décrits par des données (screens.ts du dossier du module)
  */
 import type { CollectionScreenDescriptor } from '@/ts/Admin/Screen/CollectionScreen.type';
@@ -29,8 +29,12 @@ function requireMessages(screen: string, messages: object, required: string[]): 
   }
 }
 
+/** Identifiants des actions de ligne du socle, interdits aux modifications de ligne du module */
+const ROW_ACTION_IDS = ['edit', 'view', 'enable', 'disable', 'delete'];
+
 /**
- * Déclare un écran de liste, avec typage ; vérifie les textes des actions déclarées et l'unicité des actions groupées
+ * Déclare un écran de liste, avec typage ; vérifie les textes des actions déclarées et l'unicité des actions de ligne
+ * et des actions groupées
  * @param descriptor
  */
 export function defineCollectionScreen<T extends ScreenItem>(
@@ -46,6 +50,13 @@ export function defineCollectionScreen<T extends ScreenItem>(
   const ids = (descriptor.bulkActions ?? []).map((action) => (action.type === 'patch' ? action.id : action.type));
   if (new Set(ids).size !== ids.length) {
     throw new Error(`Action groupée en double dans l'écran « ${descriptor.resource} »`);
+  }
+  const rowIds = [
+    ...ROW_ACTION_IDS,
+    ...(descriptor.actions ?? []).flatMap((action) => (action.type === 'patch' ? [action.id] : [])),
+  ];
+  if (new Set(rowIds).size !== rowIds.length) {
+    throw new Error(`Action de ligne en double dans l'écran « ${descriptor.resource} »`);
   }
   return descriptor;
 }

@@ -27,6 +27,18 @@ describe('createAdminResource', () => {
     expect(leaveGuard.isDirty('tag')).toBe(true);
   });
 
+  it('part de la ressource déjà lue sans la relire', async () => {
+    const getResource = vi.fn();
+    const resource = createAdminResource<Tag>(apiWith({ getResource }), t, '/admin/tags', 3, {
+      leaveKey: 'tag',
+      seed: () => ({ data: { id: 3, label: 'Été' }, etag: '"v1"' }),
+    });
+    await resource.load();
+    expect(getResource).not.toHaveBeenCalled();
+    expect(resource.data.value?.label).toBe('Été');
+    expect(resource.etag.value).toBe('"v1"');
+  });
+
   it('enregistre avec If-Match, garde le nouvel ETag et valide le formulaire', async () => {
     const patchResource = vi.fn().mockResolvedValue({ data: { id: 3, label: 'Automne' }, etag: '"v2"' });
     const resource = createAdminResource<Tag>(

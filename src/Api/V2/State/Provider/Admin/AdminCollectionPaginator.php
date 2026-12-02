@@ -40,6 +40,8 @@ final readonly class AdminCollectionPaginator
      * @param AdminCollectionQuery $query
      * @param Paginator<E> $paginator
      * @param callable(E): R $map
+     * @param (callable(list<E>): void)|null $prepare reçoit les éléments de la page avant $map, pour lire en une
+     *   requête ce qu'ils ont en commun
      * @return TraversablePaginator<R>
      */
     public function paginate(
@@ -47,6 +49,7 @@ final readonly class AdminCollectionPaginator
         AdminCollectionQuery $query,
         Paginator $paginator,
         callable $map,
+        ?callable $prepare = null,
     ): TraversablePaginator {
         $load = fn(): array => iterator_to_array($paginator->getIterator(), false);
 
@@ -60,6 +63,10 @@ final readonly class AdminCollectionPaginator
             }
         } else {
             $entities = $load();
+        }
+
+        if ($prepare !== null) {
+            $prepare($entities);
         }
 
         return new TraversablePaginator(

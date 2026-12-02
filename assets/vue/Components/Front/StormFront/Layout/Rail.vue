@@ -24,7 +24,7 @@ const props = defineProps<{ page: Page | null; hasThread: boolean; threadOpen: b
 const emit = defineEmits<{ toggleThread: [] }>();
 const { urls, datas, translate } = useFrontContext();
 const { data: options } = useSiteOptions();
-const { menus, layoutOf } = useMenus(toRef(props, 'page'));
+const { menus, layoutOfElement } = useMenus(toRef(props, 'page'));
 const { scheme, toggle: toggleScheme } = useColorScheme();
 const languages = useLanguages();
 
@@ -33,9 +33,15 @@ const sheet = ref<string | null>(null);
 const megaElement = ref<MenuElement | null>(null);
 let opener: HTMLElement | null = null;
 
-const headerLayout = computed(() => (menus.value.header ? layoutOf(menus.value.header) : null));
+const megaLayout = computed(() =>
+  menus.value.header && megaElement.value ? layoutOfElement(menus.value.header, megaElement.value) : null
+);
+const headerHasMega = computed(() => {
+  const header = menus.value.header;
+  return header !== undefined && header.elements.some((element) => layoutOfElement(header, element).kind === 'mega');
+});
 const wide = computed(
-  () => sheet.value?.startsWith('mega-') === true || (sheet.value === 'menu' && headerLayout.value?.kind === 'mega')
+  () => sheet.value?.startsWith('mega-') === true || (sheet.value === 'menu' && headerHasMega.value)
 );
 const sheetTitle = computed(() => {
   if (sheet.value === 'menu') {
@@ -148,7 +154,9 @@ const BUTTON =
         @click="toggle('lang', $event.currentTarget as HTMLElement)"
       >
         <UiIcon name="globe" class="size-5.5" />
-        <span><span class="sr-only">{{ translate.header.localeLabel }} : </span>{{ datas.locale.toUpperCase() }}</span>
+        <span
+          ><span class="sr-only">{{ translate.header.localeLabel }} : </span>{{ datas.locale.toUpperCase() }}</span
+        >
       </button>
       <button type="button" :class="BUTTON" :aria-pressed="scheme === 'dark'" @click="toggleScheme">
         <UiIcon :name="scheme === 'dark' ? 'sun' : 'moon'" class="size-5.5" />
@@ -184,7 +192,7 @@ const BUTTON =
           </a>
         </li>
       </ul>
-      <MegaColumns v-else-if="megaElement && headerLayout" :element="megaElement" :columns="headerLayout.columns" />
+      <MegaColumns v-else-if="megaElement && megaLayout" :element="megaElement" :columns="megaLayout.columns" />
     </RailSheet>
   </div>
 </template>

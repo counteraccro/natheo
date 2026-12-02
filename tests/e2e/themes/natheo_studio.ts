@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Gestes de Natheo-Studio : grille, actions par ligne, barre de sélection et barre fixe de l'éditeur
  */
 import { expect } from '@playwright/test';
@@ -18,12 +18,17 @@ export const natheoStudio: ThemeScreens = {
   row: (page, label) => page.getByRole('row', { name: new RegExp(`Sélectionner ${label} `) }),
   rows: (page, list = TAG_LIST) => table(page, list).getByRole('rowgroup').nth(1).getByRole('row'),
   async rowAction(page, label, action) {
+    // Une ligne avec peu d'actions les montre toutes, sinon les dernières passent dans « Plus d'actions »
     const row = natheoStudio.row(page, label);
-    if (action === 'Supprimer') {
+    const direct = row.getByRole('button', { name: action, exact: true });
+    await expect(
+      row.getByRole('button', { name: 'Modifier' }).or(row.getByRole('button', { name: 'Consulter' }))
+    ).toBeVisible();
+    if ((await direct.count()) > 0) {
+      await direct.click();
+    } else {
       await row.getByRole('button', { name: "Plus d'actions" }).click();
       await page.getByRole('menuitem', { name: action }).click();
-    } else {
-      await row.getByRole('button', { name: action }).click();
     }
   },
   rowActions: (page, label) =>

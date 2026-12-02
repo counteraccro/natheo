@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Description d'un écran de formulaire, état calculé par useFormScreen() et affiché par le thème
  */
 import type { Ref } from 'vue';
@@ -48,8 +48,27 @@ export type FormField =
         maxlength?: number;
         copyFromCurrent?: boolean;
       })
-  /** Composant du module, reçoit { data, screen } ; non envoyé à l'API */
-  | (BaseField & { type: 'component'; component: ScreenComponent });
+  /**
+   * Composant du module, reçoit { data, screen } et placement dans une section wide ; avec submit, il reçoit aussi
+   * en v-model les propriétés de names (name sans elles), envoyées à l'API, et affiche leurs erreurs
+   */
+  | (BaseField & {
+      type: 'component';
+      component: ScreenComponent;
+      submit?: boolean;
+      names?: string[];
+      /** Valeurs envoyées pour names quand elles diffèrent des données lues (objets lus, IRI envoyées) */
+      serialize?: (
+        data: Record<string, unknown>,
+        iri: (collection: string, id: number | string) => string
+      ) => Record<string, unknown>;
+    });
+
+/** Champ composant du module */
+export type ComponentField = Extract<FormField, { type: 'component' }>;
+
+/** Place d'une section wide : toute la largeur de l'écran (page) ou volet de l'élément (pane) */
+export type FormPlacement = 'page' | 'pane';
 
 /** Champ d'une ligne par langue */
 export type TranslationsField = Extract<FormField, { type: 'translations' }>;
@@ -62,6 +81,8 @@ export interface FormSection {
   kind?: SectionKind;
   /** Section affichée seulement à la création (create) ou sur un élément enregistré (edit), toujours sans */
   on?: 'create' | 'edit';
+  /** Section large, après les autres : le thème la place selon sa mise en page et donne placement à ses composants */
+  wide?: boolean;
   fields: FormField[];
 }
 
@@ -118,8 +139,10 @@ export interface FormScreenState<T extends ScreenItem = ScreenItem> {
   title: Ref<string>;
   /** Texte sous le titre, vide sans description */
   description: Ref<string>;
-  /** Sections affichées, selon leur option on */
+  /** Sections ordinaires affichées, selon leur option on */
   sections: Ref<FormSection[]>;
+  /** Sections wide affichées, après les ordinaires */
+  wideSections: Ref<FormSection[]>;
   locales: string[];
   /** Langue de l'interface, recopiée vers les autres quand la recopie est cochée */
   currentLocale: string;

@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.5
+ * @version 1.6
  * État et actions d'un écran de formulaire décrit par des données : lecture, champs par langue (recopie de la
  * langue de l'interface, cochée par défaut à la création), enregistrement, suppression, retour à la liste avec sa
  * recherche et ses filtres, suivi des écritures faites ailleurs
@@ -20,10 +20,23 @@ import {
 } from '@/vue/Composables/Admin/Screen/resourceChanges';
 import type { AdminCan } from '@/vue/Composables/Admin/useCan';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
-import type { FormScreenDescriptor, FormScreenState, TranslationsField } from '@/ts/Admin/Screen/FormScreen.type';
+import type {
+  ComponentField,
+  FormScreenDescriptor,
+  FormScreenState,
+  TranslationsField,
+} from '@/ts/Admin/Screen/FormScreen.type';
 import type { ScreenItem } from '@/ts/Admin/Screen/Screen.type';
 
 type Row = Record<string, unknown>;
+
+/**
+ * Propriétés d'un composant envoyées à l'API
+ * @param field
+ */
+export function submittedNames(field: ComponentField): string[] {
+  return field.names ?? [field.name];
+}
 
 export interface FormScreenDeps<T> {
   t: Translator['t'];
@@ -33,6 +46,8 @@ export interface FormScreenDeps<T> {
   resource: AdminResource<T>;
   locales: string[];
   currentLocale: string;
+  /** Préfixe des IRI (/api/v2), pour serialize des composants */
+  apiPrefix?: string;
   /** Adresse de la liste, reçue d'elle et rendue au retour */
   listQuery?: () => LocationQuery;
 }
@@ -48,6 +63,7 @@ export function createFormScreen<T extends ScreenItem>(
 ): FormScreenState<T> {
   const { t, can, confirm, router, resource, locales, currentLocale } = deps;
   const listQuery = deps.listQuery ?? (() => ({}));
+  const iri = (collection: string, id: number | string): string => `${deps.apiPrefix ?? ''}${collection}/${id}`;
   const toList = (): Promise<unknown> => router.push({ name: descriptor.back, query: listQuery() });
   const data = (): Row => (resource.data.value ?? {}) as Row;
   const isNew = computed(() => resource.id.value === null);
@@ -69,19 +85,28 @@ export function createFormScreen<T extends ScreenItem>(
   const copyToOthers = (field: TranslationsField, value: string): void =>
     locales.filter((other) => other !== currentLocale).forEach((other) => write(field, other, value));
 
-  const sections = computed(() =>
+  const shown = computed(() =>
     descriptor.sections.filter((section) => section.on === undefined || (section.on === 'create') === isNew.value)
   );
+  const sections = computed(() => shown.value.filter((section) => !section.wide));
+  const wideSections = computed(() => shown.value.filter((section) => section.wide));
 
   /**
-   * Données envoyées : champs affichés des sections affichées, lignes par langue dans l'ordre des langues du site
+   * Données envoyées : champs affichés des sections affichées, lignes par langue dans l'ordre des langues du site,
+   * propriétés des composants avec submit
    */
   const payload = (): Row => {
     const body: Row = {};
-    sections.value
+    shown.value
       .flatMap((section) => section.fields)
       .forEach((field) => {
-        if (field.type === 'component' || field.visibleWhen?.(data()) === false) return;
+        if (field.visibleWhen?.(data()) === false) return;
+        if (field.type === 'component') {
+          if (!field.submit) return;
+          if (field.serialize) Object.assign(body, field.serialize(data(), iri));
+          else submittedNames(field).forEach((name) => (body[name] = data()[name]));
+          return;
+        }
         body[field.name] =
           field.type === 'translations'
             ? locales.map((locale) => ({ locale, [field.field]: translation(field, locale) }))
@@ -110,6 +135,7 @@ export function createFormScreen<T extends ScreenItem>(
       return key ? t(key) : '';
     }),
     sections,
+    wideSections,
     locales,
     currentLocale,
     activeLocale: ref(currentLocale),
@@ -204,6 +230,7 @@ export function useFormScreen<T extends ScreenItem>(
     resource,
     locales: bootstrap.locales,
     currentLocale: bootstrap.locale,
+    apiPrefix: bootstrap.api.prefix,
     listQuery: () => route.query,
   });
   // Une action de la liste affichée à côté a modifié ou supprimé l'élément

@@ -1,21 +1,28 @@
 <script setup lang="ts" generic="T extends ScreenItem">
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Champs affichés d'une section d'un écran de formulaire décrit par des données, communs aux thèmes : champs par langue en
  * onglets (langue partagée par les sections), texte, zone de texte, éditeur de texte, liste, couleur, interrupteur et
- * composant du module
+ * composant du module (v-model sur ses propriétés envoyées, placement dans une section wide)
  */
 import { computed } from 'vue';
 import { UiCheckbox, UiColorInput, UiField, UiInput, UiSelect, UiSwitch, UiTabs, UiTextarea, UiTextEditor } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { toComponent } from '@/vue/Composables/Admin/Screen/adminTheme';
 import { localeName } from '@/vue/Composables/Admin/Screen/screenFormat';
-import type { FormField, FormScreenState, TranslationsField } from '@/ts/Admin/Screen/FormScreen.type';
+import { submittedNames } from '@/vue/Composables/Admin/Screen/useFormScreen';
+import type {
+  ComponentField,
+  FormField,
+  FormPlacement,
+  FormScreenState,
+  TranslationsField,
+} from '@/ts/Admin/Screen/FormScreen.type';
 import type { ScreenItem } from '@/ts/Admin/Screen/Screen.type';
 import type { AdminEditorKeyword } from '@/ts/Admin/Editor/AdminEditor.type';
 
-const props = defineProps<{ screen: FormScreenState<T>; fields: FormField[] }>();
+const props = defineProps<{ screen: FormScreenState<T>; fields: FormField[]; placement?: FormPlacement }>();
 
 const { t, bootstrap } = useAdminContext();
 const { data } = props.screen.resource;
@@ -32,6 +39,17 @@ const components = new Map(
     .map((field) => [field.name, toComponent(field.component)] as const)
 );
 
+/** Props du composant : placement, et v-model de chacune de ses propriétés envoyées */
+const componentProps = (field: ComponentField): Record<string, unknown> => {
+  const bound: Record<string, unknown> = props.placement ? { placement: props.placement } : {};
+  if (field.submit) {
+    submittedNames(field).forEach((name) => {
+      bound[name] = row.value[name];
+      bound[`onUpdate:${name}`] = (value: unknown) => (row.value[name] = value);
+    });
+  }
+  return bound;
+};
 const prefixesOf = (field: TranslationsField): Record<string, string> =>
   Object.fromEntries(locales.map((code, index) => [code, `${field.name}[${index}]`]));
 const labelOf = (field: FormField): string => (field.label ? t(field.label) : '');
@@ -138,6 +156,12 @@ const selectOptions = (field: Extract<FormField, { type: 'select' }>) =>
       :description="helpOf(field)"
       :disabled="!canEdit"
     />
-    <component :is="components.get(field.name)" v-else-if="field.type === 'component'" :data="row" :screen="screen" />
+    <component
+      :is="components.get(field.name)"
+      v-else-if="field.type === 'component'"
+      v-bind="componentProps(field)"
+      :data="row"
+      :screen="screen"
+    />
   </template>
 </template>

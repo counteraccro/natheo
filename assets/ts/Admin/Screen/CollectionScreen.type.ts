@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.4
  * Description d'un écran de liste, état calculé par useCollectionScreen() et affiché par le thème
  */
 import type { Component, Ref, ShallowRef } from 'vue';
@@ -49,13 +49,8 @@ export interface CollectionQueryFilter {
  */
 export type CollectionFilter = 'status' | 'author' | CollectionSelectFilter | CollectionQueryFilter;
 
-export type CollectionRowAction =
-  | { type: 'edit'; route: string; operation: string }
-  | { type: 'toggle'; operation: string }
-  | { type: 'delete'; operation: string };
-
-/** Modification groupée propre au module : un PATCH par élément modifiable */
-export interface CollectionPatchAction<T extends ScreenItem = ScreenItem> {
+/** Modification propre au module, envoyée en PATCH à un élément modifiable */
+interface PatchActionBase<T extends ScreenItem> {
   type: 'patch';
   /** Identifiant de l'action, unique dans la liste */
   id: string;
@@ -63,10 +58,30 @@ export interface CollectionPatchAction<T extends ScreenItem = ScreenItem> {
   label: string;
   icon: IconName;
   operation: string;
-  /** Corps envoyé, complété par celui du dialogue */
+  /** Corps envoyé */
   payload?: Record<string, unknown>;
   /** Élément concerné par l'action, en plus du droit de modification (statut déjà atteint…) */
   eligible?: (row: T) => boolean;
+}
+
+/** Modification d'une ligne propre au module */
+export interface CollectionRowPatchAction<T extends ScreenItem = ScreenItem> extends PatchActionBase<T> {
+  /** Clé de traduction du titre de la confirmation, {label} ; sans elle l'action part aussitôt */
+  confirm?: string;
+  /** Clé de traduction de la notification après l'écriture, {label} */
+  success: string;
+  /** Autres éléments de la page modifiés par l'écriture (défaut retiré d'un autre élément…), annoncés avec elle */
+  related?: (row: T, rows: T[]) => (string | number)[];
+}
+
+export type CollectionRowAction<T extends ScreenItem = ScreenItem> =
+  | { type: 'edit'; route: string; operation: string }
+  | { type: 'toggle'; operation: string }
+  | { type: 'delete'; operation: string }
+  | CollectionRowPatchAction<T>;
+
+/** Modification groupée propre au module : un PATCH par élément modifiable, corps complété par celui du dialogue */
+export interface CollectionPatchAction<T extends ScreenItem = ScreenItem> extends PatchActionBase<T> {
   /** Clé de traduction du titre de la confirmation, {count} ; sans confirmation ni dialogue l'action part aussitôt */
   confirm?: string;
   /**
@@ -110,7 +125,7 @@ export interface CollectionScreenDescriptor<T extends ScreenItem = ScreenItem> {
   filters?: CollectionFilter[];
   /** Route de création et opération qui la permet */
   create?: { route: string; label: string; operation: string };
-  actions?: CollectionRowAction[];
+  actions?: CollectionRowAction<T>[];
   bulkActions?: CollectionBulkAction<T>[];
   /** Composant du module affiché au-dessus de la liste, reçoit { screen } */
   header?: ScreenComponent;
@@ -118,6 +133,8 @@ export interface CollectionScreenDescriptor<T extends ScreenItem = ScreenItem> {
   rowLabel: (row: T) => string;
   /** État qui empêche la suppression malgré le droit (tag utilisé…) */
   deletable?: (row: T) => boolean;
+  /** État qui empêche la désactivation malgré le droit (menu par défaut…) */
+  disableable?: (row: T) => boolean;
   messages: CollectionMessages;
 }
 
