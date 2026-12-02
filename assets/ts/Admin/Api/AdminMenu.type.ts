@@ -64,6 +64,15 @@ export interface AdminMenuTreeElement {
   children: AdminMenuTreeElement[];
 }
 
+/** Élément lu seul (GET /admin/menu_elements/{id}), modifié dans la ligne ouverte de l'arbre */
+export interface AdminMenuElement extends Omit<AdminMenuTreeElement, 'version' | 'children'> {
+  /** IRI du menu */
+  menu?: string;
+  /** IRI du parent, null au premier niveau */
+  parent?: string | null;
+  permissions?: AdminMenuPermissions;
+}
+
 /** Page retirée d'un autre menu de la même position par l'enregistrement */
 export interface AdminMenuMovedPage {
   id: number;

@@ -131,6 +131,20 @@ export const menuForm = defineFormScreen<AdminMenu>({
       ],
     },
     {
+      title: t('menu.editor.section_structure'),
+      description: t('menu.editor.section_structure_description'),
+      kind: 'structure',
+      wide: true,
+      on: 'edit',
+      fields: [
+        {
+          type: 'component',
+          name: 'elements',
+          component: () => import('@admin/Modules/Menu/MenuTreeField.vue'),
+        },
+      ],
+    },
+    {
       title: t('menu.editor.section_status'),
       description: t('menu.editor.section_status_description'),
       kind: 'status',
