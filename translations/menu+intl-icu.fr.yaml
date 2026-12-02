@@ -149,6 +149,8 @@ menu.error.page_forbidden: 'Vous n''avez pas les droits pour modifier la page «
 menu.error.page_validation: 'La page « {title} » est en ligne et la validation des pages est active. Seul un administrateur peut changer ses menus.'
 menu.error.page_pending: 'La page « {title} » attend sa validation. Seul un administrateur peut changer ses menus.'
 menu.error.page_archived: 'La page « {title} » est archivée. Seul un administrateur peut changer ses menus.'
+menu.error.layout_level: 'La mise en page du sous-menu se choisit seulement pour un élément de premier niveau.'
+menu.error.layout_position: 'La mise en page du sous-menu se choisit seulement dans un menu du haut de page.'
 menu.error.locale: 'Langue non prise en charge : {locale}.'
 menu.error.locale_duplicate: 'La langue {locale} est envoyée deux fois.'
 menu.error.label_blank: 'Le libellé est obligatoire.'

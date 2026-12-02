@@ -71,6 +71,9 @@ class MenuFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
             );
             $menuElement->setPage($page);
             $menuElement->setParent($parent);
+            if (isset($data['layout'])) {
+                $menuElement->setLayout((int) $this->enumValue(MenuType::class, $data['layout']));
+            }
 
             foreach ($this->getLocales() as $locale) {
                 $translation = new MenuElementTranslation();

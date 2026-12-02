@@ -223,6 +223,7 @@ class ApiAdminMenuService extends AppApiService
      * @param Page|null $page page liée, lien externe si null
      * @param string $target valeur de MenuLinkTarget
      * @param bool $disabled
+     * @param string|null $layout slug de MenuType, mise en page du sous-menu, celle du menu si null
      * @return MenuElement
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -234,11 +235,13 @@ class ApiAdminMenuService extends AppApiService
         ?Page $page,
         string $target,
         bool $disabled = false,
+        ?string $layout = null,
     ): MenuElement {
         $element = (new MenuElement())
             ->setPage($page)
             ->setLinkTarget($target)
             ->setDisabled($disabled)
+            ->setLayout(MenuType::tryFromSlug((string) $layout)?->value)
             ->setRenderOrder(count($this->getSiblings($menu, $parent)) + 1);
         $menu->addMenuElement($element);
         $parent?->addChild($element);
@@ -260,6 +263,8 @@ class ApiAdminMenuService extends AppApiService
      * @param array{0: MenuElement|null}|null $parent nouveau parent dans un tableau, null pour le garder
      * @param array{0: Page|null}|null $page nouvelle page dans un tableau, null pour la garder
      * @param int|null $position
+     * @param array{0: string|null}|null $layout slug de MenuType dans un tableau (null pour celle du menu), null
+     *   pour la garder
      * @return MenuElement
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -272,10 +277,14 @@ class ApiAdminMenuService extends AppApiService
         ?array $parent = null,
         ?array $page = null,
         ?int $position = null,
+        ?array $layout = null,
     ): MenuElement {
         $menu = $element->getMenu();
         if ($menu === null) {
             return $element;
+        }
+        if ($layout !== null) {
+            $element->setLayout(MenuType::tryFromSlug((string) $layout[0])?->value);
         }
         if ($disabled !== null) {
             $element->setDisabled($disabled);

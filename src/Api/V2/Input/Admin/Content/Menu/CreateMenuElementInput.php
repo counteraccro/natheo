@@ -14,7 +14,9 @@ use App\Api\V2\Resource\Admin\Content\Menu\AdminMenu;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
 use App\Api\V2\Validator\Admin\Content\Menu\ValidMenuElementInput;
+use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Enum\Admin\Content\Menu\MenuLinkTarget;
+use App\Enum\Admin\Content\Menu\MenuType;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ValidMenuElementInput]
@@ -41,6 +43,21 @@ final class CreateMenuElementInput
     public string $target = MenuLinkTarget::LINK_TARGET_SELF->value;
 
     public bool $disabled = false;
+
+    /**
+     * Mise en page du sous-menu, pour un élément de premier niveau d'un menu du haut de page ; null pour celle du
+     * menu
+     */
+    #[
+        ApiProperty(
+            extraProperties: [
+                EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuType::class,
+                EnumSlugPropertyMetadataFactory::EXTRA_CASES => 'getElementLayouts',
+            ],
+        ),
+    ]
+    #[Assert\Choice(callback: [MenuType::class, 'getElementLayoutSlugs'])]
+    public ?string $layout = null;
 
     /**
      * Libellé et lien de chaque langue du site

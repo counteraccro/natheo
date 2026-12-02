@@ -106,6 +106,7 @@ final readonly class AdminMenuElementMapper
         $resource->position = (int) $element->getRenderOrder();
         $resource->disabled = (bool) $element->isDisabled();
         $resource->target = $element->getLinkTarget() ?? MenuLinkTarget::LINK_TARGET_SELF->value;
+        $resource->layout = $element->getAppliedLayout()?->getSlug();
         $pageId = $element->getPage()?->getId();
         $resource->translations = AdminTranslationMapper::inSiteOrder(
             $this->locales,

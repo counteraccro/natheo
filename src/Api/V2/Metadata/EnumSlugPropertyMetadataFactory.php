@@ -23,6 +23,12 @@ final readonly class EnumSlugPropertyMetadataFactory implements PropertyMetadata
      */
     public const string EXTRA_PROPERTY = 'enum_slugs';
 
+    /**
+     * Clé d'extraProperties qui porte le nom d'une méthode statique de l'enum renvoyant les seuls cas admis
+     * @var string
+     */
+    public const string EXTRA_CASES = 'enum_slug_cases';
+
     public function __construct(#[AutowireDecorated] private PropertyMetadataFactoryInterface $decorated) {}
 
     /**
@@ -39,9 +45,12 @@ final readonly class EnumSlugPropertyMetadataFactory implements PropertyMetadata
             return $metadata;
         }
 
-        return $metadata->withSchema([
-            'type' => 'string',
-            'enum' => array_map(fn(\UnitEnum $case) => $case->getSlug(), $enum::cases()),
-        ]);
+        $method = $metadata->getExtraProperties()[self::EXTRA_CASES] ?? 'cases';
+        $slugs = array_map(fn(\UnitEnum $case) => $case->getSlug(), $enum::$method());
+        // Une sortie toujours présente peut valoir null ; une entrée nullable signifie seulement « absente »
+        if ($metadata->isRequired() && ($metadata->getNativeType()?->isNullable() ?? false)) {
+            return $metadata->withSchema(['type' => ['string', 'null'], 'enum' => [...$slugs, null]]);
+        }
+        return $metadata->withSchema(['type' => 'string', 'enum' => $slugs]);
     }
 }

@@ -14,6 +14,8 @@ use App\Api\V2\Input\Admin\Content\Menu\MenuElementTranslationInput;
 use App\Api\V2\Input\Admin\Content\Menu\UpdateMenuElementInput;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
 use App\Api\V2\Validator\AbstractTranslatedInputValidator;
+use App\Enum\Admin\Content\Menu\MenuPosition;
+use App\Enum\Admin\Content\Menu\MenuType;
 use App\Service\Admin\Content\Menu\MenuService;
 use App\Service\Api\Admin\Content\Menu\ApiAdminMenuService;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -49,6 +51,9 @@ final class ValidMenuElementInputValidator extends AbstractTranslatedInputValida
         if ($value instanceof CreateMenuElementInput) {
             $this->validateParent($value->parent?->id, (int) $value->menu?->id, null);
             $this->validateTranslations($value->translations, true, $value->page === null, null);
+            if ($value->layout !== null) {
+                $this->validateLayout((int) $value->menu?->id, $value->parent === null);
+            }
             return;
         }
         if (!($value instanceof UpdateMenuElementInput)) {
@@ -64,6 +69,28 @@ final class ValidMenuElementInputValidator extends AbstractTranslatedInputValida
         }
         $external = $value->isPageSent() ? $value->getPage() === null : $previous->page === null;
         $this->validateTranslations($value->translations ?? [], false, $external, $previous);
+        if ($value->isLayoutSent() && $value->getLayout() !== null) {
+            $topLevel = $value->isParentSent() ? $value->getParent() === null : $previous->parent === null;
+            $this->validateLayout((int) $previous->menu?->id, $topLevel);
+        }
+    }
+
+    /**
+     * Une mise en page de sous-menu n'est choisie que pour un élément de premier niveau d'un menu du haut de page
+     * @param int $menuId
+     * @param bool $topLevel l'élément est au premier niveau après l'écriture
+     * @return void
+     */
+    private function validateLayout(int $menuId, bool $topLevel): void
+    {
+        if (!$topLevel) {
+            $this->addViolation(t('menu.error.layout_level', domain: 'menu'), 'layout');
+            return;
+        }
+        $type = MenuType::tryFrom((int) $this->menuService->find($menuId)?->getType());
+        if (!in_array($type, MenuPosition::POSITION_HEADER->getTypes(), true)) {
+            $this->addViolation(t('menu.error.layout_position', domain: 'menu'), 'layout');
+        }
     }
 
     /**

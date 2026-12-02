@@ -61,6 +61,7 @@ final readonly class MenuMapper
                 $page?->getPageTranslationByLocale($this->locale)?->getUrl(),
                 $page === null ? null : PageCategory::tryFrom((int) $page->getCategory())?->getSlug(),
                 (int) $element->getRenderOrder(),
+                $element->getAppliedLayout()?->getSlug(),
                 $this->mapElements($element->getChildren()),
             );
         }

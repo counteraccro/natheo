@@ -24,6 +24,7 @@ use App\Api\V2\Exception\PreconditionFailedException;
 use App\Api\V2\Input\Admin\Content\Menu\CreateMenuElementInput;
 use App\Api\V2\Input\Admin\Content\Menu\UpdateMenuElementInput;
 use App\Api\V2\Metadata\AcceptLanguageParameter;
+use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Api\V2\Metadata\LocaleParameter;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
 use App\Api\V2\Output\Admin\Content\Menu\AdminMenuElementPage;
@@ -36,6 +37,7 @@ use App\Api\V2\State\Processor\Admin\Content\Menu\DeleteAdminMenuElementProcesso
 use App\Api\V2\State\Processor\Admin\Content\Menu\UpdateAdminMenuElementProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Menu\AdminMenuElementProvider;
 use App\Enum\Admin\Content\Menu\MenuLinkTarget;
+use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Module\CoreModuleId;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Serializer\Attribute\SerializedName;
@@ -167,6 +169,21 @@ final class AdminMenuElement implements VersionedResourceInterface
     public string $target = MenuLinkTarget::LINK_TARGET_SELF->value;
 
     /**
+     * Mise en page du sous-menu d'un élément de premier niveau d'un menu du haut de page, null pour celle du menu
+     */
+    #[
+        ApiProperty(
+            required: true,
+            extraProperties: [
+                EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuType::class,
+                EnumSlugPropertyMetadataFactory::EXTRA_CASES => 'getElementLayouts',
+            ],
+        ),
+    ]
+    #[Groups(['admin_menu_element:read', 'admin_menu:read'])]
+    public ?string $layout = null;
+
+    /**
      * Libellé dans la langue de contenu, à défaut dans la langue par défaut du site
      */
     #[ApiProperty(required: true)]
@@ -224,6 +241,7 @@ final class AdminMenuElement implements VersionedResourceInterface
                 $this->parent?->id,
                 $this->disabled,
                 $this->target,
+                $this->layout,
                 $this->page?->id,
                 $this->getTranslationsFingerprint('label', 'url'),
             ],

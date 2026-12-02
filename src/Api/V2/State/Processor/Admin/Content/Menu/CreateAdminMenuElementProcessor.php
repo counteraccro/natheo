@@ -37,6 +37,7 @@ final class CreateAdminMenuElementProcessor extends AbstractAdminMenuElementProc
             $data->page === null ? null : $this->findPage($data->page->id),
             $data->target,
             $data->disabled,
+            $data->layout,
         );
         return $this->elementProvider->map($element);
     }

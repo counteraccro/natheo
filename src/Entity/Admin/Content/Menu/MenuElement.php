@@ -6,6 +6,7 @@ namespace App\Entity\Admin\Content\Menu;
 
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Trait\TranslationByLocaleTrait;
+use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Installation\DoctrineStrategy;
 use App\Repository\Admin\Content\Menu\MenuElementRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -62,6 +63,12 @@ class MenuElement
 
     #[ORM\Column]
     private ?bool $disabled = null;
+
+    /**
+     * Mise en page du sous-menu (valeur de MenuType), null pour celle du menu
+     */
+    #[ORM\Column(nullable: true)]
+    private ?int $layout = null;
 
     public function __construct()
     {
@@ -205,6 +212,34 @@ class MenuElement
         $this->renderOrder = $renderOrder;
 
         return $this;
+    }
+
+    public function getLayout(): ?int
+    {
+        return $this->layout;
+    }
+
+    public function setLayout(?int $layout): static
+    {
+        $this->layout = $layout;
+
+        return $this;
+    }
+
+    /**
+     * Mise en page du sous-menu appliquée : celle de l'élément s'il est au premier niveau d'un menu dont le type
+     * admet un choix par élément, null sinon
+     * @return MenuType|null
+     */
+    public function getAppliedLayout(): ?MenuType
+    {
+        $layouts = MenuType::getElementLayouts();
+        $menuType = MenuType::tryFrom((int) $this->menu?->getType());
+        if ($this->layout === null || $this->parent !== null || !in_array($menuType, $layouts, true)) {
+            return null;
+        }
+        $layout = MenuType::tryFrom($this->layout);
+        return in_array($layout, $layouts, true) ? $layout : null;
     }
 
     public function getLinkTarget(): ?string

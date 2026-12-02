@@ -80,4 +80,29 @@ enum MenuType: int
      * @var integer
      */
     case FOOTER_1_ROW_CENTER = 18;
+
+    /**
+     * Mises en page de sous-menu possibles pour un élément de premier niveau d'un menu du haut de page ; le menu
+     * entier en a une parmi elles pour que le choix par élément s'applique
+     * @return self[]
+     */
+    public static function getElementLayouts(): array
+    {
+        return [
+            self::HEADER_MENU_DEROULANT,
+            self::HEADER_MENU_DEROULANT_BIG_MENU,
+            self::HEADER_MENU_DEROULANT_BIG_MENU_2_COLONNES,
+            self::HEADER_MENU_DEROULANT_BIG_MENU_3_COLONNES,
+            self::HEADER_MENU_DEROULANT_BIG_MENU_4_COLONNES,
+        ];
+    }
+
+    /**
+     * Slugs de getElementLayouts()
+     * @return string[]
+     */
+    public static function getElementLayoutSlugs(): array
+    {
+        return array_map(fn(self $type) => $type->getSlug(), self::getElementLayouts());
+    }
 }

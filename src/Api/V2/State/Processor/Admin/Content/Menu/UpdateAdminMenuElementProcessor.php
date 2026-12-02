@@ -41,6 +41,7 @@ final class UpdateAdminMenuElementProcessor extends AbstractAdminMenuElementProc
             $data->isParentSent() ? [$parent === null ? null : $this->findElement($parent->id)] : null,
             $data->isPageSent() ? [$page === null ? null : $this->findPage($page->id)] : null,
             $data->position,
+            $data->isLayoutSent() ? [$data->getLayout()] : null,
         );
         return $this->elementProvider->map($element);
     }

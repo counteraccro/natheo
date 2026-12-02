@@ -9,11 +9,14 @@ declare(strict_types=1);
 
 namespace App\Api\V2\Input\Admin\Content\Menu;
 
+use ApiPlatform\Metadata\ApiProperty;
 use App\Api\V2\Input\Admin\StatusInputInterface;
+use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
 use App\Api\V2\Validator\Admin\Content\Menu\ValidMenuElementInput;
 use App\Enum\Admin\Content\Menu\MenuLinkTarget;
+use App\Enum\Admin\Content\Menu\MenuType;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ValidMenuElementInput]
@@ -46,6 +49,19 @@ final class UpdateMenuElementInput implements StatusInputInterface
     private ?AdminPage $page = null;
 
     private bool $pageSent = false;
+
+    #[
+        ApiProperty(
+            extraProperties: [
+                EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuType::class,
+                EnumSlugPropertyMetadataFactory::EXTRA_CASES => 'getElementLayouts',
+            ],
+        ),
+    ]
+    #[Assert\Choice(callback: [MenuType::class, 'getElementLayoutSlugs'])]
+    private ?string $layout = null;
+
+    private bool $layoutSent = false;
 
     /**
      * Élément parent du même menu par son IRI, null pour le premier niveau
@@ -104,6 +120,34 @@ final class UpdateMenuElementInput implements StatusInputInterface
     }
 
     /**
+     * Mise en page du sous-menu (premier niveau d'un menu du haut de page), null pour celle du menu
+     * @return string|null
+     */
+    public function getLayout(): ?string
+    {
+        return $this->layout;
+    }
+
+    /**
+     * @param string|null $layout
+     * @return void
+     */
+    public function setLayout(?string $layout): void
+    {
+        $this->layout = $layout;
+        $this->layoutSent = true;
+    }
+
+    /**
+     * Vrai quand layout est envoyé, même à null
+     * @return bool
+     */
+    public function isLayoutSent(): bool
+    {
+        return $this->layoutSent;
+    }
+
+    /**
      * @return bool|null
      */
     public function getDisabled(): ?bool
@@ -122,6 +166,7 @@ final class UpdateMenuElementInput implements StatusInputInterface
             $this->position === null &&
             $this->translations === null &&
             !$this->parentSent &&
-            !$this->pageSent;
+            !$this->pageSent &&
+            !$this->layoutSent;
     }
 }

@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace App\Api\V2\Output\Content\Menu;
 
 use ApiPlatform\Metadata\ApiProperty;
+use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
+use App\Enum\Admin\Content\Menu\MenuType;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 final readonly class MenuElement
@@ -25,6 +27,18 @@ final readonly class MenuElement
         #[Groups(['menu:read', 'menu:list', 'page:read'])] #[ApiProperty(required: true)] public ?string $pageSlug,
         #[Groups(['menu:read', 'menu:list', 'page:read'])] #[ApiProperty(required: true)] public ?string $pageCategory,
         #[Groups(['menu:read', 'menu:list', 'page:read'])] #[ApiProperty(required: true)] public int $position,
+        /** Mise en page du sous-menu propre à un élément de premier niveau du haut de page, null pour celle du menu */
+        #[
+            Groups(['menu:read', 'menu:list', 'page:read']),
+            ApiProperty(
+                required: true,
+                extraProperties: [
+                    EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuType::class,
+                    EnumSlugPropertyMetadataFactory::EXTRA_CASES => 'getElementLayouts',
+                ],
+            ),
+        ]
+        public ?string $layout,
         #[
             Groups(['menu:read', 'menu:list', 'page:read']),
             ApiProperty(genId: false, required: true),

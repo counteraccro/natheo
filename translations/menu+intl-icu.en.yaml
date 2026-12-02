@@ -149,6 +149,8 @@ menu.error.page_forbidden: 'You are not allowed to modify the page "{title}".'
 menu.error.page_validation: 'The page "{title}" is online and page validation is enabled. Only an administrator can change its menus.'
 menu.error.page_pending: 'The page "{title}" is awaiting validation. Only an administrator can change its menus.'
 menu.error.page_archived: 'The page "{title}" is archived. Only an administrator can change its menus.'
+menu.error.layout_level: The submenu layout can only be set on a top-level item.
+menu.error.layout_position: The submenu layout can only be set in a header menu.
 menu.error.locale: 'Unsupported language: {locale}.'
 menu.error.locale_duplicate: The language {locale} is sent twice.
 menu.error.label_blank: The label is required.

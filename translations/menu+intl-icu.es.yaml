@@ -149,6 +149,8 @@ menu.error.page_forbidden: 'No tiene permisos para modificar la página «{title
 menu.error.page_validation: 'La página «{title}» está publicada y la validación de páginas está activa. Solo un administrador puede cambiar sus menús.'
 menu.error.page_pending: 'La página «{title}» está pendiente de validación. Solo un administrador puede cambiar sus menús.'
 menu.error.page_archived: 'La página «{title}» está archivada. Solo un administrador puede cambiar sus menús.'
+menu.error.layout_level: El diseño del submenú solo se elige para un elemento de primer nivel.
+menu.error.layout_position: El diseño del submenú solo se elige en un menú de cabecera.
 menu.error.locale: 'Idioma no admitido: {locale}.'
 menu.error.locale_duplicate: El idioma {locale} se envía dos veces.
 menu.error.label_blank: La etiqueta es obligatoria.

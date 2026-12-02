@@ -11,6 +11,7 @@ namespace App\Tests\Api\V2\Content\Menu;
 
 use App\Api\V2\Resource\Content\Menu\Menu as MenuResource;
 use App\Enum\Admin\Content\Menu\MenuPosition;
+use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
@@ -36,7 +37,7 @@ class MenuTest extends AppApiV2TestCase
         $this->assertCount(3, $content['elements']);
         $this->assertEquals('enfant', $content['elements'][2]['children'][0]['label']);
         $this->assertEquals(
-            ['@type', 'id', 'label', 'target', 'url', 'pageSlug', 'pageCategory', 'position', 'children'],
+            ['@type', 'id', 'label', 'target', 'url', 'pageSlug', 'pageCategory', 'position', 'layout', 'children'],
             array_keys($content['elements'][0]),
         );
         $positions = array_column($content['elements'], 'position');
@@ -46,6 +47,43 @@ class MenuTest extends AppApiV2TestCase
 
         $this->assertProblem($this->requestV2('GET', '/menus/' . $disabled->getId()), 404);
         $this->assertProblem($this->requestV2('GET', '/menus/999999999'), 404);
+    }
+
+    /**
+     * Mise en page propre à un élément : renvoyée au premier niveau d'un menu déroulant du haut de page, null pour un
+     * sous-élément, un menu latéral escamotable ou un menu du pied de page
+     * @return void
+     */
+    public function testElementLayout(): void
+    {
+        $layout = MenuType::HEADER_MENU_DEROULANT_BIG_MENU_3_COLONNES;
+        $expected = [
+            [MenuPosition::POSITION_HEADER, MenuType::HEADER_MENU_DEROULANT, $layout->getSlug()],
+            [MenuPosition::POSITION_HEADER, MenuType::HEADER_SIDE_BAR, null],
+            [MenuPosition::POSITION_FOOTER, MenuType::FOOTER_COLONNES, null],
+        ];
+        foreach ($expected as [$position, $type, $slug]) {
+            $menu = $this->createMenu(
+                customData: ['disabled' => false, 'position' => $position->value, 'type' => $type->value],
+            );
+            $top = $this->createMenuElement($menu, customData: ['disabled' => false, 'layout' => $layout->value]);
+            $child = $this->createMenuElement(
+                $menu,
+                $top,
+                customData: ['disabled' => false, 'layout' => $layout->value],
+            );
+            foreach ([$top, $child] as $element) {
+                foreach ($this->locales as $locale) {
+                    $this->createMenuElementTranslation($element, ['locale' => $locale]);
+                }
+            }
+            $this->em->clear();
+
+            $content = $this->decode($this->requestV2('GET', '/menus/' . $menu->getId() . '?locale=fr'));
+            $this->assertMatchesResourceItemJsonSchema(MenuResource::class);
+            $this->assertSame($slug, $content['elements'][0]['layout'], $type->name);
+            $this->assertNull($content['elements'][0]['children'][0]['layout'], $type->name);
+        }
     }
 
     /**
