@@ -44,10 +44,13 @@ export interface AdminMenuElementPage {
   translations: AdminPageTranslation[];
 }
 
+/** Destination d'un élément : page du site, lien externe par langue ou aucun lien (titre de ses sous-éléments) */
+export type AdminMenuElementLink = 'page' | 'url' | 'none';
+
 export interface AdminMenuElementTranslation {
   locale: string;
   label: string;
-  /** Lien externe, null quand l'élément mène à une page */
+  /** Lien externe, null quand l'élément ne mène pas à un lien externe */
   url: string | null;
 }
 
@@ -60,6 +63,7 @@ export interface AdminMenuTreeElement {
   target: MenuLinkTarget;
   /** Mise en page du sous-menu, null pour celle du menu */
   layout: MenuElementLayout | null;
+  link: AdminMenuElementLink;
   /** Libellé dans la langue de contenu */
   label: string;
   translations: AdminMenuElementTranslation[];

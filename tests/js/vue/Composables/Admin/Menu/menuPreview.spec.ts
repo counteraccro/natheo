@@ -26,6 +26,7 @@ const element = (
   disabled: false,
   target: '_self',
   layout,
+  link: options.page ? 'page' : 'url',
   label: `E${id}`,
   translations: [
     { locale: 'fr', label: `E${id} fr`, url: options.page === undefined ? null : '/x' },

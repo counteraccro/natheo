@@ -6,13 +6,13 @@
  * menu de la ligne pour le clavier ; remplacé par son éditeur quand il est ouvert
  */
 import { computed } from 'vue';
-import { UiBadge, UiDropdown, UiDropdownItem, UiDropdownSeparator, UiIcon } from '@ui';
+import { UiBadge, UiDropdown, UiDropdownItem, UiDropdownSeparator, UiIcon, type IconName } from '@ui';
 import MenuElementEditor from '@admin/Modules/Menu/MenuElementEditor.vue';
 import MenuTreeNode from '@admin/Modules/Menu/MenuTreeNode.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useMenuTreeView } from '@/vue/Composables/Admin/Menu/menuTreeView';
 import { countElements, isPublishedPage } from '@/vue/Composables/Admin/Menu/useMenuTree';
-import type { AdminMenuTreeElement } from '@/ts/Admin/Api/AdminMenu.type';
+import type { AdminMenuElementLink, AdminMenuTreeElement } from '@/ts/Admin/Api/AdminMenu.type';
 
 const props = defineProps<{
   element: AdminMenuTreeElement;
@@ -48,6 +48,12 @@ const destination = computed(() => {
   if (page) return page.title === label ? '' : page.title;
   return translations.find((row) => row.url)?.url ?? '';
 });
+const KINDS: Record<AdminMenuElementLink, { icon: IconName; label: string }> = {
+  page: { icon: 'file', label: t('menu.structure.kind_page') },
+  url: { icon: 'globe', label: t('menu.structure.kind_url') },
+  none: { icon: 'heading', label: t('menu.structure.kind_none') },
+};
+const kind = computed(() => KINDS[props.element.link]);
 
 const mark = computed(() => (view.drag.overId === props.element.id ? view.drag.place : null));
 const MARKS = {
@@ -107,11 +113,7 @@ const addChild = async (): Promise<void> => {
         :aria-expanded="false"
         @click="view.openElement(element)"
       >
-        <UiIcon
-          :name="element.page ? 'file' : 'globe'"
-          class="size-[15px] shrink-0 text-fg-subtle"
-          :aria-label="element.page ? t('menu.structure.kind_page') : t('menu.structure.kind_url')"
-        />
+        <UiIcon :name="kind.icon" class="size-[15px] shrink-0 text-fg-subtle" :label="kind.label" />
         <span
           class="max-w-[60%] min-w-0 truncate font-[650] group-hover:text-primary"
           :class="dim ? 'text-fg-subtle' : 'text-fg'"

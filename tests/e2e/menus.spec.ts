@@ -101,6 +101,29 @@ test.describe('administrateur', () => {
     await expect(preview.getByText('Documentation')).toHaveCount(0);
   });
 
+  test('titre de sous-menu : élément sans lien, puis sous-élément', async ({ page }) => {
+    await createMenu(page, labelFor('Menu rubriques'));
+    await page.getByRole('button', { name: 'Ajouter un élément' }).first().click();
+    const line = page.getByRole('group', { name: 'Nouvel élément' });
+    await line.getByRole('radio', { name: 'Aucun lien' }).check({ force: true });
+    await expect(line.getByRole('textbox', { name: /^Adresse/ })).toHaveCount(0);
+    await expect(line.getByRole('combobox', { name: /^Page/ })).toHaveCount(0);
+    for (const language of LANGUAGES) {
+      await line.getByRole('tab', { name: language }).click();
+      await line.getByRole('textbox', { name: `Libellé (${language})` }).fill('Rubrique');
+    }
+    await line.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await expect(toasts(page)).toContainText('Élément ajouté.');
+    await expect(page.getByRole('img', { name: 'Sans lien' })).toBeVisible();
+
+    await lineAction(page, 'Rubrique', 'Ajouter un sous-élément');
+    const child = page.getByRole('group', { name: 'Nouveau sous-élément de « Rubrique »' });
+    await child.getByRole('combobox', { name: /^Page/ }).fill('Accueil du parcours');
+    await page.getByRole('option', { name: /Accueil du parcours/ }).click();
+    await child.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await expect(toasts(page)).toContainText('Élément ajouté.');
+  });
+
   test('pages : rattacher puis détacher', async ({ page }) => {
     const name = labelFor('Menu pages');
     await createMenu(page, name);

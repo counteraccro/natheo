@@ -23,6 +23,7 @@ const element = (id: number, children: AdminMenuTreeElement[] = [], position = 1
   disabled: false,
   target: '_self',
   layout: null,
+  link: 'page',
   label: `E${id}`,
   translations: ['fr', 'en', 'es'].map((locale) => ({ locale, label: `E${id}`, url: null })),
   page: {
@@ -301,6 +302,7 @@ describe('createMenuTree : ligne ouverte', () => {
     await tree.saveLine();
 
     expect(postResource).toHaveBeenCalledWith('/admin/menu_elements', {
+      link: 'url',
       translations: [
         { locale: 'fr', label: 'Contact', url: 'https://fr.example' },
         { locale: 'en', label: '', url: '' },
@@ -316,13 +318,40 @@ describe('createMenuTree : ligne ouverte', () => {
     expect(notificationState.items[0].title).toBe('menu.notify.element_created');
   });
 
-  it('rend la page quittée au retour sur « Page du site »', async () => {
+  it('rend la page quittée au retour sur « Page du site », même après « Lien externe » puis « Aucun lien »', async () => {
     const { tree } = treeOf();
     await tree.openElement(tree.find(3)!.element);
     tree.setMode('url');
     expect(tree.line.value!.resource.data.value!.page).toBeNull();
+    tree.setMode('none');
     tree.setMode('page');
     expect(tree.line.value!.resource.data.value!.page?.id).toBe(7);
+  });
+
+  it('enregistre un élément sans lien, sans page ni adresse', async () => {
+    const patchResource = vi.fn().mockResolvedValue({ data: element(3), etag: '"v3-bis"' });
+    const { tree } = treeOf({ patchResource });
+    await tree.openElement(tree.find(3)!.element);
+    tree.setMode('none');
+    expect(tree.lineDirty.value).toBe(true);
+
+    await tree.saveLine();
+
+    expect(patchResource).toHaveBeenCalledWith(
+      '/admin/menu_elements/3',
+      expect.objectContaining({
+        link: 'none',
+        page: null,
+        translations: ['fr', 'en', 'es'].map((locale) => ({ locale, label: 'E3', url: null })),
+      }),
+      { ifMatch: '"v3"' }
+    );
+  });
+
+  it('ouvre un élément sans lien sur « Aucun lien »', async () => {
+    const { tree } = treeOf();
+    await tree.openElement({ ...tree.find(3)!.element, link: 'none', page: null });
+    expect(tree.line.value!.mode.value).toBe('none');
   });
 
   it('garde la ligne ouverte en conflit (412), puis la relit avec la nouvelle version', async () => {

@@ -2,8 +2,8 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Élément ouvert dans l'arbre d'un menu : destination (page du site ou lien externe), libellé et adresse par
- * langue, ouverture dans un nouvel onglet ; Échap pour annuler, lecture seule sans modification
+ * Élément ouvert dans l'arbre d'un menu : destination (page du site, lien externe ou aucun lien), libellé et
+ * adresse par langue, ouverture dans un nouvel onglet ; Échap pour annuler, lecture seule sans modification
  */
 import { computed, ref } from 'vue';
 import {
@@ -19,6 +19,7 @@ import {
   UiSwitch,
   UiTabs,
   type ComboboxOption,
+  type IconName,
 } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { localeName } from '@/vue/Composables/Admin/Screen/screenFormat';
@@ -35,11 +36,15 @@ import type { AdminPage } from '@/ts/Admin/Api/AdminPage.type';
 
 const props = defineProps<{ tree: MenuTree; line: MenuTreeLine; readOnly: boolean }>();
 
-const MODES: MenuElementMode[] = ['page', 'url'];
 /** Début d'adresse proposé, gardé hors du template où vue-tsc lit « // » comme un commentaire */
 const URL_PLACEHOLDER = 'https://';
 
 const { t, api, bootstrap } = useAdminContext();
+const MODES: { value: MenuElementMode; icon: IconName; label: string }[] = [
+  { value: 'page', icon: 'file', label: t('menu.line.mode_page') },
+  { value: 'url', icon: 'globe', label: t('menu.line.mode_url') },
+  { value: 'none', icon: 'heading', label: t('menu.line.mode_none') },
+];
 const locales = bootstrap.locales;
 const tabs = locales.map((code) => ({ id: code, label: localeName(code, bootstrap.locale) }));
 const prefixes = Object.fromEntries(locales.map((code, index) => [code, `translations[${index}]`]));
@@ -153,23 +158,24 @@ const useTitle = (locale: string): void => {
         >
           <button
             v-for="choice in MODES"
-            :key="choice"
+            :key="choice.value"
             type="button"
             role="radio"
-            :aria-checked="mode === choice"
+            :aria-checked="mode === choice.value"
             :disabled="readOnly"
             class="inline-flex h-[30px] items-center gap-1.5 rounded-[7px] border-0 px-3 text-sm font-semibold"
             :class="
-              mode === choice
+              mode === choice.value
                 ? 'bg-bg text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--line)]'
                 : 'bg-transparent text-fg-muted hover:text-fg'
             "
-            @click="tree.setMode(choice)"
+            @click="tree.setMode(choice.value)"
           >
-            <UiIcon :name="choice === 'page' ? 'file' : 'globe'" class="size-4" />
-            {{ choice === 'page' ? t('menu.line.mode_page') : t('menu.line.mode_url') }}
+            <UiIcon :name="choice.icon" class="size-4" />
+            {{ choice.label }}
           </button>
         </div>
+        <p v-if="mode === 'none'" class="m-0 text-xs text-fg-subtle">{{ t('menu.line.mode_none_help') }}</p>
       </div>
 
       <UiField v-if="mode === 'page'" name="page" :label="t('menu.line.page')" required>
@@ -250,7 +256,7 @@ const useTitle = (locale: string): void => {
       </UiTabs>
 
       <UiSwitch
-        v-if="!showLayout"
+        v-if="!showLayout && mode !== 'none'"
         :model-value="data?.target === '_blank'"
         :label="t('menu.line.blank')"
         :description="t('menu.line.blank_help')"

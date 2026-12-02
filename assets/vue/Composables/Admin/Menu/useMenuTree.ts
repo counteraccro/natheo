@@ -18,6 +18,7 @@ import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type {
   AdminMenu,
   AdminMenuElement,
+  AdminMenuElementLink,
   AdminMenuElementPage,
   AdminMenuElementTranslation,
   AdminMenuTreeElement,
@@ -32,8 +33,8 @@ const PAGE_RESOURCE = '/admin/pages';
 /** Clé de la ligne ouverte dans le suivi du départ */
 export const MENU_LINE_LEAVE_KEY = 'menu_tree_line';
 
-/** Destination d'un élément : page du site ou lien externe */
-export type MenuElementMode = 'page' | 'url';
+/** Destination d'un élément choisie dans la ligne ouverte */
+export type MenuElementMode = AdminMenuElementLink;
 
 /** Place d'un dépôt par rapport à la ligne survolée */
 export type MenuDropPlace = 'before' | 'after' | 'into';
@@ -221,7 +222,13 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
   const iri = (collection: string, id: number): string => `${apiPrefix}${collection}/${id}`;
   const find = (id: number): MenuTreeLocation | null => findElement(elements.value, id);
   const contentOf = (data: Partial<AdminMenuElement> | null | undefined): string =>
-    JSON.stringify([data?.translations ?? null, data?.page?.id ?? null, data?.target ?? null, data?.layout ?? null]);
+    JSON.stringify([
+      data?.link ?? null,
+      data?.translations ?? null,
+      data?.page?.id ?? null,
+      data?.target ?? null,
+      data?.layout ?? null,
+    ]);
 
   const reload = async (): Promise<void> => {
     const menu = await api.get<AdminMenu>(`${MENU_RESOURCE}/${menuId}`);
@@ -317,6 +324,7 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
         disabled: false,
         target: '_self',
         layout: null,
+        link: 'page',
         label: '',
         translations: allLocales([]),
         page: null,
@@ -334,7 +342,7 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
         : undefined,
       leaveKey: MENU_LINE_LEAVE_KEY,
     });
-    line.value = { id, parentId, resource, mode: ref(seed && seed.page === null ? 'url' : 'page') };
+    line.value = { id, parentId, resource, mode: ref(seed?.link ?? 'page') };
     await resource.load();
     lineContent = contentOf(resource.data.value);
     return true;
@@ -444,12 +452,13 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
       const data = current?.resource.data.value;
       if (!current || !data || current.mode.value === mode) return;
       current.mode.value = mode;
-      if (mode === 'url') {
-        stashedPage = data.page;
-        data.page = null;
-      } else {
+      data.link = mode;
+      if (mode === 'page') {
         data.page = stashedPage;
         stashedPage = null;
+      } else if (data.page !== null) {
+        stashedPage = data.page;
+        data.page = null;
       }
     },
 
@@ -490,15 +499,16 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
       const data = current?.resource.data.value;
       if (!current || !data || current.resource.conflict.value) return;
       const created = current.id === null;
-      const toPage = current.mode.value === 'page';
+      const link = current.mode.value;
       const translations = allLocales(data.translations).map((row) => ({
         locale: row.locale,
         label: row.label,
-        url: toPage ? null : (row.url ?? ''),
+        url: link === 'url' ? (row.url ?? '') : null,
       }));
       const fields = {
+        link,
         translations,
-        page: toPage && data.page ? iri(PAGE_RESOURCE, data.page.id) : null,
+        page: link === 'page' && data.page ? iri(PAGE_RESOURCE, data.page.id) : null,
         target: data.target,
         ...(tree.lineLayout.value ? { layout: data.layout } : {}),
       };
