@@ -150,7 +150,6 @@ class SidebarExtensionTest extends AppWebTestCase
         $this->assertSame($expected, $links);
 
         $user = $this->createUser();
-        $this->generateDefaultOptionUser($user);
         $this->client->loginUser($user, 'admin');
         $this->client->request('GET', $this->router->generate('admin_dashboard_index'));
         $this->assertResponseIsSuccessful();

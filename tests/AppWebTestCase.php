@@ -120,7 +120,6 @@ class AppWebTestCase extends WebTestCase
         if ($user === null) {
             $user = $this->createUser();
         }
-        $this->generateDefaultOptionUser($user);
 
         $this->client->loginUser($user, $firewall);
         $this->client->request($methode, $this->router->generate($route, $params));

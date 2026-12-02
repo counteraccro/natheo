@@ -59,7 +59,6 @@ class IndexControllerTest extends AppWebTestCase
     {
         $this->createApiToken(['token' => TokenHasher::hash('front-token-test'), 'disabled' => false]);
         $user = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
-        $this->generateDefaultOptionUser($user);
         $this->client->loginUser($user, 'admin');
         $url = $this->router->generate('front_index_2', ['locale' => 'fr', 'category' => null, 'slug' => null]);
 
