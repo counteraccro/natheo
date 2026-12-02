@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
- * @version 2.2
- * Menus de la page par position, disposition de chaque type de menu et lien de chaque élément
+ * @version 2.3
+ * Menus de la page par position, disposition de chaque type de menu et de chaque sous-menu, lien de chaque élément
  * (page facultative pour le seul calcul des liens)
  */
 import { computed, type ComputedRef, type Ref } from 'vue';
@@ -46,9 +46,22 @@ export function menuLayoutOf(type: MenuType): MenuLayout {
   return LAYOUTS[type] ?? LAYOUTS.header_menu_deroulant;
 }
 
+/**
+ * Disposition du sous-menu d'un élément : la sienne quand il en a une (premier niveau d'un menu du haut de page),
+ * celle du menu sinon ; jamais pour un menu en panneau latéral
+ * @param menu
+ * @param element
+ */
+export function menuElementLayoutOf(menu: Menu, element: MenuElement): MenuLayout {
+  const layout = menuLayoutOf(menu.type);
+  return element.layout && layout.kind !== 'sidebar' ? menuLayoutOf(element.layout) : layout;
+}
+
 export interface Menus {
   menus: ComputedRef<Partial<Record<MenuPosition, Menu>>>;
   layoutOf(menu: Menu): MenuLayout;
+  /** Disposition du sous-menu d'un élément de premier niveau */
+  layoutOfElement(menu: Menu, element: MenuElement): MenuLayout;
   /** URL d'un élément : lien externe ou page interne, null pour un simple titre */
   hrefOf(element: MenuElement): string | null;
   /** Élément menant à la page affichée, ou parent d'un tel élément */
@@ -79,5 +92,5 @@ export function useMenus(page?: Ref<Page | null>): Menus {
     return (slug !== null && element.pageSlug === slug) || element.children.some(isActive);
   }
 
-  return { menus, layoutOf, hrefOf, isActive };
+  return { menus, layoutOf, layoutOfElement: menuElementLayoutOf, hrefOf, isActive };
 }
