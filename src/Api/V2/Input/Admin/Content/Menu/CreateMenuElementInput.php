@@ -48,6 +48,14 @@ final class CreateMenuElementInput
     #[Assert\Choice(callback: [MenuElementLink::class, 'getSlugs'])]
     public ?string $link = null;
 
+    #[
+        ApiProperty(
+            extraProperties: [
+                EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuLinkTarget::class,
+                EnumSlugPropertyMetadataFactory::EXTRA_VALUES => true,
+            ],
+        ),
+    ]
     #[Assert\Choice(callback: [MenuLinkTarget::class, 'getValues'])]
     public string $target = MenuLinkTarget::LINK_TARGET_SELF->value;
 

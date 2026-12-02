@@ -161,9 +161,9 @@ final class AdminMenuElement implements VersionedResourceInterface
     #[
         ApiProperty(
             required: true,
-            schema: [
-                'type' => 'string',
-                'enum' => [MenuLinkTarget::LINK_TARGET_SELF->value, MenuLinkTarget::LINK_TARGET_BLANK->value],
+            extraProperties: [
+                EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuLinkTarget::class,
+                EnumSlugPropertyMetadataFactory::EXTRA_VALUES => true,
             ],
         ),
     ]

@@ -29,6 +29,12 @@ final readonly class EnumSlugPropertyMetadataFactory implements PropertyMetadata
      */
     public const string EXTRA_CASES = 'enum_slug_cases';
 
+    /**
+     * Clé d'extraProperties qui, à true, expose la valeur des cas d'un enum à valeurs au lieu de leur slug
+     * @var string
+     */
+    public const string EXTRA_VALUES = 'enum_values';
+
     public function __construct(#[AutowireDecorated] private PropertyMetadataFactoryInterface $decorated) {}
 
     /**
@@ -40,13 +46,19 @@ final readonly class EnumSlugPropertyMetadataFactory implements PropertyMetadata
     public function create(string $resourceClass, string $property, array $options = []): ApiProperty
     {
         $metadata = $this->decorated->create($resourceClass, $property, $options);
-        $enum = $metadata->getExtraProperties()[self::EXTRA_PROPERTY] ?? null;
-        if (!is_string($enum) || !enum_exists($enum) || !method_exists($enum, 'getSlug')) {
+        $extra = $metadata->getExtraProperties();
+        $enum = $extra[self::EXTRA_PROPERTY] ?? null;
+        $values = ($extra[self::EXTRA_VALUES] ?? false) === true;
+        if (
+            !is_string($enum) ||
+            !enum_exists($enum) ||
+            !($values ? is_subclass_of($enum, \BackedEnum::class) : method_exists($enum, 'getSlug'))
+        ) {
             return $metadata;
         }
 
-        $method = $metadata->getExtraProperties()[self::EXTRA_CASES] ?? 'cases';
-        $slugs = array_map(fn(\UnitEnum $case) => $case->getSlug(), $enum::$method());
+        $method = $extra[self::EXTRA_CASES] ?? 'cases';
+        $slugs = array_map(fn(\UnitEnum $case) => $values ? $case->value : $case->getSlug(), $enum::$method());
         // Une sortie toujours présente peut valoir null ; une entrée nullable signifie seulement « absente »
         if ($metadata->isRequired() && ($metadata->getNativeType()?->isNullable() ?? false)) {
             return $metadata->withSchema(['type' => ['string', 'null'], 'enum' => [...$slugs, null]]);
