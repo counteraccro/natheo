@@ -767,6 +767,22 @@ class ApiAdminMenuService extends AppApiService
     }
 
     /**
+     * Indique si un lien externe est autorisé : http(s), mailto, tel, chemin relatif « /… »,
+     * ou valeur vide / « # » (élément lié à une page)
+     * @param string|null $link
+     * @return bool
+     */
+    public function isAllowedExternalLink(?string $link): bool
+    {
+        $link = trim((string) $link);
+        if ($link === '' || $link === '#') {
+            return true;
+        }
+        // « //domaine » est une URL externe sans schéma : refusée comme chemin relatif
+        return (bool) preg_match('#^(https?://|mailto:|tel:|/(?!/))#i', $link);
+    }
+
+    /**
      * @return MenuRepository
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

@@ -16,7 +16,6 @@ use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
 use App\Api\V2\Validator\AbstractTranslatedInputValidator;
 use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
-use App\Service\Admin\Content\Menu\MenuService;
 use App\Service\Api\Admin\Content\Menu\ApiAdminMenuService;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Validator\Constraint;
@@ -34,7 +33,6 @@ final class ValidMenuElementInputValidator extends AbstractTranslatedInputValida
 
     public function __construct(
         private readonly ApiAdminMenuService $menuService,
-        private readonly MenuService $adminMenuService,
         private readonly RequestStack $requestStack,
     ) {}
 
@@ -202,7 +200,7 @@ final class ValidMenuElementInputValidator extends AbstractTranslatedInputValida
     {
         if (trim($url) === '') {
             $this->addViolation(t('menu.error.url_blank', domain: 'menu'), $path);
-        } elseif (!$this->adminMenuService->isAllowedExternalLink($url)) {
+        } elseif (!$this->menuService->isAllowedExternalLink($url)) {
             $this->addViolation(t('menu.error.external_link', domain: 'menu'), $path);
         }
     }
