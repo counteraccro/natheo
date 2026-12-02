@@ -250,6 +250,7 @@ const useTitle = (locale: string): void => {
       </UiTabs>
 
       <UiSwitch
+        v-if="!showLayout"
         :model-value="data?.target === '_blank'"
         :label="t('menu.line.blank')"
         :description="t('menu.line.blank_help')"

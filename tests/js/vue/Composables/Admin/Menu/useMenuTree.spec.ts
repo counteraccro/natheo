@@ -43,7 +43,7 @@ function treeWith(menuType: string) {
       source: {},
       menuType: () => menuType,
     },
-    [element(1, [element(2)])]
+    [element(1, [element(2)]), element(3)]
   );
   return { tree, patch: (client as unknown as Record<string, ReturnType<typeof vi.fn>>).patchResource };
 }
@@ -74,7 +74,17 @@ describe('createMenuTree', () => {
     expect(patch.mock.calls[0][1]).toMatchObject({ layout: 'header_menu_deroulant_big_menu_3_colonnes' });
   });
 
-  it('n’envoie pas la mise en page pour un sous-élément ni pour un menu qui ne l’admet pas', async () => {
+  it('n’envoie pas la mise en page sans sous-menu : élément sans sous-élément, sous-élément, menu qui ne l’admet pas', async () => {
+    const leaf = treeWith('header_menu_deroulant');
+    await leaf.tree.openElement(leaf.tree.elements.value[1]);
+    expect(leaf.tree.lineLayout.value).toBe(false);
+    await leaf.tree.saveLine();
+    expect(leaf.patch.mock.calls[0][1]).not.toHaveProperty('layout');
+
+    const created = treeWith('header_menu_deroulant');
+    await created.tree.openNew(null);
+    expect(created.tree.lineLayout.value).toBe(false);
+
     const child = treeWith('header_menu_deroulant');
     await child.tree.openElement(child.tree.elements.value[0].children[0]);
     expect(child.tree.lineLayout.value).toBe(false);

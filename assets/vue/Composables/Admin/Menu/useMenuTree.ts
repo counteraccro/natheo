@@ -169,7 +169,10 @@ export interface MenuTree {
   savedAt: Ref<Date | null>;
   line: ShallowRef<MenuTreeLine | null>;
   lineDirty: Ref<boolean>;
-  /** La ligne ouverte choisit la mise en page de son sous-menu (premier niveau, type du menu qui l'admet) */
+  /**
+   * La ligne ouverte ouvre un sous-menu dont elle choisit la mise en page : premier niveau avec sous-éléments, type
+   * du menu qui l'admet
+   */
   lineLayout: Ref<boolean>;
   /** Type du menu */
   menuType: Ref<MenuType | undefined>;
@@ -266,7 +269,13 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
   };
 
   const lineDirty = computed(() => line.value !== null && leaveGuard.isDirty(MENU_LINE_LEAVE_KEY));
-  const lineLayout = computed(() => line.value?.parentId === null && allowsElementLayout(menuType()));
+  const lineLayout = computed(() => {
+    const current = line.value;
+    if (!current || current.id === null || current.parentId !== null || !allowsElementLayout(menuType())) {
+      return false;
+    }
+    return (find(current.id)?.element.children.length ?? 0) > 0;
+  });
 
   /** Ferme la ligne ouverte ; false si elle est modifiée et que l'utilisateur la garde */
   const releaseLine = async (): Promise<boolean> => {
