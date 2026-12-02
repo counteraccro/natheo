@@ -154,7 +154,7 @@ const useTitle = (locale: string): void => {
             class="inline-flex h-[30px] items-center gap-1.5 rounded-[7px] border-0 px-3 text-sm font-semibold"
             :class="
               mode === choice.value
-                ? 'bg-bg text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--line)]'
+                ? 'bg-bg text-fg shadow-[var(--panel-shadow),0_0_0_1px_var(--line)]'
                 : 'bg-transparent text-fg-muted hover:text-fg'
             "
             @click="tree.setMode(choice.value)"
