@@ -4,10 +4,10 @@ menu.position.footer: 'Pie de página'
 menu.position.left: 'Lado izquierdo'
 menu.error.forbidden: No tiene permisos para realizar esta acción en este menú.
 menu.error.not_found: Este menú no existe o ha sido eliminado.
-menu.error.default.disabled: 'El menú por defecto no se puede desactivar: defina primero otro menú por defecto para esta posición.'
-menu.error.default.delete: 'El menú por defecto no se puede eliminar: defina primero otro menú por defecto para esta posición.'
+menu.error.default.disabled: 'El menú por defecto no se puede desactivar mientras ningún otro menú de su posición lo sustituya.'
+menu.error.default.delete: 'El menú por defecto no se puede eliminar mientras ningún otro menú de su posición lo sustituya.'
 menu.error.switch.default.disabled: Un menú desactivado no puede convertirse en el menú por defecto.
-menu.error.external_link: 'Enlace externo no válido: solo se aceptan enlaces http://, https://, mailto:, tel: o una ruta que empiece por /.'
+menu.error.external_link: 'El enlace externo debe empezar por http://, https://, mailto:, tel: o /.'
 menu.error.name_blank: El nombre del menú es obligatorio.
 menu.error.name_length: El nombre del menú supera los {max} caracteres.
 menu.error.type_position: Este tipo de menú no existe para esta posición.
@@ -25,9 +25,9 @@ menu.error.locale: 'Idioma no admitido: {locale}.'
 menu.error.locale_duplicate: El idioma {locale} se envía dos veces.
 menu.error.label_blank: La etiqueta es obligatoria.
 menu.error.label_length: La etiqueta supera los {max} caracteres.
-menu.error.translations_required: 'Indique la etiqueta de cada idioma. Falta: {locales}.'
+menu.error.translations_required: 'Falta la etiqueta de los idiomas {locales}.'
 menu.error.url_blank: El enlace externo es obligatorio.
-menu.error.url_required: 'Indique el enlace externo de cada idioma. Falta: {locales}.'
+menu.error.url_required: 'Falta el enlace externo de los idiomas {locales}.'
 menu.error.parent_other_menu: El padre debe ser un elemento del mismo menú.
 menu.error.parent_cycle: Un elemento no se puede colocar bajo sí mismo ni bajo uno de sus subelementos.
 menu.type.header_menu_deroulant: 'Menú desplegable'
@@ -78,14 +78,14 @@ menu.editor.title_new: 'Nuevo menú'
 menu.editor.title_edit: 'Edición del menú #{id}'
 menu.editor.title_view: 'Menú #{id}'
 menu.editor.description_new: 'Los elementos y las páginas se añaden una vez guardado el menú.'
-menu.editor.description_edit: 'Diseño, elementos y páginas que muestran este menú.'
+menu.editor.description_edit: 'Elementos del menú y páginas que lo muestran.'
 menu.editor.section_layout: 'Diseño'
 menu.editor.section_layout_description: 'Nombre del menú y lugar que ocupa en la página.'
 menu.editor.name: 'Nombre'
 menu.editor.name_help: 'Nombre usado en el back-office.'
 menu.editor.position: 'Posición en la página'
 menu.editor.type: 'Diseño'
-menu.editor.position_pages_help: 'Al guardar, las páginas de este menú que ya muestran un menú en esta posición lo sustituyen por este.'
+menu.editor.position_pages_help: 'Al guardar, las páginas de este menú que muestran otro menú en esta posición pasan a este.'
 menu.editor.section_status: 'Estado'
 menu.editor.section_status_description: 'Menú por defecto y visualización en el sitio.'
 menu.editor.default_menu: 'Menú por defecto'
@@ -102,8 +102,8 @@ menu.structure.saved_at: 'Guardado a las {time}'
 menu.structure.add: 'Añadir un elemento'
 menu.structure.label: 'Elementos del menú'
 menu.structure.empty_title: 'Este menú aún no tiene elementos'
-menu.structure.empty_text: 'Añada una página del sitio o un enlace externo. Un menú vacío no muestra nada en el sitio.'
-menu.structure.note: 'Cada cambio del árbol se guarda al instante. Arrastre una fila por su asa encima, debajo o sobre otro elemento para colocarla allí. El menú de cada fila ofrece los mismos movimientos con el teclado.'
+menu.structure.empty_text: 'Un menú vacío no aparece en el sitio.'
+menu.structure.note: 'Arrastre una fila por su asa para moverla, o sobre otro elemento para colocarla debajo. El menú de cada fila permite los mismos movimientos con el teclado.'
 menu.structure.handle: 'Mover'
 menu.structure.collapse: 'Plegar «{label}»'
 menu.structure.expand: 'Desplegar «{label}»'
@@ -193,7 +193,7 @@ menu.pages.attach: 'Vincular una página'
 menu.pages.attach_placeholder: 'Buscar una página por su título'
 menu.pages.attach_empty: 'Ninguna página coincide con esta búsqueda.'
 menu.pages.attach_help: 'Una página muestra un solo menú por posición. Las páginas vinculadas o desvinculadas se guardan con el menú.'
-menu.pages.disabled_menu: 'Un menú desactivado no recibe páginas nuevas. Actívelo para vincular una.'
+menu.pages.disabled_menu: 'Un menú desactivado no recibe páginas nuevas.'
 menu.pages.other_menu: 'Muestra «{name}», que dejará por este menú'
 menu.pages.leaves: 'Dejará «{name}» al guardar'
 menu.pages.lock_forbidden: 'No puede modificar esta página.'

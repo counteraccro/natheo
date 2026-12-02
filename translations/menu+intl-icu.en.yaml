@@ -4,10 +4,10 @@ menu.position.footer: 'Footer'
 menu.position.left: 'Left side'
 menu.error.forbidden: You are not allowed to perform this action on this menu.
 menu.error.not_found: This menu does not exist or has been deleted.
-menu.error.default.disabled: 'The default menu cannot be disabled: first set another default menu for this position.'
-menu.error.default.delete: 'The default menu cannot be deleted: first set another default menu for this position.'
+menu.error.default.disabled: 'The default menu cannot be disabled until another menu of its position replaces it.'
+menu.error.default.delete: 'The default menu cannot be deleted until another menu of its position replaces it.'
 menu.error.switch.default.disabled: A disabled menu cannot become the default menu.
-menu.error.external_link: 'Invalid external link: only http://, https://, mailto:, tel: links or a path starting with / are accepted.'
+menu.error.external_link: 'The external link must start with http://, https://, mailto:, tel: or /.'
 menu.error.name_blank: The menu name is required.
 menu.error.name_length: The menu name is longer than {max} characters.
 menu.error.type_position: This menu type does not exist for this position.
@@ -25,9 +25,9 @@ menu.error.locale: 'Unsupported language: {locale}.'
 menu.error.locale_duplicate: The language {locale} is sent twice.
 menu.error.label_blank: The label is required.
 menu.error.label_length: The label is longer than {max} characters.
-menu.error.translations_required: 'Fill in the label of each language. Missing: {locales}.'
+menu.error.translations_required: 'The label is missing for {locales}.'
 menu.error.url_blank: The external link is required.
-menu.error.url_required: 'Fill in the external link of each language. Missing: {locales}.'
+menu.error.url_required: 'The external link is missing for {locales}.'
 menu.error.parent_other_menu: The parent must be an item of the same menu.
 menu.error.parent_cycle: An item cannot be placed under itself or under one of its sub-items.
 menu.type.header_menu_deroulant: 'Dropdown menu'
@@ -78,14 +78,14 @@ menu.editor.title_new: 'New menu'
 menu.editor.title_edit: 'Editing menu #{id}'
 menu.editor.title_view: 'Menu #{id}'
 menu.editor.description_new: 'Items and pages are added once the menu is saved.'
-menu.editor.description_edit: 'Layout, items and pages that show this menu.'
+menu.editor.description_edit: 'Menu items and the pages that show it.'
 menu.editor.section_layout: 'Layout'
 menu.editor.section_layout_description: 'Name of the menu and its place on the page.'
 menu.editor.name: 'Name'
 menu.editor.name_help: 'Name used in the back office.'
 menu.editor.position: 'Position on the page'
 menu.editor.type: 'Layout'
-menu.editor.position_pages_help: 'When saving, pages of this menu that already show a menu at this position replace it with this one.'
+menu.editor.position_pages_help: 'On save, pages of this menu that show another menu at this position switch to this one.'
 menu.editor.section_status: 'Status'
 menu.editor.section_status_description: 'Default menu and display on the site.'
 menu.editor.default_menu: 'Default menu'
@@ -102,8 +102,8 @@ menu.structure.saved_at: 'Saved at {time}'
 menu.structure.add: 'Add an item'
 menu.structure.label: 'Menu items'
 menu.structure.empty_title: 'This menu has no item yet'
-menu.structure.empty_text: 'Add a page of the site or an external link. An empty menu shows nothing on the site.'
-menu.structure.note: 'Each change of the tree is saved at once. Drag a row by its handle above, below or onto another item to place it there. The menu of each row offers the same moves from the keyboard.'
+menu.structure.empty_text: 'An empty menu does not appear on the site.'
+menu.structure.note: 'Drag a row by its handle to move it, or onto another item to place it under that item. The menu of each row makes the same moves from the keyboard.'
 menu.structure.handle: 'Move'
 menu.structure.collapse: 'Collapse “{label}”'
 menu.structure.expand: 'Expand “{label}”'
@@ -193,7 +193,7 @@ menu.pages.attach: 'Attach a page'
 menu.pages.attach_placeholder: 'Search a page by its title'
 menu.pages.attach_empty: 'No page matches this search.'
 menu.pages.attach_help: 'A page shows one menu per position. Attached or detached pages are saved with the menu.'
-menu.pages.disabled_menu: 'A disabled menu does not take new pages. Enable it to attach one.'
+menu.pages.disabled_menu: 'A disabled menu does not take new pages.'
 menu.pages.other_menu: 'Shows “{name}”, which it will leave for this menu'
 menu.pages.leaves: 'Will leave “{name}” on save'
 menu.pages.lock_forbidden: 'You cannot edit this page.'
