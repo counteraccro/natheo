@@ -20,7 +20,7 @@ final class MenuElementTranslationInput
     public string $label = '';
 
     /**
-     * Lien externe de la langue, ignoré quand l'élément mène à une page ; « # » pour un titre de sous-menu
+     * Lien externe de la langue, ignoré quand link ne vaut pas url
      */
     public ?string $url = null;
 }

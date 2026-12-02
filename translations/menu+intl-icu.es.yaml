@@ -28,6 +28,7 @@ menu.error.label_length: La etiqueta supera los {max} caracteres.
 menu.error.translations_required: 'Falta la etiqueta de los idiomas {locales}.'
 menu.error.url_blank: El enlace externo es obligatorio.
 menu.error.url_required: 'Falta el enlace externo de los idiomas {locales}.'
+menu.error.page_required: 'Elija la página a la que lleva el elemento.'
 menu.error.parent_other_menu: El padre debe ser un elemento del mismo menú.
 menu.error.parent_cycle: Un elemento no se puede colocar bajo sí mismo ni bajo uno de sus subelementos.
 menu.type.header_menu_deroulant: 'Menú desplegable'

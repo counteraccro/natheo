@@ -19,6 +19,7 @@ use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageDraft;
 use App\Entity\Admin\Content\Page\PageTranslation;
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\Content\Menu\MenuElementLink;
 use App\Enum\Admin\Content\Menu\MenuPageLock;
 use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
@@ -221,10 +222,11 @@ class ApiAdminMenuService extends AppApiService
      * @param Menu $menu
      * @param MenuElement|null $parent élément du même menu, premier niveau si null
      * @param array<string, array{label: string, url: string|null}> $texts libellé et lien par langue
-     * @param Page|null $page page liée, lien externe si null
+     * @param Page|null $page page liée, quand $link vaut PAGE
      * @param string $target valeur de MenuLinkTarget
      * @param bool $disabled
      * @param string|null $layout slug de MenuType, mise en page du sous-menu, celle du menu si null
+     * @param MenuElementLink $link destination
      * @return MenuElement
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -237,16 +239,17 @@ class ApiAdminMenuService extends AppApiService
         string $target,
         bool $disabled = false,
         ?string $layout = null,
+        MenuElementLink $link = MenuElementLink::URL,
     ): MenuElement {
         $element = (new MenuElement())
-            ->setPage($page)
+            ->setPage($link === MenuElementLink::PAGE ? $page : null)
             ->setLinkTarget($target)
             ->setDisabled($disabled)
             ->setLayout(MenuType::tryFromSlug((string) $layout)?->value)
             ->setRenderOrder(count($this->getSiblings($menu, $parent)) + 1);
         $menu->addMenuElement($element);
         $parent?->addChild($element);
-        $this->applyElementTexts($element, $texts);
+        $this->applyElementTexts($element, $texts, $link);
         $menu->setUpdateAt(new \DateTime());
 
         $this->getEntityManager()->persist($element);
@@ -266,6 +269,8 @@ class ApiAdminMenuService extends AppApiService
      * @param int|null $position
      * @param array{0: string|null}|null $layout slug de MenuType dans un tableau (null pour celle du menu), null
      *   pour la garder
+     * @param MenuElementLink|null $link nouvelle destination, null pour la garder ; une autre que PAGE retire la
+     *   page
      * @return MenuElement
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -279,6 +284,7 @@ class ApiAdminMenuService extends AppApiService
         ?array $page = null,
         ?int $position = null,
         ?array $layout = null,
+        ?MenuElementLink $link = null,
     ): MenuElement {
         $menu = $element->getMenu();
         if ($menu === null) {
@@ -296,7 +302,10 @@ class ApiAdminMenuService extends AppApiService
         if ($page !== null) {
             $element->setPage($page[0]);
         }
-        $this->applyElementTexts($element, $texts);
+        if ($link !== null && $link !== MenuElementLink::PAGE) {
+            $element->setPage(null);
+        }
+        $this->applyElementTexts($element, $texts, $link);
 
         $source = $element->getParent();
         if ($parent !== null && $parent[0] !== $source) {
@@ -396,12 +405,14 @@ class ApiAdminMenuService extends AppApiService
     }
 
     /**
-     * Libellé et lien de chaque langue reçue ; le lien externe est vidé quand l'élément mène à une page
+     * Libellé et lien de chaque langue reçue ; les liens externes sont vidés quand l'élément mène à une page ou
+     * n'a pas de lien
      * @param MenuElement $element
      * @param array<string, array{label: string, url: string|null}> $texts
+     * @param MenuElementLink|null $link destination choisie, null quand elle ne change pas
      * @return void
      */
-    private function applyElementTexts(MenuElement $element, array $texts): void
+    private function applyElementTexts(MenuElement $element, array $texts, ?MenuElementLink $link): void
     {
         $existing = [];
         foreach ($element->getMenuElementTranslations() as $translation) {
@@ -416,12 +427,12 @@ class ApiAdminMenuService extends AppApiService
             }
             $translation->setTextLink(trim($text['label']));
             if ($text['url'] !== null) {
-                $translation->setExternalLink(trim($text['url']));
+                $translation->setExternalLink(trim($text['url']) ?: null);
             }
         }
-        if ($element->getPage() !== null) {
+        if ($element->getPage() !== null || $link === MenuElementLink::NONE) {
             foreach ($existing as $translation) {
-                $translation->setExternalLink('');
+                $translation->setExternalLink(null);
             }
         }
     }
@@ -692,7 +703,8 @@ class ApiAdminMenuService extends AppApiService
         return match (true) {
             $page->getStatus() === PageStatus::ARCHIVED->value => MenuPageLock::ARCHIVED,
             $page->getValidationStatus() === PageValidationStatus::PENDING->value => MenuPageLock::PENDING,
-            $page->isPublished() && $this->getOptionSystemService()->isPageValidationActive() => MenuPageLock::VALIDATION,
+            $page->isPublished() && $this->getOptionSystemService()->isPageValidationActive()
+                => MenuPageLock::VALIDATION,
             default => null,
         };
     }
@@ -767,17 +779,13 @@ class ApiAdminMenuService extends AppApiService
     }
 
     /**
-     * Indique si un lien externe est autorisé : http(s), mailto, tel, chemin relatif « /… »,
-     * ou valeur vide / « # » (élément lié à une page)
+     * Indique si un lien externe est autorisé : http(s), mailto, tel ou chemin relatif « /… »
      * @param string|null $link
      * @return bool
      */
     public function isAllowedExternalLink(?string $link): bool
     {
         $link = trim((string) $link);
-        if ($link === '' || $link === '#') {
-            return true;
-        }
         // « //domaine » est une URL externe sans schéma : refusée comme chemin relatif
         return (bool) preg_match('#^(https?://|mailto:|tel:|/(?!/))#i', $link);
     }

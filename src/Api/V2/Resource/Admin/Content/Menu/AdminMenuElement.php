@@ -36,6 +36,7 @@ use App\Api\V2\State\Processor\Admin\Content\Menu\CreateAdminMenuElementProcesso
 use App\Api\V2\State\Processor\Admin\Content\Menu\DeleteAdminMenuElementProcessor;
 use App\Api\V2\State\Processor\Admin\Content\Menu\UpdateAdminMenuElementProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Menu\AdminMenuElementProvider;
+use App\Enum\Admin\Content\Menu\MenuElementLink;
 use App\Enum\Admin\Content\Menu\MenuLinkTarget;
 use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Module\CoreModuleId;
@@ -75,8 +76,9 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
                 errors: [ForbiddenException::class, NotFoundException::class, ValidationException::class],
                 openapi: new OpenApiOperation(
                     summary: 'Crée un élément de menu',
-                    description: 'Ajouté en dernière position de son parent. Libellé exigé dans chaque langue, ' .
-                        'avec une page ou un lien externe par langue (« # » accepté).',
+                    description: 'Ajouté en dernière position de son parent. Libellé exigé dans chaque langue ; link ' .
+                        'choisit la destination : page (page exigée), url (lien externe exigé dans chaque ' .
+                        'langue) ou none (aucun lien, titre de ses sous-éléments).',
                 ),
                 input: CreateMenuElementInput::class,
                 processor: CreateAdminMenuElementProcessor::class,
@@ -184,6 +186,18 @@ final class AdminMenuElement implements VersionedResourceInterface
     public ?string $layout = null;
 
     /**
+     * Destination : page, url (lien externe par langue) ou none (aucun lien, titre de ses sous-éléments)
+     */
+    #[
+        ApiProperty(
+            required: true,
+            extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuElementLink::class],
+        ),
+    ]
+    #[Groups(['admin_menu_element:read', 'admin_menu:read'])]
+    public string $link = 'url';
+
+    /**
      * Libellé dans la langue de contenu, à défaut dans la langue par défaut du site
      */
     #[ApiProperty(required: true)]
@@ -199,7 +213,7 @@ final class AdminMenuElement implements VersionedResourceInterface
     public array $translations = [];
 
     /**
-     * Page liée, null pour un lien externe
+     * Page liée, null quand link ne vaut pas page
      */
     #[ApiProperty(required: true, genId: false)]
     #[Groups(['admin_menu_element:read', 'admin_menu:read'])]

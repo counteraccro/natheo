@@ -17,7 +17,8 @@ class AdminMenuElementPatchTest extends AdminMenuTestCase
 {
     /**
      * Libellé d'une langue seule ; passer d'une page à un lien externe exige le lien de chaque langue, revenir à
-     * une page vide les liens ; le masquage ne touche pas les sous-éléments
+     * une page vide les liens ; sans lien, l'élément n'a ni page ni lien ; le masquage ne touche pas les
+     * sous-éléments
      * @return void
      */
     public function testPatch(): void
@@ -70,12 +71,39 @@ class AdminMenuElementPatchTest extends AdminMenuTestCase
             ),
         );
         $this->assertSame($page->getId(), $content['page']['id']);
-        $this->assertSame(
-            '',
+        $this->assertNull(
             $this->reload(MenuElement::class, $element->getId())
                 ->getMenuElementTranslations()
                 ->first()
                 ->getExternalLink(),
+        );
+
+        $content = $this->decode($this->requestV2('PATCH', $path, body: ['link' => 'none'], headers: $headers));
+        $this->assertSame(['none', null], [$content['link'], $content['page']]);
+        $content = $this->decode(
+            $this->requestV2(
+                'PATCH',
+                $path,
+                body: ['translations' => [['locale' => 'fr', 'label' => 'Rubrique']]],
+                headers: $headers,
+            ),
+        );
+        $this->assertSame(['none', 'Rubrique'], [$content['link'], $content['label']]);
+        $content = $this->assertProblem(
+            $this->requestV2('PATCH', $path, body: ['link' => 'url'], headers: $headers),
+            422,
+        );
+        $this->assertSame('translations', $content['violations'][0]['propertyPath']);
+        $content = $this->assertProblem(
+            $this->requestV2('PATCH', $path, body: ['link' => 'page'], headers: $headers),
+            422,
+        );
+        $this->assertSame('page', $content['violations'][0]['propertyPath']);
+        $this->requestV2(
+            'PATCH',
+            $path,
+            body: ['link' => 'page', 'page' => '/api/v2/admin/pages/' . $page->getId()],
+            headers: $headers,
         );
 
         $this->requestV2('PATCH', $path, body: ['disabled' => true], headers: $headers);
@@ -86,7 +114,10 @@ class AdminMenuElementPatchTest extends AdminMenuTestCase
                 ['update', 'AdminMenuElement', $id, 'Accueil'],
                 ['update', 'AdminMenuElement', $id, 'Accueil'],
                 ['update', 'AdminMenuElement', $id, 'Accueil'],
-                ['disable', 'AdminMenuElement', $id, 'Accueil'],
+                ['update', 'AdminMenuElement', $id, 'Accueil'],
+                ['update', 'AdminMenuElement', $id, 'Rubrique'],
+                ['update', 'AdminMenuElement', $id, 'Rubrique'],
+                ['disable', 'AdminMenuElement', $id, 'Rubrique'],
             ],
             $this->logs(),
         );

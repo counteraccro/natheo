@@ -15,6 +15,7 @@ use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
 use App\Api\V2\Validator\Admin\Content\Menu\ValidMenuElementInput;
 use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
+use App\Enum\Admin\Content\Menu\MenuElementLink;
 use App\Enum\Admin\Content\Menu\MenuLinkTarget;
 use App\Enum\Admin\Content\Menu\MenuType;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -35,9 +36,17 @@ final class CreateMenuElementInput
     public ?AdminMenuElement $parent = null;
 
     /**
-     * Page liée par son IRI (/api/v2/admin/pages/{id}), lien externe de chaque langue si null
+     * Page liée par son IRI (/api/v2/admin/pages/{id}), exigée quand link vaut page et ignorée sinon
      */
     public ?AdminPage $page = null;
+
+    /**
+     * Destination : page, url ou none (aucun lien, titre de ses sous-éléments) ; page si une page est envoyée,
+     * url sinon, quand absente
+     */
+    #[ApiProperty(extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuElementLink::class])]
+    #[Assert\Choice(callback: [MenuElementLink::class, 'getSlugs'])]
+    public ?string $link = null;
 
     #[Assert\Choice(callback: [MenuLinkTarget::class, 'getValues'])]
     public string $target = MenuLinkTarget::LINK_TARGET_SELF->value;
@@ -65,4 +74,14 @@ final class CreateMenuElementInput
      */
     #[ApiProperty(required: true)]
     public array $translations = [];
+
+    /**
+     * Destination de l'élément créé
+     * @return MenuElementLink
+     */
+    public function resolveLink(): MenuElementLink
+    {
+        return MenuElementLink::tryFromSlug($this->link) ??
+            ($this->page === null ? MenuElementLink::URL : MenuElementLink::PAGE);
+    }
 }

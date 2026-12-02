@@ -12,6 +12,7 @@ namespace App\Api\V2\State\Processor\Admin\Content\Menu;
 use ApiPlatform\Metadata\Operation;
 use App\Api\V2\Input\Admin\Content\Menu\CreateMenuElementInput;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
+use App\Enum\Admin\Content\Menu\MenuElementLink;
 use App\Security\Voter\ContentVoter;
 
 /**
@@ -30,14 +31,16 @@ final class CreateAdminMenuElementProcessor extends AbstractAdminMenuElementProc
     {
         $menu = $this->findMenu((int) $data->menu?->id);
         $this->denyUnlessGranted(ContentVoter::EDIT, $menu);
+        $link = $data->resolveLink();
         $element = $this->menuService->createElement(
             $menu,
             $data->parent === null ? null : $this->findElement($data->parent->id),
             $this->toElementTexts($data->translations),
-            $data->page === null ? null : $this->findPage($data->page->id),
+            $link === MenuElementLink::PAGE && $data->page !== null ? $this->findPage($data->page->id) : null,
             $data->target,
             $data->disabled,
             $data->layout,
+            $link,
         );
         return $this->elementProvider->map($element);
     }

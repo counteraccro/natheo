@@ -81,7 +81,7 @@ class MenuFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
                 $translation->setTextLink(
                     $data['label'][$locale] ?? ($page?->getPageTranslationByLocale($locale)?->getTitre() ?? ''),
                 );
-                $translation->setExternalLink($data['url'] ?? '#');
+                $translation->setExternalLink($data['url'] ?? null);
                 $menuElement->addMenuElementTranslation($translation);
             }
 

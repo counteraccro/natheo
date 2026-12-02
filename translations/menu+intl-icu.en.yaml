@@ -28,6 +28,7 @@ menu.error.label_length: The label is longer than {max} characters.
 menu.error.translations_required: 'The label is missing for {locales}.'
 menu.error.url_blank: The external link is required.
 menu.error.url_required: 'The external link is missing for {locales}.'
+menu.error.page_required: 'Choose the page the item leads to.'
 menu.error.parent_other_menu: The parent must be an item of the same menu.
 menu.error.parent_cycle: An item cannot be placed under itself or under one of its sub-items.
 menu.type.header_menu_deroulant: 'Dropdown menu'

@@ -19,6 +19,7 @@ use App\Api\V2\Resource\Admin\Content\Menu\AdminMenu;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
 use App\Entity\Admin\Content\Menu\MenuElement;
 use App\Entity\Admin\Content\Menu\MenuElementTranslation;
+use App\Enum\Admin\Content\Menu\MenuElementLink;
 use App\Enum\Admin\Content\Menu\MenuLinkTarget;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
@@ -108,13 +109,15 @@ final readonly class AdminMenuElementMapper
         $resource->target = $element->getLinkTarget() ?? MenuLinkTarget::LINK_TARGET_SELF->value;
         $resource->layout = $element->getAppliedLayout()?->getSlug();
         $pageId = $element->getPage()?->getId();
+        $link = $element->getLink();
+        $resource->link = $link->getSlug();
         $resource->translations = AdminTranslationMapper::inSiteOrder(
             $this->locales,
             $element->getMenuElementTranslations(),
             fn(MenuElementTranslation $translation, string $locale) => new AdminMenuElementTranslation(
                 $locale,
                 (string) $translation->getTextLink(),
-                $pageId === null ? (string) $translation->getExternalLink() : null,
+                $link === MenuElementLink::URL ? (string) $translation->getExternalLink() : null,
             ),
         );
         $resource->label =

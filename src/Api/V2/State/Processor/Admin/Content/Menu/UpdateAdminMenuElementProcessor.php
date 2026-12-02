@@ -12,6 +12,7 @@ namespace App\Api\V2\State\Processor\Admin\Content\Menu;
 use ApiPlatform\Metadata\Operation;
 use App\Api\V2\Input\Admin\Content\Menu\UpdateMenuElementInput;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
+use App\Enum\Admin\Content\Menu\MenuElementLink;
 
 /**
  * @extends AbstractAdminMenuElementProcessor<UpdateMenuElementInput, AdminMenuElement>
@@ -33,15 +34,18 @@ final class UpdateAdminMenuElementProcessor extends AbstractAdminMenuElementProc
         }
         $parent = $data->getParent();
         $page = $data->getPage();
+        $link = $data->link !== null || $data->isPageSent() ? $data->resolveLink($element->getLink()) : null;
+        $sentPage = $link === MenuElementLink::PAGE && $page !== null ? $this->findPage($page->id) : null;
         $element = $this->menuService->updateElement(
             $element,
             $this->toElementTexts($data->translations),
             $data->disabled,
             $data->target,
             $data->isParentSent() ? [$parent === null ? null : $this->findElement($parent->id)] : null,
-            $data->isPageSent() ? [$page === null ? null : $this->findPage($page->id)] : null,
+            $data->isPageSent() ? [$sentPage] : null,
             $data->position,
             $data->isLayoutSent() ? [$data->getLayout()] : null,
+            $link,
         );
         return $this->elementProvider->map($element);
     }

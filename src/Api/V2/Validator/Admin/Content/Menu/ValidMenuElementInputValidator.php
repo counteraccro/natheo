@@ -14,6 +14,7 @@ use App\Api\V2\Input\Admin\Content\Menu\MenuElementTranslationInput;
 use App\Api\V2\Input\Admin\Content\Menu\UpdateMenuElementInput;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
 use App\Api\V2\Validator\AbstractTranslatedInputValidator;
+use App\Enum\Admin\Content\Menu\MenuElementLink;
 use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
 use App\Service\Api\Admin\Content\Menu\ApiAdminMenuService;
@@ -48,7 +49,11 @@ final class ValidMenuElementInputValidator extends AbstractTranslatedInputValida
         }
         if ($value instanceof CreateMenuElementInput) {
             $this->validateParent($value->parent?->id, (int) $value->menu?->id, null);
-            $this->validateTranslations($value->translations, true, $value->page === null, null);
+            $link = $value->resolveLink();
+            if ($link === MenuElementLink::PAGE && $value->page === null) {
+                $this->addViolation(t('menu.error.page_required', domain: 'menu'), 'page');
+            }
+            $this->validateTranslations($value->translations, true, $link === MenuElementLink::URL, null);
             if ($value->layout !== null) {
                 $this->validateLayout((int) $value->menu?->id, $value->parent === null);
             }
@@ -65,8 +70,13 @@ final class ValidMenuElementInputValidator extends AbstractTranslatedInputValida
         if ($value->isParentSent()) {
             $this->validateParent($value->getParent()?->id, (int) $previous->menu?->id, $previous->id);
         }
-        $external = $value->isPageSent() ? $value->getPage() === null : $previous->page === null;
-        $this->validateTranslations($value->translations ?? [], false, $external, $previous);
+        $previousLink = MenuElementLink::tryFromSlug($previous->link) ?? MenuElementLink::URL;
+        $link = $value->resolveLink($previousLink);
+        $page = $value->isPageSent() ? $value->getPage() : $previous->page;
+        if ($link === MenuElementLink::PAGE && $page === null) {
+            $this->addViolation(t('menu.error.page_required', domain: 'menu'), 'page');
+        }
+        $this->validateTranslations($value->translations ?? [], false, $link === MenuElementLink::URL, $previous);
         if ($value->isLayoutSent() && $value->getLayout() !== null) {
             $topLevel = $value->isParentSent() ? $value->getParent() === null : $previous->parent === null;
             $this->validateLayout((int) $previous->menu?->id, $topLevel);
@@ -112,8 +122,8 @@ final class ValidMenuElementInputValidator extends AbstractTranslatedInputValida
     }
 
     /**
-     * Langues connues sans doublon, libellé non vide, lien externe de chaque langue quand l'élément ne mène pas à
-     * une page : celui envoyé, à défaut celui de l'élément
+     * Langues connues sans doublon, libellé non vide, lien externe de chaque langue quand l'élément mène à un lien
+     * externe : celui envoyé, à défaut celui de l'élément
      * @param MenuElementTranslationInput[] $translations
      * @param bool $allRequired chaque langue du site exigée
      * @param bool $external l'élément mène à un lien externe après l'écriture

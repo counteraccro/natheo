@@ -29,13 +29,13 @@ class ApiAdminMenuServiceTest extends AppWebTestCase
     public function testIsAllowedExternalLink(): void
     {
         foreach (
-            ['', '#', 'http://natheo.fr', 'HTTPS://natheo.fr/page', 'mailto:a@b.fr', 'tel:+33100000000', '/page']
+            ['http://natheo.fr', 'HTTPS://natheo.fr/page', 'mailto:a@b.fr', 'tel:+33100000000', '/page']
             as $link
         ) {
             $this->assertTrue($this->menuService->isAllowedExternalLink($link), $link);
         }
         foreach (
-            ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', '//evil.fr', 'natheo.fr']
+            ['', '#', 'javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', '//evil.fr', 'natheo.fr']
             as $link
         ) {
             $this->assertFalse($this->menuService->isAllowedExternalLink($link), $link);

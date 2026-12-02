@@ -6,6 +6,7 @@ namespace App\Entity\Admin\Content\Menu;
 
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Trait\TranslationByLocaleTrait;
+use App\Enum\Admin\Content\Menu\MenuElementLink;
 use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Installation\DoctrineStrategy;
 use App\Repository\Admin\Content\Menu\MenuElementRepository;
@@ -240,6 +241,23 @@ class MenuElement
         }
         $layout = MenuType::tryFrom($this->layout);
         return in_array($layout, $layouts, true) ? $layout : null;
+    }
+
+    /**
+     * Destination : la page liée, à défaut un lien externe dès qu'une langue en a un, sinon aucun lien
+     * @return MenuElementLink
+     */
+    public function getLink(): MenuElementLink
+    {
+        if ($this->page !== null) {
+            return MenuElementLink::PAGE;
+        }
+        foreach ($this->menuElementTranslations as $translation) {
+            if (trim((string) $translation->getExternalLink()) !== '') {
+                return MenuElementLink::URL;
+            }
+        }
+        return MenuElementLink::NONE;
     }
 
     public function getLinkTarget(): ?string

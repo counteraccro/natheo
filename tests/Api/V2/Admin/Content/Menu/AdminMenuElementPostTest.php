@@ -15,7 +15,7 @@ use App\Entity\Admin\Content\Menu\Menu;
 class AdminMenuElementPostTest extends AdminMenuTestCase
 {
     /**
-     * Élément vers une page ou un lien externe (« # » compris), en dernière position de son parent ; la date du menu
+     * Élément vers une page, sans lien ou vers un lien externe, en dernière position de son parent ; la date du menu
      * change, pas sa version
      * @return void
      */
@@ -42,12 +42,13 @@ class AdminMenuElementPostTest extends AdminMenuTestCase
         $this->assertMatchesResourceItemJsonSchema(AdminMenuElement::class);
         $home = $this->decode($response);
         $this->assertSame(
-            [1, null, '_blank', 'Accueil', $page->getId(), [null, null, null]],
+            [1, null, '_blank', 'Accueil', 'page', $page->getId(), [null, null, null]],
             [
                 $home['position'],
                 $home['parent'],
                 $home['target'],
                 $home['label'],
+                $home['link'],
                 $home['page']['id'],
                 array_column($home['translations'], 'url'),
             ],
@@ -60,14 +61,22 @@ class AdminMenuElementPostTest extends AdminMenuTestCase
                 body: [
                     'menu' => '/api/v2' . $menuPath,
                     'parent' => $home['@id'],
-                    'translations' => $this->elementTranslations('Services', '#'),
+                    'link' => 'none',
+                    'page' => '/api/v2/admin/pages/' . $page->getId(),
+                    'translations' => $this->elementTranslations('Services', '/ignore'),
                 ],
                 headers: $headers,
             ),
         );
         $this->assertSame(
-            [1, $home['@id'], '#'],
-            [$child['position'], $child['parent'], $child['translations'][0]['url']],
+            [1, $home['@id'], 'none', null, [null, null, null]],
+            [
+                $child['position'],
+                $child['parent'],
+                $child['link'],
+                $child['page'],
+                array_column($child['translations'], 'url'),
+            ],
         );
 
         $second = $this->decode(
@@ -78,7 +87,7 @@ class AdminMenuElementPostTest extends AdminMenuTestCase
                 headers: $headers,
             ),
         );
-        $this->assertSame(2, $second['position']);
+        $this->assertSame([2, 'url'], [$second['position'], $second['link']]);
 
         $this->assertNotSame('2020-01-01', $this->reload(Menu::class, $menu->getId())->getUpdateAt()->format('Y-m-d'));
         $this->assertSame($etag, $this->requestV2('GET', $menuPath, headers: $headers)->headers->get('ETag'));
@@ -93,7 +102,8 @@ class AdminMenuElementPostTest extends AdminMenuTestCase
     }
 
     /**
-     * Langue manquante, libellé vide, lien externe absent ou refusé, parent d'un autre menu, cible inconnue
+     * Langue manquante, libellé vide, lien externe absent ou refusé (« # » compris), page absente, destination,
+     * parent d'un autre menu ou cible inconnus
      * @return void
      */
     public function testValidation(): void
@@ -112,6 +122,9 @@ class AdminMenuElementPostTest extends AdminMenuTestCase
                 ],
             ],
             'translations[0].url' => ['translations' => $this->elementTranslations('A', 'javascript:alert(1)')],
+            'translations[2].url' => ['translations' => $this->elementTranslations('A', '#')],
+            'page' => ['link' => 'page', 'translations' => $this->elementTranslations('A', '/a')],
+            'link' => ['link' => 'title', 'translations' => $this->elementTranslations('A', '/a')],
             'parent' => [
                 'parent' => '/api/v2/admin/menu_elements/' . $otherElement->getId(),
                 'translations' => $this->elementTranslations('A', '/a'),

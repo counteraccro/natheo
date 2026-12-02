@@ -33,7 +33,8 @@ class AdminMenuElementLayoutTest extends AdminMenuTestCase
             body: [
                 'menu' => '/api/v2' . $menuPath,
                 'layout' => 'header_menu_deroulant_big_menu_2_colonnes',
-                'translations' => $this->elementTranslations('Services', '#'),
+                'link' => 'none',
+                'translations' => $this->elementTranslations('Services', '/ignore'),
             ],
             headers: $headers,
         );
