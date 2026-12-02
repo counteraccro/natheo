@@ -46,6 +46,8 @@ export interface FormScreenDeps<T> {
   resource: AdminResource<T>;
   locales: string[];
   currentLocale: string;
+  /** Préfixe des IRI (/api/v2), pour serialize des composants */
+  apiPrefix?: string;
   /** Adresse de la liste, reçue d'elle et rendue au retour */
   listQuery?: () => LocationQuery;
 }
@@ -61,6 +63,7 @@ export function createFormScreen<T extends ScreenItem>(
 ): FormScreenState<T> {
   const { t, can, confirm, router, resource, locales, currentLocale } = deps;
   const listQuery = deps.listQuery ?? (() => ({}));
+  const iri = (collection: string, id: number | string): string => `${deps.apiPrefix ?? ''}${collection}/${id}`;
   const toList = (): Promise<unknown> => router.push({ name: descriptor.back, query: listQuery() });
   const data = (): Row => (resource.data.value ?? {}) as Row;
   const isNew = computed(() => resource.id.value === null);
@@ -99,7 +102,9 @@ export function createFormScreen<T extends ScreenItem>(
       .forEach((field) => {
         if (field.visibleWhen?.(data()) === false) return;
         if (field.type === 'component') {
-          if (field.submit) submittedNames(field).forEach((name) => (body[name] = data()[name]));
+          if (!field.submit) return;
+          if (field.serialize) Object.assign(body, field.serialize(data(), iri));
+          else submittedNames(field).forEach((name) => (body[name] = data()[name]));
           return;
         }
         body[field.name] =
@@ -225,6 +230,7 @@ export function useFormScreen<T extends ScreenItem>(
     resource,
     locales: bootstrap.locales,
     currentLocale: bootstrap.locale,
+    apiPrefix: bootstrap.api.prefix,
     listQuery: () => route.query,
   });
   // Une action de la liste affichée à côté a modifié ou supprimé l'élément

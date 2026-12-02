@@ -52,7 +52,17 @@ export type FormField =
    * Composant du module, reçoit { data, screen } et placement dans une section wide ; avec submit, il reçoit aussi
    * en v-model les propriétés de names (name sans elles), envoyées à l'API, et affiche leurs erreurs
    */
-  | (BaseField & { type: 'component'; component: ScreenComponent; submit?: boolean; names?: string[] });
+  | (BaseField & {
+      type: 'component';
+      component: ScreenComponent;
+      submit?: boolean;
+      names?: string[];
+      /** Valeurs envoyées pour names quand elles diffèrent des données lues (objets lus, IRI envoyées) */
+      serialize?: (
+        data: Record<string, unknown>,
+        iri: (collection: string, id: number | string) => string
+      ) => Record<string, unknown>;
+    });
 
 /** Champ composant du module */
 export type ComponentField = Extract<FormField, { type: 'component' }>;

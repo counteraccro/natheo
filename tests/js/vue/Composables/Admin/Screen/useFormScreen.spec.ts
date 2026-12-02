@@ -82,6 +82,7 @@ function screenWith(id: number | null, api: object = {}, screenDescriptor = desc
     resource,
     locales: ['fr', 'en', 'es'],
     currentLocale: 'fr',
+    apiPrefix: '/api/v2',
     listQuery: () => LIST_QUERY,
   });
   return { screen, resource, router, confirm };
@@ -332,6 +333,31 @@ describe('createFormScreen', () => {
     await resource.load();
     await screen.save();
     expect(postResource.mock.calls[0][1]).toEqual({ color: '#112233', disabled: false, translations: [] });
+  });
+
+  it('envoie les valeurs construites par serialize, avec les IRI', async () => {
+    const serialized = defineFormScreen<Tag>({
+      ...descriptor,
+      sections: [
+        {
+          title: 'style',
+          fields: [
+            {
+              type: 'component',
+              name: 'pages',
+              component: {},
+              submit: true,
+              serialize: (data, iri) => ({ pages: [iri('/admin/pages', String(data.color))] }),
+            },
+          ],
+        },
+      ],
+    });
+    const postResource = vi.fn().mockResolvedValue({ data: { id: 9, translations: [] }, etag: '"v1"' });
+    const { screen, resource } = screenWith(null, { postResource }, serialized);
+    await resource.load();
+    await screen.save();
+    expect(postResource.mock.calls[0][1]).toEqual({ pages: ['/api/v2/admin/pages/#112233'] });
   });
 
   it('sépare les sections wide, placées après les autres, et envoie leurs champs', async () => {
