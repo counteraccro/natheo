@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MENU_POSITIONS, menuPosition, menuTypeFor, menuTypeLabel } from '@/vue/Composables/Admin/Menu/menuLayouts';
+import {
+  allowsElementLayout,
+  MENU_ELEMENT_LAYOUTS,
+  MENU_POSITIONS,
+  menuPosition,
+  menuTypeFor,
+  menuTypeLabel,
+} from '@/vue/Composables/Admin/Menu/menuLayouts';
 
 describe('menuLayouts', () => {
   it('garde le type au changement de position quand il y existe, le premier type sinon', () => {
@@ -20,5 +27,19 @@ describe('menuLayouts', () => {
       MENU_POSITIONS.map((position) => [position.value, position.types.map((type) => type.value)])
     );
     await expect(JSON.stringify(layouts, null, 2) + '\n').toMatchFileSnapshot('../../../../fixtures/menu/layouts.json');
+  });
+
+  it('admet la mise en page par élément pour les menus déroulants du haut de page seulement', () => {
+    expect(allowsElementLayout('header_menu_deroulant_big_menu_2_colonnes')).toBe(true);
+    expect(allowsElementLayout('header_side_bar')).toBe(false);
+    expect(allowsElementLayout('footer_colonnes')).toBe(false);
+    expect(allowsElementLayout(undefined)).toBe(false);
+  });
+
+  it('écrit les mises en page par élément, comparées à MenuType::getElementLayouts() par PHPUnit', async () => {
+    const layouts = MENU_ELEMENT_LAYOUTS.map((layout) => layout.value);
+    await expect(JSON.stringify(layouts, null, 2) + '\n').toMatchFileSnapshot(
+      '../../../../fixtures/menu/element-layouts.json'
+    );
   });
 });

@@ -21,6 +21,11 @@ class MenuPositionLayoutsTest extends TestCase
     private const string LAYOUTS = __DIR__ . '/../../../../js/fixtures/menu/layouts.json';
 
     /**
+     * Mises en page de sous-menu par élément écrites par le même test
+     */
+    private const string ELEMENT_LAYOUTS = __DIR__ . '/../../../../js/fixtures/menu/element-layouts.json';
+
+    /**
      * Chaque position du serveur a les mêmes types à l'écran, sans position en plus
      * @return void
      */
@@ -42,5 +47,19 @@ class MenuPositionLayoutsTest extends TestCase
         ksort($actual);
 
         $this->assertSame($expected, $actual);
+    }
+
+    /**
+     * Mêmes mises en page de sous-menu par élément à l'écran, dans le même ordre
+     * @return void
+     */
+    public function testElementLayoutsMatchServer(): void
+    {
+        $layouts = json_decode(
+            (string) file_get_contents(self::ELEMENT_LAYOUTS),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        $this->assertSame(MenuType::getElementLayoutSlugs(), $layouts);
     }
 }

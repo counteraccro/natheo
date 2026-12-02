@@ -29,6 +29,8 @@ import {
   type MenuTreeLine,
 } from '@/vue/Composables/Admin/Menu/useMenuTree';
 import { pageStatusBadge, pagePath } from '@/vue/Composables/Admin/Menu/menuPageStatus';
+import { MENU_ELEMENT_LAYOUTS, menuTypeLabel } from '@/vue/Composables/Admin/Menu/menuLayouts';
+import MenuLayoutThumbnail from '@admin/Modules/Menu/MenuLayoutThumbnail.vue';
 import type { AdminPage } from '@/ts/Admin/Api/AdminPage.type';
 
 const props = defineProps<{ tree: MenuTree; line: MenuTreeLine; readOnly: boolean }>();
@@ -61,6 +63,17 @@ const heading = computed(() => {
 });
 
 const dirty = computed(() => props.tree.lineDirty.value);
+const showLayout = computed(() => props.tree.lineLayout.value);
+const menuType = computed(() => props.tree.menuType.value ?? 'header_menu_deroulant');
+/** « Comme le menu » (null) puis chaque mise en page */
+const layoutChoices = computed(() => [
+  {
+    value: null,
+    label: t('menu.line.layout_inherit', { type: t(menuTypeLabel(menuType.value)) }),
+    thumbnail: menuType.value,
+  },
+  ...MENU_ELEMENT_LAYOUTS.map((layout) => ({ value: layout.value, label: t(layout.label), thumbnail: layout.value })),
+]);
 const page = computed(() => data.value?.page ?? null);
 const showSearch = computed(() => !props.readOnly && (page.value === null || searching.value));
 const rowOf = (locale: string) => data.value?.translations.find((row) => row.locale === locale);
@@ -167,12 +180,17 @@ const useTitle = (locale: string): void => {
           :empty-text="t('menu.line.page_empty')"
           @select="pick"
         />
-        <div v-else-if="page" class="flex flex-wrap items-center gap-2.5 rounded-[10px] border border-line-strong px-3 py-2.5">
+        <div
+          v-else-if="page"
+          class="flex flex-wrap items-center gap-2.5 rounded-[10px] border border-line-strong px-3 py-2.5"
+        >
           <span class="flex min-w-0 flex-[1_1_220px] items-start gap-2">
             <UiIcon name="file" class="mt-0.5 size-4 shrink-0 text-fg-subtle" />
             <span class="grid min-w-0">
               <b class="truncate font-[650]">{{ pageTitle(active) }}</b>
-              <small class="truncate text-xs text-fg-subtle">{{ pagePath(active, page.category, pageSlug(active)) }}</small>
+              <small class="truncate text-xs text-fg-subtle">{{
+                pagePath(active, page.category, pageSlug(active))
+              }}</small>
             </span>
           </span>
           <UiBadge :tone="pageStatusBadge(t, page).tone">{{ pageStatusBadge(t, page).label }}</UiBadge>
@@ -238,14 +256,50 @@ const useTitle = (locale: string): void => {
         :disabled="readOnly"
         @update:model-value="setBlank"
       />
+
+      <UiField v-if="showLayout" name="layout" :label="t('menu.line.layout')" :help="t('menu.line.layout_help')">
+        <template #default="{ id, describedBy }">
+          <div
+            :id="id"
+            role="radiogroup"
+            :aria-labelledby="`${id}-label`"
+            :aria-describedby="describedBy"
+            class="flex flex-wrap gap-2"
+          >
+            <label
+              v-for="choice in layoutChoices"
+              :key="choice.value ?? 'inherit'"
+              class="grid w-[120px] gap-1.5 rounded-lg border border-line-strong bg-bg p-1.5 text-xs leading-tight font-semibold has-checked:border-primary has-checked:shadow-[0_0_0_1px_var(--primary)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-enabled:cursor-pointer has-enabled:hover:border-field has-disabled:not-has-checked:opacity-55"
+            >
+              <input
+                type="radio"
+                class="sr-only"
+                :name="`${id}-layout`"
+                :checked="(data?.layout ?? null) === choice.value"
+                :disabled="readOnly"
+                @change="data && (data.layout = choice.value)"
+              />
+              <MenuLayoutThumbnail
+                :type="choice.thumbnail"
+                position="header"
+                :selected="(data?.layout ?? null) === choice.value"
+              />
+              <span class="flex items-center gap-1.5">
+                <span
+                  v-if="(data?.layout ?? null) === choice.value"
+                  class="size-1.5 shrink-0 rounded-full bg-primary"
+                  aria-hidden="true"
+                />
+                {{ choice.label }}
+              </span>
+            </label>
+          </div>
+        </template>
+      </UiField>
     </template>
     <div v-if="!readOnly" class="flex flex-wrap items-center gap-2 border-t border-line pt-4">
       <span class="mr-auto flex items-center gap-1.5 text-sm text-fg-subtle" role="status">
-        <span
-          class="size-2 rounded-full"
-          :class="dirty ? 'bg-warning' : 'bg-success'"
-          aria-hidden="true"
-        ></span>
+        <span class="size-2 rounded-full" :class="dirty ? 'bg-warning' : 'bg-success'" aria-hidden="true"></span>
         {{ dirty ? t('menu.line.dirty') : t('menu.line.clean') }}
       </span>
       <UiButton size="sm" :disabled="saving" @click="tree.cancelLine()">{{ t('menu.line.cancel') }}</UiButton>

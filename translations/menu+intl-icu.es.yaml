@@ -279,6 +279,9 @@ menu.line.page_title: 'Título de la página: {title}.'
 menu.line.page_title_use: 'Usar el título de la página'
 menu.line.blank: 'Abrir en una nueva pestaña'
 menu.line.blank_help: 'Aconsejado para un sitio exterior.'
+menu.line.layout: Diseño del submenú
+menu.line.layout_inherit: Como el menú ({type})
+menu.line.layout_help: En un menú grande, cada subelemento forma una columna con sus propios subelementos.
 menu.line.dirty: 'Cambios sin guardar'
 menu.line.clean: 'Sin cambios'
 menu.line.cancel: 'Cancelar'

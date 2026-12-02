@@ -279,6 +279,9 @@ menu.line.page_title: 'Page title: {title}.'
 menu.line.page_title_use: 'Use the page title'
 menu.line.blank: 'Open in a new tab'
 menu.line.blank_help: 'Advised for an outside site.'
+menu.line.layout: Submenu layout
+menu.line.layout_inherit: Same as the menu ({type})
+menu.line.layout_help: In a mega menu, each sub-item forms a column with its own sub-items.
 menu.line.dirty: 'Unsaved changes'
 menu.line.clean: 'No change'
 menu.line.cancel: 'Cancel'

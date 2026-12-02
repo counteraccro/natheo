@@ -19,7 +19,12 @@ import type { AdminMenu, AdminMenuTreeElement } from '@/ts/Admin/Api/AdminMenu.t
 const props = defineProps<{ data: Partial<AdminMenu>; screen: FormScreenState<AdminMenu> }>();
 
 const { t, bootstrap } = useAdminContext();
-const tree = useMenuTree(Number(props.data.id), props.data.elements ?? [], props.screen.resource);
+const tree = useMenuTree(
+  Number(props.data.id),
+  props.data.elements ?? [],
+  props.screen.resource,
+  () => props.data.type
+);
 const { elements, line, busy, savedAt, count } = tree;
 const moving = shallowRef<AdminMenuTreeElement | null>(null);
 const moveOpen = ref(false);
@@ -118,16 +123,14 @@ const addRoot = async (): Promise<void> => {
       </UiButton>
     </div>
 
-    <p v-if="!readOnly && elements.length" class="m-0 flex gap-2 rounded-md bg-surface px-3 py-2.5 text-xs text-fg-muted">
+    <p
+      v-if="!readOnly && elements.length"
+      class="m-0 flex gap-2 rounded-md bg-surface px-3 py-2.5 text-xs text-fg-muted"
+    >
       <UiIcon name="info" class="mt-px size-4 shrink-0 text-fg-subtle" />
       <span>{{ t('menu.structure.note') }}</span>
     </p>
 
-    <MenuMoveDialog
-      v-model:open="moveOpen"
-      :tree="tree"
-      :element="moving"
-      @move="moveTo"
-    />
+    <MenuMoveDialog v-model:open="moveOpen" :tree="tree" :element="moving" @move="moveTo" />
   </div>
 </template>
