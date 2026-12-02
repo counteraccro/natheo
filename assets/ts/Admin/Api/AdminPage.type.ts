@@ -9,6 +9,9 @@ export type AdminPageStatus = 'publish' | 'draft' | 'archived';
 /** Slugs de PageValidationStatus */
 export type AdminPageValidationStatus = 'none' | 'pending' | 'refused';
 
+/** Slugs de MenuPageLock : raison pour laquelle l'utilisateur ne peut pas changer les menus d'une page */
+export type AdminPageMenuLock = 'forbidden' | 'archived' | 'pending' | 'validation';
+
 /** Droits de l'utilisateur sur une page */
 export interface AdminPagePermissions {
   edit: boolean;
@@ -43,4 +46,6 @@ export interface AdminPage {
   menus: AdminPageMenu[];
   updatedAt: string | null;
   permissions: AdminPagePermissions;
+  /** Null quand l'utilisateur peut changer les menus de la page */
+  menuLock: AdminPageMenuLock | null;
 }

@@ -33,6 +33,7 @@ final readonly class AdminPageMapper
      * @param array<string, array{title: string, slug: string}> $translations titre et slug par langue
      * @param array<int, array{id: int, name: string, position: int}> $menus menus affichés par la page
      * @param Permissions $permissions
+     * @param string|null $menuLock slug de MenuPageLock
      * @return AdminPage
      */
     public function mapSummary(
@@ -41,6 +42,7 @@ final readonly class AdminPageMapper
         array $translations,
         array $menus,
         Permissions $permissions,
+        ?string $menuLock,
     ): AdminPage {
         $resource = new AdminPage();
         $resource->id = (int) $page->getId();
@@ -68,6 +70,7 @@ final readonly class AdminPageMapper
         );
         $resource->updatedAt = $page->getUpdateAt()?->format(\DateTimeInterface::ATOM);
         $resource->permissions = $permissions;
+        $resource->menuLock = $menuLock;
         return $resource;
     }
 }

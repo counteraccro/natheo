@@ -12,6 +12,7 @@ namespace App\Api\V2\Output\Admin\Content\Menu;
 use ApiPlatform\Metadata\ApiProperty;
 use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Api\V2\Output\Admin\Global\Permissions;
+use App\Enum\Admin\Content\Menu\MenuPageLock;
 use App\Enum\Admin\Content\Page\PageStatus;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -29,6 +30,7 @@ final readonly class AdminMenuPage
      * @param string $status slug de PageStatus
      * @param bool $disabled
      * @param Permissions $permissions droits de l'utilisateur sur la page
+     * @param string|null $menuLock slug de MenuPageLock, null quand l'utilisateur peut détacher la page
      */
     public function __construct(
         #[Groups([self::GROUP])] #[ApiProperty(required: true)] public int $id,
@@ -43,5 +45,13 @@ final readonly class AdminMenuPage
         public string $status,
         #[Groups([self::GROUP])] #[ApiProperty(required: true)] public bool $disabled,
         #[Groups([self::GROUP])] #[ApiProperty(required: true, genId: false)] public Permissions $permissions,
+        #[
+            Groups([self::GROUP]),
+            ApiProperty(
+                required: true,
+                extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuPageLock::class],
+            ),
+        ]
+        public ?string $menuLock,
     ) {}
 }

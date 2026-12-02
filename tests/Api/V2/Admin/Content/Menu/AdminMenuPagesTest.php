@@ -236,6 +236,17 @@ class AdminMenuPagesTest extends AdminMenuTestCase
         $response = $this->requestV2('PATCH', $path, body: ['pages' => $iris], headers: $this->adminHeaders());
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertCount(3, $this->decode($response)['pages']);
+
+        $locks = fn(array $headers) => array_column(
+            $this->decode($this->requestV2('GET', $path, headers: $headers))['pages'],
+            'menuLock',
+            'title',
+        );
+        $this->assertEquals(
+            ['En ligne' => 'validation', 'En attente' => 'pending', 'Archivée' => 'archived'],
+            $locks($headers),
+        );
+        $this->assertSame([null], array_values(array_unique($locks($this->adminHeaders()))));
     }
 
     /**

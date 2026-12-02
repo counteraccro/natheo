@@ -7,6 +7,7 @@ import type { ScreenAuthor } from '@/ts/Admin/Screen/Screen.type';
 import type { MenuElementLayout, MenuPosition, MenuType } from '@/ts/Front/Api/Menu.type';
 import type {
   AdminPageMenu,
+  AdminPageMenuLock,
   AdminPagePermissions,
   AdminPageStatus,
   AdminPageTranslation,
@@ -28,6 +29,8 @@ export interface AdminMenuPage {
   status: AdminPageStatus;
   disabled: boolean;
   permissions: AdminPagePermissions;
+  /** Null quand l'utilisateur peut détacher la page */
+  menuLock: AdminPageMenuLock | null;
 }
 
 /** Page vers laquelle mène un élément */

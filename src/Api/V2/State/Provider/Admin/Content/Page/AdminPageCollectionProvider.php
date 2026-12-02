@@ -17,6 +17,7 @@ use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
 use App\Api\V2\Security\AdminPermissionResolver;
 use App\Api\V2\State\Provider\Admin\AdminCollectionPaginator;
 use App\Api\V2\State\Provider\Admin\AdminCollectionQueryReader;
+use App\Service\Api\Admin\Content\Menu\ApiAdminMenuService;
 use App\Service\Api\Admin\Content\Page\ApiAdminPageService;
 
 /**
@@ -29,6 +30,7 @@ final readonly class AdminPageCollectionProvider implements ProviderInterface
         private AdminCollectionQueryReader $queryReader,
         private AdminCollectionPaginator $paginator,
         private AdminPermissionResolver $permissionResolver,
+        private ApiAdminMenuService $menuService,
     ) {}
 
     /**
@@ -55,6 +57,7 @@ final readonly class AdminPageCollectionProvider implements ProviderInterface
                     $translations[$id] ?? [],
                     $menus[$id] ?? [],
                     $this->permissionResolver->forContent($row[0]),
+                    $this->menuService->getPageMenuLock($row[0])?->getSlug(),
                 );
             },
             function (array $rows) use (&$translations, &$menus): void {

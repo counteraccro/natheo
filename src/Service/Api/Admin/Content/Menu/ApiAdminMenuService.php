@@ -19,6 +19,7 @@ use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageDraft;
 use App\Entity\Admin\Content\Page\PageTranslation;
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\Content\Menu\MenuPageLock;
 use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageStatus;
@@ -657,29 +658,43 @@ class ApiAdminMenuService extends AppApiService
             return;
         }
 
-        $security = $this->getSecurity();
         $translator = $this->getTranslator();
-        $isAdmin = $security->isGranted(Role::ADMIN->value);
-        $validation = $this->getOptionSystemService()->isPageValidationActive();
         $titles = $this->getPageTitles(array_keys($touched));
         foreach ($touched as $id => $page) {
-            $params = ['title' => $titles[$id] ?? (string) $id];
-            if (!$security->isGranted(ContentVoter::EDIT, $page)) {
-                throw new ForbiddenException($translator->trans('menu.error.page_forbidden', $params, 'menu'));
-            }
-            if ($isAdmin) {
+            $lock = $this->getPageMenuLock($page);
+            if ($lock === null) {
                 continue;
             }
-            $key = match (true) {
-                $page->getStatus() === PageStatus::ARCHIVED->value => 'menu.error.page_archived',
-                $page->getValidationStatus() === PageValidationStatus::PENDING->value => 'menu.error.page_pending',
-                $validation && $page->isPublished() => 'menu.error.page_validation',
-                default => null,
-            };
-            if ($key !== null) {
-                throw new ConflictException($translator->trans($key, $params, 'menu'));
-            }
+            $message = $translator->trans($lock->getErrorKey(), ['title' => $titles[$id] ?? (string) $id], 'menu');
+            throw $lock === MenuPageLock::FORBIDDEN
+                ? new ForbiddenException($message)
+                : new ConflictException($message);
         }
+    }
+
+    /**
+     * Raison pour laquelle l'utilisateur ne peut pas changer les menus de la page : droit de modification, puis
+     * hors administrateur état archivé, en attente, ou en ligne avec la validation des pages active ; null s'il le peut
+     * @param Page $page
+     * @return MenuPageLock|null
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getPageMenuLock(Page $page): ?MenuPageLock
+    {
+        $security = $this->getSecurity();
+        if (!$security->isGranted(ContentVoter::EDIT, $page)) {
+            return MenuPageLock::FORBIDDEN;
+        }
+        if ($security->isGranted(Role::ADMIN->value)) {
+            return null;
+        }
+        return match (true) {
+            $page->getStatus() === PageStatus::ARCHIVED->value => MenuPageLock::ARCHIVED,
+            $page->getValidationStatus() === PageValidationStatus::PENDING->value => MenuPageLock::PENDING,
+            $page->isPublished() && $this->getOptionSystemService()->isPageValidationActive() => MenuPageLock::VALIDATION,
+            default => null,
+        };
     }
 
     /**

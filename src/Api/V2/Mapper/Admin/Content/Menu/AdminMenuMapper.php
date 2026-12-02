@@ -37,6 +37,7 @@ final readonly class AdminMenuMapper
      * @param array<int, array<string, array{title: string, slug: string}>> $pageTranslations titre et slug par page
      *   puis par langue
      * @param callable(Page): Permissions $pagePermissions droits de l'utilisateur sur une page
+     * @param callable(Page): ?string $pageMenuLock slug de MenuPageLock d'une page
      * @param Permissions $permissions
      * @return AdminMenu
      */
@@ -47,6 +48,7 @@ final readonly class AdminMenuMapper
         array $pages,
         array $pageTranslations,
         callable $pagePermissions,
+        callable $pageMenuLock,
         Permissions $permissions,
     ): AdminMenu {
         $user = $menu->getUser();
@@ -66,6 +68,7 @@ final readonly class AdminMenuMapper
                 PageStatus::tryFrom((int) $page->getStatus())?->getSlug() ?? '',
                 (bool) $page->isDisabled(),
                 $pagePermissions($page),
+                $pageMenuLock($page),
             );
         }
         return $resource;

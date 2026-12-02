@@ -81,12 +81,14 @@ class AdminPageGetCollectionTest extends AppApiV2TestCase
             array_map(fn(array $menu) => array_diff_key($menu, ['@type' => 0]), $mineItem['menus']),
         );
         $this->assertTrue($mineItem['permissions']['edit']);
+        $this->assertNull($mineItem['menuLock']);
 
         $this->assertSame(
             ['draft', 'pending', true, []],
             [$otherItem['status'], $otherItem['validationStatus'], $otherItem['disabled'], $otherItem['menus']],
         );
         $this->assertFalse($otherItem['permissions']['edit']);
+        $this->assertSame('forbidden', $otherItem['menuLock']);
 
         $content = $this->decode($this->requestV2('GET', '/admin/pages?locale=en', headers: $headers));
         $this->assertSame('Brouillon en', $content['member'][0]['title']);

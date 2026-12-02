@@ -29,6 +29,7 @@ use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageCollectionProvider;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageProvider;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
+use App\Enum\Admin\Content\Menu\MenuPageLock;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\Module\CoreModuleId;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -145,4 +146,17 @@ final class AdminPage
     #[ApiProperty(required: true, genId: false)]
     #[Groups(['admin_page:list'])]
     public ?Permissions $permissions = null;
+
+    /**
+     * Slug de MenuPageLock : raison pour laquelle l'utilisateur ne peut pas changer les menus de la page, null s'il
+     * le peut
+     */
+    #[
+        ApiProperty(
+            required: true,
+            extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => MenuPageLock::class],
+        ),
+    ]
+    #[Groups(['admin_page:list'])]
+    public ?string $menuLock = null;
 }

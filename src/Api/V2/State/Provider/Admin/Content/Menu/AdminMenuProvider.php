@@ -82,6 +82,7 @@ final readonly class AdminMenuProvider implements ProviderInterface
             $pages,
             $this->menuService->getPageTranslations(array_map(fn(Page $page) => (int) $page->getId(), $pages)),
             fn(Page $page) => $this->permissionResolver->forContent($page),
+            fn(Page $page) => $this->menuService->getPageMenuLock($page)?->getSlug(),
             $this->permissionResolver->forContent($menu),
         );
     }
