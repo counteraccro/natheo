@@ -159,7 +159,7 @@ Modifiez les variables suivantes dans `.env.local` :
 APP_ENV=dev
 APP_DEBUG=1
 NATHEO_SCHEMA=natheo
-DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.2"
+DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.4.0&charset=utf8mb4"
 ```
 
 #### 4. Installation automatique du CMS
@@ -298,7 +298,7 @@ Modifiez les variables suivantes dans `.env.test.local` :
 APP_ENV=test
 APP_DEBUG=1
 NATHEO_SCHEMA=natheo_test
-DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.2"
+DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.4.0&charset=utf8mb4"
 ```
 
 #### 3. Installation / Réinitialisation automatique de la DB de test

@@ -25,6 +25,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Menus : l'écran Twig et ses routes `admin_menu_index`, `admin_menu_add`, `admin_menu_update`, `admin_menu_load_grid_data`, `admin_menu_update_disabled`, `admin_menu_delete_ajax`, `admin_menu_switch_default`, `admin_menu_load_menu`, `admin_menu_save_menu` et `admin_menu_list_parent_menu_element` sont supprimés, ainsi que l'écran Vue `Menu.vue`, les composants de `Components/Menu/`, `MenuTranslate`, `MenuPopulate` et `MenuConvertToArray`. Seul l'aperçu `admin_menu_preview` reste. Une surcharge ou un lien vers ces routes passe par l'écran `/admin/<langue>/menus` ou par l'API `/api/v2/admin/menus` ([#581](https://github.com/counteraccro/natheo/issues/581))
 - Menus : la colonne et la ligne d'un élément sont remplacées par un rang unique parmi les éléments de même parent, calculé par la migration depuis l'ordre actuel. L'API v1 renvoie toujours `columnPosition` (désormais toujours 1) et `rowPosition` (le rang). Pour un élément sans lien, l'API v1 renvoie `url` à `null` au lieu de `#` : un client qui attend une chaîne doit accepter `null` ([#581](https://github.com/counteraccro/natheo/issues/581))
 - Les dates des entités sont des `\DateTimeImmutable` : leurs setters refusent un `\DateTime` et leurs getters renvoient une date immuable, dont `modify()`, `add()` ou `setTime()` renvoient une copie au lieu de changer la date. Un code de `src/Overwrite/` qui écrit `new \DateTime()` dans une entité ou modifie une date lue est à adapter ([#583](https://github.com/counteraccro/natheo/issues/583))
+- MySQL 8.4 minimum au lieu de 8.2, version que demandera Doctrine DBAL 5 : une installation sous MySQL 8.2 ou 8.3 passe en 8.4 avant la mise à jour et indique `serverVersion=8.4.0` dans `DATABASE_URL` ([#583](https://github.com/counteraccro/natheo/issues/583))
 
 ### Ajouté
 
@@ -87,7 +88,6 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 ### Déprécié
 
 - API v1, supprimée en 3.0 : ses réponses portent les en-têtes `Deprecation`, `Sunset` et `Link` vers le guide de migration ([#474](https://github.com/counteraccro/natheo/issues/474))
-- MySQL avant 8.4 : la version minimale annoncée passe de 8.2 à 8.4, celle que demandera Doctrine DBAL 5 ([#583](https://github.com/counteraccro/natheo/issues/583))
 
 ### Corrigé
 
