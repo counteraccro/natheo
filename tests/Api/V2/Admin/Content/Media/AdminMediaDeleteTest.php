@@ -26,7 +26,7 @@ class AdminMediaDeleteTest extends AdminMediaTestCase
         $media = $this->createTitledMedia(null, $user, 'Plage');
         $storage = $this->container->get(MediaStorage::class);
         $storage->trash($media->getPath());
-        $media->setTrashedAt(new \DateTime())->setTrashRoot(true);
+        $media->setTrashedAt(new \DateTimeImmutable())->setTrashRoot(true);
         $this->em->flush();
         $id = $media->getId();
         $key = $media->getPath();
@@ -49,7 +49,10 @@ class AdminMediaDeleteTest extends AdminMediaTestCase
         $this->setAllowDelete(true);
         $headers = $this->contributorHeaders($user);
         $kept = $this->createTitledMedia(null, $user, 'Gardé');
-        $used = $this->createTitledMedia(null, $user, 'Utilisé', ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $used = $this->createTitledMedia(null, $user, 'Utilisé', [
+            'trashedAt' => new \DateTimeImmutable(),
+            'trashRoot' => true,
+        ]);
         $this->createPage(
             customData: [
                 'headerImg' => $this->container->get(MediaUrlBuilder::class)->url($used->getPath()),
@@ -89,7 +92,7 @@ class AdminMediaDeleteTest extends AdminMediaTestCase
     {
         $this->setAllowDelete(true);
         $media = $this->createTitledMedia(null, $this->createUserContributeur(), 'Plage', [
-            'trashedAt' => new \DateTime(),
+            'trashedAt' => new \DateTimeImmutable(),
             'trashRoot' => true,
         ]);
         $path = '/admin/medias/' . $media->getId();

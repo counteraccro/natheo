@@ -26,9 +26,9 @@ class AdminMediaGetCollectionTest extends AdminMediaTestCase
         $folder = $this->createMediaFolder(customData: ['name' => 'photos']);
         $child = $this->createMediaFolder($folder, customData: ['name' => 'été']);
         $root = $this->createTitledMedia(null, $user, 'Racine');
-        $mine = $this->createTitledMedia($child, $user, 'Plage', ['createdAt' => new \DateTime('-1 day')]);
+        $mine = $this->createTitledMedia($child, $user, 'Plage', ['createdAt' => new \DateTimeImmutable('-1 day')]);
         $other = $this->createTitledMedia($child, null, 'Dune');
-        $this->createTitledMedia($child, $user, 'Jeté', ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $this->createTitledMedia($child, $user, 'Jeté', ['trashedAt' => new \DateTimeImmutable(), 'trashRoot' => true]);
         $url = $this->container->get(MediaUrlBuilder::class);
         $this->createPage(customData: ['headerImg' => $url->url($mine->getPath())]);
 
@@ -78,15 +78,21 @@ class AdminMediaGetCollectionTest extends AdminMediaTestCase
     {
         $headers = $this->contributorHeaders($user);
         $folder = $this->createMediaFolder();
-        $alpha = $this->createTitledMedia($folder, $user, 'Alpha', ['createdAt' => new \DateTime('-3 days')]);
-        $beta = $this->createTitledMedia(null, null, 'Beta', ['createdAt' => new \DateTime('-2 days')]);
-        $pdf = $this->createMedia(null, $user, ['createdAt' => new \DateTime('-1 day')], "%PDF-1.4\n", 'notice.pdf');
+        $alpha = $this->createTitledMedia($folder, $user, 'Alpha', ['createdAt' => new \DateTimeImmutable('-3 days')]);
+        $beta = $this->createTitledMedia(null, null, 'Beta', ['createdAt' => new \DateTimeImmutable('-2 days')]);
+        $pdf = $this->createMedia(
+            null,
+            $user,
+            ['createdAt' => new \DateTimeImmutable('-1 day')],
+            "%PDF-1.4\n",
+            'notice.pdf',
+        );
         $trashed = $this->createTitledMedia(null, $user, 'Alpha jeté', [
-            'trashedAt' => new \DateTime(),
+            'trashedAt' => new \DateTimeImmutable(),
             'trashRoot' => true,
         ]);
         $this->createTitledMedia($folder, $user, 'Alpha dans un dossier jeté', [
-            'trashedAt' => new \DateTime(),
+            'trashedAt' => new \DateTimeImmutable(),
             'trashRoot' => false,
         ]);
         $beta->getMediaTranslationByLocale('fr')->setAlt('');
@@ -118,10 +124,12 @@ class AdminMediaGetCollectionTest extends AdminMediaTestCase
         $user = $this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]);
         $headers = $this->adminSessionHeaders($user);
         $folder = $this->createMediaFolder();
-        $this->createTitledMedia($folder, $user, "L'été ? 100% \\ a_b", ['createdAt' => new \DateTime('-1 day')]);
+        $this->createTitledMedia($folder, $user, "L'été ? 100% \\ a_b", [
+            'createdAt' => new \DateTimeImmutable('-1 day'),
+        ]);
         $this->createTitledMedia($folder, $user, 'Autre');
         $this->createTitledMedia(null, null, 'Racine');
-        $this->createTitledMedia(null, $user, 'Jeté', ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $this->createTitledMedia(null, $user, 'Jeté', ['trashedAt' => new \DateTimeImmutable(), 'trashRoot' => true]);
         $connection = $this->container->get(Connection::class);
 
         foreach (

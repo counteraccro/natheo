@@ -133,7 +133,7 @@ class PageFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
                     $page->setValidationUser($this->getUserReference($value));
                     break;
                 case 'validationAt':
-                    $page->setValidationAt(new \DateTime($value));
+                    $page->setValidationAt(new \DateTimeImmutable($value));
                     break;
                 case 'tags':
                     foreach ($value as $tag) {

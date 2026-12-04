@@ -32,9 +32,9 @@ class MediaControllerTest extends AppWebTestCase
 
         $folder = $this->createMediaFolder();
         $child = $this->createMediaFolder($folder, customData: ['name' => 'sous-dossier']);
-        $this->createMediaFolder($folder, customData: ['trashedAt' => new \DateTime()]);
+        $this->createMediaFolder($folder, customData: ['trashedAt' => new \DateTimeImmutable()]);
         $media = $this->createMedia($folder, $user);
-        $this->createMedia($folder, $user, ['trashedAt' => new \DateTime()]);
+        $this->createMedia($folder, $user, ['trashedAt' => new \DateTimeImmutable()]);
         $pdf = $this->createMedia($folder, $user, content: "%PDF-1.4\n", fileName: 'notice.pdf');
 
         $this->client->request(
@@ -69,7 +69,7 @@ class MediaControllerTest extends AppWebTestCase
     {
         $user = $this->createUserContributeur();
         $this->client->loginUser($user, 'admin');
-        $folder = $this->createMediaFolder(customData: ['trashedAt' => new \DateTime()]);
+        $folder = $this->createMediaFolder(customData: ['trashedAt' => new \DateTimeImmutable()]);
         $this->createMedia($folder, $user);
 
         $this->client->request(

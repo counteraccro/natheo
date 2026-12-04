@@ -306,10 +306,10 @@ class MediaFolderRepository extends ServiceEntityRepository
      * jetés avec lui sinon. Un dossier jeté lui-même dans ce sous-arbre en est exclu avec son contenu, même jeté à la
      * même seconde
      * @param MediaFolder $folder
-     * @param \DateTimeInterface|null $trashedAt
+     * @param \DateTimeImmutable|null $trashedAt
      * @return int[]
      */
-    public function findSubtreeIds(MediaFolder $folder, ?\DateTimeInterface $trashedAt): array
+    public function findSubtreeIds(MediaFolder $folder, ?\DateTimeImmutable $trashedAt): array
     {
         $qb = $this->createQueryBuilder('folder')
             ->select('folder.id', 'folder.treePath', 'folder.trashRoot')
@@ -417,10 +417,10 @@ class MediaFolderRepository extends ServiceEntityRepository
     /**
      * Pose la date de corbeille des dossiers donnés, null pour les restaurer
      * @param int[] $ids
-     * @param \DateTimeInterface|null $trashedAt
+     * @param \DateTimeImmutable|null $trashedAt
      * @return void
      */
-    public function setTrashedAt(array $ids, ?\DateTimeInterface $trashedAt): void
+    public function setTrashedAt(array $ids, ?\DateTimeImmutable $trashedAt): void
     {
         if ($ids === []) {
             return;

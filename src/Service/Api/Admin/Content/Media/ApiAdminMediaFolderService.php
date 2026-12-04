@@ -121,7 +121,7 @@ class ApiAdminMediaFolderService extends AppApiService
     public function rename(MediaFolder $folder, string $name): void
     {
         $this->denyIfTrashed($folder);
-        $folder->setName(trim($name))->setUpdateAt(new \DateTime());
+        $folder->setName(trim($name))->setUpdateAt(new \DateTimeImmutable());
         $this->getEntityManager()->flush();
     }
 
@@ -137,7 +137,7 @@ class ApiAdminMediaFolderService extends AppApiService
     public function move(MediaFolder $folder, ?MediaFolder $parent): void
     {
         $this->denyIfTrashed($folder);
-        $folder->setParent($parent)->setUpdateAt(new \DateTime());
+        $folder->setParent($parent)->setUpdateAt(new \DateTimeImmutable());
         $this->getEntityManager()->flush();
         $this->rebuildTreePath($folder);
     }
@@ -391,11 +391,11 @@ class ApiAdminMediaFolderService extends AppApiService
 
     /**
      * Date de corbeille à la seconde, comme en base, pour retrouver ce qui a été jeté ensemble
-     * @return \DateTime
+     * @return \DateTimeImmutable
      */
-    private function now(): \DateTime
+    private function now(): \DateTimeImmutable
     {
-        return new \DateTime(date('Y-m-d H:i:s'));
+        return new \DateTimeImmutable(date('Y-m-d H:i:s'));
     }
 
     /**

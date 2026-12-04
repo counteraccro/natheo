@@ -58,8 +58,10 @@ class AdminMediaFolderPostTest extends AdminMediaTestCase
         $headers = $this->contributorHeaders();
         $parent = $this->createMediaFolder(customData: ['name' => 'photos']);
         $this->createMediaFolder($parent, customData: ['name' => 'Été']);
-        $this->createMediaFolder(customData: ['name' => 'jeté', 'trashedAt' => new \DateTime(), 'trashRoot' => true]);
-        $trashed = $this->createMediaFolder(customData: ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $this->createMediaFolder(
+            customData: ['name' => 'jeté', 'trashedAt' => new \DateTimeImmutable(), 'trashRoot' => true],
+        );
+        $trashed = $this->createMediaFolder(customData: ['trashedAt' => new \DateTimeImmutable(), 'trashRoot' => true]);
         $parentIri = '/api/v2/admin/media_folders/' . $parent->getId();
 
         foreach (

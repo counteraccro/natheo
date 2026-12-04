@@ -76,7 +76,7 @@ class AdminMediaFolderDeleteTest extends AdminMediaTestCase
         $this->setAllowDelete(true);
         $headers = $this->contributorHeaders($user);
         $kept = $this->createMediaFolder(user: $user);
-        $trashedAt = new \DateTime('-1 hour');
+        $trashedAt = new \DateTimeImmutable('-1 hour');
         $folder = $this->createMediaFolder(user: $user, customData: ['trashedAt' => $trashedAt, 'trashRoot' => true]);
         $child = $this->createMediaFolder($folder, $user, ['trashedAt' => $trashedAt]);
         $used = $this->createTitledMedia($child, $user, 'Utilisée', ['trashedAt' => $trashedAt]);

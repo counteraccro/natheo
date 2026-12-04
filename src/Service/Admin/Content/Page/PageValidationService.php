@@ -95,7 +95,7 @@ class PageValidationService extends AppAdminService
     {
         $page->setValidationStatus(PageValidationStatus::PENDING->value);
         $page->setValidationUser($user);
-        $page->setValidationAt(new \DateTime());
+        $page->setValidationAt(new \DateTimeImmutable());
         $page->setValidationComment(null);
         $this->save($page);
 

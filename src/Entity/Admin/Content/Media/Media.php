@@ -87,8 +87,8 @@ class Media
     #[ORM\Column(name: 'has_thumbnail')]
     private bool $hasThumbnail = false;
 
-    #[ORM\Column(name: 'trashed_at', type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $trashedAt = null;
+    #[ORM\Column(name: 'trashed_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $trashedAt = null;
 
     /**
      * Élément mis à la corbeille lui-même, et non avec son dossier
@@ -96,11 +96,11 @@ class Media
     #[ORM\Column(name: 'trash_root')]
     private bool $trashRoot = false;
 
-    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $createdAt = null;
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(name: 'update_at', type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $updateAt = null;
+    #[ORM\Column(name: 'update_at', type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $updateAt = null;
 
     #[
         ORM\OneToMany(
@@ -120,14 +120,14 @@ class Media
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $this->createdAt ??= new \DateTime();
-        $this->updateAt = new \DateTime();
+        $this->createdAt ??= new \DateTimeImmutable();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
-        $this->updateAt = new \DateTime();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -291,12 +291,12 @@ class Media
         return $this;
     }
 
-    public function getTrashedAt(): ?\DateTimeInterface
+    public function getTrashedAt(): ?\DateTimeImmutable
     {
         return $this->trashedAt;
     }
 
-    public function setTrashedAt(?\DateTimeInterface $trashedAt): static
+    public function setTrashedAt(?\DateTimeImmutable $trashedAt): static
     {
         $this->trashedAt = $trashedAt;
 
@@ -320,24 +320,24 @@ class Media
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
 
         return $this;
     }
 
-    public function getUpdateAt(): ?\DateTimeInterface
+    public function getUpdateAt(): ?\DateTimeImmutable
     {
         return $this->updateAt;
     }
 
-    public function setUpdateAt(\DateTimeInterface $updateAt): static
+    public function setUpdateAt(\DateTimeImmutable $updateAt): static
     {
         $this->updateAt = $updateAt;
 

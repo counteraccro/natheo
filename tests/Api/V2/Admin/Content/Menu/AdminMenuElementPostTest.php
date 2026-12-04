@@ -22,7 +22,7 @@ class AdminMenuElementPostTest extends AdminMenuTestCase
     public function testPost(): void
     {
         $headers = $this->contributorHeaders($user);
-        $menu = $this->createNamedMenu($user, 'Principal', ['updateAt' => new \DateTime('2020-01-01')]);
+        $menu = $this->createNamedMenu($user, 'Principal', ['updateAt' => new \DateTimeImmutable('2020-01-01')]);
         $page = $this->createTitledPage($user, 'Accueil');
         $menuPath = '/admin/menus/' . $menu->getId();
         $etag = $this->requestV2('GET', $menuPath, headers: $headers)->headers->get('ETag');
