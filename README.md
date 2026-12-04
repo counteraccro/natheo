@@ -91,7 +91,7 @@ Avant de commencer, assurez-vous d'avoir installé les éléments suivants :
 ### Base de données supportées
 
 - **PostgreSQL** : 15.2 ou supérieur
-- **MySQL** : 8.2 ou supérieur *(par défaut)*
+- **MySQL** : 8.4 ou supérieur *(par défaut)*
 - **MariaDB** : 10.11 ou supérieur
 
 > **📌 Note** : Pour utiliser PostgreSQL ou une autre base de données, consultez [la documentation de configuration](https://counteraccro.github.io/natheo.doc/Docs/Demarrage/base_de_donnees.html).
