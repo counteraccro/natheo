@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Menu de l'en-tête du thème Natheo-Base : déroulant, grand panneau en colonnes ou panneau latéral
+ * @version 1.1
+ * Menu de l'en-tête du thème Natheo-Base : déroulant, grand panneau en colonnes ou panneau latéral, sous-menu de
+ * chaque élément selon sa propre disposition
  */
 import { computed, ref } from 'vue';
 import { useFrontContext } from '@/vue/Composables/Front/useFrontContext';
@@ -12,7 +13,7 @@ import type { Menu } from '@/ts/Front/Api/Menu.type';
 
 const props = defineProps<{ menu: Menu }>();
 const { translate } = useFrontContext();
-const { layoutOf, hrefOf, isActive } = useMenus();
+const { layoutOf, layoutOfElement, hrefOf, isActive } = useMenus();
 const layout = computed(() => layoutOf(props.menu));
 const open = ref(false);
 
@@ -60,9 +61,13 @@ const MEGA_COLUMNS: Record<number, string> = {
           <summary class="cursor-pointer" :class="{ 'font-semibold': isActive(element) }">{{ element.label }}</summary>
           <div
             class="md:absolute md:z-10 md:mt-2 bg-white dark:bg-gray-900 border p-3"
-            :class="layout.kind === 'mega' ? 'md:min-w-[32rem]' : 'md:min-w-48'"
+            :class="layoutOfElement(menu, element).kind === 'mega' ? 'md:min-w-[32rem]' : 'md:min-w-48'"
           >
-            <div v-if="layout.kind === 'mega'" class="grid gap-4" :class="MEGA_COLUMNS[layout.columns]">
+            <div
+              v-if="layoutOfElement(menu, element).kind === 'mega'"
+              class="grid gap-4"
+              :class="MEGA_COLUMNS[layoutOfElement(menu, element).columns]"
+            >
               <div v-for="child in element.children" :key="child.id">
                 <a v-if="hrefOf(child)" :href="hrefOf(child) ?? undefined" :target="child.target" class="font-medium">
                   {{ child.label }}

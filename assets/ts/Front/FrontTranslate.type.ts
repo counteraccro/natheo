@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Traductions du site public (FrontTranslate), communes à tous les thèmes
  */
 
@@ -131,6 +131,12 @@ export interface FrontThreadTranslate {
   opened: string;
 }
 
+/** Figure d'une vidéo YouTube ou Dailymotion */
+export interface FrontVideoTranslate {
+  /** Nom du lien de lecture, « {title} » et « {provider} » à la place du titre et de l'hébergeur */
+  play: string;
+}
+
 export interface FrontTranslate {
   /** Libellé de chaque catégorie de page, par slug */
   categories: Record<string, string>;
@@ -141,4 +147,5 @@ export interface FrontTranslate {
   menu: FrontMenuTranslate;
   main: FrontMainTranslate;
   thread: FrontThreadTranslate;
+  video: FrontVideoTranslate;
 }

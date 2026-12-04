@@ -21,6 +21,7 @@ doctrine:
             string_functions:
                 CONTAINS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Contains
                 TO_JSONB: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ToJsonb
+                JSON_TEXT: App\Doctrine\Query\JsonTextFunction
 
 when@test:
     doctrine:

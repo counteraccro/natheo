@@ -125,7 +125,7 @@ class PageDraftService extends AppAdminService
         $draft->setData($this->normalizeData($page, $data));
         $draft->setUser($user);
         // Force la mise à jour même si les données sont identiques
-        $draft->setUpdateAt(new \DateTime());
+        $draft->setUpdateAt(new \DateTimeImmutable());
 
         $this->save($draft);
         return $this->getResponseAjax()['success'];

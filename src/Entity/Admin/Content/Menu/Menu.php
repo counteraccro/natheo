@@ -40,25 +40,22 @@ class Menu
     private ?int $position = null;
 
     #[ORM\Column]
-    private ?int $renderOrder = null;
-
-    #[ORM\Column]
     private ?bool $defaultMenu = false;
 
     #[ORM\Column]
     private ?bool $disabled = false;
 
-    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $createdAt = null;
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(name: 'update_at', type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updateAt = null;
+    #[ORM\Column(name: 'update_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $updateAt = null;
 
     /**
      * @var Collection<int, MenuElement>
      */
     #[ORM\OneToMany(mappedBy: 'menu', targetEntity: MenuElement::class, cascade: ['persist'], orphanRemoval: true)]
-    #[ORM\OrderBy(['columnPosition' => \SortDirection::Ascending, 'rowPosition' => \SortDirection::Ascending])]
+    #[ORM\OrderBy(['renderOrder' => \SortDirection::Ascending])]
     private Collection $menuElements;
 
     /**
@@ -76,14 +73,14 @@ class Menu
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $this->createdAt = new \DateTime();
-        $this->updateAt = new \DateTime();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
-        $this->updateAt = new \DateTime();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -139,36 +136,24 @@ class Menu
         return $this;
     }
 
-    public function getRenderOrder(): ?int
-    {
-        return $this->renderOrder;
-    }
-
-    public function setRenderOrder(int $renderOrder): static
-    {
-        $this->renderOrder = $renderOrder;
-
-        return $this;
-    }
-
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
 
         return $this;
     }
 
-    public function getUpdateAt(): ?\DateTimeInterface
+    public function getUpdateAt(): ?\DateTimeImmutable
     {
         return $this->updateAt;
     }
 
-    public function setUpdateAt(?\DateTimeInterface $updateAt): static
+    public function setUpdateAt(?\DateTimeImmutable $updateAt): static
     {
         $this->updateAt = $updateAt;
 

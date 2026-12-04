@@ -1,8 +1,8 @@
 user:
   User:
-    email: olivier77@david.org
-    password: $2y$04$v.cEcFu0RwLcaue1dToVKOLRLneCIUCUCqmg0j9SMeqyIx8JJ4W3K
-    login: joseph55
+    email: diane14@free.fr
+    password: $2y$04$clBCbseU8BZFu/YHFIkB8.uxiIEZjeUkPiiNaRFwb/eqdXdSuFDF.
+    login: xvaillant
     firstname: ''
     lastname: ''
     roles: ROLE_SUPER_ADMIN

@@ -1,140 +1,221 @@
-menu.index.modal.help.title: Ayuda
-menu.index.modal.help.disabled_menu: Desactivar el menú
-menu.index.modal.help.enable_menu: Activar el menú
-menu.index.modal.help.delete: Eliminar
-menu.index.modal.help.edit: Modificar
-menu.index.title: Gestión de los menús
-menu.index.button.new: Nuevo menú
-menu.index.description: Gestione los menús de su sitio web
-menu.index.description_2: Puede asignar un menú a una sola página o a un conjunto de páginas
-menu.success.no.disabled: Menú activado correctamente
-menu.success.disabled: Menú desactivado correctamente
-menu.remove.success: Menú eliminado correctamente
-menu.grid.id: '#'
-menu.grid.name: Nombre
-menu.grid.type: Tipo
-menu.grid.create_at: Fecha de creación
-menu.grid.update_at: Fecha de modificación
-menu.confirm.disabled.message: ¿Confirma la desactivación del menú <b>{label}</b>? Ya no se mostrará en el sitio
-menu.confirm.delete.message: ¿Confirma la eliminación del menú <b>{label}</b>? Esta acción es definitiva
-menu.add.title: Nuevo menú
-menu.add.description: Cree un nuevo menú para su sitio web
-menu.update.menu_title: 'Edición del menú #{id}'
-menu.update.title: Edición del menú
-menu.update.description: Modifique el menú de su sitio web
-menu.position.header: Cabecera
-menu.position.right: A la derecha
-menu.position.footer: Pie de página
-menu.position.left: A la izquierda
-menu.select.locale: Elección del idioma
-menu.header.type.sidebar: Menú lateral
-menu.header.type.dropdown: Menú desplegable clásico
-menu.header.type.dropdown_big_menu: Megamenú
-menu.header.type.dropdown_big_menu_2col: Megamenú, 2 columnas
-menu.header.type.dropdown_big_menu_3col: Megamenú, 3 columnas
-menu.header.type.dropdown_big_menu_4col: Megamenú, 4 columnas
-menu.left.right.type.sidebar: Menú lateral
-menu.left.right.type.sidebar_accordion: Menú lateral con acordeones
-menu.footer.type.col: Pie de página en columnas
-menu.title.demo: Vista previa del menú
-menu.title.demo_warning: Vista previa con el tema del sitio público. Los enlaces están desactivados y se ocultan los elementos desactivados y las páginas no publicadas.
-menu.preview.iframe_title: Vista previa del menú con el tema del sitio público
-menu.preview.width_label: Ancho de la vista previa
-menu.preview.width_desktop: Ordenador
-menu.preview.width_mobile: Móvil
-menu.preview.scheme_label: Modo de la vista previa
-menu.preview.scheme_light: Claro
-menu.preview.scheme_dark: Oscuro
-menu.title.architecture: Estructura del menú
-menu.button.save: Guardar
-menu.button.new: Nuevo menú
-menu.form.title.edit: Edición del elemento del menú
-menu.form.input.search.page.placeholder: Buscar una página
-menu.form.input.link.text: Etiqueta
-menu.form.input.link.url: URL interna
-menu.form.input.link.external.url: URL externa
-menu.form.radio.label.url.internal: Enlace interno
-menu.form.radio.label.url.external: Enlace externo
-menu.no_select.menu.form: Edición del elemento del menú
-menu.no_select.menu.form_message: Seleccione un elemento
-menu.title.global_form: Gestión del menú
-menu.input.name.label: Nombre del menú
-menu.input.name.placeholder: Nombre del menú
-menu.input.name.error: El nombre del menú no puede estar vacío
-menu.select.position.label: Posición del menú
-menu.select.type.label: Tipo de menú
-menu.checkbox.disabled.label: Menú desactivado
-menu.form.url.type.label: Tipo de URL
-menu.element.confirm.delete.title: Eliminación de un elemento del menú
-menu.element.confirm.delete.body: ¿Confirma la eliminación de este elemento de su menú?
-menu.element.confirm.delete.body_2: Atención, si este elemento tiene hijos, también se eliminarán
-menu.element.confirm.delete.button.ok: Sí
-menu.element.confirm.delete.button.ko: 'No'
-menu.button.new_menu_element: Nuevo
-menu.tree.button.new.menu.element: Nuevo
-menu.form.radio.label.disabled.element: Elemento oculto
-menu.form.radio.label.enabled.element: Elemento visible
-menu.form.text.info.disabled.element: Este elemento está oculto, no será visible en su menú
-menu.form.text.info.enabled.element: Este elemento es visible, se mostrará en su menú
-menu.new.success.save: Menú creado correctamente, redirigiendo al modo edición...
-menu.edit.success.save: ¡Menú modificado correctamente!
-menu.checkbox.disabled.label_message: El menú está desactivado actualmente, no aparecerá en el sitio
-menu.checkbox.enabled.label.message: El menú es visible en el sitio
-menu.form.link.target.label: Destino del enlace
-menu.form.link.target.label_self: Misma página
-menu.form.link.target.label_blank: Nueva pestaña
-menu.footer.type.row1.right: Pie de página en 1 línea, a la derecha
-menu.footer.type.row1.center: Pie de página en 1 línea, centrado
-menu.grid.default: Visualización por defecto
-menu.grid.default_no: 'No'
-menu.grid.default_yes: Sí
-menu.checkbox.default.menu.true.label: Menú por defecto
-menu.checkbox.default.menu.false.label.message: Este menú debe estar vinculado a una página para aparecer
-menu.checkbox.default.menu.true.label_message: Este menú aparecerá por defecto si la página mostrada no tiene un menú definido; solo puede haber un menú por defecto por posición
-menu.success.switch.default: El menú {label} es ahora el menú por defecto
-menu.confirm.switch.default.message: Está a punto de definir el menú <b>{label}</b> como menú por defecto. Los demás menús de la misma posición dejarán de serlo. <br />¿Confirma esta acción?
-menu.index.modal.help.default: Menú por defecto
-menu.grid.author: Autor
-menu.no_select.menu.form_message_2: Haga clic en un elemento del menú para modificarlo
-menu.no_select.menu.form_message_3: Añadir un elemento hijo
-menu.no_select.menu.form_message_4: Modificar un elemento
-menu.no_select.menu.form_message_5: Ocultar / mostrar un elemento
-menu.no_select.menu.form_message_6: Eliminar un elemento
-menu.tree.tag.page: Página
-menu.tree.tag.link: URL
-menu.tree.element.disabled: Desactivado
-menu.form.button.save: Guardar
-menu.form.button.cancel: Cancelar
-menu.form.button.delete: Eliminar
-menu.form.input.search.page.placeholder_no_result: No se ha encontrado ninguna página
-menu.form.empty.text.link.error: Este campo no puede estar vacío
-menu.form.empty.internal.link.error: Debe elegir una página
-menu.label.error: error(es)
-menu.tree.element.no.save: modificado
-menu.label.error_info_label: elemento(s) con al menos un error de validación
-menu.label.error_info_sub_label: Corrija los errores antes de guardar
-menu.no.save.label: Cambios sin guardar
-menu.no.save.sub.label: No olvide guardar sus cambios
-menu.label.error_no_menu_element_label: Ningún elemento en el menú
-menu.label.error_no_menu_element_sub_label: El menú debe tener al menos un elemento para ser válido
-menu.new.error.no.name: El menú debe tener un nombre
-menu.new.error.no.menu.element: El menú debe tener al menos un elemento para ser válido
-menu.error.no.default.footer: No hay ningún pie de página definido por defecto
-menu.error.no.default.header: No hay ninguna cabecera definida por defecto
-menu.error.no.default.left: No hay ningún menú definido por defecto
-menu.error.more.one.default.footer: Tiene más de un pie de página por defecto, ¡esto no es normal!
-menu.error.more.one.default.header: Tiene más de una cabecera por defecto, ¡esto no es normal!
-menu.error.more.one.default.left: Tiene más de un menú por defecto, ¡esto no es normal!
-menu.index.page_title.error.default.title: Se han detectado una o varias alertas
-menu.index.page_title.error.default.info: Esta alerta se actualizará la próxima vez que se actualice esta página
-menu.button.back: Volver
-menu.no.exist.title: No se ha encontrado ningún menú
-menu.no.exist.text: Este menú no existe o ha sido eliminado. Puede volver a la lista o crear uno nuevo
+menu.position.header: 'Cabecera'
+menu.position.right: 'Lado derecho'
+menu.position.footer: 'Pie de página'
+menu.position.left: 'Lado izquierdo'
 menu.error.forbidden: No tiene permisos para realizar esta acción en este menú.
 menu.error.not_found: Este menú no existe o ha sido eliminado.
-menu.error.default.disabled: 'El menú por defecto no se puede desactivar: defina primero otro menú por defecto para esta posición.'
-menu.error.default.delete: 'El menú por defecto no se puede eliminar: defina primero otro menú por defecto para esta posición.'
+menu.error.default.disabled: 'El menú por defecto no se puede desactivar mientras ningún otro menú de su posición lo sustituya.'
+menu.error.default.delete: 'El menú por defecto no se puede eliminar mientras ningún otro menú de su posición lo sustituya.'
 menu.error.switch.default.disabled: Un menú desactivado no puede convertirse en el menú por defecto.
-menu.error.delete.used: Este menú se utiliza en {nb, plural, one {# página} other {# páginas}}, no se puede eliminar.
-menu.error.external_link: 'Enlace externo no válido: solo se aceptan enlaces http://, https://, mailto:, tel: o una ruta que empiece por /.'
-menu.form.invalid.external.link.error: 'Enlace no válido: utilice http://, https://, mailto:, tel: o una ruta que empiece por /'
+menu.error.external_link: 'El enlace externo debe empezar por http://, https://, mailto:, tel: o /.'
+menu.error.name_blank: El nombre del menú es obligatorio.
+menu.error.name_length: El nombre del menú supera los {max} caracteres.
+menu.error.type_position: Este tipo de menú no existe para esta posición.
+menu.error.delete_pages: 'Este menú se muestra en {nb, plural, one {# página} other {# páginas}}. Desvincúlelas desde el formulario del menú antes de eliminarlo.'
+menu.error.element_not_found: Este elemento de menú no existe o ha sido eliminado.
+menu.error.position_invalid: Esta posición de menú no existe.
+menu.error.disabled_new_page: Un menú desactivado no puede recibir una página nueva.
+menu.error.page_forbidden: 'No tiene permisos para modificar la página «{title}».'
+menu.error.page_validation: 'La página «{title}» está publicada y la validación de páginas está activa. Solo un administrador puede cambiar sus menús.'
+menu.error.page_pending: 'La página «{title}» está pendiente de validación. Solo un administrador puede cambiar sus menús.'
+menu.error.page_archived: 'La página «{title}» está archivada. Solo un administrador puede cambiar sus menús.'
+menu.error.layout_level: El diseño del submenú solo se elige para un elemento de primer nivel.
+menu.error.layout_position: El diseño del submenú solo se elige en un menú de cabecera.
+menu.error.locale: 'Idioma no admitido: {locale}.'
+menu.error.locale_duplicate: El idioma {locale} se envía dos veces.
+menu.error.label_blank: La etiqueta es obligatoria.
+menu.error.label_length: La etiqueta supera los {max} caracteres.
+menu.error.translations_required: 'Falta la etiqueta de los idiomas {locales}.'
+menu.error.url_blank: El enlace externo es obligatorio.
+menu.error.url_required: 'Falta el enlace externo de los idiomas {locales}.'
+menu.error.page_required: 'Elija la página a la que lleva el elemento.'
+menu.error.parent_other_menu: El padre debe ser un elemento del mismo menú.
+menu.error.parent_cycle: Un elemento no se puede colocar bajo sí mismo ni bajo uno de sus subelementos.
+menu.type.header_menu_deroulant: 'Menú desplegable'
+menu.type.header_menu_deroulant_big_menu: 'Megamenú, 1 columna'
+menu.type.header_menu_deroulant_big_menu_2_colonnes: 'Megamenú, 2 columnas'
+menu.type.header_menu_deroulant_big_menu_3_colonnes: 'Megamenú, 3 columnas'
+menu.type.header_menu_deroulant_big_menu_4_colonnes: 'Megamenú, 4 columnas'
+menu.type.header_side_bar: 'Menú lateral desplegable'
+menu.type.left_right_side_bar: 'Lista'
+menu.type.left_right_side_bar_accordeon: 'Acordeón'
+menu.type.footer_colonnes: 'Columnas'
+menu.type.footer_1_row_right: 'Una línea a la derecha'
+menu.type.footer_1_row_center: 'Una línea centrada'
+menu.collection.title: 'Gestión de los menús'
+menu.collection.description: 'Cada menú ocupa una posición de la página. El menú por defecto de una posición se muestra en las páginas que no han elegido otro.'
+menu.collection.column_id: 'ID'
+menu.collection.column_name: 'Nombre'
+menu.collection.column_position: 'Posición'
+menu.collection.column_type: 'Diseño'
+menu.collection.column_default: 'Por defecto'
+menu.collection.column_elements: 'Elementos'
+menu.collection.column_pages: 'Páginas'
+menu.collection.column_author: 'Autor'
+menu.collection.column_updated_at: 'Actualización'
+menu.collection.filter_position: 'Posición'
+menu.collection.filter_position_all: 'Todas las posiciones'
+menu.collection.button_new: 'Nuevo menú'
+menu.collection.action_default: 'Definir por defecto'
+menu.collection.default_badge: 'Por defecto'
+menu.alert.missing_title: '{count, plural, one {Una zona de la página no tiene menú por defecto} other {# zonas de la página no tienen menú por defecto}}'
+menu.alert.missing_header: 'Cabecera'
+menu.alert.missing_side: 'Lados izquierdo y derecho'
+menu.alert.missing_footer: 'Pie de página'
+menu.alert.missing_help: 'Una página sin menú elegido para esta zona no muestra ninguno.'
+menu.alert.multiple_title: 'Varios menús por defecto en una misma posición'
+menu.alert.multiple_line: '{position}, {count} menús'
+menu.alert.multiple_help: 'El sitio muestra un solo menú por posición.'
+menu.dialog.confirm_default: '¿Convertir «{label}» en el menú por defecto de su posición?'
+menu.dialog.confirm_disable: '¿Desactivar el menú «{label}»?'
+menu.dialog.confirm_delete: '¿Eliminar el menú «{label}»?'
+menu.notify.default: '«{label}» es el menú por defecto de su posición.'
+menu.notify.created: 'Menú «{label}» creado.'
+menu.notify.saved: 'Menú «{label}» guardado.'
+menu.notify.deleted: 'Menú «{label}» eliminado.'
+menu.notify.disabled: 'Menú «{label}» desactivado.'
+menu.notify.enabled: 'Menú «{label}» activado.'
+menu.editor.title_new: 'Nuevo menú'
+menu.editor.title_edit: 'Edición del menú #{id}'
+menu.editor.title_view: 'Menú #{id}'
+menu.editor.description_new: 'Los elementos y las páginas se añaden una vez guardado el menú.'
+menu.editor.description_edit: 'Elementos del menú y páginas que lo muestran.'
+menu.editor.section_layout: 'Diseño'
+menu.editor.section_layout_description: 'Nombre del menú y lugar que ocupa en la página.'
+menu.editor.name: 'Nombre'
+menu.editor.name_help: 'Nombre usado en el back-office.'
+menu.editor.position: 'Posición en la página'
+menu.editor.type: 'Diseño'
+menu.editor.position_pages_help: 'Al guardar, las páginas de este menú que muestran otro menú en esta posición pasan a este.'
+menu.editor.section_status: 'Estado'
+menu.editor.section_status_description: 'Menú por defecto y visualización en el sitio.'
+menu.editor.default_menu: 'Menú por defecto'
+menu.editor.default_menu_help: 'Se muestra en las páginas que no han elegido un menú en esta posición.'
+menu.editor.disabled: 'Desactivado'
+menu.editor.disabled_help: 'Las páginas vinculadas ya no muestran este menú. El menú por defecto no se puede desactivar.'
+menu.editor.meta_elements: 'Elementos'
+menu.editor.section_structure: 'Elementos y vista previa'
+menu.editor.section_structure_description: 'Los cambios del árbol se guardan al instante y se ven en la vista previa.'
+menu.structure.count: '{count, plural, =0 {Ningún elemento} one {# elemento} other {# elementos}}'
+menu.structure.saving: 'Guardando…'
+menu.structure.saved: 'Guardado'
+menu.structure.saved_at: 'Guardado a las {time}'
+menu.structure.add: 'Añadir un elemento'
+menu.structure.label: 'Elementos del menú'
+menu.structure.empty_title: 'Este menú aún no tiene elementos'
+menu.structure.empty_text: 'Un menú vacío no aparece en el sitio.'
+menu.structure.note: 'Arrastre una fila por su asa para moverla, o sobre otro elemento para colocarla debajo. El menú de cada fila permite los mismos movimientos con el teclado.'
+menu.structure.handle: 'Mover'
+menu.structure.collapse: 'Plegar «{label}»'
+menu.structure.expand: 'Desplegar «{label}»'
+menu.structure.kind_page: 'Página del sitio'
+menu.structure.kind_url: 'Enlace externo'
+menu.structure.kind_none: 'Sin enlace'
+menu.structure.badge_hidden: 'Oculto'
+menu.structure.badge_hidden_parent: 'Oculto por el padre'
+menu.structure.badge_unpublished: 'Página no publicada'
+menu.structure.badge_off_site: 'Oculto en el sitio'
+menu.structure.badge_blank: 'Nueva pestaña'
+menu.structure.badge_children: '{count, plural, one {# subelemento} other {# subelementos}}'
+menu.structure.menu_label: 'Acciones de «{label}»'
+menu.structure.action_edit: 'Modificar'
+menu.structure.action_add_child: 'Añadir un subelemento'
+menu.structure.action_up: 'Subir'
+menu.structure.action_down: 'Bajar'
+menu.structure.action_move: 'Mover a…'
+menu.structure.action_outdent: 'Subir al nivel de «{label}»'
+menu.structure.action_hide: 'Ocultar en el sitio'
+menu.structure.action_show: 'Mostrar en el sitio'
+menu.structure.action_delete: 'Eliminar'
+menu.line.heading_view: 'Elemento'
+menu.line.heading_edit: 'Modificar el elemento'
+menu.line.heading_new: 'Nuevo elemento'
+menu.line.heading_new_child: 'Nuevo subelemento de «{label}»'
+menu.line.close: 'Cerrar'
+menu.line.conflict_title: 'Modificado mientras tanto'
+menu.line.conflict_text: 'Alguien guardó este elemento después de abrirlo. Recárguelo para ver la última versión y vuelva a hacer sus cambios.'
+menu.line.reload: 'Recargar'
+menu.line.destination: 'Destino'
+menu.line.mode_page: 'Página del sitio'
+menu.line.mode_url: 'Enlace externo'
+menu.line.mode_none: 'Sin enlace'
+menu.line.mode_none_help: 'La etiqueta se muestra sin enlace y sirve de título a sus subelementos.'
+menu.line.page: 'Página'
+menu.line.page_placeholder: 'Buscar una página por su título'
+menu.line.page_empty: 'Ninguna página corresponde a esta búsqueda.'
+menu.line.page_change: 'Cambiar'
+menu.line.page_unpublished: 'Esta página no está publicada. El elemento y sus subelementos no se muestran en el sitio.'
+menu.line.languages: 'Idiomas'
+menu.line.url: 'Dirección ({language})'
+menu.line.url_help: 'Dirección completa (https://…), ruta del sitio (/es/page/…), mailto: o tel:.'
+menu.line.label: 'Etiqueta ({language})'
+menu.line.page_title: 'Título de la página: {title}.'
+menu.line.page_title_use: 'Usar el título de la página'
+menu.line.blank: 'Abrir en una nueva pestaña'
+menu.line.blank_help: 'Aconsejado para un sitio exterior.'
+menu.line.layout: Diseño del submenú
+menu.line.layout_inherit: Como el menú ({type})
+menu.line.layout_help: En un menú grande, cada subelemento forma una columna con sus propios subelementos.
+menu.line.dirty: 'Cambios sin guardar'
+menu.line.clean: 'Sin cambios'
+menu.line.cancel: 'Cancelar'
+menu.line.create: 'Añadir'
+menu.line.save: 'Guardar'
+menu.move.title: 'Mover «{label}»'
+menu.move.text: '{count, plural, =0 {Elija su nuevo padre. El elemento se coloca al final de ese nivel.} other {Elija su nuevo padre. El elemento y sus subelementos se colocan al final de ese nivel.}}'
+menu.move.destination: 'Nuevo padre'
+menu.move.root: 'Primer nivel del menú'
+menu.move.current: 'nivel actual'
+menu.move.cancel: 'Cancelar'
+menu.move.submit: 'Mover'
+menu.page_status.publish: 'En línea'
+menu.page_status.draft: 'Borrador'
+menu.page_status.archived: 'Archivada'
+menu.page_status.disabled: 'Desactivada'
+menu.dialog.leave_title: '¿Descartar los cambios?'
+menu.dialog.leave_text: 'Los cambios del elemento abierto no están guardados.'
+menu.dialog.leave_confirm: 'Descartar'
+menu.dialog.element_delete_title: '¿Eliminar el elemento?'
+menu.dialog.element_delete_text: '{count, plural, =0 {«{label}» se eliminará. Esta acción es definitiva.} one {«{label}» se eliminará con # subelemento. Esta acción es definitiva.} other {«{label}» se eliminará con # subelementos. Esta acción es definitiva.}}'
+menu.dialog.element_delete_confirm: 'Eliminar'
+menu.notify.element_moved: 'Elemento movido a la posición {position}.'
+menu.notify.element_moved_into: 'Elemento colocado bajo «{label}».'
+menu.notify.element_moved_root: 'Elemento movido al primer nivel.'
+menu.notify.element_hidden: '{count, plural, =0 {Elemento oculto.} one {Elemento oculto. Su subelemento ya no se muestra.} other {Elemento oculto. Sus # subelementos ya no se muestran.}}'
+menu.notify.element_shown: 'Elemento mostrado.'
+menu.notify.element_deleted: '{count, plural, =0 {Elemento eliminado.} one {Elemento eliminado con # subelemento.} other {Elemento eliminado con # subelementos.}}'
+menu.notify.element_created: 'Elemento añadido.'
+menu.notify.element_saved: 'Elemento guardado.'
+menu.editor.section_pages: 'Páginas'
+menu.editor.section_pages_description: 'Páginas que muestran este menú en su posición.'
+menu.pages.label: 'Páginas que muestran este menú'
+menu.pages.empty: 'Ninguna página muestra este menú.'
+menu.pages.empty_default: 'Ninguna página está vinculada. Este menú por defecto se muestra en las páginas que no han elegido un menú en esta posición.'
+menu.pages.detach: 'Desvincular'
+menu.pages.detach_label: 'Desvincular «{title}»'
+menu.pages.attach: 'Vincular una página'
+menu.pages.attach_placeholder: 'Buscar una página por su título'
+menu.pages.attach_empty: 'Ninguna página coincide con esta búsqueda.'
+menu.pages.attach_help: 'Una página muestra un solo menú por posición. Las páginas vinculadas o desvinculadas se guardan con el menú.'
+menu.pages.disabled_menu: 'Un menú desactivado no recibe páginas nuevas.'
+menu.pages.other_menu: 'Muestra «{name}», que dejará por este menú'
+menu.pages.leaves: 'Dejará «{name}» al guardar'
+menu.pages.lock_forbidden: 'No puede modificar esta página.'
+menu.pages.lock_archived: 'Página archivada. Solo un administrador puede cambiar sus menús.'
+menu.pages.lock_pending: 'Página pendiente de validación. Solo un administrador puede cambiar sus menús.'
+menu.pages.lock_validation: 'Página en línea con la validación de páginas activa. Solo un administrador puede cambiar sus menús.'
+menu.notify.pages_moved: '{count, plural, one {Una página dejó otro menú de esta posición por este.} other {# páginas dejaron otro menú de esta posición por este.}}'
+menu.notify.page_moved: '«{title}» ya no muestra «{menu}».'
+menu.preview.title: 'Vista previa'
+menu.preview.open: 'Vista previa'
+menu.preview.close: 'Cerrar la vista previa'
+menu.preview.languages: 'Idioma de la vista previa'
+menu.preview.width: 'Ancho de la vista previa'
+menu.preview.desktop: 'Ordenador'
+menu.preview.mobile: 'Móvil'
+menu.preview.dark: 'Vista previa en modo oscuro'
+menu.preview.frame: 'Vista previa del menú tal como se ve en el sitio'
+menu.preview.unsaved_type: 'Diseño «{label}» sin guardar.'
+menu.preview.unsaved_line: 'Submenú de «{label}» en «{layout}», sin guardar.'
+menu.preview.layout_menu: 'como el menú'
+menu.preview.foot: 'Renderizado con el tema del sitio {theme}. Los elementos ocultos y las páginas no publicadas no aparecen.'

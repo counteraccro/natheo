@@ -12,11 +12,11 @@ namespace App\Service\Front;
 
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\IriConverterInterface;
-use App\Api\V2\Mapper\Content\MenuMapper;
-use App\Api\V2\Mapper\Content\PageContentMapper;
-use App\Api\V2\Mapper\Content\PageMapper;
-use App\Api\V2\Resource\Content\Page as PageResource;
-use App\Api\V2\Resource\Content\PageContent;
+use App\Api\V2\Mapper\Content\Menu\MenuMapper;
+use App\Api\V2\Mapper\Content\Page\PageContentMapper;
+use App\Api\V2\Mapper\Content\Page\PageMapper;
+use App\Api\V2\Resource\Content\Page\Page as PageResource;
+use App\Api\V2\Resource\Content\Page\PageContent;
 use App\Entity\Admin\Content\Page\Page;
 use App\Service\Api\Content\Page\ApiPageContentService;
 use App\Service\Api\Content\Page\ApiPageService;

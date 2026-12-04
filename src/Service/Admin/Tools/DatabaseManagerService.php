@@ -99,7 +99,7 @@ class DatabaseManagerService extends AppAdminService
         foreach ($finder as $file) {
             $return[] = [
                 'name' => $file->getFilename(),
-                'date' => (new \DateTime('@' . $file->getMTime()))
+                'date' => (new \DateTimeImmutable('@' . $file->getMTime()))
                     ->setTimezone(new \DateTimeZone(date_default_timezone_get()))
                     ->format('d/m/Y H:i'),
                 'url' => $router->generate('admin_database_manager_download_dump_file', [

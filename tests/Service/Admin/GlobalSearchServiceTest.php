@@ -56,6 +56,7 @@ class GlobalSearchServiceTest extends AppWebTestCase
         $this->assertCount(1, $result['elements']);
         $this->assertArrayHasKey('id', $result['elements'][0]);
         $this->assertEquals($faq->getId(), $result['elements'][0]['id']);
+        $this->assertSame('/admin/fr/faqs/' . $faq->getId(), $result['elements'][0]['urls']['edit']);
 
         $menu = $this->createMenuAllDataDefault();
         $this->createMenuAllDataDefault();
@@ -66,6 +67,7 @@ class GlobalSearchServiceTest extends AppWebTestCase
         $this->assertCount(1, $result['elements']);
         $this->assertArrayHasKey('id', $result['elements'][0]);
         $this->assertEquals($menu->getId(), $result['elements'][0]['id']);
+        $this->assertSame('/admin/fr/menus/' . $menu->getId(), $result['elements'][0]['urls']['edit']);
 
         $tag = $this->createTag();
         foreach ($this->locales as $locale) {
@@ -87,6 +89,7 @@ class GlobalSearchServiceTest extends AppWebTestCase
         foreach ($result['elements'] as $tagElement) {
             if ($tagElement['id'] == $tag->getId()) {
                 $verif = true;
+                $this->assertSame('/admin/fr/tags/' . $tag->getId(), $tagElement['urls']['edit']);
             }
         }
         $this->assertTrue($verif);

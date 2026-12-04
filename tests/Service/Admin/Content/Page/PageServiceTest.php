@@ -322,56 +322,6 @@ class PageServiceTest extends AppWebTestCase
     }
 
     /**
-     * Test méthode getAllTitleAndUrlPage()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testGetAllTitleAndUrlPage(): void
-    {
-        $page1 = $this->createPageAllDataDefault();
-        $page2 = $this->createPageAllDataDefault();
-        $page3 = $this->createPageAllDataDefault();
-
-        $result = $this->pageService->getAllTitleAndUrlPage();
-        $this->assertIsArray($result);
-        $this->assertCount(3, $result);
-        $this->assertArrayHasKey($page1->getId(), $result);
-        $this->assertArrayHasKey($page2->getId(), $result);
-        $this->assertArrayHasKey($page3->getId(), $result);
-        foreach ($this->locales as $locale) {
-            $this->assertArrayHasKey($locale, $result[$page1->getId()]);
-            $this->assertArrayHasKey('title', $result[$page1->getId()][$locale]);
-            $this->assertArrayHasKey('url', $result[$page1->getId()][$locale]);
-        }
-    }
-
-    /**
-     * Test méthode getMenuPreviewPages() : catégorie en slug, publiée seulement si active et au statut publié
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testGetMenuPreviewPages(): void
-    {
-        $published = $this->createPage(
-            customData: [
-                'category' => PageCategory::BLOG->value,
-                'status' => PageStatus::PUBLISH->value,
-                'disabled' => false,
-            ],
-        );
-        $draft = $this->createPage(customData: ['status' => PageStatus::DRAFT->value, 'disabled' => false]);
-        $disabled = $this->createPage(customData: ['status' => PageStatus::PUBLISH->value, 'disabled' => true]);
-
-        $result = $this->pageService->getMenuPreviewPages();
-        $this->assertCount(3, $result);
-        $this->assertSame(['category' => 'blog', 'published' => true], $result[$published->getId()]);
-        $this->assertFalse($result[$draft->getId()]['published']);
-        $this->assertFalse($result[$disabled->getId()]['published']);
-    }
-
-    /**
      * Test méthode switchLandingPage()
      * @return void
      * @throws ContainerExceptionInterface

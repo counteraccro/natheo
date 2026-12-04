@@ -1,14 +1,27 @@
 /*!
  * Author : Gourdon Aymeric
- * Version : 1.0
+ * Version : 1.1
  * Texte des blocs (HTML rendu depuis le Markdown) du thème StormFront
  */
+
+@import '../image-layout.css';
+@import '../video.css';
 
 @layer components {
     .sf-prose {
         max-width: 680px;
         font-size: 1.125rem;
         line-height: 1.7;
+
+        /* Vidéos */
+        --video-bg: var(--rail);
+        --video-radius: var(--radius);
+        --video-chip-radius: var(--radius);
+        --video-play-bg: var(--bolt);
+        --video-play-fg: var(--on-bolt);
+        --video-focus: var(--bolt);
+        --video-provider-font: var(--font-mono);
+        --video-pattern: linear-gradient(var(--bolt), var(--bolt)) left / 4px 100% no-repeat;
     }
 
     .sf-prose > * + * {
@@ -95,7 +108,8 @@
         font-size: 0.95rem;
     }
 
-    .sf-prose th, .sf-prose td {
+    .sf-prose th,
+    .sf-prose td {
         text-align: left;
         padding: 0.6rem 0.8rem;
         border-bottom: 1px solid var(--line);

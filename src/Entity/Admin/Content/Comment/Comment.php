@@ -6,6 +6,7 @@ namespace App\Entity\Admin\Content\Comment;
 
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Installation\DoctrineStrategy;
 use App\Repository\Admin\Content\Comment\CommentRepository;
 use Doctrine\DBAL\Types\Types;
@@ -56,23 +57,23 @@ class Comment
     #[ORM\Column(type: Types::TEXT)]
     private ?string $userAgent = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $createdAt = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updateAt = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $updateAt = null;
 
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $this->createdAt = new \DateTime();
-        $this->updateAt = new \DateTime();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
-        $this->updateAt = new \DateTime();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -176,24 +177,24 @@ class Comment
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
 
         return $this;
     }
 
-    public function getUpdateAt(): ?\DateTimeInterface
+    public function getUpdateAt(): ?\DateTimeImmutable
     {
         return $this->updateAt;
     }
 
-    public function setUpdateAt(?\DateTimeInterface $updateAt): static
+    public function setUpdateAt(?\DateTimeImmutable $updateAt): static
     {
         $this->updateAt = $updateAt;
 
@@ -220,6 +221,29 @@ class Comment
     public function setModerationComment(?string $moderationComment): static
     {
         $this->moderationComment = $moderationComment;
+
+        return $this;
+    }
+
+    /**
+     * Change le statut. Un commentaire modéré garde son modérateur et la raison donnée, sans balises HTML.
+     * Avec un autre statut, il perd les deux.
+     * @param CommentStatus $status
+     * @param string|null $moderationComment
+     * @param User|null $moderator
+     * @return static
+     */
+    public function moderate(CommentStatus $status, ?string $moderationComment, ?User $moderator): static
+    {
+        $this->status = $status->value;
+        if ($status === CommentStatus::MODERATE) {
+            $reason = trim(strip_tags((string) $moderationComment));
+            $this->moderationComment = $reason === '' ? null : $reason;
+            $this->userModeration = $moderator;
+        } else {
+            $this->moderationComment = null;
+            $this->userModeration = null;
+        }
 
         return $this;
     }

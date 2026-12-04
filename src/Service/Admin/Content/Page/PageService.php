@@ -598,46 +598,6 @@ class PageService extends AppAdminService
     }
 
     /**
-     * Catégorie (slug de l'API v2) et état publié de chaque page, pour l'aperçu des menus : [idPage] => [category, published]
-     * @return array<int, array{category: ?string, published: bool}>
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getMenuPreviewPages(): array
-    {
-        /** @var PageRepository $repository */
-        $repository = $this->getRepository(Page::class);
-
-        $return = [];
-        /** @var Page $page */
-        foreach ($repository->findAll() as $page) {
-            $return[$page->getId()] = [
-                'category' => PageCategory::tryFrom((int) $page->getCategory())?->getSlug(),
-                'published' => $page->isPublished(),
-            ];
-        }
-        return $return;
-    }
-
-    /**
-     * Retourne les titres et url des pages du site, toutes locales : [idPage][locale] => [title, url]
-     * @return array
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getAllTitleAndUrlPage(): array
-    {
-        /** @var PageRepository $repository */
-        $repository = $this->getRepository(Page::class);
-
-        $return = [];
-        foreach ($repository->getAllTitleAndUrl() as $row) {
-            $return[$row['id']][$row['locale']] = ['title' => $row['titre'], 'url' => $row['url']];
-        }
-        return $return;
-    }
-
-    /**
      * Passe la page $pageId en landing page, toutes les autres ne le sont plus
      * @param int $pageId
      * @return void

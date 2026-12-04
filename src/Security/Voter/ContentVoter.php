@@ -10,10 +10,12 @@ declare(strict_types=1);
 namespace App\Security\Voter;
 
 use App\Entity\Admin\Content\Faq\Faq;
+use App\Entity\Admin\Content\Media\Media;
+use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Tag\Tag;
-use App\Entity\Admin\System\User;
+use App\Security\ApiUser;
 use App\Service\Admin\System\OptionSystemService;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
@@ -21,7 +23,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * Droits de modification, désactivation et suppression des contenus (Page, Faq, Menu, Tag)
+ * Droits de modification, désactivation et suppression des contenus (Page, Faq, Menu, Tag, Media, MediaFolder)
  * Un contributeur gère ses propres contenus, un admin gère tous les contenus
  */
 class ContentVoter extends Voter
@@ -34,7 +36,7 @@ class ContentVoter extends Voter
 
     private const array ATTRIBUTES = [self::EDIT, self::DISABLE, self::DELETE];
 
-    private const array SUBJECTS = [Page::class, Faq::class, Menu::class, Tag::class];
+    private const array SUBJECTS = [Page::class, Faq::class, Menu::class, Tag::class, Media::class, MediaFolder::class];
 
     /**
      * @param AccessDecisionManagerInterface $accessDecisionManager
@@ -66,17 +68,22 @@ class ContentVoter extends Voter
     }
 
     /**
-     * Ordre des vérifications : option de suppression (DELETE), rôle admin, puis propriétaire
+     * Vérifie l'option de suppression (DELETE), puis le rôle admin, puis le propriétaire.
+     * Dans l'API, le vote porte sur l'utilisateur réel de la session
      * @param string $attribute
-     * @param Page|Faq|Menu|Tag $subject
+     * @param Page|Faq|Menu|Tag|Media|MediaFolder $subject
      * @param TokenInterface $token
      * @param Vote|null $vote
      * @return bool
      */
-    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
-    {
-        $user = $token->getUser();
-        if (!$user instanceof User) {
+    protected function voteOnAttribute(
+        string $attribute,
+        mixed $subject,
+        TokenInterface $token,
+        ?Vote $vote = null,
+    ): bool {
+        $user = ApiUser::realUser($token->getUser());
+        if ($user === null) {
             return false;
         }
 

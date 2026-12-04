@@ -22,4 +22,13 @@ enum MenuLinkTarget: string
      * @var string
      */
     case LINK_TARGET_SELF = '_self';
+
+    /**
+     * Valeurs de toutes les cibles
+     * @return string[]
+     */
+    public static function getValues(): array
+    {
+        return array_column(self::cases(), 'value');
+    }
 }

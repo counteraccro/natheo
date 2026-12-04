@@ -66,4 +66,18 @@ class PageDraftRepository extends ServiceEntityRepository
 
         return array_map(fn(array $row) => (int) $row['page_id'], $rows);
     }
+
+    /**
+     * Brouillons dont les données contiennent $text, à vérifier ensuite sur leur contenu décodé
+     * @param string $text
+     * @return PageDraft[]
+     */
+    public function findContaining(string $text): array
+    {
+        return $this->createQueryBuilder(PageDraft::DEFAULT_ALIAS)
+            ->where('JSON_TEXT(' . PageDraft::DEFAULT_ALIAS . '.data) LIKE :text')
+            ->setParameter('text', '%' . addcslashes($text, '%_\\') . '%')
+            ->getQuery()
+            ->getResult();
+    }
 }

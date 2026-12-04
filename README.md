@@ -91,15 +91,16 @@ Avant de commencer, assurez-vous d'avoir installé les éléments suivants :
 ### Base de données supportées
 
 - **PostgreSQL** : 15.2 ou supérieur
-- **MySQL** : 8.2 ou supérieur *(par défaut)*
+- **MySQL** : 8.4 ou supérieur *(par défaut)*
 - **MariaDB** : 10.11 ou supérieur
 
 > **📌 Note** : Pour utiliser PostgreSQL ou une autre base de données, consultez [la documentation de configuration](https://counteraccro.github.io/natheo.doc/Docs/Demarrage/base_de_donnees.html).
 
 ### Extensions PHP recommandées
 ```
-ext-ctype, ext-iconv, ext-pdo, ext-pdo_mysql, ext-json, ext-mbstring
+ext-ctype, ext-iconv, ext-pdo, ext-pdo_mysql, ext-json, ext-mbstring, ext-gd, ext-zip
 ```
+`ext-gd` doit prendre en charge le WebP (miniatures de la médiathèque).
 Avec PostgreSQL, remplacez `ext-pdo_mysql` par `ext-pdo_pgsql`.
 
 ---
@@ -158,7 +159,7 @@ Modifiez les variables suivantes dans `.env.local` :
 APP_ENV=dev
 APP_DEBUG=1
 NATHEO_SCHEMA=natheo
-DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.2"
+DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.4.0&charset=utf8mb4"
 ```
 
 #### 4. Installation automatique du CMS
@@ -297,7 +298,7 @@ Modifiez les variables suivantes dans `.env.test.local` :
 APP_ENV=test
 APP_DEBUG=1
 NATHEO_SCHEMA=natheo_test
-DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.2"
+DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.4.0&charset=utf8mb4"
 ```
 
 #### 3. Installation / Réinitialisation automatique de la DB de test
