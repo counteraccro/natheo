@@ -84,7 +84,7 @@ class SitemapTest extends AppApiV2TestCase
     {
         $this->em
             ->createQuery('UPDATE ' . Page::class . ' p SET p.updateAt = :date WHERE p.id = :id')
-            ->setParameters(['date' => new \DateTime($modifier), 'id' => $page->getId()])
+            ->setParameters(['date' => new \DateTimeImmutable($modifier), 'id' => $page->getId()])
             ->execute();
         $this->em->refresh($page);
     }

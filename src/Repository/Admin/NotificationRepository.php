@@ -132,13 +132,13 @@ class NotificationRepository extends ServiceEntityRepository
     /**
      * Retourne le nombre de notifications pour le user et la date envoyé en paramètre
      * @param User $user
-     * @param \DateTime $date
+     * @param \DateTimeImmutable $date
      * @return int
      */
-    public function getNbNotificationByUserDateCreation(User $user, \DateTime $date): int
+    public function getNbNotificationByUserDateCreation(User $user, \DateTimeImmutable $date): int
     {
-        $startDate = (clone $date)->setTime(0, 0, 0);
-        $endDate = (clone $date)->setTime(23, 59, 59);
+        $startDate = $date->setTime(0, 0, 0);
+        $endDate = $date->setTime(23, 59, 59);
 
         return $this->createQueryBuilder(Notification::DEFAULT_ALIAS)
             ->select('COUNT(' . Notification::DEFAULT_ALIAS . '.id)')

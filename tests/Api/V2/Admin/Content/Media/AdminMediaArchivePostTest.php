@@ -25,13 +25,19 @@ class AdminMediaArchivePostTest extends AdminMediaTestCase
         $folder = $this->createMediaFolder(customData: ['name' => 'photos']);
         $child = $this->createMediaFolder($folder, customData: ['name' => 'été']);
         $this->createMediaFolder($folder, customData: ['name' => 'vide']);
-        $this->createMediaFolder($folder, customData: ['name' => 'jeté', 'trashedAt' => new \DateTime()]);
+        $this->createMediaFolder($folder, customData: ['name' => 'jeté', 'trashedAt' => new \DateTimeImmutable()]);
         $first = $this->createMedia(null, null, fileName: 'plage.png');
         $second = $this->createMedia(null, null, content: TestImage::png(10, 10), fileName: 'Plage.png');
-        $trashed = $this->createMedia(null, null, ['trashedAt' => new \DateTime()], TestImage::png(12, 12), 'x.png');
+        $trashed = $this->createMedia(
+            null,
+            null,
+            ['trashedAt' => new \DateTimeImmutable()],
+            TestImage::png(12, 12),
+            'x.png',
+        );
         $this->createMedia($child, null, content: TestImage::png(14, 14), fileName: 'dune.png');
         $this->createMedia($folder, null, content: TestImage::png(16, 16), fileName: 'mer.png');
-        $this->createMedia($child, null, ['trashedAt' => new \DateTime()], TestImage::png(18, 18), 'jete.png');
+        $this->createMedia($child, null, ['trashedAt' => new \DateTimeImmutable()], TestImage::png(18, 18), 'jete.png');
 
         $response = $this->requestV2(
             'POST',

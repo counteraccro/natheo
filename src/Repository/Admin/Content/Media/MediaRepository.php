@@ -142,10 +142,10 @@ class MediaRepository extends ServiceEntityRepository
      * Clés des fichiers des médias des dossiers donnés : hors corbeille si $trashedAt est null, jetés à cette date
      * sinon
      * @param int[] $folderIds
-     * @param \DateTimeInterface|null $trashedAt
+     * @param \DateTimeImmutable|null $trashedAt
      * @return string[]
      */
-    public function findKeysInFolders(array $folderIds, ?\DateTimeInterface $trashedAt): array
+    public function findKeysInFolders(array $folderIds, ?\DateTimeImmutable $trashedAt): array
     {
         if ($folderIds === []) {
             return [];
@@ -159,11 +159,11 @@ class MediaRepository extends ServiceEntityRepository
     /**
      * Nombre de médias des dossiers donnés (voir findKeysInFolders()) dont l'utilisateur n'est pas le propriétaire
      * @param int[] $folderIds
-     * @param \DateTimeInterface|null $trashedAt
+     * @param \DateTimeImmutable|null $trashedAt
      * @param int $userId
      * @return int
      */
-    public function countNotOwnedInFolders(array $folderIds, ?\DateTimeInterface $trashedAt, int $userId): int
+    public function countNotOwnedInFolders(array $folderIds, ?\DateTimeImmutable $trashedAt, int $userId): int
     {
         if ($folderIds === []) {
             return 0;
@@ -179,10 +179,10 @@ class MediaRepository extends ServiceEntityRepository
     /**
      * Nombre de médias des dossiers donnés (voir findKeysInFolders()) affichés par une page ou une FAQ
      * @param int[] $folderIds
-     * @param \DateTimeInterface|null $trashedAt
+     * @param \DateTimeImmutable|null $trashedAt
      * @return int
      */
-    public function countUsedInFolders(array $folderIds, ?\DateTimeInterface $trashedAt): int
+    public function countUsedInFolders(array $folderIds, ?\DateTimeImmutable $trashedAt): int
     {
         if ($folderIds === []) {
             return 0;
@@ -199,11 +199,11 @@ class MediaRepository extends ServiceEntityRepository
      * Pose la date de corbeille des médias des dossiers donnés jetés à $from (hors corbeille si null), sans en faire
      * des éléments jetés eux-mêmes
      * @param int[] $folderIds
-     * @param \DateTimeInterface|null $from
-     * @param \DateTimeInterface|null $to null pour les restaurer
+     * @param \DateTimeImmutable|null $from
+     * @param \DateTimeImmutable|null $to null pour les restaurer
      * @return void
      */
-    public function setTrashedAtInFolders(array $folderIds, ?\DateTimeInterface $from, ?\DateTimeInterface $to): void
+    public function setTrashedAtInFolders(array $folderIds, ?\DateTimeImmutable $from, ?\DateTimeImmutable $to): void
     {
         if ($folderIds === []) {
             return;
@@ -221,10 +221,10 @@ class MediaRepository extends ServiceEntityRepository
     /**
      * Supprime les médias des dossiers donnés jetés à $trashedAt, traductions comprises (cascade de la base)
      * @param int[] $folderIds
-     * @param \DateTimeInterface $trashedAt
+     * @param \DateTimeImmutable $trashedAt
      * @return void
      */
-    public function deleteInFolders(array $folderIds, \DateTimeInterface $trashedAt): void
+    public function deleteInFolders(array $folderIds, \DateTimeImmutable $trashedAt): void
     {
         if ($folderIds === []) {
             return;
@@ -255,10 +255,10 @@ class MediaRepository extends ServiceEntityRepository
     /**
      * Médias des dossiers donnés, hors corbeille si $trashedAt est null, jetés à cette date avec leur dossier sinon
      * @param int[] $folderIds
-     * @param \DateTimeInterface|null $trashedAt
+     * @param \DateTimeImmutable|null $trashedAt
      * @return QueryBuilder
      */
-    private function createInFoldersQueryBuilder(array $folderIds, ?\DateTimeInterface $trashedAt): QueryBuilder
+    private function createInFoldersQueryBuilder(array $folderIds, ?\DateTimeImmutable $trashedAt): QueryBuilder
     {
         $qb = $this->createQueryBuilder('media')
             ->where('IDENTITY(media.mediaFolder) IN (:folders)')

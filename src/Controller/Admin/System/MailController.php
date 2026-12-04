@@ -197,7 +197,7 @@ class MailController extends AppAdminController
         $mailTranslation->setTitle($title);
         $mailTranslation->setContent($content);
         // Seule la traduction change : force la mise à jour de la date de l'email
-        $mail->setUpdateAt(new \DateTime());
+        $mail->setUpdateAt(new \DateTimeImmutable());
         $mailService->save($mail);
 
         $msg = $translator->trans(

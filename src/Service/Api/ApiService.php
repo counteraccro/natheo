@@ -111,7 +111,7 @@ class ApiService extends AppApiService
      */
     private function updateLastUsedAt(ApiToken $apiToken): void
     {
-        $now = new \DateTime();
+        $now = new \DateTimeImmutable();
         if (!$apiToken->isLastUsedAtOutdated($now)) {
             return;
         }

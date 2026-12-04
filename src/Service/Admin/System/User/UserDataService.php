@@ -13,7 +13,7 @@ use App\Entity\Admin\System\User;
 use App\Entity\Admin\System\UserData;
 use App\Service\Admin\AppAdminService;
 use App\Enum\Admin\System\User\UserDataKey;
-use DateTime;
+use DateTimeImmutable;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\String\ByteString;
@@ -74,9 +74,9 @@ class UserDataService extends AppAdminService
      * Retourne la dernière date de connexion
      *  (cle KEY_LAST_CONNEXION)
      * @param User $user
-     * @return DateTime|null
+     * @return DateTimeImmutable|null
      */
-    public function getLastConnexion(User $user): ?DateTime
+    public function getLastConnexion(User $user): ?DateTimeImmutable
     {
         $userData = $user->getUserDataByKey(UserDataKey::LAST_CONNEXION->value);
 
@@ -84,9 +84,7 @@ class UserDataService extends AppAdminService
             return null;
         }
 
-        $lastConnexion = new DateTime();
-        $lastConnexion->setTimestamp(intval($userData->getValue()));
-        return $lastConnexion;
+        return (new DateTimeImmutable())->setTimestamp(intval($userData->getValue()));
     }
 
     /**

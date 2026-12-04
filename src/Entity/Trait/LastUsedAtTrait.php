@@ -18,17 +18,17 @@ trait LastUsedAtTrait
     public const int LAST_USED_AT_INTERVAL = 60;
 
     /**
-     * @return \DateTimeInterface|null
+     * @return \DateTimeImmutable|null
      */
-    abstract public function getLastUsedAt(): ?\DateTimeInterface;
+    abstract public function getLastUsedAt(): ?\DateTimeImmutable;
 
     /**
      * Retourne true si la date de dernière utilisation est absente ou date d'au moins un intervalle,
      * pour éviter une écriture en base à chaque appel
-     * @param \DateTimeInterface $now
+     * @param \DateTimeImmutable $now
      * @return bool
      */
-    public function isLastUsedAtOutdated(\DateTimeInterface $now): bool
+    public function isLastUsedAtOutdated(\DateTimeImmutable $now): bool
     {
         $lastUsedAt = $this->getLastUsedAt();
         return $lastUsedAt === null ||

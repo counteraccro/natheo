@@ -390,14 +390,14 @@ class ApiTokenService extends AppAdminService
     /**
      * Converti la date d'expiration (Y-m-d) en fin de journée, null si vide ou invalide
      * @param mixed $expiresAt
-     * @return \DateTime|null
+     * @return \DateTimeImmutable|null
      */
-    private function parseExpiresAt(mixed $expiresAt): ?\DateTime
+    private function parseExpiresAt(mixed $expiresAt): ?\DateTimeImmutable
     {
         if (!is_string($expiresAt) || $expiresAt === '') {
             return null;
         }
-        $date = \DateTime::createFromFormat('!Y-m-d', $expiresAt);
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $expiresAt);
         return $date === false ? null : $date->setTime(23, 59, 59);
     }
 

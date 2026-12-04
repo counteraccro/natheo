@@ -26,12 +26,15 @@ class AdminMediaFolderGetCollectionTest extends AdminMediaTestCase
         $photos = $this->createMediaFolder(user: $user, customData: ['name' => 'photos']);
         $archives = $this->createMediaFolder(customData: ['name' => 'Archives']);
         $summer = $this->createMediaFolder($photos, customData: ['name' => 'été']);
-        $this->createMediaFolder($photos, customData: ['name' => 'jeté', 'trashedAt' => new \DateTime()]);
+        $this->createMediaFolder($photos, customData: ['name' => 'jeté', 'trashedAt' => new \DateTimeImmutable()]);
         $first = $this->createTitledMedia($photos, $user, 'Un');
         $second = $this->createTitledMedia($summer, $user, 'Deux');
         $third = $this->createTitledMedia($summer, $user, 'Trois');
         $fourth = $this->createTitledMedia($summer, $user, 'Quatre');
-        $this->createTitledMedia($summer, $user, 'Jeté', ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $this->createTitledMedia($summer, $user, 'Jeté', [
+            'trashedAt' => new \DateTimeImmutable(),
+            'trashRoot' => true,
+        ]);
         $url = $this->container->get(MediaUrlBuilder::class);
 
         $response = $this->requestV2('GET', '/admin/media_folders', headers: $headers);
@@ -81,13 +84,16 @@ class AdminMediaFolderGetCollectionTest extends AdminMediaTestCase
         $headers = $this->contributorHeaders($user);
         $photos = $this->createMediaFolder(user: $user, customData: ['name' => 'photos']);
         $summer = $this->createMediaFolder($photos, customData: ['name' => 'Été 2026']);
-        $trashedAt = new \DateTime('-1 hour');
+        $trashedAt = new \DateTimeImmutable('-1 hour');
         $trashed = $this->createMediaFolder(
             customData: ['name' => 'vieux', 'trashedAt' => $trashedAt, 'trashRoot' => true],
         );
         $inside = $this->createMediaFolder($trashed, customData: ['name' => 'été 2020', 'trashedAt' => $trashedAt]);
         $this->createTitledMedia($inside, $user, 'Jeté avec', ['trashedAt' => $trashedAt]);
-        $this->createTitledMedia($inside, $user, 'Jeté avant', ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $this->createTitledMedia($inside, $user, 'Jeté avant', [
+            'trashedAt' => new \DateTimeImmutable(),
+            'trashRoot' => true,
+        ]);
 
         $this->assertSame([$trashed->getId()], $this->ids('/admin/media_folders?trash=true', $headers));
         $content = $this->decode($this->requestV2('GET', '/admin/media_folders?trash=true', headers: $headers));
@@ -159,7 +165,9 @@ class AdminMediaFolderGetCollectionTest extends AdminMediaTestCase
         $photos = $this->createMediaFolder(user: $user, customData: ['name' => "L'été ? 100% \\ a_b"]);
         $this->createMediaFolder($photos, customData: ['name' => 'Sous-dossier']);
         $this->createMediaFolder(customData: ['name' => 'Autre']);
-        $this->createMediaFolder(customData: ['name' => 'Jeté', 'trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $this->createMediaFolder(
+            customData: ['name' => 'Jeté', 'trashedAt' => new \DateTimeImmutable(), 'trashRoot' => true],
+        );
         $this->createTitledMedia($photos, $user, 'Plage');
         $connection = $this->container->get(Connection::class);
 

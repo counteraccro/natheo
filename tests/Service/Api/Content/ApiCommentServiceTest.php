@@ -383,9 +383,9 @@ class ApiCommentServiceTest extends AppWebTestCase
         $first = $this->createComment($page);
         $second = $this->createComment($page);
         $third = $this->createComment($page);
-        $first->setCreatedAt(new \DateTime('-3 days'));
-        $second->setCreatedAt(new \DateTime('-2 days'));
-        $third->setCreatedAt(new \DateTime('-1 day'));
+        $first->setCreatedAt(new \DateTimeImmutable('-3 days'));
+        $second->setCreatedAt(new \DateTimeImmutable('-2 days'));
+        $third->setCreatedAt(new \DateTimeImmutable('-1 day'));
         $this->persistAndFlush($first);
         $this->persistAndFlush($second);
         $this->persistAndFlush($third);

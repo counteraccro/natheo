@@ -104,7 +104,7 @@ class ApiAuthenticationControllerTest extends AppApiTestCase
             'token' => TokenHasher::hash('token-expire'),
             'roles' => ['ROLE_READ_API'],
             'disabled' => false,
-            'expiresAt' => new \DateTime('-1 day'),
+            'expiresAt' => new \DateTimeImmutable('-1 day'),
         ]);
         $this->client->request('GET', $url, server: $headers + ['HTTP_Authorization' => 'Bearer token-expire']);
         $this->assertEquals(401, $this->client->getResponse()->getStatusCode());

@@ -219,7 +219,7 @@ class ApiTokenServiceTest extends AppWebTestCase
      */
     public function testRegenerateToken(): void
     {
-        $apiToken = $this->createApiToken(['lastUsedAt' => new \DateTime()]);
+        $apiToken = $this->createApiToken(['lastUsedAt' => new \DateTimeImmutable()]);
         $hash = $apiToken->getToken();
 
         $token = $this->apiTokenService->regenerateToken($apiToken);
@@ -237,7 +237,7 @@ class ApiTokenServiceTest extends AppWebTestCase
     {
         $apiToken = $this->createApiToken([
             'roles' => [ApiTokenRole::WRITE->value],
-            'expiresAt' => new \DateTime('2099-06-01 23:59:59'),
+            'expiresAt' => new \DateTimeImmutable('2099-06-01 23:59:59'),
         ]);
         $result = $this->apiTokenService->getApiTokenFormData($apiToken);
         $this->assertArrayNotHasKey('token', $result);

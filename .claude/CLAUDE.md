@@ -211,6 +211,8 @@ The v1 (`src/Controller/Api/v1`, `/api/v1`) is deprecated until its removal in 3
 ### Database queries
 A query selects only the columns its caller reads. A related entity whose summary needs a few fields is read as scalars (`author.id AS authorId`, `author.login AS authorLogin`), never fetch-joined in full (a fetch-join of `User` reads the password hash, roles, avatar…); a to-one relation used only for its id stays an unloaded proxy (`IDENTITY()`, `getId()`). A join is added only when it is used (no fallback translation join when the locale is the default one). A `Paginator` without a joined to-many collection uses `setUseOutputWalkers(false)`, so its count query does not wrap the whole select. Check the SQL of a new collection with `sql=true` (super administrator).
 
+A date column is mapped as `Types::DATETIME_IMMUTABLE`, its property and accessors typed `\DateTimeImmutable` (the `datetime` type is deprecated by DBAL 4.6); a date passed as a query parameter is a `\DateTimeImmutable` too.
+
 ## Code style
 
 Inline (`//`) comments must stay short and concise: 2 lines maximum, and only when they explain the *why*, not narrate the *what* — if a comment only restates what the code already says, remove it. Prefer a clearer name or a shorter comment over a long explanation. Neither rule applies to method-level PHPDoc blocks (`@param`, `@return`, `@throws`), which stay descriptive as elsewhere in the codebase.

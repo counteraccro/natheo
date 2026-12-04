@@ -52,7 +52,7 @@ class AdminMediaPatchTest extends AdminMediaTestCase
         $headers = $this->contributorHeaders($user);
         $media = $this->createTitledMedia(null, $user, 'Plage');
         $folder = $this->createMediaFolder(customData: ['name' => 'photos']);
-        $trashed = $this->createMediaFolder(customData: ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $trashed = $this->createMediaFolder(customData: ['trashedAt' => new \DateTimeImmutable(), 'trashRoot' => true]);
         $path = '/admin/medias/' . $media->getId();
 
         $content = $this->decode(
@@ -125,9 +125,9 @@ class AdminMediaPatchTest extends AdminMediaTestCase
     public function testRestoreToRoot(): void
     {
         $headers = $this->contributorHeaders($user);
-        $folder = $this->createMediaFolder(customData: ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $folder = $this->createMediaFolder(customData: ['trashedAt' => new \DateTimeImmutable(), 'trashRoot' => true]);
         $media = $this->createTitledMedia($folder, $user, 'Plage', [
-            'trashedAt' => new \DateTime(),
+            'trashedAt' => new \DateTimeImmutable(),
             'trashRoot' => true,
         ]);
         $storage = $this->container->get(MediaStorage::class);
@@ -154,7 +154,10 @@ class AdminMediaPatchTest extends AdminMediaTestCase
     public function testRestoreInTrashedFolder(): void
     {
         $headers = $this->contributorHeaders($user);
-        $media = $this->createTitledMedia(null, $user, 'Plage', ['trashedAt' => new \DateTime(), 'trashRoot' => false]);
+        $media = $this->createTitledMedia(null, $user, 'Plage', [
+            'trashedAt' => new \DateTimeImmutable(),
+            'trashRoot' => false,
+        ]);
 
         $content = $this->assertProblem(
             $this->requestV2(

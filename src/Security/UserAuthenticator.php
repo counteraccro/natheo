@@ -69,7 +69,7 @@ class UserAuthenticator extends AbstractLoginFormAuthenticator
         $ip = $request->getClientIp();
         $this->loggerService->logAuthAdmin($user->getEmail(), $ip);
 
-        $date = new \DateTime();
+        $date = new \DateTimeImmutable();
         $this->userDataService->update(UserDataKey::LAST_CONNEXION->value, strval($date->getTimestamp()), $user);
 
         if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {

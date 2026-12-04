@@ -241,7 +241,7 @@ class ApiAdminMenuService extends AppApiService
         $menu->addMenuElement($element);
         $parent?->addChild($element);
         $this->applyElementTexts($element, $texts, $link);
-        $menu->setUpdateAt(new \DateTime());
+        $menu->setUpdateAt(new \DateTimeImmutable());
 
         $this->getEntityManager()->persist($element);
         $this->getEntityManager()->flush();
@@ -310,7 +310,7 @@ class ApiAdminMenuService extends AppApiService
         if ($position !== null) {
             $this->moveElementTo($this->getSiblings($menu, $element->getParent()), $element, $position);
         }
-        $menu->setUpdateAt(new \DateTime());
+        $menu->setUpdateAt(new \DateTimeImmutable());
         $this->getEntityManager()->flush();
         return $element;
     }
@@ -330,7 +330,7 @@ class ApiAdminMenuService extends AppApiService
         if ($menu !== null) {
             $this->renumber(array_filter($this->getSiblings($menu, $parent), fn($sibling) => $sibling !== $element));
             $this->removeWithDescendants($menu, $element);
-            $menu->setUpdateAt(new \DateTime());
+            $menu->setUpdateAt(new \DateTimeImmutable());
         }
         $this->getEntityManager()->flush();
     }
@@ -584,7 +584,7 @@ class ApiAdminMenuService extends AppApiService
             $menu->setDisabled($disabled);
         }
         $menu->setDefaultMenu($willBeDefault);
-        $menu->setUpdateAt(new \DateTime());
+        $menu->setUpdateAt(new \DateTimeImmutable());
 
         $unset = [];
         $this->getEntityManager()->wrapInTransaction(function () use ($menu, $claimsDefault, $pageChanges, &$unset) {
@@ -736,7 +736,7 @@ class ApiAdminMenuService extends AppApiService
         }
         foreach ($changes['moved'] as $move) {
             $move['page']->removeMenu($move['from']);
-            $move['from']->setUpdateAt(new \DateTime());
+            $move['from']->setUpdateAt(new \DateTimeImmutable());
         }
 
         $pages = $changes['added'] + $changes['removed'] + $changes['repositioned'];

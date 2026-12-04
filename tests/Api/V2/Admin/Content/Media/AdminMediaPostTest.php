@@ -139,7 +139,7 @@ class AdminMediaPostTest extends AdminMediaTestCase
     public function testValidation(): void
     {
         $headers = $this->contributorHeaders();
-        $trashed = $this->createMediaFolder(customData: ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $trashed = $this->createMediaFolder(customData: ['trashedAt' => new \DateTimeImmutable(), 'trashRoot' => true]);
 
         $cases = [
             'file' => [[], []],

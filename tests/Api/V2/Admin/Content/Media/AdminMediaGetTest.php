@@ -64,7 +64,10 @@ class AdminMediaGetTest extends AdminMediaTestCase
     public function testTrashed(): void
     {
         $headers = $this->contributorHeaders($user);
-        $media = $this->createTitledMedia(null, $user, 'Jeté', ['trashedAt' => new \DateTime(), 'trashRoot' => true]);
+        $media = $this->createTitledMedia(null, $user, 'Jeté', [
+            'trashedAt' => new \DateTimeImmutable(),
+            'trashRoot' => true,
+        ]);
 
         $content = $this->decode($this->requestV2('GET', '/admin/medias/' . $media->getId(), headers: $headers));
         $this->assertTrue($content['trashed']);

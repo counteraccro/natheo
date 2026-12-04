@@ -164,7 +164,7 @@ class ApiAdminFaqService extends AppApiService
             $faq->addFaqTranslation($translation);
             return $translation;
         });
-        $faq->setUpdateAt(new \DateTime());
+        $faq->setUpdateAt(new \DateTimeImmutable());
         $this->save($faq);
         return $faq;
     }
@@ -207,7 +207,7 @@ class ApiAdminFaqService extends AppApiService
             $category->addFaqCategoryTranslation($translation);
             return $translation;
         });
-        $faq->setUpdateAt(new \DateTime());
+        $faq->setUpdateAt(new \DateTimeImmutable());
         $this->save($faq);
         return $category;
     }
@@ -252,7 +252,7 @@ class ApiAdminFaqService extends AppApiService
         if ($position !== null && $faq !== null) {
             $this->moveTo($this->sorted($faq->getFaqCategories()->toArray()), $category, $position);
         }
-        $faq?->setUpdateAt(new \DateTime());
+        $faq?->setUpdateAt(new \DateTimeImmutable());
         $this->save($category);
         return $disabledQuestions;
     }
@@ -270,7 +270,7 @@ class ApiAdminFaqService extends AppApiService
         $faq?->removeFaqCategory($category);
         if ($faq !== null) {
             $this->renumber($this->sorted($faq->getFaqCategories()->toArray()));
-            $faq->setUpdateAt(new \DateTime());
+            $faq->setUpdateAt(new \DateTimeImmutable());
         }
         $this->getEntityManager()->remove($category);
         $this->getEntityManager()->flush();
@@ -292,7 +292,7 @@ class ApiAdminFaqService extends AppApiService
             ->setRenderOrder($category->getFaqQuestions()->count() + 1);
         $category->addFaqQuestion($question);
         $this->applyQuestionTexts($question, $texts);
-        $category->getFaq()?->setUpdateAt(new \DateTime());
+        $category->getFaq()?->setUpdateAt(new \DateTimeImmutable());
         $this->save($category);
         return $question;
     }
@@ -335,7 +335,7 @@ class ApiAdminFaqService extends AppApiService
         if ($position !== null && $target !== null) {
             $this->moveTo($this->sorted($target->getFaqQuestions()->toArray()), $question, $position);
         }
-        $target?->getFaq()?->setUpdateAt(new \DateTime());
+        $target?->getFaq()?->setUpdateAt(new \DateTimeImmutable());
         $this->save($question);
         return $question;
     }
@@ -353,7 +353,7 @@ class ApiAdminFaqService extends AppApiService
         $category?->removeFaqQuestion($question);
         if ($category !== null) {
             $this->renumber($this->sorted($category->getFaqQuestions()->toArray()));
-            $category->getFaq()?->setUpdateAt(new \DateTime());
+            $category->getFaq()?->setUpdateAt(new \DateTimeImmutable());
         }
         $this->getEntityManager()->remove($question);
         $this->getEntityManager()->flush();

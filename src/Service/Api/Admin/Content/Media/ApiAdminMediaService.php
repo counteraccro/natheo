@@ -176,7 +176,7 @@ class ApiAdminMediaService extends AppApiService
                 ->setTitle($this->clean($values['title']))
                 ->setAlt($values['alt'] === null ? null : trim($values['alt']));
         }
-        $media->setUpdateAt(new \DateTime());
+        $media->setUpdateAt(new \DateTimeImmutable());
         $this->getEntityManager()->flush();
     }
 
@@ -192,7 +192,7 @@ class ApiAdminMediaService extends AppApiService
     public function move(Media $media, ?MediaFolder $folder): void
     {
         $this->denyIfTrashed($media);
-        $media->setMediaFolder($folder)->setUpdateAt(new \DateTime());
+        $media->setMediaFolder($folder)->setUpdateAt(new \DateTimeImmutable());
         $this->getEntityManager()->flush();
     }
 
@@ -214,7 +214,7 @@ class ApiAdminMediaService extends AppApiService
             throw new ConflictException($this->getTranslator()->trans('media.error.cover.not_video', domain: 'media'));
         }
         $this->getMediaStorage()->storeCover((string) $media->getPath(), $cover->getPathname());
-        $media->setHasThumbnail(true)->setUpdateAt(new \DateTime());
+        $media->setHasThumbnail(true)->setUpdateAt(new \DateTimeImmutable());
         $this->getEntityManager()->flush();
     }
 
@@ -233,7 +233,7 @@ class ApiAdminMediaService extends AppApiService
         }
         $this->getMediaStorage()->trash((string) $media->getPath());
         try {
-            $media->setTrashedAt(new \DateTime())->setTrashRoot(true);
+            $media->setTrashedAt(new \DateTimeImmutable())->setTrashRoot(true);
             $this->getEntityManager()->flush();
         } catch (\Throwable $exception) {
             $this->getMediaStorage()->restore((string) $media->getPath());

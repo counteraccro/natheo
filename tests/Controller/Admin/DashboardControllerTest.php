@@ -174,8 +174,8 @@ class DashboardControllerTest extends AppWebTestCase
         $this->checkNoAccess($route, $params, user: $this->createUserContributeur());
 
         $contributeur = $this->createUserContributeur();
-        $pageRecent = $this->createPendingPage($contributeur, new \DateTime('-1 hour'));
-        $pageOld = $this->createPendingPage($contributeur, new \DateTime('-2 days'));
+        $pageRecent = $this->createPendingPage($contributeur, new \DateTimeImmutable('-1 hour'));
+        $pageOld = $this->createPendingPage($contributeur, new \DateTimeImmutable('-2 days'));
         $this->createPage($contributeur, [
             'status' => PageStatus::DRAFT->value,
             'validationStatus' => PageValidationStatus::REFUSED->value,
@@ -251,10 +251,10 @@ class DashboardControllerTest extends AppWebTestCase
     /**
      * Crée une page soumise à validation par $user à la date $validationAt
      * @param User $user
-     * @param \DateTime $validationAt
+     * @param \DateTimeImmutable $validationAt
      * @return Page
      */
-    private function createPendingPage(User $user, \DateTime $validationAt): Page
+    private function createPendingPage(User $user, \DateTimeImmutable $validationAt): Page
     {
         $page = $this->createPage($user, [
             'status' => PageStatus::DRAFT->value,
