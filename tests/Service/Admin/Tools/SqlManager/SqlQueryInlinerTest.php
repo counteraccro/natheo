@@ -129,7 +129,7 @@ class SqlQueryInlinerTest extends AppWebTestCase
             ->andWhere('LOWER(u.login) NOT LIKE :search')
             ->setParameter('ids', array_map(fn(User $user) => $user->getId(), $users))
             ->setParameter('disabled', false)
-            ->setParameter('date', new \DateTime('+1 day'))
+            ->setParameter('date', new \DateTimeImmutable('+1 day'))
             ->setParameter('excluded', $users[1])
             ->setParameter('search', "%l'a\\_%")
             ->orderBy('u.id', 'DESC')

@@ -246,7 +246,7 @@ class NotificationServiceTest extends AppWebTestCase
         $connection = $this->em->getConnection();
         $connection->executeStatement(
             'UPDATE notification SET created_at = :date WHERE id IN (' . implode(',', $oldIds) . ')',
-            ['date' => (new \DateTime('-10 days'))->format('Y-m-d H:i:s')],
+            ['date' => (new \DateTimeImmutable('-10 days'))->format('Y-m-d H:i:s')],
         );
 
         $this->notificationService->purge(5, $user->getId());

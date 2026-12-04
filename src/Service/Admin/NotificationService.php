@@ -161,7 +161,7 @@ class NotificationService extends AppAdminService
 
         $nbTotal = $repo->count(['user' => $user->getId()]);
         $nbNoRead = $repo->count(['user' => $user->getId(), 'read' => false]);
-        $nbToday = $repo->getNbNotificationByUserDateCreation($user, new \DateTime());
+        $nbToday = $repo->getNbNotificationByUserDateCreation($user, new \DateTimeImmutable());
         return [
             'nb_noRead' => $nbNoRead,
             'nb_today' => $nbToday,

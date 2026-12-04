@@ -202,7 +202,7 @@ class NotificationControllerTest extends AppWebTestCase
         for ($i = 0; $i < 5; $i++) {
             $data = ['read' => true];
             $notification = $this->createNotification($user, $data);
-            $date = new \DateTime();
+            $date = new \DateTimeImmutable();
             $notification->setCreatedAt($date->sub(new \DateInterval('P6M')));
             $this->em->persist($notification);
         }
