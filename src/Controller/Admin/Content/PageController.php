@@ -570,8 +570,7 @@ class PageController extends AppAdminController
         $history = $pageHistory->getHistory($id);
 
         foreach ($history as &$hist) {
-            $dateDiff = new \DateTime();
-            $dateDiff->setTimestamp($hist['time']);
+            $dateDiff = (new \DateTimeImmutable())->setTimestamp($hist['time']);
             $hist['time'] = $dateService->getStringDiffDate($dateDiff, short: true);
         }
         return $this->json(['history' => $history]);

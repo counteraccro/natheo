@@ -294,7 +294,7 @@ class AppFixtures extends Fixture
                 ->set('e.createdAt', ':date')
                 ->set('e.updateAt', ':date')
                 ->where('e.id = :id')
-                ->setParameter('date', new \DateTime($date))
+                ->setParameter('date', new \DateTimeImmutable($date))
                 ->setParameter('id', $entity->getId())
                 ->getQuery()
                 ->execute();
