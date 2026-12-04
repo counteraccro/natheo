@@ -279,7 +279,7 @@ class AppFixtures extends Fixture
     /**
      * Antidate les entités de $dates (création et modification), sans passer par leurs callbacks de cycle de vie
      * @param ObjectManager $manager
-     * @param array<array{0: object, 1: string}> $dates entité persistée et date lisible par \DateTime
+     * @param array<array{0: object, 1: string}> $dates entité persistée et date lisible par \DateTimeImmutable
      * @return void
      */
     protected function backdate(ObjectManager $manager, array $dates): void
