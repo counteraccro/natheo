@@ -71,7 +71,7 @@ class SecurityService extends AppService
         }
 
         $time = $this->optionSystemService->getValueByKey(OptionSystem::OS_MAIL_RESET_PASSWORD_TIME->value);
-        $now = new \DateTime();
+        $now = new \DateTimeImmutable();
 
         if (
             $userData

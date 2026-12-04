@@ -152,7 +152,7 @@ class UserSessionServiceTest extends AppWebTestCase
         $this->assertNull($this->userSessionService->findByAccessToken($tokens->accessToken));
 
         $tokens = $this->createSessionTokens();
-        $tokens->session->getApiToken()->setExpiresAt(new \DateTime('-1 day'));
+        $tokens->session->getApiToken()->setExpiresAt(new \DateTimeImmutable('-1 day'));
         $this->persistAndFlush($tokens->session->getApiToken());
         $this->assertNull($this->userSessionService->findByAccessToken($tokens->accessToken));
 
