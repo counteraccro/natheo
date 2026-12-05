@@ -25,6 +25,7 @@ admin_module.menu.option_system.label: 'Options système'
 admin_module.menu.page.label: Pages
 admin_module.menu.page_index.label: 'Gestion des pages'
 admin_module.menu.page_new.label: 'Nouvelle page'
+admin_module.menu.page_pending.label: 'À valider'
 admin_module.menu.sql_manager.label: 'Gestionnaire SQL'
 admin_module.menu.sql_manager_index.label: 'Gestion des requêtes'
 admin_module.menu.sql_manager_new.label: 'Nouvelle requête'

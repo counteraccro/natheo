@@ -11,6 +11,9 @@ namespace App\Tests\Api\V2\Admin\System\Module;
 
 use App\Api\V2\Resource\Admin\System\Module\AdminMenuItem;
 use App\Enum\Admin\Comment\CommentStatus;
+use App\Enum\Admin\Content\Page\PageValidationStatus;
+use App\Enum\Admin\System\Options\OptionSystem;
+use App\Service\Admin\System\OptionSystemService;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
 class AdminMenuItemTest extends AppApiV2TestCase
@@ -56,14 +59,49 @@ class AdminMenuItemTest extends AppApiV2TestCase
         $this->assertNull($items['content']['legacyUrl']);
         $this->assertSame('page', $items['page_new']['parent']);
         $this->assertSame('page', $items['page_new']['module']);
-        $this->assertSame($this->router->generate('admin_page_add'), $items['page_new']['legacyUrl']);
-        $this->assertNull($items['page_new']['route']);
-        $this->assertNull($items['page_new']['path']);
+        $this->assertNull($items['page_new']['legacyUrl']);
+        $this->assertSame('page_new', $items['page_new']['route']);
+        $this->assertSame('pages/new', $items['page_new']['path']);
         $this->assertTrue($items['page_new']['shortcut']);
         $this->assertFalse($items['page_new']['hidden']);
         $this->assertSame(1, $items['comment']['badge']);
         $this->assertSame(1, $items['comment_moderate']['badge']);
         $this->assertNull($items['comment_index']['badge']);
+        $this->assertArrayNotHasKey('page_pending', $items);
+    }
+
+    /**
+     * « À valider » apparaît avec la validation des pages, son badge compte les pages en attente pour un administrateur
+     * @return void
+     */
+    public function testPagePending(): void
+    {
+        $this->container
+            ->get(OptionSystemService::class)
+            ->saveValueByKee(OptionSystem::OS_PAGE_VALIDATION->value, '1');
+        $this->createPage(customData: ['validationStatus' => PageValidationStatus::PENDING->value]);
+        $admin = $this->adminSessionHeaders($this->createUserAdmin(['disabled' => false, 'anonymous' => false]));
+        $contributor = $this->adminSessionHeaders(
+            $this->createUserContributeur(['disabled' => false, 'anonymous' => false]),
+        );
+
+        $items = array_column(
+            $this->decode($this->requestV2('GET', '/admin/menu_items', headers: $admin))['member'],
+            null,
+            'id',
+        );
+        $this->assertFalse($items['page_pending']['hidden']);
+        $this->assertSame('pages?validation=pending', $items['page_pending']['path']);
+        $this->assertSame(1, $items['page_pending']['badge']);
+        $this->assertSame(1, $items['page']['badge']);
+
+        $items = array_column(
+            $this->decode($this->requestV2('GET', '/admin/menu_items', headers: $contributor))['member'],
+            null,
+            'id',
+        );
+        $this->assertFalse($items['page_pending']['hidden']);
+        $this->assertNull($items['page_pending']['badge']);
     }
 
     /**

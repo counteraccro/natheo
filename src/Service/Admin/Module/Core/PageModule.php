@@ -3,29 +3,46 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Module des pages du site public
  */
 
 namespace App\Service\Admin\Module\Core;
 
+use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\Global\SvgIcon;
 use App\Enum\Admin\Module\CoreModuleId;
+use App\Repository\Admin\Content\Page\PageRepository;
+use App\Service\Admin\Module\AdminMenuBadgeInterface;
 use App\Service\Admin\Module\AdminMenuItem;
 use App\Service\Admin\Module\AdminModule;
 use App\Service\Admin\Module\AdminModuleInterface;
 use App\Service\Admin\Module\AsAdminModule;
+use App\Service\Admin\System\OptionSystemService;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 use function Symfony\Component\Translation\t;
 
 #[AsAdminModule]
-final class PageModule implements AdminModuleInterface
+final class PageModule implements AdminModuleInterface, AdminMenuBadgeInterface
 {
     /**
      * Identifiant du module
      * @var string
      */
     public const string ID = CoreModuleId::PAGE->value;
+
+    /**
+     * Entrée des pages en attente de validation
+     * @var string
+     */
+    public const string PENDING = 'page_pending';
+
+    public function __construct(
+        private readonly PageRepository $pageRepository,
+        private readonly OptionSystemService $optionSystemService,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+    ) {}
 
     /**
      * @return AdminModule
@@ -60,7 +77,9 @@ final class PageModule implements AdminModuleInterface
                 icon: SvgIcon::LIST->value,
                 parent: self::ID,
                 position: 10,
-                legacyRoute: 'admin_page_index',
+                route: 'page_index',
+                path: 'pages',
+                operation: 'admin_page_get_collection',
             ),
             new AdminMenuItem(
                 id: 'page_new',
@@ -68,9 +87,38 @@ final class PageModule implements AdminModuleInterface
                 icon: SvgIcon::PLUS->value,
                 parent: self::ID,
                 position: 20,
-                legacyRoute: 'admin_page_add',
+                route: 'page_new',
+                path: 'pages/new',
                 shortcut: true,
+                operation: 'admin_page_post',
+            ),
+            new AdminMenuItem(
+                id: self::PENDING,
+                label: t('admin_module.menu.page_pending.label', domain: 'admin_module'),
+                icon: 'M8.5 11.5 11 14l4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+                parent: self::ID,
+                position: 30,
+                hidden: !$this->optionSystemService->isPageValidationActive(),
+                route: 'page_index',
+                path: 'pages?validation=' . PageValidationStatus::PENDING->getSlug(),
+                operation: 'admin_page_get_collection',
             ),
         ];
+    }
+
+    /**
+     * Nombre de pages en attente de validation, pour un administrateur, qui seul les valide
+     * @return array<string, int>
+     */
+    public function getBadges(): array
+    {
+        if (
+            !$this->optionSystemService->isPageValidationActive() ||
+            !$this->authorizationChecker->isGranted('ROLE_ADMIN')
+        ) {
+            return [];
+        }
+        $count = $this->pageRepository->count(['validationStatus' => PageValidationStatus::PENDING->value]);
+        return $count === 0 ? [] : [self::ID => $count, self::PENDING => $count];
     }
 }
