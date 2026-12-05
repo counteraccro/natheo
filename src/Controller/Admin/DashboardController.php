@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\Controller\Admin\Content\PageController;
+use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\DashboardBlock;
 use App\Service\Admin\DashboardService;
 use App\Service\Admin\Module\AdminMenuBuilder;
@@ -70,20 +70,21 @@ class DashboardController extends AppAdminController
                     'load_block_dashboard' => $this->generateUrl('admin_dashboard_load_block', [
                         'id' => DashboardBlock::LAST_PAGE_CREATE->value,
                     ]),
-                    'url_pages' => $this->generateUrl('admin_page_index'),
+                    'url_pages' => $this->generateUrl('admin_app', ['path' => 'pages']),
                 ],
                 'dashboard_page_most_viewed' => [
                     'load_block_dashboard' => $this->generateUrl('admin_dashboard_load_block', [
                         'id' => DashboardBlock::PAGES_MOST_VIEWED->value,
                     ]),
-                    'url_pages' => $this->generateUrl('admin_page_index'),
+                    'url_pages' => $this->generateUrl('admin_app', ['path' => 'pages']),
                 ],
                 'dashboard_pages_pending_validation' => [
                     'load_block_dashboard' => $this->generateUrl('admin_dashboard_load_block', [
                         'id' => DashboardBlock::PAGES_PENDING_VALIDATION->value,
                     ]),
-                    'url_pages' => $this->generateUrl('admin_page_index', [
-                        'filter' => PageController::FILTER_PENDING_VALIDATION,
+                    'url_pages' => $this->generateUrl('admin_app', [
+                        'path' => 'pages',
+                        'validation' => PageValidationStatus::PENDING->getSlug(),
                     ]),
                 ],
             ],
@@ -107,7 +108,7 @@ class DashboardController extends AppAdminController
             'translateStat' => $dashboardTranslate->getDashboardStatisticsTranslate(),
             'urlStat' => [
                 'stats' => $this->generateUrl('admin_dashboard_load_dashboard_stat'),
-                'page' => $this->generateUrl('admin_page_index'),
+                'page' => $this->generateUrl('admin_app', ['path' => 'pages']),
                 'comment' => $this->generateUrl('admin_app', ['path' => 'comments']),
                 'user' => $this->generateUrl('admin_user_index'),
             ],

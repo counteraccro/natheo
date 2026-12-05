@@ -144,9 +144,9 @@ class IndexController extends AppFrontController
                 'editUrl' =>
                     $editablePage === null
                         ? null
-                        : $this->generateUrl('admin_page_update', [
+                        : $this->generateUrl('admin_app', [
                             '_locale' => $locale,
-                            'id' => $editablePage->getId(),
+                            'path' => 'pages/' . $editablePage->getId(),
                         ]),
             ];
         }

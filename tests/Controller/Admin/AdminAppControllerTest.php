@@ -94,7 +94,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertIsInt($bootstrap['options']['itemsPerPage']);
         $this->assertIsBool($bootstrap['options']['openComment']);
         $this->assertIsBool($bootstrap['options']['commentWaitValidation']);
-        $this->assertSame('/admin/fr/page/update/0', $bootstrap['urls']['pageEdit']);
+        $this->assertSame('/admin/fr/pages/0', $bootstrap['urls']['pageEdit']);
         $this->assertContains('png', $bootstrap['options']['media']['extensions']);
         $this->assertSame(['mp4', 'webm'], $bootstrap['options']['media']['videoExtensions']);
         $this->assertLessThanOrEqual(20 * 1024 * 1024, $bootstrap['options']['media']['maxSize']);

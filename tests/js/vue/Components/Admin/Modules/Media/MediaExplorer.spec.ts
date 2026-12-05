@@ -92,7 +92,7 @@ describe('MediaExplorer', () => {
     expect((mock as Record<string, ReturnType<typeof vi.fn>>).getResource).toHaveBeenCalledWith('/admin/medias/10');
     const panel = wrapper.find('aside[aria-labelledby="media-detail-10"]');
     expect(panel.text()).toContain('Plage');
-    expect(panel.find('a[href="/admin/fr/page/update/4"]').text()).toContain('Accueil');
+    expect(panel.find('a[href="/admin/fr/pages/4"]').text()).toContain('Accueil');
     wrapper.unmount();
   });
 

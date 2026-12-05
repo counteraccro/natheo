@@ -110,7 +110,7 @@ class NotificationService extends AppAdminService
             }
             if (is_numeric($parameter['page_id'] ?? null)) {
                 $notification->setTmpObjectId(
-                    $this->getRouter()->generate('admin_page_update', ['id' => (int) $parameter['page_id']]),
+                    $this->getRouter()->generate('admin_app', ['path' => 'pages/' . (int) $parameter['page_id']]),
                 );
             }
         }

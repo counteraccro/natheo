@@ -318,7 +318,7 @@ class GlobalSearchService extends AppAdminService
             ],
             'author' => $this->highlightText($search, $personalData->getPersonalData()),
             'urls' => [
-                'edit' => $router->generate('admin_page_update', ['id' => $page->getId()]),
+                'edit' => $router->generate('admin_app', ['path' => 'pages/' . $page->getId()]),
                 'preview' => $preview,
             ],
         ];
