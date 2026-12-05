@@ -5,7 +5,7 @@
  * Onglet Tags : tags de la page, recherche d'un tag et création d'un tag absent quand elle est permise
  */
 import { computed } from 'vue';
-import { randomHexColor, UiButton, UiCombobox, UiField, UiIcon } from '@ui';
+import { randomHexColor, UiCombobox, UiField, UiIcon } from '@ui';
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
@@ -36,6 +36,7 @@ const search: ComboboxSearch<number> = async (term, signal) => {
     return {
       value: tag.id,
       label: tag.label,
+      color: tag.color,
       disabled: chosen.has(tag.id),
       note: chosen.has(tag.id) ? t('page.tags.already') : undefined,
       badge: tag.disabled ? { label: t('page.tags.disabled'), tone: 'neutral' } : undefined,
@@ -84,19 +85,20 @@ const remove = (id: number): void => {
       <li
         v-for="tag in form.tags"
         :key="tag.id"
-        class="inline-flex items-center gap-1.5 rounded-full border border-line py-1 pr-1 pl-2.5 text-sm"
+        class="inline-flex h-[22px] items-center gap-1.5 rounded-full border border-line pl-2 text-xs"
+        :class="readonly ? 'pr-2' : 'pr-0.5'"
       >
-        <span class="size-2.5 rounded-full" :style="{ backgroundColor: tag.color }" aria-hidden="true"></span>
+        <span class="size-2 rounded-full" :style="{ backgroundColor: tag.color }" aria-hidden="true"></span>
         {{ tag.label }}
-        <UiButton
+        <button
           v-if="!readonly"
-          size="sm"
-          variant="ghost"
-          icon="close"
-          class="size-6 p-0"
+          type="button"
+          class="grid size-[18px] cursor-pointer place-items-center rounded-full text-fg-subtle hover:bg-surface hover:text-fg focus-visible:outline-2 focus-visible:outline-primary"
           :aria-label="t('page.tags.remove', { label: tag.label })"
           @click="remove(tag.id)"
-        />
+        >
+          <UiIcon name="close" class="size-3" />
+        </button>
       </li>
     </ul>
     <p v-else class="m-0 flex items-center gap-2 text-sm text-fg-muted">
