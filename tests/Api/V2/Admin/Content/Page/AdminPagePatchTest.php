@@ -109,6 +109,7 @@ class AdminPagePatchTest extends AdminPageTestCase
             $this->decode($this->requestV2('PATCH', $path, body: ['disabled' => true], headers: $headers))['disabled'],
         );
         $this->assertProblem($this->requestV2('PATCH', $path, body: ['landingPage' => true], headers: $headers), 409);
+        $this->assertProblem($this->requestV2('PATCH', $path, body: ['category' => 'blog'], headers: $headers), 409);
         $this->requestV2('PATCH', $path, body: ['disabled' => false], headers: $headers);
 
         $item = $this->decode($this->requestV2('PATCH', $path, body: ['landingPage' => true], headers: $headers));

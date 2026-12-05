@@ -415,7 +415,7 @@ class ApiAdminPageService extends AppApiService
         $error = match (true) {
             $page->getStatus() === PageStatus::ARCHIVED->value => 'page.error.archived',
             $this->isLocked($page) => 'page.error.validation_pending',
-            $content !== [] && $page->isPublished() => 'page.error.use_draft',
+            $content !== [] && $page->getStatus() === PageStatus::PUBLISH->value => 'page.error.use_draft',
             $disabled === true && $page->isLandingPage() && !$page->isDisabled() => 'page.error.landing.disabled',
             $landingPage && (!$page->isPublished() || ($disabled ?? (bool) $page->isDisabled()))
                 => 'page.error.landing.not_publish',

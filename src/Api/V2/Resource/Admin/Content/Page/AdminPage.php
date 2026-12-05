@@ -39,7 +39,7 @@ use App\Api\V2\Metadata\LocaleParameter;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageBlock;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageCan;
-use App\Api\V2\Output\Admin\Content\Page\AdminPageComments;
+use App\Api\V2\Output\Admin\Content\Page\AdminPageContentTrait;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageLink;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageMenu;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageTag;
@@ -52,8 +52,6 @@ use App\Api\V2\State\Processor\Admin\Content\Page\DeleteAdminPageProcessor;
 use App\Api\V2\State\Processor\Admin\Content\Page\UpdateAdminPageProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageCollectionProvider;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageProvider;
-use App\Enum\Admin\Content\Page\PageCategory;
-use App\Enum\Admin\Content\Page\PageRender;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Menu\MenuPageLock;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
@@ -201,6 +199,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
 ]
 final class AdminPage implements VersionedResourceInterface
 {
+    use AdminPageContentTrait;
+
     /**
      * Groupes de sérialisation de la lecture d'une page
      * @var string[]
@@ -256,72 +256,9 @@ final class AdminPage implements VersionedResourceInterface
     #[Groups(['admin_page:read'])]
     public ?AdminPageValidationState $validation = null;
 
-    #[
-        ApiProperty(
-            required: true,
-            extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => PageCategory::class],
-        ),
-    ]
-    #[Groups(['admin_page:read', 'admin_page:list'])]
-    public string $category = '';
-
-    /**
-     * Mise en page, qui fixe le nombre d'emplacements des blocs
-     */
-    #[
-        ApiProperty(
-            required: true,
-            extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => PageRender::class],
-        ),
-    ]
-    #[Groups(['admin_page:read'])]
-    public string $render = '';
-
     #[ApiProperty(required: true)]
     #[Groups(['admin_page:read', 'admin_page:list'])]
     public bool $landingPage = false;
-
-    /**
-     * Adresse de l'image d'en-tête
-     */
-    #[ApiProperty(required: true)]
-    #[Groups(['admin_page:read'])]
-    public ?string $headerImage = null;
-
-    #[ApiProperty(required: true, genId: false)]
-    #[Groups(['admin_page:read'])]
-    public ?AdminPageComments $comments = null;
-
-    /**
-     * Titre et slug de chaque langue du site, dans l'ordre des langues, avec les métas dans la lecture d'une page
-     * @var AdminPageTranslation[]
-     */
-    #[ApiProperty(required: true, genId: false)]
-    #[Groups(['admin_page:read', 'admin_page:list'])]
-    public array $translations = [];
-
-    /**
-     * Blocs triés par emplacement
-     * @var AdminPageBlock[]
-     */
-    #[ApiProperty(required: true, genId: false)]
-    #[Groups(['admin_page:read'])]
-    public array $blocks = [];
-
-    /**
-     * @var AdminPageTag[]
-     */
-    #[ApiProperty(required: true, genId: false)]
-    #[Groups(['admin_page:read', 'admin_page:list'])]
-    public array $tags = [];
-
-    /**
-     * Menus affichés par la page
-     * @var AdminPageMenu[]
-     */
-    #[ApiProperty(required: true, genId: false)]
-    #[Groups(['admin_page:read', 'admin_page:list'])]
-    public array $menus = [];
 
     /**
      * La page publiée a un brouillon en cours
@@ -391,16 +328,9 @@ final class AdminPage implements VersionedResourceInterface
                 $this->status,
                 $this->disabled,
                 $this->validation,
-                $this->category,
-                $this->render,
                 $this->landingPage,
-                $this->headerImage,
-                $this->comments,
-                $this->translations,
-                $this->blocks,
-                array_map(fn(AdminPageTag $tag) => $tag->id, $this->tags),
-                array_map(fn(AdminPageMenu $menu) => $menu->id, $this->menus),
                 $this->hasDraft,
+                $this->contentFingerprint(),
             ],
             JSON_THROW_ON_ERROR,
         );

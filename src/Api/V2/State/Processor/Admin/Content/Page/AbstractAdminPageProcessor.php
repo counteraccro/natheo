@@ -12,6 +12,7 @@ namespace App\Api\V2\State\Processor\Admin\Content\Page;
 use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
+use App\Api\V2\Resource\Admin\Content\Page\AdminPageDraft;
 use App\Api\V2\State\Processor\Admin\AbstractAdminProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageProvider;
 use App\Entity\Admin\Content\Page\Page;
@@ -63,6 +64,6 @@ abstract class AbstractAdminPageProcessor extends AbstractAdminProcessor
      */
     protected function getLogLabel(mixed $resource): ?string
     {
-        return $resource instanceof AdminPage ? $resource->title : null;
+        return $resource instanceof AdminPage || $resource instanceof AdminPageDraft ? $resource->title : null;
     }
 }

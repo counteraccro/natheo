@@ -14,12 +14,14 @@ use App\Api\V2\Input\Admin\Content\Page\CreatePageInput;
 use App\Api\V2\Input\Admin\Content\Page\PageBlockInput;
 use App\Api\V2\Input\Admin\Content\Page\PageMetasInput;
 use App\Api\V2\Input\Admin\Content\Page\PageTranslationInput;
+use App\Api\V2\Input\Admin\Content\Page\PutPageDraftInput;
 use App\Api\V2\Input\Admin\Content\Page\UpdatePageInput;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageBlock;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageMenu;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageTranslation;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenu;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
+use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageProvider;
 use App\Api\V2\Validator\AbstractTranslatedInputValidator;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
@@ -59,6 +61,7 @@ final class ValidPageContentValidator extends AbstractTranslatedInputValidator
 
     public function __construct(
         private readonly ApiAdminPageService $pageService,
+        private readonly AdminPageProvider $pageProvider,
         private readonly RequestStack $requestStack,
     ) {}
 
@@ -76,18 +79,17 @@ final class ValidPageContentValidator extends AbstractTranslatedInputValidator
             return;
         }
 
-        $previous = $this->requestStack->getCurrentRequest()?->attributes->get('previous_data');
-        $previous = $previous instanceof AdminPage ? $previous : null;
-        $isCreation = $value instanceof CreatePageInput;
+        $previous = $this->getReference($value);
+        $isFull = $value instanceof CreatePageInput || $value instanceof PutPageDraftInput;
 
-        if ($isCreation) {
+        if ($isFull) {
             foreach (['category' => $value->category, 'render' => $value->render] as $field => $sent) {
                 if ($sent === null) {
                     $this->addViolation(t('page.error.required', domain: 'page'), $field);
                 }
             }
         }
-        $this->validateTranslations($value->translations, $previous, $isCreation);
+        $this->validateTranslations($value->translations, $previous, $isFull);
         $this->validateBlocks($value, $previous);
         $this->validateMenus($value->menus, $previous);
 
@@ -98,6 +100,23 @@ final class ValidPageContentValidator extends AbstractTranslatedInputValidator
         if ($value instanceof UpdatePageInput && $value->landingPage === false) {
             $this->addViolation(t('page.error.landing.remove', domain: 'page'), 'landingPage');
         }
+    }
+
+    /**
+     * Page enregistrée dont le contenu sert de référence : la page modifiée, la page en ligne pour son brouillon,
+     * null à la création
+     * @param AbstractPageContentInput $value
+     * @return AdminPage|null
+     */
+    private function getReference(AbstractPageContentInput $value): ?AdminPage
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if ($value instanceof PutPageDraftInput) {
+            $page = $this->pageService->find((int) $request?->attributes->get('id'));
+            return $page === null ? null : $this->pageProvider->map($page);
+        }
+        $previous = $request?->attributes->get('previous_data');
+        return $previous instanceof AdminPage ? $previous : null;
     }
 
     /**
