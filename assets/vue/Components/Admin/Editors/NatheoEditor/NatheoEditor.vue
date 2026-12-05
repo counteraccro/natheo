@@ -14,6 +14,7 @@ import {
   natheoEditorModules,
 } from '@/vue/Composables/Admin/Editor/NatheoEditor/natheoEditorModules';
 import { useNatheoEditorView } from '@/vue/Composables/Admin/Editor/NatheoEditor/useNatheoEditorView';
+import { createPageTitles, PAGE_READ_OPERATION } from '@/vue/Composables/Admin/Page/pageSearch';
 import { natheoEditorRender } from '@/vue/Composables/Admin/Editor/NatheoEditor/natheoEditorRenders';
 import type { AdminEditorProps } from '@/ts/Admin/Editor/AdminEditor.type';
 import type { NatheoEditorTranslate } from '@/ts/Admin/Editor/NatheoEditor/NatheoEditor.type';
@@ -33,10 +34,19 @@ const modules = modulesForPreset(
 for (const domain of moduleDomains(modules)) {
   context?.translator.loadDomain(domain).catch(() => undefined);
 }
-const view = useNatheoEditorView(props, (value) => emit('update:modelValue', value), modules, t, {
-  theme: context?.bootstrap.site.theme ?? null,
-  render: useSiteRender(inject(routerKey, null)),
-});
+// Titres des pages des liens P#id, lus seulement quand le module Pages est accessible
+const pages =
+  context && context.menu.isModuleVisible('page') && context.can.canOperation(PAGE_READ_OPERATION)
+    ? createPageTitles(context.api)
+    : null;
+const view = useNatheoEditorView(
+  props,
+  (value) => emit('update:modelValue', value),
+  modules,
+  t,
+  { theme: context?.bootstrap.site.theme ?? null, render: useSiteRender(inject(routerKey, null)) },
+  pages
+);
 const Render = defineAsyncComponent(natheoEditorRender(props.theme));
 </script>
 
