@@ -9,6 +9,16 @@ declare(strict_types=1);
 
 namespace App\Service\Api\Admin\Content\Page;
 
+use App\Api\V2\Exception\ConflictException;
+use App\Entity\Admin\Content\Menu\MenuElement;
+use App\Entity\Admin\Content\Page\PageStatistique;
+use App\Entity\Admin\System\User;
+use App\Enum\Admin\Comment\CommentStatus;
+use App\Enum\Admin\Content\Page\PageRender;
+use App\Enum\Admin\Content\Page\PageStatistics;
+use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Options\OptionUser;
+use App\Service\Admin\System\User\PersonalData;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Comment\Comment;
 use App\Entity\Admin\Content\Faq\Faq;
@@ -234,5 +244,207 @@ class ApiAdminPageService extends AppApiService
             ];
         }
         return $links;
+    }
+
+    /**
+     * Vrai si une autre page que $excludePageId utilise $slug dans $locale, sans tenir compte de la casse
+     * @param string $slug
+     * @param string $locale
+     * @param int|null $excludePageId
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function isSlugUsed(string $slug, string $locale, ?int $excludePageId = null): bool
+    {
+        /** @var PageTranslationRepository $repository */
+        $repository = $this->getRepository(PageTranslation::class);
+        return $repository->isSlugUsed($slug, $locale, $excludePageId);
+    }
+
+    /**
+     * Menus $ids indexés par id
+     * @param int[] $ids
+     * @return array<int, Menu>
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function findMenus(array $ids): array
+    {
+        $menus = [];
+        foreach ($ids === [] ? [] : $this->getRepository(Menu::class)->findBy(['id' => $ids]) as $menu) {
+            $menus[(int) $menu->getId()] = $menu;
+        }
+        return $menus;
+    }
+
+    /**
+     * Crée une page en brouillon, auteur et copyright préremplis quand ils sont vides
+     * @param User $user auteur de la page
+     * @param array<string, mixed> $content contenu au format de PageContentWriter
+     * @return Page
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function create(User $user, array $content): Page
+    {
+        $page = (new Page())
+            ->setUser($user)
+            ->setStatus(PageStatus::DRAFT->value)
+            ->setDisabled(false)
+            ->setLandingPage(false)
+            ->setIsOpenComment(true)
+            ->setRuleComment(CommentStatus::WAIT_VALIDATION->value)
+            ->setCategory(PageCategory::PAGE->value)
+            ->setRender(PageRender::ONE_BLOCK->value);
+        foreach (PageStatistics::cases() as $statistic) {
+            $page->addPageStatistique((new PageStatistique())->setKey($statistic->value)->setValue('0'));
+        }
+
+        $writer = $this->getPageContentWriter();
+        $writer->apply($page, $content);
+        $render = $user->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)?->getValue();
+        $writer->fillDefaultMetas(
+            $page,
+            ($render === null ? new PersonalData($user) : new PersonalData($user, $render))->getPersonalData(),
+            $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_SITE_NAME->value) . ' ' . date('Y'),
+        );
+        $this->save($page);
+        return $page;
+    }
+
+    /**
+     * Modifie une page : contenu d'une page jamais publiée, état, landing page, archivage
+     * @param Page $page
+     * @param array<string, mixed> $content contenu au format de PageContentWriter
+     * @param bool|null $disabled
+     * @param bool $landingPage la page devient la landing page
+     * @param bool $archive
+     * @return Page|null ancienne landing page qui a perdu ce statut
+     * @throws ConflictException quand l'état de la page refuse la modification
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function update(Page $page, array $content, ?bool $disabled, bool $landingPage, bool $archive): ?Page
+    {
+        $this->checkUpdate($page, $content, $disabled, $landingPage, $archive);
+
+        $previousLanding = null;
+        if ($landingPage && !$page->isLandingPage()) {
+            /** @var Page|null $previousLanding */
+            $previousLanding = $this->getRepository(Page::class)->findOneBy(['landingPage' => true]);
+        }
+
+        $entityManager = $this->getEntityManager();
+        $entityManager->wrapInTransaction(function () use (
+            $entityManager,
+            $page,
+            $content,
+            $disabled,
+            $landingPage,
+            $archive,
+            $previousLanding,
+        ) {
+            $this->getPageContentWriter()->apply($page, $content);
+            if ($disabled !== null) {
+                $page->setDisabled($disabled);
+            }
+            if ($landingPage) {
+                $previousLanding?->setLandingPage(false);
+                $page->setLandingPage(true);
+            }
+            if ($archive) {
+                $this->archive($page);
+            }
+            $page->setUpdateAt(new \DateTimeImmutable());
+            $entityManager->flush();
+        });
+        return $previousLanding !== null && $previousLanding->getId() !== $page->getId() ? $previousLanding : null;
+    }
+
+    /**
+     * Supprime une page avec ses commentaires
+     * @param Page $page
+     * @return void
+     * @throws ConflictException pour la landing page et une page vers laquelle mène un élément de menu
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function delete(Page $page): void
+    {
+        $translator = $this->getTranslator();
+        if ($page->isLandingPage()) {
+            throw new ConflictException($translator->trans('page.error.landing.delete', domain: 'page'));
+        }
+        $elements = $this->getRepository(MenuElement::class)->count(['page' => $page]);
+        if ($elements > 0) {
+            throw new ConflictException($translator->trans('page.error.used_by_menu', ['count' => $elements], 'page'));
+        }
+        $this->getEntityManager()->remove($page);
+        $this->getEntityManager()->flush();
+    }
+
+    /**
+     * Vrai si la page attend une validation que l'utilisateur courant ne peut pas donner
+     * @param Page $page
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function isLocked(Page $page): bool
+    {
+        return $page->getValidationStatus() === PageValidationStatus::PENDING->value &&
+            !$this->getSecurity()->isGranted(Role::ADMIN->value);
+    }
+
+    /**
+     * Règles d'état d'une modification
+     * @param Page $page
+     * @param array<string, mixed> $content
+     * @param bool|null $disabled
+     * @param bool $landingPage
+     * @param bool $archive
+     * @return void
+     * @throws ConflictException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function checkUpdate(Page $page, array $content, ?bool $disabled, bool $landingPage, bool $archive): void
+    {
+        $translator = $this->getTranslator();
+        $error = match (true) {
+            $page->getStatus() === PageStatus::ARCHIVED->value => 'page.error.archived',
+            $this->isLocked($page) => 'page.error.validation_pending',
+            $content !== [] && $page->isPublished() => 'page.error.use_draft',
+            $disabled === true && $page->isLandingPage() && !$page->isDisabled() => 'page.error.landing.disabled',
+            $landingPage && (!$page->isPublished() || ($disabled ?? (bool) $page->isDisabled()))
+                => 'page.error.landing.not_publish',
+            $archive && $page->isLandingPage() => 'page.error.landing.archive',
+            default => null,
+        };
+        if ($error !== null) {
+            throw new ConflictException($translator->trans($error, domain: 'page'));
+        }
+    }
+
+    /**
+     * Archive la page : brouillon et soumission en cours supprimés
+     * @param Page $page
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function archive(Page $page): void
+    {
+        $page
+            ->setStatus(PageStatus::ARCHIVED->value)
+            ->setValidationStatus(PageValidationStatus::NONE->value)
+            ->setValidationUser(null)
+            ->setValidationAt(null)
+            ->setValidationComment(null);
+        $draft = $this->getRepository(PageDraft::class)->findOneBy(['page' => $page]);
+        if ($draft !== null) {
+            $this->getEntityManager()->remove($draft);
+        }
     }
 }

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Tests\Api\V2\Admin\Content\Page;
 
 use App\Entity\Admin\Content\Page\Page;
+use App\Entity\Admin\System\ActionLog;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\System\Options\OptionSystem;
@@ -87,5 +88,60 @@ abstract class AdminPageTestCase extends AppApiV2TestCase
         $this->container
             ->get(OptionSystemService::class)
             ->saveValueByKee(OptionSystem::OS_PAGE_VALIDATION->value, $active ? '1' : '0');
+    }
+
+    /**
+     * Corps de création valide : titre « $title » et slug tiré du titre dans chaque langue, un bloc texte
+     * @param string $title
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
+    protected function pageBody(string $title, array $overrides = []): array
+    {
+        $slug = strtolower((string) preg_replace('/[^a-z0-9]+/i', '-', $title));
+        $translations = [];
+        foreach (['fr', 'en', 'es'] as $locale) {
+            $translations[] = ['locale' => $locale, 'title' => $title . ' ' . $locale, 'slug' => $slug . '-' . $locale];
+        }
+        return array_merge(
+            [
+                'category' => 'page',
+                'render' => 'one_block',
+                'translations' => $translations,
+                'blocks' => [
+                    [
+                        'slot' => 1,
+                        'type' => 'text',
+                        'content' => ['translations' => [['locale' => 'fr', 'text' => '# ' . $title]]],
+                    ],
+                ],
+            ],
+            $overrides,
+        );
+    }
+
+    /**
+     * Entrées du journal du module Pages : action, ressource, identifiant, libellé
+     * @return list<array{0: string, 1: string, 2: ?string, 3: ?string}>
+     */
+    protected function logs(): array
+    {
+        return array_map(
+            fn(ActionLog $log) => [$log->getAction(), $log->getResource(), $log->getResourceId(), $log->getLabel()],
+            $this->em->getRepository(ActionLog::class)->findBy(['module' => 'page'], ['id' => 'ASC']),
+        );
+    }
+
+    /**
+     * Rechargement depuis la base, sans le cache de l'EntityManager
+     * @template T of object
+     * @param class-string<T> $class
+     * @param int|null $id
+     * @return T|null
+     */
+    protected function reload(string $class, ?int $id): ?object
+    {
+        $this->em->clear();
+        return $this->em->getRepository($class)->find($id);
     }
 }

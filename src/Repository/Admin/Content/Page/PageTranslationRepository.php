@@ -75,4 +75,25 @@ class PageTranslationRepository extends ServiceEntityRepository
         }
         return (int) $query->getQuery()->getSingleScalarResult() === 0;
     }
+
+    /**
+     * Vrai si une autre page que $excludePageId utilise $slug dans $locale, sans tenir compte de la casse
+     * @param string $slug
+     * @param string $locale
+     * @param int|null $excludePageId
+     * @return bool
+     */
+    public function isSlugUsed(string $slug, string $locale, ?int $excludePageId = null): bool
+    {
+        $qb = $this->createQueryBuilder('translation')
+            ->select('COUNT(translation.id)')
+            ->where('translation.locale = :locale')
+            ->andWhere('LOWER(translation.url) = :slug')
+            ->setParameter('locale', $locale)
+            ->setParameter('slug', mb_strtolower($slug));
+        if ($excludePageId !== null) {
+            $qb->andWhere('translation.page <> :page')->setParameter('page', $excludePageId);
+        }
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
+    }
 }

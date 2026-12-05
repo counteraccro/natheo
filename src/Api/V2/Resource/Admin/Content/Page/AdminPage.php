@@ -11,13 +11,19 @@ namespace App\Api\V2\Resource\Admin\Content\Page;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\Api\V2\Concurrency\VersionedResourceInterface;
+use App\Api\V2\Exception\ConflictException;
+use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
+use App\Api\V2\Exception\PreconditionFailedException;
 use App\Api\V2\Filter\Admin\AdminOrderFilter;
 use App\Api\V2\Filter\Admin\AuthorFilter;
 use App\Api\V2\Filter\Admin\PageSlugFilter;
@@ -25,6 +31,8 @@ use App\Api\V2\Filter\Admin\PageStatusFilter;
 use App\Api\V2\Filter\Admin\PageValidationFilter;
 use App\Api\V2\Filter\Admin\SearchFilter;
 use App\Api\V2\Filter\Admin\StatusFilter;
+use App\Api\V2\Input\Admin\Content\Page\CreatePageInput;
+use App\Api\V2\Input\Admin\Content\Page\UpdatePageInput;
 use App\Api\V2\Metadata\AcceptLanguageParameter;
 use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Api\V2\Metadata\LocaleParameter;
@@ -39,6 +47,9 @@ use App\Api\V2\Output\Admin\Content\Page\AdminPageTranslation;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageValidationState;
 use App\Api\V2\Output\Admin\Global\AdminAuthor;
 use App\Api\V2\Output\Admin\Global\Permissions;
+use App\Api\V2\State\Processor\Admin\Content\Page\CreateAdminPageProcessor;
+use App\Api\V2\State\Processor\Admin\Content\Page\DeleteAdminPageProcessor;
+use App\Api\V2\State\Processor\Admin\Content\Page\UpdateAdminPageProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageCollectionProvider;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageProvider;
 use App\Enum\Admin\Content\Page\PageCategory;
@@ -127,6 +138,62 @@ use Symfony\Component\Serializer\Attribute\Groups;
                         'les adresses en ligne et d\'aperçu de chaque langue.',
                 ),
                 provider: AdminPageProvider::class,
+                parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
+            ),
+            new Post(
+                name: 'admin_page_post',
+                uriTemplate: '/admin/pages',
+                errors: [ForbiddenException::class, ValidationException::class],
+                openapi: new OpenApiOperation(
+                    summary: 'Crée une page',
+                    description: 'La page est créée en brouillon, au nom de l\'utilisateur. category, render et le ' .
+                        'titre et le slug de chaque langue sont requis ; l\'auteur et le copyright vides sont ' .
+                        'préremplis.',
+                ),
+                input: CreatePageInput::class,
+                processor: CreateAdminPageProcessor::class,
+                parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
+            ),
+            new Patch(
+                name: 'admin_page_patch',
+                uriTemplate: '/admin/pages/{id}',
+                requirements: ['id' => '\d+'],
+                errors: [
+                    ForbiddenException::class,
+                    NotFoundException::class,
+                    PreconditionFailedException::class,
+                    ConflictException::class,
+                    ValidationException::class,
+                ],
+                openapi: new OpenApiOperation(
+                    summary: 'Modifie une page',
+                    description: 'Un champ absent reste inchangé. Le contenu d\'une page publiée passe par son ' .
+                        'brouillon (409). disabled, landingPage: true (page publiée et active, l\'ancienne landing ' .
+                        'page perd ce statut) et status: archived s\'appliquent à toute page ; une page archivée ou ' .
+                        'en attente de validation pour un contributeur refuse tout (409).',
+                ),
+                input: UpdatePageInput::class,
+                provider: AdminPageProvider::class,
+                processor: UpdateAdminPageProcessor::class,
+                parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
+            ),
+            new Delete(
+                name: 'admin_page_delete',
+                uriTemplate: '/admin/pages/{id}',
+                requirements: ['id' => '\d+'],
+                errors: [
+                    ForbiddenException::class,
+                    NotFoundException::class,
+                    PreconditionFailedException::class,
+                    ConflictException::class,
+                ],
+                openapi: new OpenApiOperation(
+                    summary: 'Supprime une page',
+                    description: 'Refusé en 409 pour la landing page et pour une page vers laquelle mène un ' .
+                        'élément de menu. Ses commentaires sont supprimés avec elle.',
+                ),
+                provider: AdminPageProvider::class,
+                processor: DeleteAdminPageProcessor::class,
                 parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
             ),
         ],

@@ -184,7 +184,7 @@ class AdminPageGetTest extends AdminPageTestCase
             [$item['can']['publish'], $item['can']['submit'], $item['can']['validate']],
         );
 
-        $page = $this->reload($page);
+        $page = $this->reload(Page::class, $page->getId());
         $page
             ->setValidationStatus(PageValidationStatus::PENDING->value)
             ->setValidationUser($this->em->find(User::class, $contributor->getId()))
@@ -208,14 +208,14 @@ class AdminPageGetTest extends AdminPageTestCase
             [$item['can']['publish'], $item['can']['submit'], $item['can']['validate']],
         );
 
-        $page = $this->reload($page);
+        $page = $this->reload(Page::class, $page->getId());
         $page->setValidationStatus(PageValidationStatus::REFUSED->value)->setValidationComment('Trop court');
         $this->persistAndFlush($page);
         $item = $this->getItem($page, $contributorHeaders);
         $this->assertSame(['refused', 'Trop court'], [$item['validation']['status'], $item['validation']['comment']]);
         $this->assertTrue($item['can']['submit']);
 
-        $page = $this->reload($page);
+        $page = $this->reload(Page::class, $page->getId());
         $page->setStatus(PageStatus::ARCHIVED->value);
         $this->persistAndFlush($page);
         $item = $this->getItem($page, $contributorHeaders);
@@ -235,14 +235,14 @@ class AdminPageGetTest extends AdminPageTestCase
         $page = $this->createTitledPage(null, 'Autre');
         $etag = $this->requestV2('GET', '/admin/pages/' . $page->getId(), headers: $headers)->headers->get('ETag');
 
-        $page = $this->reload($page);
+        $page = $this->reload(Page::class, $page->getId());
         $this->createPageStatistique($page, ['key' => PageStatistics::NB_READ->value, 'value' => '3']);
         $response = $this->requestV2('GET', '/admin/pages/' . $page->getId(), headers: $headers);
         $this->assertSame($etag, $response->headers->get('ETag'));
         $this->assertFalse($this->decode($response)['permissions']['edit']);
         $this->assertFalse($this->decode($response)['can']['publish']);
 
-        $page = $this->reload($page);
+        $page = $this->reload(Page::class, $page->getId());
         $page->getPageTranslationByLocale('fr')?->setTitre('Autre titre');
         $this->persistAndFlush($page);
         $response = $this->requestV2('GET', '/admin/pages/' . $page->getId(), headers: $headers);
@@ -265,16 +265,6 @@ class AdminPageGetTest extends AdminPageTestCase
 
         $this->container->get(ModuleActivationService::class)->setModuleDisabled(CoreModuleId::PAGE->value, true);
         $this->assertProblem($this->requestV2('GET', '/admin/pages/' . $page->getId(), headers: $headers), 404);
-    }
-
-    /**
-     * Page relue dans le gestionnaire d'entités des tests, détachée par la requête précédente
-     * @param Page $page
-     * @return Page
-     */
-    private function reload(Page $page): Page
-    {
-        return $this->em->find(Page::class, $page->getId()) ?? throw new \LogicException('Page introuvable');
     }
 
     /**
