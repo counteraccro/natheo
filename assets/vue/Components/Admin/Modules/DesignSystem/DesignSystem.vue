@@ -13,6 +13,7 @@ import {
   UiBadge,
   UiButton,
   UiCheckbox,
+  UiChoiceCards,
   UiColorInput,
   UiCombobox,
   UiConfirmDialog,
@@ -29,6 +30,7 @@ import {
   UiIcon,
   UiInput,
   UiProgress,
+  UiSegmentedControl,
   UiSelect,
   UiSkeleton,
   UiSwitch,
@@ -44,6 +46,7 @@ import {
   type DataTableColumn,
   type DataTableSort,
   type FileDropPayload,
+  type SegmentedOption,
 } from '@ui';
 
 // Formulaire : l'enregistrement simule la réponse 422 de l'API
@@ -76,6 +79,32 @@ const comment = ref('Un commentaire **court** avec une [adresse](https://natheo.
 const color = ref('#6530e0');
 const locale = ref<string | number | null>('fr');
 const enabled = ref(true);
+const linkMode = ref('page');
+const LINK_MODES: SegmentedOption[] = [
+  { value: 'page', label: 'Page du site', icon: 'file' },
+  { value: 'url', label: 'Adresse', icon: 'link' },
+  { value: 'none', label: 'Sans lien', icon: 'heading', disabled: true },
+];
+/** Mises en page fictives : nombre de blocs de chaque rangée */
+const RENDERS = [
+  { value: 'one', label: 'Un bloc', rows: [1] },
+  { value: 'two', label: 'Deux blocs côte à côte', rows: [2] },
+  { value: 'three', label: 'Trois blocs côte à côte', rows: [3] },
+  { value: 'two_bottom', label: 'Deux blocs puis un dessous', rows: [2, 1] },
+];
+const render = ref('two');
+/** Rectangles d'une vignette de mise en page, dans un cadre de 38 × 26 */
+const renderCells = (rows: number[]): { x: number; y: number; width: number; height: number }[] => {
+  const height = (26 - 2 * (rows.length - 1)) / rows.length;
+  return rows.flatMap((count, row) =>
+    Array.from({ length: count }, (_, i) => ({
+      x: i * ((38 + 2) / count),
+      y: row * (height + 2),
+      width: (38 + 2) / count - 2,
+      height,
+    }))
+  );
+};
 
 /** Pages fictives de la recherche, l'une refusée et l'autre déjà affichée par un autre menu */
 const DEMO_PAGES: ComboboxOption<number>[] = [
@@ -400,6 +429,42 @@ const PANEL_TITLE = 'm-0 text-md font-[650]';
           Choisies :
           <UiBadge v-for="page in pickedPages" :key="page.value" tone="primary">{{ page.label }}</UiBadge>
         </p>
+        <UiField
+          label="Destination du lien"
+          help="Flèches, Début et Fin changent le choix ; « Sans lien » est désactivé"
+        >
+          <UiSegmentedControl v-model="linkMode" :options="LINK_MODES" />
+        </UiField>
+        <UiField label="Mise en page (vignettes seules)" help="Libellé en infobulle et pour les lecteurs d'écran">
+          <UiChoiceCards v-model="render" :options="RENDERS" layout="icon" class="flex flex-wrap gap-1.5">
+            <template #thumbnail="{ option, selected }">
+              <svg viewBox="0 0 38 26" class="h-[26px] w-[38px]" aria-hidden="true">
+                <rect
+                  v-for="(cell, i) in renderCells(option.rows)"
+                  :key="i"
+                  v-bind="cell"
+                  rx="1.5"
+                  :class="selected ? 'fill-primary' : 'fill-line-strong'"
+                />
+              </svg>
+            </template>
+          </UiChoiceCards>
+        </UiField>
+        <UiField label="Mise en page (cartes)">
+          <UiChoiceCards v-model="render" :options="RENDERS" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <template #thumbnail="{ option, selected }">
+              <svg viewBox="0 0 38 26" class="w-full rounded-md bg-surface p-1.5" aria-hidden="true">
+                <rect
+                  v-for="(cell, i) in renderCells(option.rows)"
+                  :key="i"
+                  v-bind="cell"
+                  rx="1.5"
+                  :class="selected ? 'fill-primary' : 'fill-line-strong'"
+                />
+              </svg>
+            </template>
+          </UiChoiceCards>
+        </UiField>
         <UiSwitch v-model="enabled" label="Actif" description="Un tag désactivé n'est plus proposé dans les pages." />
         <UiCheckbox
           v-model="accepted"
