@@ -191,31 +191,6 @@ class FaqRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne une liste de FAQ sous la forme id => label en fonction de la locale précisé
-     * @param string $locale
-     * @param bool $disabled
-     * @return array
-     */
-    public function getListeFaq(string $locale = 'fr', bool $disabled = false): array
-    {
-        $result = $this->createQueryBuilder(Faq::DEFAULT_ALIAS)
-            ->select(Faq::DEFAULT_ALIAS . '.id', FaqTranslation::DEFAULT_ALIAS . '.title')
-            ->leftJoin(Faq::DEFAULT_ALIAS . '.faqTranslations', FaqTranslation::DEFAULT_ALIAS)
-            ->where(Faq::DEFAULT_ALIAS . '.disabled = :disabled')
-            ->andWhere(FaqTranslation::DEFAULT_ALIAS . '.locale = :locale')
-            ->setParameter('locale', $locale)
-            ->setParameter('disabled', $disabled)
-            ->getQuery()
-            ->getArrayResult();
-
-        $return = [];
-        foreach ($result as $data) {
-            $return[$data['id']] = $data['title'];
-        }
-        return $return;
-    }
-
-    /**
      * Recherche dans les faqs
      * @param string $search
      * @param string $locale
