@@ -61,7 +61,7 @@ class MediaRepositoryTest extends AppWebTestCase
         $this->createPageTranslation($drafted, ['locale' => 'fr', 'titre' => 'Brouillon']);
         $draft = $this->createPageDraft($drafted);
         $data = $draft->getData();
-        $data['pageContents'][0]['pageContentTranslations'][0]['text'] = '![](' . $url->path($media->getPath()) . ')';
+        $data['blocks'][0]['content']['translations'][0]['text'] = '![](' . $url->path($media->getPath()) . ')';
         $draft->setData($data);
         $this->em->flush();
 

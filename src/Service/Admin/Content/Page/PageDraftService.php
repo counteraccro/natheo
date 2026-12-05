@@ -16,11 +16,25 @@ use App\Enum\Admin\Content\Page\PageStatus;
 use App\Populate\Admin\Content\Page\PagePopulate;
 use App\Repository\Admin\Content\Page\PageDraftRepository;
 use App\Service\Admin\AppAdminService;
+use App\Service\Api\Admin\Content\Page\PageContentWriter;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 
 class PageDraftService extends AppAdminService
 {
+    private PageContentWriter $contentWriter;
+
+    /**
+     * @param PageContentWriter $contentWriter
+     * @return void
+     */
+    #[Required]
+    public function setContentWriter(PageContentWriter $contentWriter): void
+    {
+        $this->contentWriter = $contentWriter;
+    }
+
     /**
      * Une page publiée se modifie au travers d'un brouillon, la version en ligne restant inchangée
      * @param Page $page
@@ -111,7 +125,8 @@ class PageDraftService extends AppAdminService
     }
 
     /**
-     * Crée ou met à jour le brouillon de la page
+     * Crée ou met à jour le brouillon de la page avec les données de l'éditeur, enregistrées au format du contenu
+     * de l'API d'administration
      * @param Page $page
      * @param array $data
      * @param User $user
@@ -121,8 +136,12 @@ class PageDraftService extends AppAdminService
      */
     public function saveDraft(Page $page, array $data, User $user): bool
     {
+        $copy = $this->createWorkingCopy($page, $data)->getPage();
+        $content = $this->contentWriter->read($copy);
+        $this->releaseWorkingCopy($copy);
+
         $draft = $this->getDraft($page) ?? (new PageDraft())->setPage($page);
-        $draft->setData($this->normalizeData($page, $data));
+        $draft->setData($content);
         $draft->setUser($user);
         // Force la mise à jour même si les données sont identiques
         $draft->setUpdateAt(new \DateTimeImmutable());
@@ -210,6 +229,22 @@ class PageDraftService extends AppAdminService
     }
 
     /**
+     * Copie de travail de la page avec le contenu $content au format de l'API d'administration, à libérer avec
+     * releaseWorkingCopy()
+     * @param Page $page
+     * @param array<string, mixed> $content
+     * @return Page
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function createDraftCopy(Page $page, array $content): Page
+    {
+        $copy = clone $page;
+        $this->contentWriter->apply($copy, $content);
+        return $copy;
+    }
+
+    /**
      * Retourne la page telle qu'elle sera une fois son brouillon publié, ou null si elle n'a pas de brouillon.
      * La copie doit être libérée avec releaseWorkingCopy() après usage
      * @param Page $page
@@ -223,6 +258,6 @@ class PageDraftService extends AppAdminService
         if ($draft === null) {
             return null;
         }
-        return $this->createWorkingCopy($page, $draft->getData())->getPage();
+        return $this->createDraftCopy($page, $draft->getData());
     }
 }

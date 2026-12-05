@@ -150,7 +150,7 @@ class Page
     }
 
     /**
-     * Copie de travail jamais enregistrée : les traductions sont dupliquées, les autres collections
+     * Copie de travail jamais enregistrée : traductions, blocs et métas sont dupliqués, les autres collections
      * sont détachées de celles de la page d'origine
      */
     public function __clone()
@@ -163,10 +163,24 @@ class Page
             $this->pageTranslations->add($copy);
         }
 
-        $this->pageContents = new ArrayCollection($this->pageContents->toArray());
+        $contents = $this->pageContents;
+        $this->pageContents = new ArrayCollection();
+        foreach ($contents as $content) {
+            $copy = clone $content;
+            $copy->setPage($this);
+            $this->pageContents->add($copy);
+        }
+
+        $metas = $this->pageMetas;
+        $this->pageMetas = new ArrayCollection();
+        foreach ($metas as $meta) {
+            $copy = clone $meta;
+            $copy->setPage($this);
+            $this->pageMetas->add($copy);
+        }
+
         $this->tags = new ArrayCollection($this->tags->toArray());
         $this->menus = new ArrayCollection($this->menus->toArray());
-        $this->pageMetas = new ArrayCollection($this->pageMetas->toArray());
         $this->pageStatistiques = new ArrayCollection($this->pageStatistiques->toArray());
         $this->menuElements = new ArrayCollection($this->menuElements->toArray());
         $this->comments = new ArrayCollection($this->comments->toArray());

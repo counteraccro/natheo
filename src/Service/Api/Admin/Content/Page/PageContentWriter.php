@@ -72,6 +72,88 @@ class PageContentWriter extends AppApiService
     }
 
     /**
+     * Contenu complet de la page au format de apply()
+     * @param Page $page
+     * @return array<string, mixed>
+     */
+    public function read(Page $page): array
+    {
+        $translations = [];
+        foreach ($this->getLocales() as $locale) {
+            $translation = null;
+            foreach ($page->getPageTranslations() as $candidate) {
+                if ($candidate->getLocale() === $locale) {
+                    $translation = $candidate;
+                }
+            }
+            if ($translation === null) {
+                continue;
+            }
+            $metas = [];
+            foreach (PageMetaName::cases() as $name) {
+                $metas[$name->value] = '';
+                foreach ($page->getPageMetas() as $meta) {
+                    foreach ($meta->getName() === $name->value ? $meta->getPageMetaTranslations() : [] as $value) {
+                        if ($value->getLocale() === $locale) {
+                            $metas[$name->value] = (string) $value->getValue();
+                        }
+                    }
+                }
+            }
+            $translations[] = [
+                'locale' => $locale,
+                'title' => (string) $translation->getTitre(),
+                'slug' => (string) $translation->getUrl(),
+                'metas' => $metas,
+            ];
+        }
+
+        $blocks = [];
+        foreach ($page->getPageContents() as $content) {
+            $type = PageContentType::tryFrom((int) $content->getType()) ?? PageContentType::TEXT;
+            $blocks[] = [
+                'id' => $content->getId(),
+                'slot' => (int) $content->getRenderBlock(),
+                'type' => $type->getSlug(),
+                'content' => [
+                    'translations' => array_values(
+                        array_map(
+                            fn(PageContentTranslation $text) => [
+                                'locale' => (string) $text->getLocale(),
+                                'text' => (string) $text->getText(),
+                            ],
+                            $type === PageContentType::TEXT ? $content->getPageContentTranslations()->toArray() : [],
+                        ),
+                    ),
+                    'faq' => $type === PageContentType::FAQ ? $content->getTypeId() : null,
+                    'category' =>
+                        $type === PageContentType::LISTING
+                            ? PageCategory::tryFrom((int) $content->getTypeId())?->getSlug()
+                            : null,
+                ],
+            ];
+        }
+        usort($blocks, fn(array $a, array $b) => $a['slot'] <=> $b['slot']);
+
+        return [
+            'category' =>
+                PageCategory::tryFrom((int) $page->getCategory())?->getSlug() ?? PageCategory::PAGE->getSlug(),
+            'render' => PageRender::tryFrom((int) $page->getRender())?->getSlug() ?? PageRender::ONE_BLOCK->getSlug(),
+            'headerImage' => $page->getHeaderImg() ?: null,
+            'comments' => [
+                'open' => (bool) $page->isOpenComment(),
+                'rule' =>
+                    CommentStatus::tryFrom((int) $page->getRuleComment())?->getSlug() ??
+                    CommentStatus::WAIT_VALIDATION->getSlug(),
+            ],
+            'translations' => $translations,
+            'blocks' => $blocks,
+            'tags' => array_values(array_map(fn(Tag $tag) => (int) $tag->getId(), $page->getTags()->toArray())),
+            'menus' => array_values(array_map(fn(Menu $menu) => (int) $menu->getId(), $page->getMenus()->toArray())),
+        ];
+    }
+
+    /**
      * Remplit l'auteur et le copyright laissés vides dans chaque langue
      * @param Page $page
      * @param string $author

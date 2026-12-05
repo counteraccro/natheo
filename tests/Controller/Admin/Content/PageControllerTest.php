@@ -771,9 +771,7 @@ class PageControllerTest extends AppWebTestCase
         $this->em->clear();
         $drafts = $this->em->getRepository(PageDraft::class)->findBy(['page' => $page->getId()]);
         $this->assertCount(1, $drafts);
-        $this->assertEquals('Titre du brouillon', $drafts[0]->getData()['pageTranslations'][0]['titre']);
-        // Le statut de la page publiée ne change pas depuis le brouillon
-        $this->assertEquals(PageStatus::PUBLISH->value, $drafts[0]->getData()['status']);
+        $this->assertEquals('Titre du brouillon', $drafts[0]->getData()['translations'][0]['title']);
 
         $pageOnline = $this->em->getRepository(Page::class)->find($page->getId());
         $this->assertEquals($titleOnline, $pageOnline->getPageTranslationByLocale('fr')->getTitre());
@@ -1146,7 +1144,7 @@ class PageControllerTest extends AppWebTestCase
         $this->assertEquals($titleOnline, $pageOnline->getPageTranslationByLocale('fr')->getTitre());
         $this->assertEquals(PageValidationStatus::PENDING->value, $pageOnline->getValidationStatus());
         $draft = $this->em->getRepository(PageDraft::class)->findOneBy(['page' => $pagePublished->getId()]);
-        $this->assertEquals('Titre du brouillon soumis', $draft->getData()['pageTranslations'][0]['titre']);
+        $this->assertEquals('Titre du brouillon soumis', $draft->getData()['translations'][0]['title']);
 
         // Page d'un autre contributeur
         $this->putValidation('admin_page_submit_validation', $pageOther, 'csrfTokenSubmitValidation', [

@@ -428,6 +428,10 @@ class PageController extends AppAdminController
                 return $error;
             }
         }
+        // Un brouillon s'affiche dans l'éditeur par la copie de travail de la page
+        $draft = $page->getId() === null ? null : $pageDraftService->getDraft($page);
+        $livePage = $page;
+        $page = $draft === null ? $page : $pageDraftService->getPreviewPage($page) ?? $page;
         $pageArray = $pageService->convertEntityToArray($page, [
             'createdAt',
             'updateAt',
@@ -472,16 +476,16 @@ class PageController extends AppAdminController
             $pageArray['tags'] = [];
         }
 
-        $draft = $pageDraftService->getDraft($page);
-        if ($draft !== null) {
-            $pageArray = $draft->getData();
+        if ($page !== $livePage) {
+            $pageArray['id'] = $livePage->getId();
+            $pageDraftService->releaseWorkingCopy($page);
         }
 
         return $this->json([
             'page' => $pageArray,
-            'history' => $pageService->getDiffBetweenHistoryAndPage($page, $draft?->getUpdateAt()),
+            'history' => $pageService->getDiffBetweenHistoryAndPage($livePage, $draft?->getUpdateAt()),
             'menus' => $menuService->getListMenus(),
-            'state' => $this->getPageState($page, $pageDraftService, $pageValidationService),
+            'state' => $this->getPageState($livePage, $pageDraftService, $pageValidationService),
         ]);
     }
 
