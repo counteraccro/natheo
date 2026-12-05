@@ -26,7 +26,8 @@ import { useCan } from '@/vue/Composables/Admin/useCan';
 import { localeName } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { type MenuElementMode, type MenuTree, type MenuTreeLine } from '@/vue/Composables/Admin/Menu/useMenuTree';
 import { isPublishedPage, pageStatusBadge, pagePath } from '@/vue/Composables/Admin/Menu/menuPageStatus';
-import { createMenuPageSearch, pageOption, PAGE_SEARCH_OPERATION } from '@/vue/Composables/Admin/Menu/menuPageSearch';
+import { pageOption } from '@/vue/Composables/Admin/Menu/menuPageSearch';
+import { createPageSearch, PAGE_SEARCH_OPERATION } from '@/vue/Composables/Admin/Page/pageSearch';
 import { MENU_ELEMENT_LAYOUTS, menuTypeLabel } from '@/vue/Composables/Admin/Menu/menuLayouts';
 import MenuLayoutThumbnail from '@admin/Modules/Menu/MenuLayoutThumbnail.vue';
 
@@ -51,7 +52,7 @@ const { data, errors, loading, saving, conflict } = props.line.resource;
 const mode = props.line.mode;
 const isNew = props.line.id === null;
 const searching = ref(false);
-const finder = createMenuPageSearch(api);
+const finder = createPageSearch(api);
 // Un élément lié à une page garde ce choix pour pouvoir y revenir
 const modes = ALL_MODES.filter((choice) => canPickPage || choice.value !== 'page' || mode.value === 'page');
 
