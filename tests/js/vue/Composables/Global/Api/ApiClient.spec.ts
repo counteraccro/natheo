@@ -73,6 +73,16 @@ describe('ApiClient', () => {
     expect(headersOf(fetchMock)).toMatchObject({ 'If-Match': '"abc"', 'Content-Type': 'application/merge-patch+json' });
   });
 
+  it('envoie If-Match et le format JSON-LD sur un PUT', async () => {
+    const fetchMock = mockFetch(json({ id: 4 }, 200, { ETag: '"v2"' }));
+    expect(await client().putResource('/admin/page_drafts/4', { title: 'A' }, { ifMatch: '"v1"' })).toEqual({
+      data: { id: 4 },
+      etag: '"v2"',
+    });
+    expect(fetchMock.mock.calls[0][1]?.method).toBe('PUT');
+    expect(headersOf(fetchMock)).toMatchObject({ 'If-Match': '"v1"', 'Content-Type': 'application/ld+json' });
+  });
+
   it('renvoie le nouvel ETag après une création ou une modification', async () => {
     mockFetch(json({ id: 5 }, 201, { ETag: '"v1"' }), json({ id: 5 }, 200, { ETag: '"v2"' }));
     expect(await client().postResource('/admin/tags', { label: 'A' })).toEqual({ data: { id: 5 }, etag: '"v1"' });
