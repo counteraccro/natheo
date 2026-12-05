@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Gestes de Natheo-Studio : grille, actions par ligne, barre de sélection et barre fixe de l'éditeur
  */
 import { expect } from '@playwright/test';
@@ -27,8 +27,15 @@ export const natheoStudio: ThemeScreens = {
     if ((await direct.count()) > 0) {
       await direct.click();
     } else {
-      await row.getByRole('button', { name: "Plus d'actions" }).click();
-      await page.getByRole('menuitem', { name: action }).click();
+      // Un rendu de la liste pendant le clic peut laisser le menu fermé : le clic est rejoué
+      const item = page.getByRole('menuitem', { name: action });
+      await expect(async () => {
+        if (!(await item.isVisible())) {
+          await row.getByRole('button', { name: "Plus d'actions" }).click();
+        }
+        await expect(item).toBeVisible({ timeout: 1000 });
+      }).toPass();
+      await item.click();
     }
   },
   rowActions: (page, label) =>
