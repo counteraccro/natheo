@@ -175,10 +175,10 @@ class PageControllerTest extends AppWebTestCase
         $pageOther = $this->createPageWithTranslations(customData: ['disabled' => false]);
         $landingPage = $this->createPageWithTranslations($user, ['disabled' => false, 'landingPage' => true]);
 
-        $this->checkNoAccess('admin_page_delete', ['id' => $page->getId()], 'DELETE');
+        $this->checkNoAccess('admin_page_remove', ['id' => $page->getId()], 'DELETE');
 
         $this->client->loginUser($user, 'admin');
-        $url = $this->router->generate('admin_page_delete', ['id' => $page->getId()]);
+        $url = $this->router->generate('admin_page_remove', ['id' => $page->getId()]);
 
         $this->client->request('DELETE', $url);
         $this->assertResponseStatusCodeSame(403);
@@ -187,7 +187,7 @@ class PageControllerTest extends AppWebTestCase
 
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_page_delete', ['id' => $landingPage->getId()]),
+            $this->router->generate('admin_page_remove', ['id' => $landingPage->getId()]),
             server: ['HTTP_X-CSRF-TOKEN' => $csrf],
         );
         $this->assertResponseStatusCodeSame(403);
@@ -196,7 +196,7 @@ class PageControllerTest extends AppWebTestCase
 
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_page_delete', ['id' => $pageOther->getId()]),
+            $this->router->generate('admin_page_remove', ['id' => $pageOther->getId()]),
             server: ['HTTP_X-CSRF-TOKEN' => $csrf],
         );
         $this->assertResponseStatusCodeSame(403);
@@ -215,7 +215,7 @@ class PageControllerTest extends AppWebTestCase
         $this->client->loginUser($this->createUserAdmin(), 'admin');
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_page_delete', ['id' => $pageOther->getId()]),
+            $this->router->generate('admin_page_remove', ['id' => $pageOther->getId()]),
             server: ['HTTP_X-CSRF-TOKEN' => $this->getGridCsrfToken('delete')],
         );
         $this->assertResponseIsSuccessful();

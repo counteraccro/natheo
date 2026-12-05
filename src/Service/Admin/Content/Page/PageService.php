@@ -227,7 +227,7 @@ class PageService extends AppAdminService
                 ],
                 'color' => 'danger',
                 'type' => 'delete',
-                'url' => $router->generate('admin_page_delete', ['id' => $page->getId()]),
+                'url' => $router->generate('admin_page_remove', ['id' => $page->getId()]),
                 'ajax' => true,
                 'confirm' => true,
                 'msgConfirm' => $translator->trans('page.confirm.delete.message', ['label' => $label], 'page'),

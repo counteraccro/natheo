@@ -181,7 +181,7 @@ class PageController extends AppAdminController
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    #[Route('/ajax/delete/{id}', name: 'delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route('/ajax/delete/{id}', name: 'remove', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     public function delete(
         #[MapEntity(id: 'id')] Page $page,
         PageService $pageService,
