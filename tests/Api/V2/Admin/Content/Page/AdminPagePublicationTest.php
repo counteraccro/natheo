@@ -84,6 +84,45 @@ class AdminPagePublicationTest extends AdminPageTestCase
     }
 
     /**
+     * Slug du brouillon pris par une autre page depuis son enregistrement : publication et validation refusées en
+     * 409, brouillon et soumission gardés
+     * @return void
+     */
+    public function testDraftSlugTaken(): void
+    {
+        $this->setPageValidation(true);
+        $headers = $this->contributorHeaders($user);
+        $page = $this->createTitledPage($user, 'En ligne');
+        $draft = $this->createPageDraft($page);
+        $data = $draft->getData();
+        $data['translations'][0]['slug'] = 'prise';
+        $this->persistAndFlush($draft->setData($data));
+        $this->createTitledPage(null, 'Prise');
+        $page->setValidationStatus(PageValidationStatus::PENDING->value)->setValidationUser($user);
+        $this->persistAndFlush($page);
+        $adminHeaders = $this->adminHeaders();
+
+        $content = $this->assertProblem($this->publish($page, $adminHeaders), 409);
+        $this->assertStringContainsString('prise', $content['detail']);
+        $this->assertProblem(
+            $this->requestV2(
+                'POST',
+                '/admin/page_validations',
+                body: ['page' => '/api/v2/admin/pages/' . $page->getId(), 'decision' => 'approve'],
+                headers: $adminHeaders,
+            ),
+            409,
+        );
+
+        $this->em->clear();
+        $page = $this->em->getRepository(Page::class)->find($page->getId());
+        $this->assertSame(PageValidationStatus::PENDING->value, $page->getValidationStatus());
+        $this->assertSame('en-ligne', $page->getPageTranslationByLocale('fr')->getUrl());
+        $this->assertCount(1, $this->em->getRepository(PageDraft::class)->findBy(['page' => $page->getId()]));
+        $this->assertSame([], $this->logs());
+    }
+
+    /**
      * @param Page $page
      * @param array<string, string> $headers
      * @return Response

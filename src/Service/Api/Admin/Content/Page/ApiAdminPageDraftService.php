@@ -12,10 +12,12 @@ namespace App\Service\Api\Admin\Content\Page;
 use App\Api\V2\Exception\ConflictException;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageDraft;
+use App\Entity\Admin\Content\Page\PageTranslation;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\System\User\Role;
+use App\Repository\Admin\Content\Page\PageTranslationRepository;
 use App\Service\Api\AppApiService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -112,7 +114,8 @@ class ApiAdminPageDraftService extends AppApiService
      * supprimé ensuite
      * @param Page $page
      * @return void
-     * @throws ConflictException pour une page archivée ou une page publiée sans brouillon
+     * @throws ConflictException pour une page archivée, une page publiée sans brouillon ou un slug du brouillon pris
+     *   entre-temps par une autre page
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -125,6 +128,9 @@ class ApiAdminPageDraftService extends AppApiService
         $draft = $this->find($page);
         if ($page->getStatus() === PageStatus::PUBLISH->value && $draft === null) {
             throw new ConflictException($translator->trans('page.error.nothing_to_publish', domain: 'page'));
+        }
+        if ($draft !== null) {
+            $this->checkSlugsFree($page, $draft);
         }
 
         $entityManager = $this->getEntityManager();
@@ -152,6 +158,32 @@ class ApiAdminPageDraftService extends AppApiService
             PageStatus::PUBLISH->value => $this->find($page) !== null,
             default => false,
         };
+    }
+
+    /**
+     * Le slug d'un brouillon n'étant réservé nulle part, une autre page a pu le prendre avant la publication
+     * @param Page $page
+     * @param PageDraft $draft
+     * @return void
+     * @throws ConflictException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function checkSlugsFree(Page $page, PageDraft $draft): void
+    {
+        /** @var PageTranslationRepository $repository */
+        $repository = $this->getRepository(PageTranslation::class);
+        foreach ($draft->getData()['translations'] ?? [] as $translation) {
+            if ($repository->isSlugUsed($translation['slug'], $translation['locale'], $page->getId())) {
+                throw new ConflictException(
+                    $this->getTranslator()->trans(
+                        'page.error.slug_used',
+                        ['slug' => $translation['slug'], 'locale' => $translation['locale']],
+                        'page',
+                    ),
+                );
+            }
+        }
     }
 
     /**
