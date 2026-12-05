@@ -12,4 +12,14 @@ namespace App\Enum\Admin\Content\Page;
 enum PageLogAction: string
 {
     case ARCHIVE = 'archive';
+
+    case PUBLISH = 'publish';
+
+    case SUBMIT = 'submit';
+
+    case WITHDRAW = 'withdraw';
+
+    case APPROVE = 'approve';
+
+    case REFUSE = 'refuse';
 }

@@ -12,7 +12,7 @@ namespace App\Controller\Admin\System;
 use App\Controller\Admin\AppAdminController;
 use App\Enum\Admin\Global\Breadcrumb;
 use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\Content\Page\PageValidationService;
+use App\Service\Api\Admin\Content\Page\ApiAdminPageValidationService;
 use App\Service\Admin\System\OptionSystemService;
 use App\Translation\Admin\System\OptionSystemTranslate;
 use Psr\Container\ContainerExceptionInterface;
@@ -67,7 +67,7 @@ class OptionSystemController extends AppAdminController
      * Met à jour une option
      * @param Request $request
      * @param OptionSystemService $optionSystemService
-     * @param PageValidationService $pageValidationService
+     * @param ApiAdminPageValidationService $pageValidationService
      * @param TranslatorInterface $translator
      * @return JsonResponse
      * @throws ContainerExceptionInterface
@@ -77,7 +77,7 @@ class OptionSystemController extends AppAdminController
     public function update(
         Request $request,
         OptionSystemService $optionSystemService,
-        PageValidationService $pageValidationService,
+        ApiAdminPageValidationService $pageValidationService,
         TranslatorInterface $translator,
     ): JsonResponse {
         if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_UPDATE, $request->headers->get('X-CSRF-TOKEN'))) {

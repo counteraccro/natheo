@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Tests\Api\V2\Admin\Content\Page;
 
 use App\Entity\Admin\Content\Page\Page;
+use App\Entity\Admin\Notification;
 use App\Entity\Admin\System\ActionLog;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageCategory;
@@ -143,5 +144,18 @@ abstract class AdminPageTestCase extends AppApiV2TestCase
     {
         $this->em->clear();
         return $this->em->getRepository($class)->find($id);
+    }
+
+    /**
+     * Nombre de notifications de l'utilisateur $userId dont le titre correspond à la notification $name
+     * @param int|null $userId
+     * @param string $name
+     * @return int
+     */
+    protected function countNotifications(?int $userId, string $name): int
+    {
+        return $this->em
+            ->getRepository(Notification::class)
+            ->count(['user' => $userId, 'title' => 'notification.msg.' . $name . '.title']);
     }
 }

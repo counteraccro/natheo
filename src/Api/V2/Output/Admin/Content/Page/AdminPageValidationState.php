@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * État de la validation d'une page : statut, auteur de la soumission ou de la décision, motif du refus
+ * État de la validation d'une page : statut, auteur et date de la soumission, motif du refus
  */
 
 namespace App\Api\V2\Output\Admin\Content\Page;
@@ -19,8 +19,8 @@ final readonly class AdminPageValidationState
 {
     /**
      * @param string $status slug de PageValidationStatus
-     * @param AdminAuthor|null $user auteur de la soumission (en attente) ou du refus
-     * @param string|null $at date de la soumission ou du refus
+     * @param AdminAuthor|null $user auteur de la soumission
+     * @param string|null $at date de la soumission
      * @param string|null $comment motif du refus
      */
     public function __construct(

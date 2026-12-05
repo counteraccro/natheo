@@ -108,6 +108,53 @@ class ApiAdminPageDraftService extends AppApiService
     }
 
     /**
+     * Publie la page : une page jamais publiée passe en ligne, une page publiée reçoit le contenu de son brouillon,
+     * supprimé ensuite
+     * @param Page $page
+     * @return void
+     * @throws ConflictException pour une page archivée ou une page publiée sans brouillon
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function publish(Page $page): void
+    {
+        $translator = $this->getTranslator();
+        if ($page->getStatus() === PageStatus::ARCHIVED->value) {
+            throw new ConflictException($translator->trans('page.error.archived', domain: 'page'));
+        }
+        $draft = $this->find($page);
+        if ($page->getStatus() === PageStatus::PUBLISH->value && $draft === null) {
+            throw new ConflictException($translator->trans('page.error.nothing_to_publish', domain: 'page'));
+        }
+
+        $entityManager = $this->getEntityManager();
+        $entityManager->wrapInTransaction(function () use ($entityManager, $page, $draft) {
+            if ($draft !== null) {
+                $this->getPageContentWriter()->apply($page, $draft->getData());
+                $entityManager->remove($draft);
+            }
+            $page->setStatus(PageStatus::PUBLISH->value)->setUpdateAt(new \DateTimeImmutable());
+            $entityManager->flush();
+        });
+    }
+
+    /**
+     * Vrai si la page a quelque chose à publier : jamais publiée, ou publiée avec un brouillon
+     * @param Page $page
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function hasChangesToPublish(Page $page): bool
+    {
+        return match ($page->getStatus()) {
+            PageStatus::DRAFT->value => true,
+            PageStatus::PUBLISH->value => $this->find($page) !== null,
+            default => false,
+        };
+    }
+
+    /**
      * Seule une page publiée a un brouillon, verrouillé pour un contributeur pendant une validation
      * @param Page $page
      * @return void
