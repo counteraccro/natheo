@@ -19,7 +19,6 @@ use App\Enum\Admin\Content\Page\PageValidationDecision;
 use App\Security\Voter\ContentVoter;
 use App\Service\Api\Admin\Content\Page\ApiAdminPageValidationService;
 use Symfony\Contracts\Service\Attribute\Required;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @extends AbstractAdminPageProcessor<CreatePageValidationInput, AdminPage>
@@ -30,23 +29,18 @@ final class CreateAdminPageValidationProcessor extends AbstractAdminPageProcesso
 
     private CurrentUserResolver $currentUserResolver;
 
-    private TranslatorInterface $messages;
-
     /**
      * @param ApiAdminPageValidationService $validationService
      * @param CurrentUserResolver $currentUserResolver
-     * @param TranslatorInterface $messages
      * @return void
      */
     #[Required]
     public function setValidationServices(
         ApiAdminPageValidationService $validationService,
         CurrentUserResolver $currentUserResolver,
-        TranslatorInterface $messages,
     ): void {
         $this->validationService = $validationService;
         $this->currentUserResolver = $currentUserResolver;
-        $this->messages = $messages;
     }
 
     /**
@@ -65,7 +59,7 @@ final class CreateAdminPageValidationProcessor extends AbstractAdminPageProcesso
 
         if (in_array($decision, [PageValidationDecision::APPROVE, PageValidationDecision::REFUSE], true)) {
             if (!$this->validationService->canValidate()) {
-                throw new ForbiddenException($this->messages->trans('page.error.forbidden', domain: 'page'));
+                throw new ForbiddenException($this->translator->trans('page.error.forbidden', domain: 'page'));
             }
         } else {
             $this->denyUnlessGranted(ContentVoter::EDIT, $page);

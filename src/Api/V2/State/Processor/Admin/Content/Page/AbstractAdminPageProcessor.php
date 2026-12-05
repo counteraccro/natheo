@@ -31,7 +31,7 @@ abstract class AbstractAdminPageProcessor extends AbstractAdminProcessor
         protected readonly ApiAdminPageService $pageService,
         protected readonly AdminPageProvider $pageProvider,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
-        private readonly TranslatorInterface $translator,
+        protected readonly TranslatorInterface $translator,
     ) {}
 
     /**
