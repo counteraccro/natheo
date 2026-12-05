@@ -59,12 +59,12 @@ class SidebarExtensionTest extends AppWebTestCase
      */
     public function testCreatePage(): void
     {
-        $this->client->loginUser($this->createUserContributeur(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_page_add'));
+        $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
+        $this->client->request('GET', $this->router->generate('admin_user_add'));
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('#submenu-content.open #submenu-page.open');
-        $this->assertSelectorExists('#sidebar a.active[href="' . $this->router->generate('admin_page_add') . '"]');
+        $this->assertSelectorExists('#submenu-system.open #submenu-user.open');
+        $this->assertSelectorExists('#sidebar a.active[href="' . $this->router->generate('admin_user_add') . '"]');
         $this->assertCount(1, $this->client->getCrawler()->filter('#sidebar a.active'));
     }
 
@@ -75,13 +75,12 @@ class SidebarExtensionTest extends AppWebTestCase
     public function testEditPage(): void
     {
         $user = $this->createUserContributeur();
-        $page = $this->createPage($user);
-        $this->client->loginUser($user, 'admin');
-        $this->client->request('GET', $this->router->generate('admin_page_update', ['id' => $page->getId()]));
+        $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
+        $this->client->request('GET', $this->router->generate('admin_user_update', ['id' => $user->getId()]));
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists(
-            '#submenu-page.open a.active[href="' . $this->router->generate('admin_page_index') . '"]',
+            '#submenu-user.open a.active[href="' . $this->router->generate('admin_user_index') . '"]',
         );
     }
 
@@ -143,7 +142,7 @@ class SidebarExtensionTest extends AppWebTestCase
         $links = $this->client->getCrawler()->filter('#newContentDropdown a')->each(fn($link) => $link->attr('href'));
         $expected = [
             $this->router->generate('admin_app', ['path' => 'menus/new']),
-            $this->router->generate('admin_page_add'),
+            $this->router->generate('admin_app', ['path' => 'pages/new']),
             $this->router->generate('admin_app', ['path' => 'tags/new']),
             $this->router->generate('admin_app', ['path' => 'faqs/new']),
         ];

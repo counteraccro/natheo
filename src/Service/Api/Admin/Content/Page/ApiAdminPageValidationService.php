@@ -23,6 +23,9 @@ use App\Service\Api\AppApiService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Contracts\Service\Attribute\Required;
+use Symfony\Component\Translation\TranslatableMessage;
+
+use function Symfony\Component\Translation\t;
 
 class ApiAdminPageValidationService extends AppApiService
 {
@@ -73,7 +76,7 @@ class ApiAdminPageValidationService extends AppApiService
     public function publish(Page $page, User $user): void
     {
         if ($this->isActive() && !$this->canValidate()) {
-            $this->conflict('page.error.validation_required');
+            $this->conflict(t('page.error.validation_required', domain: 'page'));
         }
         $this->publishAndClose($page, $user);
     }
@@ -90,10 +93,14 @@ class ApiAdminPageValidationService extends AppApiService
     public function submit(Page $page, User $user): void
     {
         match (true) {
-            !$this->isActive() => $this->conflict('page.error.validation_inactive'),
-            $page->getStatus() === PageStatus::ARCHIVED->value => $this->conflict('page.error.archived'),
-            $this->isPending($page) => $this->conflict('page.error.validation_already_pending'),
-            !$this->draftService->hasChangesToPublish($page) => $this->conflict('page.error.nothing_to_publish'),
+            !$this->isActive() => $this->conflict(t('page.error.validation_inactive', domain: 'page')),
+            $page->getStatus() === PageStatus::ARCHIVED->value => $this->conflict(
+                t('page.error.archived', domain: 'page'),
+            ),
+            $this->isPending($page) => $this->conflict(t('page.error.validation_already_pending', domain: 'page')),
+            !$this->draftService->hasChangesToPublish($page) => $this->conflict(
+                t('page.error.nothing_to_publish', domain: 'page'),
+            ),
             default => null,
         };
         $page
@@ -121,7 +128,7 @@ class ApiAdminPageValidationService extends AppApiService
     public function withdraw(Page $page): void
     {
         if (!$this->isPending($page)) {
-            $this->conflict('page.error.validation_not_pending');
+            $this->conflict(t('page.error.validation_not_pending', domain: 'page'));
         }
         $this->clear($page);
         $this->save($page);
@@ -139,7 +146,7 @@ class ApiAdminPageValidationService extends AppApiService
     public function approve(Page $page, User $user): void
     {
         if (!$this->isPending($page)) {
-            $this->conflict('page.error.validation_not_pending');
+            $this->conflict(t('page.error.validation_not_pending', domain: 'page'));
         }
         $this->publishAndClose($page, $user);
     }
@@ -158,7 +165,7 @@ class ApiAdminPageValidationService extends AppApiService
     public function refuse(Page $page, User $user, ?string $reason): void
     {
         if (!$this->isPending($page)) {
-            $this->conflict('page.error.validation_not_pending');
+            $this->conflict(t('page.error.validation_not_pending', domain: 'page'));
         }
         $reason = trim((string) $reason);
         $page
@@ -244,15 +251,15 @@ class ApiAdminPageValidationService extends AppApiService
     }
 
     /**
-     * @param string $key clé du domaine page
+     * @param TranslatableMessage $message
      * @return never
      * @throws ConflictException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function conflict(string $key): never
+    private function conflict(TranslatableMessage $message): never
     {
-        throw new ConflictException($this->getTranslator()->trans($key, domain: 'page'));
+        throw new ConflictException($message->trans($this->getTranslator()));
     }
 
     /**

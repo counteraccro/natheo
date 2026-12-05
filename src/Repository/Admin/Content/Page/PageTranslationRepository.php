@@ -55,28 +55,6 @@ class PageTranslationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Vérifie qu'aucune autre page n'utilise déjà l'url dans la locale
-     * @param string $url
-     * @param string $locale
-     * @param int|null $pageId page à exclure (page en cours d'édition)
-     * @return bool
-     */
-    public function isUniqueUrl(string $url, string $locale, ?int $pageId = null): bool
-    {
-        $query = $this->createQueryBuilder('pt')
-            ->select('COUNT(pt.id)')
-            ->where('pt.url = :url')
-            ->andWhere('pt.locale = :locale')
-            ->setParameter('url', $url)
-            ->setParameter('locale', $locale);
-
-        if ($pageId !== null) {
-            $query->andWhere('IDENTITY(pt.page) != :pageId')->setParameter('pageId', $pageId);
-        }
-        return (int) $query->getQuery()->getSingleScalarResult() === 0;
-    }
-
-    /**
      * Vrai si une autre page que $excludePageId utilise $slug dans $locale, sans tenir compte de la casse
      * @param string $slug
      * @param string $locale

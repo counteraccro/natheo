@@ -9,8 +9,6 @@ use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageDraft;
 use App\Entity\Admin\Content\Page\PageStatistique;
 use App\Entity\Admin\Content\Page\PageTranslation;
-use App\Entity\Admin\Content\Tag\Tag;
-use App\Entity\Admin\Content\Tag\TagTranslation;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatistics;
@@ -142,63 +140,6 @@ class PageRepository extends ServiceEntityRepository
         if ($flush) {
             $this->getEntityManager()->flush();
         }
-    }
-
-    /**
-     * Retourne une liste de page Paginé
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams
-     * @param int|null $userId
-     * @return Paginator
-     */
-    public function getAllPaginate(int $page, int $limit, array $queryParams, ?int $userId = null): Paginator
-    {
-        $query = $this->createQueryBuilder(Page::DEFAULT_ALIAS);
-        $this->applyOrdering($query, Page::class, $queryParams);
-
-        $query
-            ->join(Page::DEFAULT_ALIAS . '.pageTranslations', PageTranslation::DEFAULT_ALIAS)
-            ->where(PageTranslation::DEFAULT_ALIAS . '.locale = :locale')
-            ->setParameter('locale', $queryParams['locale']);
-
-        if (isset($queryParams['search']) && $queryParams['search'] !== '') {
-            // leftJoin pour conserver les pages sans tag dont le titre correspond
-            $query
-                ->leftJoin(Page::DEFAULT_ALIAS . '.tags', Tag::DEFAULT_ALIAS)
-                ->leftJoin(
-                    Tag::DEFAULT_ALIAS . '.tagTranslations',
-                    TagTranslation::DEFAULT_ALIAS,
-                    'WITH',
-                    TagTranslation::DEFAULT_ALIAS . '.locale = :locale',
-                )
-                ->andWhere(
-                    $query
-                        ->expr()
-                        ->orX(
-                            TagTranslation::DEFAULT_ALIAS . '.label like :search',
-                            PageTranslation::DEFAULT_ALIAS . '.titre like :search',
-                        ),
-                )
-                ->setParameter('search', '%' . $queryParams['search'] . '%');
-        }
-
-        if ($userId !== null) {
-            $query->andWhere(Page::DEFAULT_ALIAS . '.user = :userId');
-            $query->setParameter('userId', $userId);
-        }
-
-        if (isset($queryParams['validationStatus'])) {
-            $query->andWhere(Page::DEFAULT_ALIAS . '.validationStatus = :validationStatus');
-            $query->setParameter('validationStatus', (int) $queryParams['validationStatus']);
-        }
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
     }
 
     /**
@@ -389,52 +330,6 @@ class PageRepository extends ServiceEntityRepository
             ->setFirstResult($limit * ($page - 1))
             ->setMaxResults($limit);
         return $paginator;
-    }
-
-    /**
-     * Retourne une liste d'id et de titre de page en fonction de la locale
-     * @param string $locale
-     * @return array
-     */
-    public function getTitleAllPageByLocale(string $locale): array
-    {
-        $query = $this->createQueryBuilder('p');
-        $query
-            ->select('p.id', 'pt.titre')
-            ->join('p.pageTranslations', 'pt')
-            ->where('pt.locale = :locale')
-            ->setParameter('locale', $locale);
-
-        return $query->getQuery()->getArrayResult();
-    }
-
-    /**
-     * Passe la page $pageId en landing page et toutes les autres à false, en une seule requête
-     * @param int $pageId
-     * @return void
-     */
-    public function switchLandingPage(int $pageId): void
-    {
-        $this->createQueryBuilder('p')
-            ->update()
-            ->set('p.landingPage', 'CASE WHEN p.id = :id THEN true ELSE false END')
-            ->setParameter('id', $pageId)
-            ->getQuery()
-            ->execute();
-    }
-
-    /**
-     * Retourne l'id, la locale, le titre et l'url de toutes les traductions de pages
-     * @return array<int, array{id: int, locale: string, titre: string, url: string}>
-     */
-    public function getAllTitleAndUrl(): array
-    {
-        return $this->createQueryBuilder('p')
-            ->select('p.id', 'pt.locale', 'pt.titre', 'pt.url')
-            ->join('p.pageTranslations', 'pt')
-            ->orderBy('p.id', \SortDirection::Descending)
-            ->getQuery()
-            ->getArrayResult();
     }
 
     /**

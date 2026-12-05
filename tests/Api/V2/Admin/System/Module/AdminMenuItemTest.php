@@ -76,9 +76,7 @@ class AdminMenuItemTest extends AppApiV2TestCase
      */
     public function testPagePending(): void
     {
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_PAGE_VALIDATION->value, '1');
+        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_PAGE_VALIDATION->value, '1');
         $this->createPage(customData: ['validationStatus' => PageValidationStatus::PENDING->value]);
         $admin = $this->adminSessionHeaders($this->createUserAdmin(['disabled' => false, 'anonymous' => false]));
         $contributor = $this->adminSessionHeaders(

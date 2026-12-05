@@ -13,7 +13,6 @@ use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Entity\Admin\Content\Tag\TagTranslation;
 use App\Repository\Trait\AdminCollectionQueryTrait;
-use App\Repository\Trait\LikeQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -30,7 +29,6 @@ use Doctrine\Persistence\ManagerRegistry;
 class TagRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
-    use LikeQueryTrait;
     use TranslatedFieldQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
@@ -89,40 +87,6 @@ class TagRepository extends ServiceEntityRepository
             'tag.user',
             orderFields: ['label' => 'label'],
         );
-    }
-
-    /**
-     * Retourne une liste de tag en fonction de $search et de la locale
-     * si withDisabled est à true, remonte aussi les tags disabled
-     * @param string $locale
-     * @param string $search
-     * @param bool $withDisabled
-     * @return array
-     */
-    public function searchByName(string $locale, string $search, bool $withDisabled = false): array
-    {
-        $query = $this->createQueryBuilder(Tag::DEFAULT_ALIAS)
-            ->select(
-                Tag::DEFAULT_ALIAS . '.id',
-                TagTranslation::DEFAULT_ALIAS . '.label',
-                Tag::DEFAULT_ALIAS . '.disabled',
-                Tag::DEFAULT_ALIAS . '.color',
-            )
-            ->join(
-                Tag::DEFAULT_ALIAS . '.tagTranslations',
-                TagTranslation::DEFAULT_ALIAS,
-                'WITH',
-                TagTranslation::DEFAULT_ALIAS . '.locale = :locale',
-            )
-            ->andWhere('LOWER(' . TagTranslation::DEFAULT_ALIAS . '.label) LIKE LOWER(:label)')
-            ->setParameter('locale', $locale)
-            ->setParameter('label', '%' . $this->escapeLike($search) . '%');
-
-        if (!$withDisabled) {
-            $query->andWhere(Tag::DEFAULT_ALIAS . '.disabled = false');
-        }
-
-        return $query->getQuery()->getArrayResult();
     }
 
     /**

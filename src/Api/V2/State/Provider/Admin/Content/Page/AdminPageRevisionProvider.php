@@ -23,6 +23,9 @@ use App\Entity\Admin\Content\Page\PageRevision;
 use App\Service\Api\Admin\Content\Page\ApiAdminPageRevisionService;
 use App\Service\Api\Admin\Content\Page\ApiAdminPageService;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * @implements ProviderInterface<AdminPageRevision>
@@ -57,7 +60,9 @@ final readonly class AdminPageRevisionProvider implements ProviderInterface
             $pageId = IdentifierFilter::getValue($operation, 'page');
             $page = null;
             if ($pageId !== null) {
-                $page = $this->pageService->find($pageId) ?? throw $this->notFound('page.error.not_found');
+                $page =
+                    $this->pageService->find($pageId) ??
+                    throw $this->notFound(t('page.error.not_found', domain: 'page'));
             }
             return array_map(
                 fn(array $row) => $this->summary(
@@ -77,7 +82,7 @@ final readonly class AdminPageRevisionProvider implements ProviderInterface
             $revision === null ||
             ($revision->getPage() === null && $revision->getUser()?->getId() !== $user->getId())
         ) {
-            throw $this->notFound('page.error.revision_not_found');
+            throw $this->notFound(t('page.error.revision_not_found', domain: 'page'));
         }
         return $this->map($revision);
     }
@@ -136,11 +141,11 @@ final readonly class AdminPageRevisionProvider implements ProviderInterface
     }
 
     /**
-     * @param string $key clé du domaine page
+     * @param TranslatableMessage $message
      * @return NotFoundException
      */
-    private function notFound(string $key): NotFoundException
+    private function notFound(TranslatableMessage $message): NotFoundException
     {
-        return new NotFoundException($this->translator->trans($key, domain: 'page'));
+        return new NotFoundException($message->trans($this->translator));
     }
 }

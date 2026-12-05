@@ -30,13 +30,13 @@ class AdminMenuRegistryTest extends TestCase
                     'page',
                     items: [
                         $this->createTestMenuItem('page', 'content', 20),
-                        $this->createTestMenuItem('page_new', 'page', 20, 'admin_page_add'),
-                        $this->createTestMenuItem('page_index', 'page', 10, 'admin_page_index'),
+                        $this->createTestMenuItem('page_new', 'page', 20, 'admin_sql_manager_add'),
+                        $this->createTestMenuItem('page_index', 'page', 10, 'admin_sql_manager_index'),
                     ],
                 ),
                 $this->createTestModule(
                     'tag',
-                    items: [$this->createTestMenuItem('tag', 'content', 20, 'admin_page_index')],
+                    items: [$this->createTestMenuItem('tag', 'content', 20, 'admin_sql_manager_index')],
                 ),
             ],
             [
@@ -185,7 +185,7 @@ class AdminMenuRegistryTest extends TestCase
     {
         return [
             'deux liens' => [
-                ['legacyRoute' => 'admin_page_add', 'route' => 'tag_new', 'path' => 'tags/new'],
+                ['legacyRoute' => 'admin_sql_manager_add', 'route' => 'tag_new', 'path' => 'tags/new'],
                 'a une route Twig et une route de l\'application',
             ],
             'route sans chemin' => [['route' => 'tag_new'], 'doit avoir sa route et son chemin'],

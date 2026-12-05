@@ -49,8 +49,7 @@ class DashboardController extends AppAdminController
         UserDataService $userDataService,
         OptionSystemService $optionSystemService,
         AdminMenuBuilder $menuBuilder,
-    ): Response
-    {
+    ): Response {
         return $this->render('admin/dashboard/index.html.twig', [
             'translate' => $dashboardTranslate->getTranslate(),
             'urls' => [

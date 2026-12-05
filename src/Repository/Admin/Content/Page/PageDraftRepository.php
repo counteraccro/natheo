@@ -47,27 +47,6 @@ class PageDraftRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne les ids, parmi $pageIds, des pages qui ont un brouillon
-     * @param int[] $pageIds
-     * @return int[]
-     */
-    public function getPageIdsWithDraft(array $pageIds): array
-    {
-        if (empty($pageIds)) {
-            return [];
-        }
-
-        $rows = $this->createQueryBuilder(PageDraft::DEFAULT_ALIAS)
-            ->select('IDENTITY(' . PageDraft::DEFAULT_ALIAS . '.page) AS page_id')
-            ->where(PageDraft::DEFAULT_ALIAS . '.page IN (:ids)')
-            ->setParameter('ids', $pageIds)
-            ->getQuery()
-            ->getScalarResult();
-
-        return array_map(fn(array $row) => (int) $row['page_id'], $rows);
-    }
-
-    /**
      * Brouillons dont les données contiennent $text, à vérifier ensuite sur leur contenu décodé
      * @param string $text
      * @return PageDraft[]

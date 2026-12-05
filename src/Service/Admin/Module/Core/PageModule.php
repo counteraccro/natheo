@@ -54,7 +54,7 @@ final class PageModule implements AdminModuleInterface, AdminMenuBadgeInterface
             role: 'ROLE_CONTRIBUTEUR',
             label: t('admin_module.module.page.label', domain: 'admin_module'),
             description: t('admin_module.module.page.description', domain: 'admin_module'),
-            routePrefixes: ['admin_page_'],
+            routePrefixes: ['admin_markdown_internal_links'],
         );
     }
 

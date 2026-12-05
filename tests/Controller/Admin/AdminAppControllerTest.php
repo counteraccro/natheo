@@ -125,7 +125,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertResponseStatusCodeSame(404);
         $this->client->request('POST', '/admin/fr/inconnu', server: self::HTML);
         $this->assertResponseStatusCodeSame(404);
-        $this->client->request('GET', $this->router->generate('admin_tag_tag_by_name'));
+        $this->client->request('GET', $this->router->generate('admin_user_ajax_update_my_option'));
         $this->assertResponseStatusCodeSame(405);
     }
 
