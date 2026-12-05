@@ -11,6 +11,7 @@ namespace App\Service\Api\Admin\Content\Page;
 
 use App\Api\V2\Exception\ConflictException;
 use App\Entity\Admin\Content\Menu\MenuElement;
+use App\Entity\Admin\Content\Page\PageRevision;
 use App\Entity\Admin\Content\Page\PageStatistique;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Comment\CommentStatus;
@@ -35,6 +36,7 @@ use App\Enum\Admin\System\User\Role;
 use App\Repository\Admin\Content\Faq\FaqRepository;
 use App\Repository\Admin\Content\Menu\MenuRepository;
 use App\Repository\Admin\Content\Page\PageRepository;
+use App\Repository\Admin\Content\Page\PageRevisionRepository;
 use App\Repository\Admin\Content\Page\PageTranslationRepository;
 use App\Repository\Admin\Content\Tag\TagRepository;
 use App\Service\Api\AppApiService;
@@ -288,15 +290,7 @@ class ApiAdminPageService extends AppApiService
      */
     public function create(User $user, array $content): Page
     {
-        $page = (new Page())
-            ->setUser($user)
-            ->setStatus(PageStatus::DRAFT->value)
-            ->setDisabled(false)
-            ->setLandingPage(false)
-            ->setIsOpenComment(true)
-            ->setRuleComment(CommentStatus::WAIT_VALIDATION->value)
-            ->setCategory(PageCategory::PAGE->value)
-            ->setRender(PageRender::ONE_BLOCK->value);
+        $page = $this->newPage($user);
         foreach (PageStatistics::cases() as $statistic) {
             $page->addPageStatistique((new PageStatistique())->setKey($statistic->value)->setValue('0'));
         }
@@ -310,7 +304,29 @@ class ApiAdminPageService extends AppApiService
             $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_SITE_NAME->value) . ' ' . date('Y'),
         );
         $this->save($page);
+
+        /** @var PageRevisionRepository $revisions */
+        $revisions = $this->getRepository(PageRevision::class);
+        $revisions->adopt($user, $page);
         return $page;
+    }
+
+    /**
+     * Page en brouillon non enregistrée, avec les valeurs par défaut d'une création
+     * @param User|null $user auteur
+     * @return Page
+     */
+    public function newPage(?User $user): Page
+    {
+        return (new Page())
+            ->setUser($user)
+            ->setStatus(PageStatus::DRAFT->value)
+            ->setDisabled(false)
+            ->setLandingPage(false)
+            ->setIsOpenComment(true)
+            ->setRuleComment(CommentStatus::WAIT_VALIDATION->value)
+            ->setCategory(PageCategory::PAGE->value)
+            ->setRender(PageRender::ONE_BLOCK->value);
     }
 
     /**

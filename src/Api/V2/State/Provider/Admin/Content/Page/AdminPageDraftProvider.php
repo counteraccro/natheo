@@ -15,6 +15,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Mapper\Admin\Content\Page\AdminPageMapper;
 use App\Api\V2\Output\Admin\Global\AdminAuthor;
+use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPageDraft;
 use App\Api\V2\Security\AdminPermissionResolver;
 use App\Entity\Admin\Content\Page\Page;
@@ -66,48 +67,9 @@ final readonly class AdminPageDraftProvider implements ProviderInterface
      */
     public function map(Page $page, PageDraft $draft): AdminPageDraft
     {
-        $locale = $this->pageService->getContentLocale();
-        $defaultLocale = $this->pageService->getDefaultLocale();
         $copy = $this->draftService->createCopy($page, $draft);
         try {
-            $translations = [];
-            foreach ($copy->getPageTranslations() as $translation) {
-                $translations[(string) $translation->getLocale()] = [
-                    'title' => (string) $translation->getTitre(),
-                    'slug' => (string) $translation->getUrl(),
-                ];
-            }
-            $menus = [];
-            foreach ($copy->getMenus() as $menu) {
-                $menus[] = [
-                    'id' => (int) $menu->getId(),
-                    'name' => (string) $menu->getName(),
-                    'position' => (int) $menu->getPosition(),
-                ];
-            }
-            $tags = [];
-            foreach ($copy->getTags() as $tag) {
-                $tags[] = [
-                    'id' => (int) $tag->getId(),
-                    'label' => (string) $tag->getTagTranslationByLocale($locale, $defaultLocale)?->getLabel(),
-                    'color' => (string) $tag->getColor(),
-                    'disabled' => (bool) $tag->isDisabled(),
-                ];
-            }
-            usort($tags, fn(array $a, array $b) => [$a['label'], $a['id']] <=> [$b['label'], $b['id']]);
-
-            $content = (new AdminPageMapper($this->pageService->getLocales()))->map(
-                $copy,
-                AdminPageMapper::titleOf($translations, $locale, $defaultLocale),
-                $menus,
-                $tags,
-                $this->pageService->getBlockFaqs($copy),
-                ['count' => 0, 'draft' => true],
-                $this->permissionResolver->forContent($page),
-                null,
-                ['publish' => false, 'submit' => false, 'validate' => false],
-                [],
-            );
+            $content = $this->mapCopy($copy);
         } finally {
             $this->draftService->release($copy);
         }
@@ -121,5 +83,54 @@ final readonly class AdminPageDraftProvider implements ProviderInterface
         $resource->createdAt = $draft->getCreatedAt()?->format(\DateTimeInterface::ATOM);
         $resource->updatedAt = $draft->getUpdateAt()?->format(\DateTimeInterface::ATOM);
         return $resource;
+    }
+
+    /**
+     * Contenu d'une copie de travail, lu sur ses collections en mémoire et non en base
+     * @param Page $copy
+     * @return AdminPage
+     */
+    public function mapCopy(Page $copy): AdminPage
+    {
+        $locale = $this->pageService->getContentLocale();
+        $defaultLocale = $this->pageService->getDefaultLocale();
+        $translations = [];
+        foreach ($copy->getPageTranslations() as $translation) {
+            $translations[(string) $translation->getLocale()] = [
+                'title' => (string) $translation->getTitre(),
+                'slug' => (string) $translation->getUrl(),
+            ];
+        }
+        $menus = [];
+        foreach ($copy->getMenus() as $menu) {
+            $menus[] = [
+                'id' => (int) $menu->getId(),
+                'name' => (string) $menu->getName(),
+                'position' => (int) $menu->getPosition(),
+            ];
+        }
+        $tags = [];
+        foreach ($copy->getTags() as $tag) {
+            $tags[] = [
+                'id' => (int) $tag->getId(),
+                'label' => (string) $tag->getTagTranslationByLocale($locale, $defaultLocale)?->getLabel(),
+                'color' => (string) $tag->getColor(),
+                'disabled' => (bool) $tag->isDisabled(),
+            ];
+        }
+        usort($tags, fn(array $a, array $b) => [$a['label'], $a['id']] <=> [$b['label'], $b['id']]);
+
+        return (new AdminPageMapper($this->pageService->getLocales()))->map(
+            $copy,
+            AdminPageMapper::titleOf($translations, $locale, $defaultLocale),
+            $menus,
+            $tags,
+            $this->pageService->getBlockFaqs($copy),
+            ['count' => 0, 'draft' => false],
+            $this->permissionResolver->forContent($copy),
+            null,
+            ['publish' => false, 'submit' => false, 'validate' => false],
+            [],
+        );
     }
 }

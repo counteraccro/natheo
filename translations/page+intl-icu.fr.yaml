@@ -265,3 +265,4 @@ page.error.used_by_menu: '{count, plural, one {Un élément de menu mène} other
 page.error.draft_not_found: 'Cette page n''a pas de brouillon.'
 page.error.nothing_to_publish: 'Cette page est déjà en ligne et n''a pas de brouillon à publier.'
 page.error.validation_already_pending: 'Cette page attend déjà une validation.'
+page.error.revision_not_found: 'Cette sauvegarde n''existe pas ou a été supprimée.'

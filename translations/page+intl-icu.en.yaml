@@ -265,3 +265,4 @@ page.error.used_by_menu: '{count, plural, one {A menu item links} other {# menu 
 page.error.draft_not_found: 'This page has no draft.'
 page.error.nothing_to_publish: 'This page is already online and has no draft to publish.'
 page.error.validation_already_pending: 'This page is already waiting for approval.'
+page.error.revision_not_found: 'This autosave does not exist or has been deleted.'
