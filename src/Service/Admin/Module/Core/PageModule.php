@@ -12,6 +12,7 @@ namespace App\Service\Admin\Module\Core;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\Global\SvgIcon;
 use App\Enum\Admin\Module\CoreModuleId;
+use App\Enum\Admin\System\User\Role;
 use App\Repository\Admin\Content\Page\PageRepository;
 use App\Service\Admin\Module\AdminMenuBadgeInterface;
 use App\Service\Admin\Module\AdminMenuItem;
@@ -114,7 +115,7 @@ final class PageModule implements AdminModuleInterface, AdminMenuBadgeInterface
     {
         if (
             !$this->optionSystemService->isPageValidationActive() ||
-            !$this->authorizationChecker->isGranted('ROLE_ADMIN')
+            !$this->authorizationChecker->isGranted(Role::ADMIN->value)
         ) {
             return [];
         }
