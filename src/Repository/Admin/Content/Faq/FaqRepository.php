@@ -121,6 +121,30 @@ class FaqRepository extends ServiceEntityRepository
     }
 
     /**
+     * Titre dans $locale, à défaut dans $defaultLocale, et état des FAQ $ids, indexés par id
+     * @param int[] $ids
+     * @param string $locale
+     * @param string $defaultLocale
+     * @return array<int, array{id: int, title: ?string, disabled: bool}>
+     */
+    public function findTitlesByIds(array $ids, string $locale, string $defaultLocale): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $qb = $this->createQueryBuilder('faq')
+            ->select('faq.id', 'faq.disabled')
+            ->where('faq.id IN (:ids)')
+            ->setParameter('ids', $ids);
+        $title = $this->joinTranslatedField($qb, 'faq.faqTranslations', 'title', $locale, $defaultLocale);
+        $rows = $qb
+            ->addSelect($title . ' AS title')
+            ->getQuery()
+            ->getArrayResult();
+        return array_column($rows, null, 'id');
+    }
+
+    /**
      * Retourne une liste de user Paginé
      * @param int $page
      * @param int $limit

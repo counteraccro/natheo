@@ -10,19 +10,18 @@ declare(strict_types=1);
 namespace App\Tests\Api\V2\Admin\Content\Page;
 
 use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
-use App\Entity\Admin\Content\Page\Page;
-use App\Entity\Admin\System\User;
+use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageCategory;
+use App\Enum\Admin\Content\Page\PageStatistics;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\Module\CoreModuleId;
 use App\Service\Admin\Module\ModuleActivationService;
-use App\Tests\Api\V2\AppApiV2TestCase;
 use Doctrine\DBAL\Connection;
 
-class AdminPageGetCollectionTest extends AppApiV2TestCase
+class AdminPageGetCollectionTest extends AdminPageTestCase
 {
     /**
      * Titre de la langue de contenu, état, traductions dans l'ordre des langues, menus et droits
@@ -117,6 +116,93 @@ class AdminPageGetCollectionTest extends AppApiV2TestCase
     }
 
     /**
+     * Auteur, landing page, brouillon, tags triés par libellé dans la langue de contenu, commentaires et lectures
+     * @return void
+     */
+    public function testSummaryFields(): void
+    {
+        $headers = $this->contributorHeaders($user);
+        $page = $this->createTitledPage($user, 'Accueil', ['landingPage' => true]);
+        $other = $this->createTitledPage(null, 'Autre');
+        $this->createPageDraft($page);
+        foreach (['Zèbre' => '#000000', 'Abeille' => '#ffffff'] as $label => $color) {
+            $tag = $this->createTag(null, ['color' => $color, 'disabled' => false]);
+            $this->createTagTranslation($tag, ['locale' => 'fr', 'label' => $label]);
+            $this->createTagTranslation($tag, ['locale' => 'en', 'label' => 'en ' . $label]);
+            $this->createPageTag($page, $tag);
+        }
+        foreach ([CommentStatus::VALIDATE, CommentStatus::WAIT_VALIDATION] as $status) {
+            $this->createComment($page, customData: ['status' => $status->value]);
+        }
+        $this->createPageStatistique($page, ['key' => PageStatistics::NB_READ->value, 'value' => '42']);
+        $this->createPageStatistique($page, ['key' => PageStatistics::NB_VISITEUR->value, 'value' => '7']);
+
+        $content = $this->decode($this->requestV2('GET', '/admin/pages', headers: $headers));
+        [$otherItem, $item] = $content['member'];
+        $this->assertSame(
+            [['id' => $user->getId(), 'login' => $user->getLogin()], true, true, 2, 42],
+            [
+                array_diff_key($item['author'], ['@type' => 0]),
+                $item['landingPage'],
+                $item['hasDraft'],
+                $item['commentCount'],
+                $item['readCount'],
+            ],
+        );
+        $this->assertSame(['Abeille', 'Zèbre'], array_column($item['tags'], 'label'));
+        $this->assertSame(['#ffffff', '#000000'], array_column($item['tags'], 'color'));
+        $this->assertSame(
+            [false, false, 0, 0, []],
+            [
+                $otherItem['landingPage'],
+                $otherItem['hasDraft'],
+                $otherItem['commentCount'],
+                $otherItem['readCount'],
+                $otherItem['tags'],
+            ],
+        );
+        $this->assertSame($other->getUser()?->getId(), $otherItem['author']['id']);
+
+        $content = $this->decode($this->requestV2('GET', '/admin/pages?locale=en', headers: $headers));
+        $this->assertSame(['en Abeille', 'en Zèbre'], array_column($content['member'][1]['tags'], 'label'));
+    }
+
+    /**
+     * Statut de publication, validation, slug exact dans la langue de contenu, état et auteur
+     * @return void
+     */
+    public function testPageFilters(): void
+    {
+        $headers = $this->contributorHeaders($user);
+        $published = $this->createTitledPage($user, 'Publiee');
+        $draft = $this->createTitledPage($user, 'Brouillon', [
+            'status' => PageStatus::DRAFT->value,
+            'validationStatus' => PageValidationStatus::PENDING->value,
+        ]);
+        $archived = $this->createTitledPage(null, 'Archivee', [
+            'status' => PageStatus::ARCHIVED->value,
+            'validationStatus' => PageValidationStatus::REFUSED->value,
+            'disabled' => true,
+        ]);
+
+        $this->assertSame([$published->getId()], $this->ids('/admin/pages?pageStatus=publish', $headers));
+        $this->assertSame([$archived->getId()], $this->ids('/admin/pages?pageStatus=archived', $headers));
+        $this->assertSame([$draft->getId()], $this->ids('/admin/pages?validation=pending', $headers));
+        $this->assertSame([$archived->getId()], $this->ids('/admin/pages?validation=refused', $headers));
+        $this->assertSame([$draft->getId()], $this->ids('/admin/pages?slug=BROUILLON', $headers));
+        $this->assertSame([$draft->getId()], $this->ids('/admin/pages?slug=brouillon-en&locale=en', $headers));
+        $this->assertSame([], $this->ids('/admin/pages?slug=brouillon-en', $headers));
+        $this->assertSame([$archived->getId()], $this->ids('/admin/pages?status=disabled', $headers));
+        $this->assertSame([$draft->getId(), $published->getId()], $this->ids('/admin/pages?author=me', $headers));
+        $this->assertSame(
+            [$published->getId(), $draft->getId(), $archived->getId()],
+            $this->ids('/admin/pages?order[status]=asc', $headers),
+        );
+        $this->assertProblem($this->requestV2('GET', '/admin/pages?pageStatus=online', headers: $headers), 422);
+        $this->assertProblem($this->requestV2('GET', '/admin/pages?validation=ok', headers: $headers), 422);
+    }
+
+    /**
      * La requête SQL renvoyée au super administrateur s'exécute sur la base et rend les mêmes pages, dans le même
      * ordre, que la réponse
      * @return void
@@ -136,6 +222,9 @@ class AdminPageGetCollectionTest extends AppApiV2TestCase
                 '/admin/pages?sql=true&search=' . rawurlencode("L'ÉTÉ ? 100% \\ A_B") . '&order[title]=desc',
                 '/admin/pages?sql=true&order[updatedAt]=asc&itemsPerPage=1&page=2',
                 '/admin/pages?sql=true&locale=es&search=bis',
+                '/admin/pages?sql=true&pageStatus=publish&validation=none&status=enabled&author=me',
+                '/admin/pages?sql=true&slug=L-T-A-B&locale=fr',
+                '/admin/pages?sql=true&order[status]=desc',
             ]
             as $path
         ) {
@@ -173,41 +262,6 @@ class AdminPageGetCollectionTest extends AppApiV2TestCase
     }
 
     /**
-     * Page traduite dans les trois langues : $title en français, « $title en » et « $title es » ailleurs
-     * @param User|null $user
-     * @param string $title
-     * @param array $customData
-     * @return Page
-     */
-    private function createTitledPage(?User $user, string $title, array $customData = []): Page
-    {
-        $page = $this->createPage(
-            $user,
-            array_merge(['category' => PageCategory::PAGE->value, 'disabled' => false], $customData),
-        );
-        $slug = strtolower((string) preg_replace('/[^a-z]+/i', '-', $title));
-        foreach (['fr' => '', 'en' => ' en', 'es' => ' es'] as $locale => $suffix) {
-            $this->createPageTranslation($page, [
-                'locale' => $locale,
-                'titre' => $title . $suffix,
-                'url' => $slug . ($suffix === '' ? '' : '-' . $locale),
-            ]);
-        }
-        return $page;
-    }
-
-    /**
-     * En-têtes d'une session back-office d'un nouveau contributeur
-     * @param User|null $user rempli avec le contributeur créé
-     * @return array<string, string>
-     */
-    private function contributorHeaders(?User &$user = null): array
-    {
-        $user = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
-        return $this->adminSessionHeaders($user);
-    }
-
-    /**
      * Valeur de la première colonne id_* d'une ligne, celle de la page dans la requête générée par Doctrine
      * @param array<string, mixed> $row
      * @return int
@@ -220,18 +274,5 @@ class AdminPageGetCollectionTest extends AppApiV2TestCase
             }
         }
         return 0;
-    }
-
-    /**
-     * Identifiants des pages d'une collection
-     * @param string $path
-     * @param array $headers
-     * @return int[]
-     */
-    private function ids(string $path, array $headers): array
-    {
-        $response = $this->requestV2('GET', $path, headers: $headers);
-        $this->assertEquals(200, $response->getStatusCode(), $path);
-        return array_column($this->decode($response)['member'], 'id');
     }
 }

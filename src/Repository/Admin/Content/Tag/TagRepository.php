@@ -126,6 +126,32 @@ class TagRepository extends ServiceEntityRepository
     }
 
     /**
+     * Tags des pages $ids triés par libellé, libellé dans $locale, à défaut dans $defaultLocale
+     * @param int[] $ids
+     * @param string $locale
+     * @param string $defaultLocale
+     * @return list<array{pageId: int, id: int, label: ?string, color: string, disabled: bool}>
+     */
+    public function findSummariesByPages(array $ids, string $locale, string $defaultLocale): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $qb = $this->createQueryBuilder('tag')
+            ->select('page.id AS pageId', 'tag.id', 'tag.color', 'tag.disabled')
+            ->innerJoin('tag.pages', 'page')
+            ->where('page.id IN (:ids)')
+            ->setParameter('ids', $ids);
+        $label = $this->joinTranslatedField($qb, 'tag.tagTranslations', 'label', $locale, $defaultLocale);
+        return $qb
+            ->addSelect($label . ' AS label')
+            ->orderBy('label', 'ASC')
+            ->addOrderBy('tag.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
      * Retourne le nombre de pages auxquelles le tag est rattaché
      * @param Tag $tag
      * @return int

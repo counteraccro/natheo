@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Repository\Admin\Content\Page;
 
+use App\Entity\Admin\Content\Comment\Comment;
 use App\Entity\Admin\Content\Page\Page;
+use App\Entity\Admin\Content\Page\PageDraft;
+use App\Entity\Admin\Content\Page\PageStatistique;
 use App\Entity\Admin\Content\Page\PageTranslation;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Entity\Admin\Content\Tag\TagTranslation;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Content\Page\PageCategory;
+use App\Enum\Admin\Content\Page\PageStatistics;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Dto\Api\Admin\AdminCollectionQuery;
@@ -51,24 +55,64 @@ class PageRepository extends ServiceEntityRepository
 
     /**
      * Page de la collection d'administration. Chaque ligne vaut [0 => Page, 'title' => titre de $locale, à défaut
-     * de $defaultLocale] ; l'auteur reste un proxy non chargé
+     * de $defaultLocale, 'authorId', 'authorLogin', 'readCount', 'commentCount', 'draftCount']
      * @param AdminCollectionQuery $query
      * @param string $locale
      * @param string $defaultLocale
+     * @param PageStatus|null $status statut de publication, null pour tous
+     * @param PageValidationStatus|null $validation état de la validation, null pour tous
+     * @param string|null $slug slug exact dans $locale, sans tenir compte de la casse
      * @return Paginator
      */
-    public function getAdminCollection(AdminCollectionQuery $query, string $locale, string $defaultLocale): Paginator
-    {
-        $qb = $this->createQueryBuilder('page');
+    public function getAdminCollection(
+        AdminCollectionQuery $query,
+        string $locale,
+        string $defaultLocale,
+        ?PageStatus $status = null,
+        ?PageValidationStatus $validation = null,
+        ?string $slug = null,
+    ): Paginator {
+        $qb = $this->createQueryBuilder('page')
+            ->addSelect(
+                'author.id AS authorId',
+                'author.login AS authorLogin',
+                '(SELECT MAX(statistic.value) FROM ' .
+                    PageStatistique::class .
+                    ' statistic WHERE statistic.page = page AND statistic.key = :read_key) AS readCount',
+                '(SELECT COUNT(comment.id) FROM ' .
+                    Comment::class .
+                    ' comment WHERE comment.page = page) AS commentCount',
+                '(SELECT COUNT(draft.id) FROM ' . PageDraft::class . ' draft WHERE draft.page = page) AS draftCount',
+            )
+            ->leftJoin('page.user', 'author')
+            ->setParameter('read_key', PageStatistics::NB_READ->value);
         $title = $this->joinTranslatedField($qb, 'page.pageTranslations', 'titre', $locale, $defaultLocale);
         $qb->addSelect($title . ' AS title');
+
+        if ($status !== null) {
+            $qb->andWhere('page.status = :page_status')->setParameter('page_status', $status->value);
+        }
+        if ($validation !== null) {
+            $qb->andWhere('page.validationStatus = :validation')->setParameter('validation', $validation->value);
+        }
+        if ($slug !== null) {
+            $qb->andWhere(
+                'EXISTS (SELECT slug_translation.id FROM ' .
+                    PageTranslation::class .
+                    ' slug_translation WHERE slug_translation.page = page' .
+                    ' AND slug_translation.locale = :slug_locale AND LOWER(slug_translation.url) = :slug)',
+            )
+                ->setParameter('slug_locale', $locale)
+                ->setParameter('slug', mb_strtolower($slug));
+        }
 
         return $this->paginateAdminCollection(
             $qb,
             $query,
-            ['id' => 'page.id', 'title' => $title, 'updatedAt' => 'page.updateAt'],
-            null,
+            ['id' => 'page.id', 'title' => $title, 'status' => 'page.status', 'updatedAt' => 'page.updateAt'],
+            'page.disabled',
             'page.id',
+            'page.user',
             orderFields: ['title' => 'title'],
         );
     }
