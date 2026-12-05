@@ -401,16 +401,26 @@ class ApiAdminPageService extends AppApiService
     }
 
     /**
-     * Vrai si la page attend une validation que l'utilisateur courant ne peut pas donner
+     * Refuse la modification d'une page archivée, ou en attente d'une validation que l'utilisateur courant ne peut
+     * pas donner
      * @param Page $page
-     * @return bool
+     * @return void
+     * @throws ConflictException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function isLocked(Page $page): bool
+    public function checkEditable(Page $page): void
     {
-        return $page->getValidationStatus() === PageValidationStatus::PENDING->value &&
-            !$this->getSecurity()->isGranted(Role::ADMIN->value);
+        $error = match (true) {
+            $page->getStatus() === PageStatus::ARCHIVED->value => 'page.error.archived',
+            $page->getValidationStatus() === PageValidationStatus::PENDING->value &&
+                !$this->getSecurity()->isGranted(Role::ADMIN->value)
+                => 'page.error.validation_pending',
+            default => null,
+        };
+        if ($error !== null) {
+            throw new ConflictException($this->getTranslator()->trans($error, domain: 'page'));
+        }
     }
 
     /**
@@ -427,10 +437,9 @@ class ApiAdminPageService extends AppApiService
      */
     private function checkUpdate(Page $page, array $content, ?bool $disabled, bool $landingPage, bool $archive): void
     {
+        $this->checkEditable($page);
         $translator = $this->getTranslator();
         $error = match (true) {
-            $page->getStatus() === PageStatus::ARCHIVED->value => 'page.error.archived',
-            $this->isLocked($page) => 'page.error.validation_pending',
             $content !== [] && $page->getStatus() === PageStatus::PUBLISH->value => 'page.error.use_draft',
             $disabled === true && $page->isLandingPage() && !$page->isDisabled() => 'page.error.landing.disabled',
             $landingPage && (!$page->isPublished() || ($disabled ?? (bool) $page->isDisabled()))

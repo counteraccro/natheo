@@ -13,13 +13,11 @@ use App\Api\V2\Exception\ConflictException;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageRevision;
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\Content\Page\PageValidationStatus;
-use App\Enum\Admin\System\User\Role;
 use App\Repository\Admin\Content\Page\PageRevisionRepository;
 use App\Service\Api\AppApiService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 
 class ApiAdminPageRevisionService extends AppApiService
 {
@@ -28,6 +26,18 @@ class ApiAdminPageRevisionService extends AppApiService
      * @var int
      */
     public const int MAX_REVISIONS = 50;
+
+    private ApiAdminPageService $pageService;
+
+    /**
+     * @param ApiAdminPageService $pageService
+     * @return void
+     */
+    #[Required]
+    public function setPageService(ApiAdminPageService $pageService): void
+    {
+        $this->pageService = $pageService;
+    }
 
     /**
      * @param int $id
@@ -68,16 +78,7 @@ class ApiAdminPageRevisionService extends AppApiService
     public function create(?Page $page, User $user, array $content): PageRevision
     {
         if ($page !== null) {
-            $error = match (true) {
-                $page->getStatus() === PageStatus::ARCHIVED->value => 'page.error.archived',
-                $page->getValidationStatus() === PageValidationStatus::PENDING->value &&
-                    !$this->getSecurity()->isGranted(Role::ADMIN->value)
-                    => 'page.error.validation_pending',
-                default => null,
-            };
-            if ($error !== null) {
-                throw new ConflictException($this->getTranslator()->trans($error, domain: 'page'));
-            }
+            $this->pageService->checkEditable($page);
         }
         $revision = (new PageRevision())->setPage($page)->setUser($user)->setData($content);
         $this->save($revision);

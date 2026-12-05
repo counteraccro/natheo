@@ -16,14 +16,26 @@ use App\Entity\Admin\Content\Page\PageTranslation;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
-use App\Enum\Admin\System\User\Role;
 use App\Repository\Admin\Content\Page\PageTranslationRepository;
 use App\Service\Api\AppApiService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 
 class ApiAdminPageDraftService extends AppApiService
 {
+    private ApiAdminPageService $pageService;
+
+    /**
+     * @param ApiAdminPageService $pageService
+     * @return void
+     */
+    #[Required]
+    public function setPageService(ApiAdminPageService $pageService): void
+    {
+        $this->pageService = $pageService;
+    }
+
     /**
      * @param Page $page
      * @return PageDraft|null
@@ -196,16 +208,9 @@ class ApiAdminPageDraftService extends AppApiService
      */
     private function checkWritable(Page $page): void
     {
-        $error = match (true) {
-            $page->getStatus() === PageStatus::ARCHIVED->value => 'page.error.archived',
-            $page->getStatus() !== PageStatus::PUBLISH->value => 'page.error.not_published',
-            $page->getValidationStatus() === PageValidationStatus::PENDING->value &&
-                !$this->getSecurity()->isGranted(Role::ADMIN->value)
-                => 'page.error.validation_pending',
-            default => null,
-        };
-        if ($error !== null) {
-            throw new ConflictException($this->getTranslator()->trans($error, domain: 'page'));
+        $this->pageService->checkEditable($page);
+        if ($page->getStatus() !== PageStatus::PUBLISH->value) {
+            throw new ConflictException($this->getTranslator()->trans('page.error.not_published', domain: 'page'));
         }
     }
 }
