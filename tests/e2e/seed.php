@@ -92,6 +92,9 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         $this->createComments($users['contributor']);
         $this->createMedias($users['admin'], $users['contributor']);
         $this->createMenus($users['admin']);
+        // Une page à archiver par thème du back-office
+        $this->createTitledPage($users['admin'], 'Archivage Studio', 'archivage-studio');
+        $this->createTitledPage($users['admin'], 'Archivage Atelier', 'archivage-atelier');
     }
 
     /**

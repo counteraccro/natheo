@@ -25,6 +25,7 @@ admin_module.menu.option_system.label: 'System options'
 admin_module.menu.page.label: Pages
 admin_module.menu.page_index.label: 'Page management'
 admin_module.menu.page_new.label: 'New page'
+admin_module.menu.page_pending.label: 'To review'
 admin_module.menu.sql_manager.label: 'SQL manager'
 admin_module.menu.sql_manager_index.label: 'Query management'
 admin_module.menu.sql_manager_new.label: 'New query'

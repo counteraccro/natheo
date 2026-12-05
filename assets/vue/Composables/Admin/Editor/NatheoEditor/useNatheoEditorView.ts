@@ -13,6 +13,7 @@ import { useNatheoEditor } from '@/vue/Composables/Admin/Editor/NatheoEditor/use
 import { defineNatheoEditorModule } from '@/vue/Composables/Admin/Editor/NatheoEditor/defineNatheoEditorModule';
 import { isMac } from '@/vue/Composables/Global/isMac';
 import { loadSiteStylesheet } from '@/vue/Composables/Admin/Editor/NatheoEditor/siteRender';
+import type { PageTitles } from '@/vue/Composables/Admin/Page/pageSearch';
 import type { AdminEditorProps } from '@/ts/Admin/Editor/AdminEditor.type';
 import type { AdminBootstrapSiteTheme } from '@/ts/Admin/App/AdminBootstrap.type';
 import type {
@@ -56,20 +57,49 @@ export function commandsOf(modules: NatheoEditorModule[], context: NatheoEditorC
   );
 }
 
+/** Lien vers une page du site */
+const PAGE_HREF = /^P#(\d+)$/;
+
+/** Clé du plugin des infobulles des liens */
+const linkTitlesKey = new PluginKey<DecorationSet>('natheoEditorLinkTitles');
+
 /**
- * Infobulles des liens vers une page du site (P#id) ou vers l'adresse d'un mot-clé
+ * Identifiants des pages vers lesquelles mènent les liens P#id du document
+ * @param doc
+ */
+function linkedPageIds(doc: ProseMirrorNode): number[] {
+  const ids: number[] = [];
+  doc.descendants((node) => {
+    const href = String(node.marks.find((mark) => mark.type.name === 'link')?.attrs.href ?? '');
+    const page = PAGE_HREF.exec(href);
+    if (node.isText && page !== null) ids.push(Number(page[1]));
+  });
+  return ids;
+}
+
+/**
+ * Infobulles des liens vers une page du site (P#id), avec son titre quand il est connu, ou vers l'adresse d'un
+ * mot-clé
  * @param doc
  * @param t
+ * @param pages titres des pages, null sans accès au module Pages
  */
-function linkTitles(doc: ProseMirrorNode, t: NatheoEditorTranslate): DecorationSet {
+function linkTitles(doc: ProseMirrorNode, t: NatheoEditorTranslate, pages: PageTitles | null): DecorationSet {
   const decorations: Decoration[] = [];
   doc.descendants((node, position) => {
     const href = String(node.marks.find((mark) => mark.type.name === 'link')?.attrs.href ?? '');
-    const page = /^P#(\d+)$/.exec(href);
+    const page = PAGE_HREF.exec(href);
     if (!node.isText || (page === null && !KEYWORD_HREF.test(href))) return;
+    const title = page !== null ? pages?.get(Number(page[1])) : undefined;
     const attributes =
       page !== null
-        ? { title: t('admin_ui.natheo_editor.link_page', { id: page[1] }), class: 'natheo-editor-internal' }
+        ? {
+            title:
+              title !== undefined
+                ? t('admin_ui.natheo_editor.link_page_title', { title })
+                : t('admin_ui.natheo_editor.link_page', { id: page[1] }),
+            class: 'natheo-editor-internal',
+          }
         : { title: t('admin_ui.natheo_editor.link_keyword', { keyword: href }) };
     decorations.push(Decoration.inline(position, position + node.nodeSize, attributes));
   });
@@ -83,13 +113,15 @@ function linkTitles(doc: ProseMirrorNode, t: NatheoEditorTranslate): DecorationS
  * @param modules modules retenus pour le préréglage
  * @param t traducteur
  * @param site thème du site et choix partagé du rendu du site
+ * @param pages titres des pages des liens P#id, null sans accès au module Pages
  */
 export function useNatheoEditorView(
   props: AdminEditorProps,
   emit: (value: string) => void,
   modules: NatheoEditorModule[],
   t: NatheoEditorTranslate,
-  site: { theme: AdminBootstrapSiteTheme | null; render: Ref<boolean> } = { theme: null, render: shallowRef(false) }
+  site: { theme: AdminBootstrapSiteTheme | null; render: Ref<boolean> } = { theme: null, render: shallowRef(false) },
+  pages: PageTitles | null = null
 ): NatheoEditorView {
   const context: NatheoEditorContext = { props, t };
   const commands = computed(() => commandsOf(modules, context));
@@ -130,15 +162,38 @@ export function useNatheoEditorView(
         addProseMirrorPlugins() {
           return [
             new Plugin({
-              key: new PluginKey('natheoEditorLinkTitles'),
+              key: linkTitlesKey,
               state: {
-                init: (_, editorState) => linkTitles(editorState.doc, t),
-                apply: (transaction, titles) => (transaction.docChanged ? linkTitles(transaction.doc, t) : titles),
+                init: (_, editorState) => linkTitles(editorState.doc, t, pages),
+                apply: (transaction, titles) =>
+                  transaction.docChanged || transaction.getMeta(linkTitlesKey)
+                    ? linkTitles(transaction.doc, t, pages)
+                    : titles,
               },
               props: {
                 decorations(editorState) {
                   return this.getState(editorState);
                 },
+              },
+              // Titres lus après coup : les infobulles sont recalculées à leur arrivée
+              view(editorView) {
+                const load = (doc: ProseMirrorNode): void => {
+                  const missing = linkedPageIds(doc).filter((id) => pages?.get(id) === undefined);
+                  if (pages === null || missing.length === 0) return;
+                  pages
+                    .load(missing)
+                    .then(() => {
+                      if (!editorView.isDestroyed)
+                        editorView.dispatch(editorView.state.tr.setMeta(linkTitlesKey, true));
+                    })
+                    .catch(() => undefined);
+                };
+                load(editorView.state.doc);
+                return {
+                  update(view, previous) {
+                    if (view.state.doc !== previous.doc) load(view.state.doc);
+                  },
+                };
               },
             }),
             new Plugin({

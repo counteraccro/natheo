@@ -53,6 +53,20 @@ class PageContent
         $this->pageContentTranslations = new ArrayCollection();
     }
 
+    /**
+     * Copie avec ses propres traductions, rattachées à la copie
+     */
+    public function __clone()
+    {
+        $translations = $this->pageContentTranslations;
+        $this->pageContentTranslations = new ArrayCollection();
+        foreach ($translations as $translation) {
+            $copy = clone $translation;
+            $copy->setPageContent($this);
+            $this->pageContentTranslations->add($copy);
+        }
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -154,8 +168,10 @@ class PageContent
      * @param string|null $defaultLocale
      * @return PageContentTranslation|null
      */
-    public function getPageContentTranslationByLocale(string $locale, ?string $defaultLocale = null): ?PageContentTranslation
-    {
+    public function getPageContentTranslationByLocale(
+        string $locale,
+        ?string $defaultLocale = null,
+    ): ?PageContentTranslation {
         return $this->findTranslationByLocale($this->getPageContentTranslations(), $locale, $defaultLocale);
     }
 }

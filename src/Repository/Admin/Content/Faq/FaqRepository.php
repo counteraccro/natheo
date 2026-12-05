@@ -121,6 +121,30 @@ class FaqRepository extends ServiceEntityRepository
     }
 
     /**
+     * Titre dans $locale, à défaut dans $defaultLocale, et état des FAQ $ids, indexés par id
+     * @param int[] $ids
+     * @param string $locale
+     * @param string $defaultLocale
+     * @return array<int, array{id: int, title: ?string, disabled: bool}>
+     */
+    public function findTitlesByIds(array $ids, string $locale, string $defaultLocale): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $qb = $this->createQueryBuilder('faq')
+            ->select('faq.id', 'faq.disabled')
+            ->where('faq.id IN (:ids)')
+            ->setParameter('ids', $ids);
+        $title = $this->joinTranslatedField($qb, 'faq.faqTranslations', 'title', $locale, $defaultLocale);
+        $rows = $qb
+            ->addSelect($title . ' AS title')
+            ->getQuery()
+            ->getArrayResult();
+        return array_column($rows, null, 'id');
+    }
+
+    /**
      * Retourne une liste de user Paginé
      * @param int $page
      * @param int $limit
@@ -164,31 +188,6 @@ class FaqRepository extends ServiceEntityRepository
             ->setFirstResult($limit * ($page - 1))
             ->setMaxResults($limit);
         return $paginator;
-    }
-
-    /**
-     * Retourne une liste de FAQ sous la forme id => label en fonction de la locale précisé
-     * @param string $locale
-     * @param bool $disabled
-     * @return array
-     */
-    public function getListeFaq(string $locale = 'fr', bool $disabled = false): array
-    {
-        $result = $this->createQueryBuilder(Faq::DEFAULT_ALIAS)
-            ->select(Faq::DEFAULT_ALIAS . '.id', FaqTranslation::DEFAULT_ALIAS . '.title')
-            ->leftJoin(Faq::DEFAULT_ALIAS . '.faqTranslations', FaqTranslation::DEFAULT_ALIAS)
-            ->where(Faq::DEFAULT_ALIAS . '.disabled = :disabled')
-            ->andWhere(FaqTranslation::DEFAULT_ALIAS . '.locale = :locale')
-            ->setParameter('locale', $locale)
-            ->setParameter('disabled', $disabled)
-            ->getQuery()
-            ->getArrayResult();
-
-        $return = [];
-        foreach ($result as $data) {
-            $return[$data['id']] = $data['title'];
-        }
-        return $return;
     }
 
     /**

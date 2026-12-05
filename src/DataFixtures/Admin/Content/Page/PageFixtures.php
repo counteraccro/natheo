@@ -19,7 +19,6 @@ use App\Entity\Admin\Content\Page\PageMetaTranslation;
 use App\Entity\Admin\Content\Page\PageStatistique;
 use App\Entity\Admin\Content\Page\PageTranslation;
 use App\Entity\Admin\Content\Tag\Tag;
-use App\Entity\Admin\System\User;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
@@ -27,7 +26,6 @@ use App\Enum\Admin\Content\Page\PageRender;
 use App\Enum\Admin\Content\Page\PageStatistics;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
-use App\Service\Admin\Content\Page\PageHistory;
 use App\Service\Global\Media\MediaUrlBuilder;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
@@ -77,9 +75,6 @@ class PageFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
      */
     public function load(ObjectManager $manager): void
     {
-        $pageHistory = new PageHistory($this->container, new User());
-        $pageHistory->removePageHistoryFolder();
-
         $folder = $this->pathDataFixtures . self::PAGE_FIXTURES_FOLDER;
         $defaults = Yaml::parseFile($folder . self::PAGE_DEFAULTS_FILE);
 

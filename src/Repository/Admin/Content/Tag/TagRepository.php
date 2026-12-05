@@ -13,7 +13,6 @@ use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Entity\Admin\Content\Tag\TagTranslation;
 use App\Repository\Trait\AdminCollectionQueryTrait;
-use App\Repository\Trait\LikeQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -30,7 +29,6 @@ use Doctrine\Persistence\ManagerRegistry;
 class TagRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
-    use LikeQueryTrait;
     use TranslatedFieldQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
@@ -92,37 +90,29 @@ class TagRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne une liste de tag en fonction de $search et de la locale
-     * si withDisabled est à true, remonte aussi les tags disabled
+     * Tags des pages $ids triés par libellé, libellé dans $locale, à défaut dans $defaultLocale
+     * @param int[] $ids
      * @param string $locale
-     * @param string $search
-     * @param bool $withDisabled
-     * @return array
+     * @param string $defaultLocale
+     * @return list<array{pageId: int, id: int, label: ?string, color: string, disabled: bool}>
      */
-    public function searchByName(string $locale, string $search, bool $withDisabled = false): array
+    public function findSummariesByPages(array $ids, string $locale, string $defaultLocale): array
     {
-        $query = $this->createQueryBuilder(Tag::DEFAULT_ALIAS)
-            ->select(
-                Tag::DEFAULT_ALIAS . '.id',
-                TagTranslation::DEFAULT_ALIAS . '.label',
-                Tag::DEFAULT_ALIAS . '.disabled',
-                Tag::DEFAULT_ALIAS . '.color',
-            )
-            ->join(
-                Tag::DEFAULT_ALIAS . '.tagTranslations',
-                TagTranslation::DEFAULT_ALIAS,
-                'WITH',
-                TagTranslation::DEFAULT_ALIAS . '.locale = :locale',
-            )
-            ->andWhere('LOWER(' . TagTranslation::DEFAULT_ALIAS . '.label) LIKE LOWER(:label)')
-            ->setParameter('locale', $locale)
-            ->setParameter('label', '%' . $this->escapeLike($search) . '%');
-
-        if (!$withDisabled) {
-            $query->andWhere(Tag::DEFAULT_ALIAS . '.disabled = false');
+        if ($ids === []) {
+            return [];
         }
-
-        return $query->getQuery()->getArrayResult();
+        $qb = $this->createQueryBuilder('tag')
+            ->select('page.id AS pageId', 'tag.id', 'tag.color', 'tag.disabled')
+            ->innerJoin('tag.pages', 'page')
+            ->where('page.id IN (:ids)')
+            ->setParameter('ids', $ids);
+        $label = $this->joinTranslatedField($qb, 'tag.tagTranslations', 'label', $locale, $defaultLocale);
+        return $qb
+            ->addSelect($label . ' AS label')
+            ->orderBy('label', 'ASC')
+            ->addOrderBy('tag.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
     }
 
     /**

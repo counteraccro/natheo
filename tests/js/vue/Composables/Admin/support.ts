@@ -83,7 +83,7 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
       myOptions: '/admin/fr/user/my-options',
       search: '/admin/fr/search',
       notifications: '/admin/fr/notification/index',
-      pageEdit: '/admin/fr/page/update/0',
+      pageEdit: '/admin/fr/pages/0',
     },
     options: {
       notifications: true,

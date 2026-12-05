@@ -154,7 +154,7 @@ class DashboardControllerTest extends AppWebTestCase
         $this->assertTrue($props['datas']['dashboard_pages_pending_validation']['active']);
         $this->assertTrue($props['roles']['isAdmin']);
         $this->assertStringContainsString(
-            'filter=pending_validation',
+            'validation=pending',
             $props['urls']['dashboard_pages_pending_validation']['url_pages'],
         );
 
@@ -190,7 +190,7 @@ class DashboardControllerTest extends AppWebTestCase
         $this->assertSame([$pageOld->getId(), $pageRecent->getId()], array_column($content['body'], 'id'));
         $this->assertSame($contributeur->getLogin(), $content['body'][0]['author']);
         $this->assertSame(
-            $this->router->generate('admin_page_update', ['id' => $pageOld->getId()]),
+            $this->router->generate('admin_app', ['path' => 'pages/' . $pageOld->getId()]),
             $content['body'][0]['url'],
         );
 

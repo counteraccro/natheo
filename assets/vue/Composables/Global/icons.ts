@@ -17,6 +17,9 @@ export const ICONS = {
   'align-right': line('M18 6h-8m8 4H6m12 4h-8m8 4H6'),
   'arrow-down': line('m8 10 4 4 4-4'),
   'arrow-up': line('m16 14-4-4-4 4'),
+  archive: line(
+    'M10 12v1h4v-1m4 7H6a1 1 0 0 1-1-1V9h14v9a1 1 0 0 1-1 1ZM4 5h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z'
+  ),
   'arrows-sort': line('m8 15 4 4 4-4m0-6-4-4-4 4'),
   ban: line('m6 6 12 12m3-6a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'),
   bars: line('M5 7h14M5 12h14M5 17h14'),
@@ -130,6 +133,7 @@ export const ICONS = {
   'row-add': line('M4 5h16v6H4zM12 15v6m-3-3h6'),
   'row-del': line('M4 5h16v6H4zM9 18h6'),
   search: line('m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z'),
+  send: line('m12 18-7 3 7-18 7 18-7-3Zm0 0v-5'),
   sliders: line(
     'M6 4v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2m6-16v2m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v10m6-16v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2'
   ),

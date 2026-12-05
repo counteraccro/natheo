@@ -122,7 +122,7 @@ class AdminAppBootstrapService extends AppAdminService
                 'search' => $router->generate('admin_search_index', $parameters),
                 'notifications' => $router->generate('admin_notification_index', $parameters),
                 'pageEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::PAGE->value)
-                    ? $router->generate('admin_page_update', [...$parameters, 'id' => 0])
+                    ? $router->generate('admin_app', [...$parameters, 'path' => 'pages/0'])
                     : null,
             ],
             'options' => [

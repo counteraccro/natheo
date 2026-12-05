@@ -289,7 +289,7 @@ class DashboardService extends AppAdminService
                 'title' => $page->getPageTranslationByLocale($currentLocale)?->getTitre() ?? '',
                 'author' => $page->getValidationUser()?->getLogin() ?? '',
                 'date' => $page->getValidationAt()?->format('Y-m-d H:i:s') ?? '',
-                'url' => $router->generate('admin_page_update', ['id' => $page->getId()]),
+                'url' => $router->generate('admin_app', ['path' => 'pages/' . $page->getId()]),
             ];
         }
 

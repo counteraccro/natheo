@@ -5,7 +5,8 @@
  * autre menu de la même position ; enregistrées avec le menu
  */
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
-import { createMenuPageSearch, pageOption } from '@/vue/Composables/Admin/Menu/menuPageSearch';
+import { pageOption } from '@/vue/Composables/Admin/Menu/menuPageSearch';
+import { createPageSearch } from '@/vue/Composables/Admin/Page/pageSearch';
 import type { ComboboxOption } from '@/ts/Admin/Ui/Form/UiCombobox.type';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type { AdminMenuMovedPage, AdminMenuPage } from '@/ts/Admin/Api/AdminMenu.type';
@@ -70,7 +71,7 @@ export interface MenuPages {
 export function createMenuPages(deps: MenuPagesDeps): MenuPages {
   const { api, t, locale } = deps;
   const leaving = ref(new Map<number, string>());
-  const finder = createMenuPageSearch(api);
+  const finder = createPageSearch(api);
   const ids = computed(() => new Set(deps.pages().map((page) => page.id)));
 
   return {

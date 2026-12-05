@@ -99,8 +99,8 @@ class AdminMenuBuilderTest extends AppWebTestCase
         $probe = fn() => $this->createTestModule(
             'probe',
             items: [
-                $this->createTestMenuItem('probe', 'content', 30, 'admin_page_index'),
-                $this->createTestMenuItem('probe_new', 'probe', 10, 'admin_page_index', [
+                $this->createTestMenuItem('probe', 'content', 30, 'admin_sql_manager_index'),
+                $this->createTestMenuItem('probe_new', 'probe', 10, 'admin_sql_manager_index', [
                     'shortcut' => true,
                     'operation' => 'admin_probe_post',
                 ]),
@@ -131,7 +131,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
         $tree = $builder->getTree();
-        $builder->markActive($tree, 'admin_page_add', [], [['admin_page_index', []]]);
+        $builder->markActive($tree, 'admin_sql_manager_add', [], [['admin_sql_manager_index', []]]);
 
         $active = array_filter($builder->getFlatList(), fn(AdminMenuNode $node) => $node->active);
         $this->assertSame(['page_new'], $this->ids($active));
@@ -170,7 +170,12 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testActiveByBreadcrumb(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $builder->markActive($builder->getTree(), 'admin_page_update', ['id' => 1], [['admin_page_index', []]]);
+        $builder->markActive(
+            $builder->getTree(),
+            'admin_sql_manager_update',
+            ['id' => 1],
+            [['admin_sql_manager_index', []]],
+        );
 
         $this->assertSame(['page_index'], $this->activeIds($builder));
     }
@@ -333,8 +338,8 @@ class AdminMenuBuilderTest extends AppWebTestCase
                 'page',
                 items: [
                     $this->createTestMenuItem('page', 'content', 10),
-                    $this->createTestMenuItem('page_index', 'page', 10, 'admin_page_index'),
-                    $this->createTestMenuItem('page_new', 'page', 20, 'admin_page_add', [
+                    $this->createTestMenuItem('page_index', 'page', 10, 'admin_sql_manager_index'),
+                    $this->createTestMenuItem('page_new', 'page', 20, 'admin_sql_manager_add', [
                         'role' => 'ROLE_ADMIN',
                         'shortcut' => true,
                     ]),

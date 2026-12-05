@@ -1,4 +1,3 @@
-tag.page.error.tag.disabled: "Ce tag est désactivé, son ajout n'est pas possible"
 tag.error.forbidden: 'Vous n''avez pas les droits pour effectuer cette action sur ce tag.'
 tag.error.not_found: 'Ce tag n''existe pas ou a été supprimé.'
 tag.error.label.blank: 'Le libellé du tag ne peut pas être vide.'
@@ -9,7 +8,6 @@ tag.error.translations_required: 'Indiquez au moins un libellé.'
 tag.error.locale: 'Langue non prise en charge : {locale}.'
 tag.error.locale_duplicate: 'La langue {locale} est envoyée deux fois.'
 tag.error.duplicate_label: 'Le libellé « {label} » est déjà utilisé par un autre tag dans cette langue.'
-tag.error.tag_by_name: 'Le libellé ou la langue du tag est invalide.'
 tag.collection.button_new: 'Nouveau tag'
 tag.collection.column_author: 'Auteur'
 tag.collection.column_id: 'ID'
