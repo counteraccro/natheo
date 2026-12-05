@@ -10,16 +10,18 @@ import {
   UiAlert,
   UiBadge,
   UiButton,
+  UiChoiceCards,
   UiCombobox,
   UiField,
   UiForm,
   UiIcon,
   UiInput,
+  UiSegmentedControl,
   UiSkeleton,
   UiSwitch,
   UiTabs,
   type ComboboxOption,
-  type IconName,
+  type SegmentedOption,
 } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useCan } from '@/vue/Composables/Admin/useCan';
@@ -39,7 +41,7 @@ const URL_PLACEHOLDER = 'https://';
 const { t, api, bootstrap } = useAdminContext();
 /** Sans le module Pages, une page déjà liée reste affichée sans pouvoir être choisie */
 const canPickPage = useCan().canOperation(PAGE_SEARCH_OPERATION);
-const ALL_MODES: { value: MenuElementMode; icon: IconName; label: string }[] = [
+const ALL_MODES: SegmentedOption<MenuElementMode>[] = [
   { value: 'page', icon: 'file', label: t('menu.line.mode_page') },
   { value: 'url', icon: 'globe', label: t('menu.line.mode_url') },
   { value: 'none', icon: 'heading', label: t('menu.line.mode_none') },
@@ -136,36 +138,14 @@ const useTitle = (locale: string): void => {
         </template>
       </UiAlert>
 
-      <div class="flex flex-col gap-2">
-        <span :id="`menu-element-mode-${line.id ?? 'new'}`" class="text-sm font-semibold text-fg">
-          {{ t('menu.line.destination') }}
-        </span>
-        <div
-          class="inline-flex w-max gap-0.5 rounded-[9px] bg-surface p-[3px]"
-          role="radiogroup"
-          :aria-labelledby="`menu-element-mode-${line.id ?? 'new'}`"
-        >
-          <button
-            v-for="choice in modes"
-            :key="choice.value"
-            type="button"
-            role="radio"
-            :aria-checked="mode === choice.value"
-            :disabled="readOnly"
-            class="inline-flex h-[30px] items-center gap-1.5 rounded-[7px] border-0 px-3 text-sm font-semibold"
-            :class="
-              mode === choice.value
-                ? 'bg-bg text-fg shadow-[var(--panel-shadow),0_0_0_1px_var(--line)]'
-                : 'bg-transparent text-fg-muted hover:text-fg'
-            "
-            @click="tree.setMode(choice.value)"
-          >
-            <UiIcon :name="choice.icon" class="size-4" />
-            {{ choice.label }}
-          </button>
-        </div>
-        <p v-if="mode === 'none'" class="m-0 text-xs text-fg-subtle">{{ t('menu.line.mode_none_help') }}</p>
-      </div>
+      <UiField :label="t('menu.line.destination')" :help="mode === 'none' ? t('menu.line.mode_none_help') : undefined">
+        <UiSegmentedControl
+          :model-value="mode"
+          :options="modes"
+          :disabled="readOnly"
+          @update:model-value="tree.setMode"
+        />
+      </UiField>
 
       <UiField v-if="mode === 'page'" name="page" :label="t('menu.line.page')" required>
         <UiCombobox
@@ -254,43 +234,18 @@ const useTitle = (locale: string): void => {
       />
 
       <UiField v-if="showLayout" name="layout" :label="t('menu.line.layout')" :help="t('menu.line.layout_help')">
-        <template #default="{ id, describedBy }">
-          <div
-            :id="id"
-            role="radiogroup"
-            :aria-labelledby="`${id}-label`"
-            :aria-describedby="describedBy"
-            class="flex flex-wrap gap-2"
-          >
-            <label
-              v-for="choice in layoutChoices"
-              :key="choice.value ?? 'inherit'"
-              class="grid w-[120px] gap-1.5 rounded-lg border border-line-strong bg-bg p-1.5 text-xs leading-tight font-semibold has-checked:border-primary has-checked:shadow-[0_0_0_1px_var(--primary)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-enabled:cursor-pointer has-enabled:hover:border-field has-disabled:not-has-checked:opacity-55"
-            >
-              <input
-                type="radio"
-                class="sr-only"
-                :name="`${id}-layout`"
-                :checked="(data?.layout ?? null) === choice.value"
-                :disabled="readOnly"
-                @change="data && (data.layout = choice.value)"
-              />
-              <MenuLayoutThumbnail
-                :type="choice.thumbnail"
-                position="header"
-                :selected="(data?.layout ?? null) === choice.value"
-              />
-              <span class="flex items-center gap-1.5">
-                <span
-                  v-if="(data?.layout ?? null) === choice.value"
-                  class="size-1.5 shrink-0 rounded-full bg-primary"
-                  aria-hidden="true"
-                />
-                {{ choice.label }}
-              </span>
-            </label>
-          </div>
-        </template>
+        <UiChoiceCards
+          :model-value="data?.layout ?? null"
+          :options="layoutChoices"
+          size="sm"
+          :disabled="readOnly"
+          class="grid grid-cols-[repeat(auto-fill,120px)] gap-2"
+          @update:model-value="data && (data.layout = $event)"
+        >
+          <template #thumbnail="{ option, selected }">
+            <MenuLayoutThumbnail :type="option.thumbnail" position="header" :selected="selected" />
+          </template>
+        </UiChoiceCards>
       </UiField>
     </template>
     <div v-if="!readOnly" class="flex flex-wrap items-center gap-2 border-t border-line pt-4">

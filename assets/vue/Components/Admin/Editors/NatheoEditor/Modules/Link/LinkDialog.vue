@@ -14,9 +14,10 @@ import {
   UiField,
   UiIcon,
   UiInput,
+  UiSegmentedControl,
   type BadgeTone,
   type ComboboxOption,
-  type IconName,
+  type SegmentedOption,
 } from '@ui';
 import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
 import { canPickMedia, type MediaPickerChoice } from '@/vue/Composables/Admin/Media/useMediaPicker';
@@ -55,7 +56,7 @@ const mode = ref<LinkMode>(searchable && (!existing || existingPage !== null) ? 
 const page = ref<AdminPage | null>(null);
 const pageId = ref<number | null>(existingPage ? Number(existingPage[1]) : null);
 
-const modes: { value: LinkMode; label: string; icon: IconName }[] = [
+const modes: SegmentedOption<LinkMode>[] = [
   { value: 'page', label: props.t('admin_ui.natheo_editor.link_dialog.mode_page'), icon: 'file' },
   { value: 'url', label: props.t('admin_ui.natheo_editor.link_dialog.mode_url'), icon: 'link' },
 ];
@@ -158,30 +159,12 @@ const remove = (): void => {
     @close="emit('close')"
   >
     <form :id="formId" class="grid gap-4" novalidate @submit.prevent="submit">
-      <div
+      <UiSegmentedControl
         v-if="searchable"
-        role="radiogroup"
-        :aria-label="t('admin_ui.natheo_editor.link_dialog.destination')"
-        class="inline-flex w-fit gap-0.5 rounded-[9px] bg-surface p-0.5"
-      >
-        <button
-          v-for="choice in modes"
-          :key="choice.value"
-          type="button"
-          role="radio"
-          :aria-checked="mode === choice.value"
-          class="inline-flex h-[30px] items-center gap-1.5 rounded-[7px] border-0 px-3 text-sm font-semibold"
-          :class="
-            mode === choice.value
-              ? 'bg-bg text-fg shadow-[var(--panel-shadow),0_0_0_1px_var(--line)]'
-              : 'bg-transparent text-fg-muted hover:text-fg'
-          "
-          @click="mode = choice.value"
-        >
-          <UiIcon :name="choice.icon" class="size-4" />
-          {{ choice.label }}
-        </button>
-      </div>
+        v-model="mode"
+        :options="modes"
+        :label="t('admin_ui.natheo_editor.link_dialog.destination')"
+      />
 
       <UiField
         v-if="mode === 'page'"
