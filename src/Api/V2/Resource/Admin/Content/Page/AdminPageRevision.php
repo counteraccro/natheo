@@ -50,7 +50,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 openapi: new OpenApiOperation(
                     summary: 'Les sauvegardes automatiques d\'une page',
                     description: 'Date et auteur, les plus récentes en premier. Sans page, les sauvegardes de la ' .
-                        'page pas encore créée de l\'utilisateur.',
+                        'page pas encore créée de l\'utilisateur : une seule création en cours par utilisateur, ' .
+                        'celle abandonnée reste proposée à la suivante.',
                 ),
                 normalizationContext: ['groups' => ['admin_page_revision:list', AdminAuthor::GROUP]],
                 provider: AdminPageRevisionProvider::class,
@@ -88,8 +89,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 openapi: new OpenApiOperation(
                     summary: 'Sauvegarde le contenu d\'une page en cours de modification',
                     description: 'Le contenu peut être incomplet. Les 50 dernières sauvegardes sont gardées, par ' .
-                        'page ou, pour une page pas encore créée, par utilisateur ; elles sont rattachées à la page ' .
-                        'à sa création. 409 pour une page archivée ou en attente de validation pour un ' .
+                        'page ou, pour une page pas encore créée, par utilisateur ; toutes celles de l\'utilisateur ' .
+                        'sans page, création abandonnée comprise, sont rattachées à la page qu\'il crée. 409 pour une page archivée ou en attente de validation pour un ' .
                         'contributeur.',
                 ),
                 normalizationContext: ['groups' => ['admin_page_revision:list', AdminAuthor::GROUP]],
