@@ -172,7 +172,7 @@ export function blocksOutside(form: PageForm, render: string): AdminPageBlock[] 
 export function slugify(title: string): string {
   return title
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');

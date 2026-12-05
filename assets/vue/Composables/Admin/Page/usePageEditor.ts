@@ -203,7 +203,7 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
 
   const savedAt = (): string | null => draft.value?.updatedAt ?? page.value?.updatedAt ?? null;
 
-  /** Sauvegarde automatique plus récente que la version enregistrée, de l'utilisateur */
+  /** Sauvegarde automatique plus récente que la version enregistrée, quel que soit son auteur */
   const findNewerRevision = async (): Promise<void> => {
     newerRevision.value = null;
     if (readOnly.value) return;
