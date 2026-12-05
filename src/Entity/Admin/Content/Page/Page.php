@@ -58,9 +58,6 @@ class Page
     private ?bool $isOpenComment = null;
 
     #[ORM\Column]
-    private ?int $nbComment = 0;
-
-    #[ORM\Column]
     private ?int $ruleComment = null;
 
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
@@ -532,18 +529,6 @@ class Page
     public function setIsOpenComment(bool $isOpenComment): static
     {
         $this->isOpenComment = $isOpenComment;
-
-        return $this;
-    }
-
-    public function getNbComment(): ?int
-    {
-        return $this->nbComment;
-    }
-
-    public function setNbComment(int $nbComment): static
-    {
-        $this->nbComment = $nbComment;
 
         return $this;
     }

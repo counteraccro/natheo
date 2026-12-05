@@ -139,7 +139,7 @@ class PageService extends AppAdminService
                     (in_array($element->getId(), $pageIdsWithDraft, true) ? $draftBadge : '') .
                     ($validationBadges[$element->getValidationStatus()] ?? ''),
                 $translator->trans('page.grid.tag', domain: 'page') => $this->getTags($element->getTags()),
-                $translator->trans('page.grid.comment', domain: 'page') => $element->getNbComment(),
+                $translator->trans('page.grid.comment', domain: 'page') => $element->getComments()->count(),
                 $translator->trans('page.grid.nb_see', domain: 'page') =>
                     $element->getPageStatistiqueByKey(PageStatistics::NB_READ->value)?->getValue() ?? 0,
                 $translator->trans('page.grid.update_at', domain: 'page') => $element

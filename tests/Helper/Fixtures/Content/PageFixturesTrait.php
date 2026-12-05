@@ -53,7 +53,6 @@ trait PageFixturesTrait
             'category' => self::getFaker()->randomDigit(),
             'landingPage' => false,
             'isOpenComment' => self::getFaker()->boolean(),
-            'nbComment' => self::getFaker()->randomNumber(2),
             'ruleComment' => CommentStatus::WAIT_VALIDATION->value,
             'headerImg' => self::getFaker()->filePath(),
         ];
