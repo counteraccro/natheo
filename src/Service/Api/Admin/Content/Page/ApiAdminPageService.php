@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Lecture des pages par l'API d'administration
+ * Pages dans l'API d'administration : lecture, création, modification, archivage et suppression
  */
 
 namespace App\Service\Api\Admin\Content\Page;
