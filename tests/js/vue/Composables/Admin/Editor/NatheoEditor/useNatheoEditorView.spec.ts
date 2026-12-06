@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, nextTick, ref } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { modulesForPreset, natheoEditorModules } from '@/vue/Composables/Admin/Editor/NatheoEditor/natheoEditorModules';
@@ -120,6 +120,22 @@ describe('useNatheoEditorView', () => {
     const titles = wrapper.findAll('[title]').map((element) => element.attributes('title'));
     expect(titles).toEqual(['link_page(12)', 'link_keyword([[user.url]])']);
     expect(wrapper.find('.natheo-editor-internal').text()).toBe('Accueil');
+  });
+
+  it('affiche le titre de la page dans l’infobulle une fois lu', async () => {
+    const titles = new Map<number, string>();
+    const load = vi.fn(async (ids: number[]) => ids.forEach((id) => titles.set(id, 'Accueil du site')));
+    const { wrapper } = await mountView(
+      EditorSurface,
+      { modelValue: '[Accueil](P#12) et [Contact](P#12)' },
+      undefined,
+      undefined,
+      { get: (id) => titles.get(id), load }
+    );
+    unmount = () => wrapper.unmount();
+    await flushPromises();
+    expect(load).toHaveBeenCalledWith([12, 12]);
+    expect(wrapper.find('.natheo-editor-internal').attributes('title')).toBe('link_page_title(Accueil du site)');
   });
 
   it('montre le texte comme sur le site : classe et thème sur la zone, feuille chargée', async () => {

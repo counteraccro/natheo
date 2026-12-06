@@ -14,7 +14,7 @@ import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
 import { useCan } from '@/vue/Composables/Admin/useCan';
 import { allowsElementLayout } from '@/vue/Composables/Admin/Menu/menuLayouts';
-import { PAGE_COLLECTION, PAGE_SEARCH_OPERATION } from '@/vue/Composables/Admin/Menu/menuPageSearch';
+import { PAGE_COLLECTION, PAGE_SEARCH_OPERATION } from '@/vue/Composables/Admin/Page/pageSearch';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type {

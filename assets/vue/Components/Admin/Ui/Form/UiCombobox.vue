@@ -129,6 +129,12 @@ const onKeydown = (event: KeyboardEvent): void => {
           @click="box.choose(index)"
         >
           <slot name="option" :option="option" :active="index === active">
+            <span
+              v-if="option.color"
+              class="mt-1.5 size-2.5 shrink-0 rounded-full"
+              :style="{ backgroundColor: option.color }"
+              aria-hidden="true"
+            ></span>
             <span class="grid min-w-0 flex-1 gap-px">
               <span class="font-semibold" :class="option.disabled ? 'text-fg-subtle' : 'text-fg'">
                 {{ option.label }}

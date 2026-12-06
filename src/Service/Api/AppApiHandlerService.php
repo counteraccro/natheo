@@ -18,6 +18,7 @@ use App\Service\Admin\System\OptionConfigService;
 use App\Service\Admin\System\OptionSystemService;
 use App\Service\Admin\System\OptionUserService;
 use App\Service\Admin\System\User\UserService;
+use App\Service\Api\Admin\Content\Page\PageContentWriter;
 use App\Service\Api\Content\ApiMenuService;
 use App\Service\Api\Content\Page\ApiPageContentService;
 use App\Service\Api\System\User\UserSessionService;
@@ -63,6 +64,7 @@ class AppApiHandlerService
                 'optionUserService' => OptionUserService::class,
                 'pageService' => PageService::class,
                 'pageDraftService' => PageDraftService::class,
+                'pageContentWriter' => PageContentWriter::class,
                 'apiMenuService' => ApiMenuService::class,
                 'apiPageContentService' => ApiPageContentService::class,
                 'kernel' => KernelInterface::class,
@@ -303,6 +305,17 @@ class AppApiHandlerService
     protected function getPageDraftService(): PageDraftService
     {
         return $this->handlers->get('pageDraftService');
+    }
+
+    /**
+     * Retourne PageContentWriter
+     * @return PageContentWriter
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getPageContentWriter(): PageContentWriter
+    {
+        return $this->handlers->get('pageContentWriter');
     }
 
     /**

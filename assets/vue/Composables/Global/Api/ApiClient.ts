@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 2.2
+ * @version 2.3
  * Client de l'API v2, commun au site public et au back-office
  */
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
@@ -108,6 +108,19 @@ export class ApiClient {
       url: this.buildUrl(path),
       body,
       contentType: 'application/merge-patch+json',
+      ifMatch: options.ifMatch,
+    });
+  }
+
+  /**
+   * Remplacement complet, avec le nouvel ETag à renvoyer au suivant
+   */
+  putResource<T>(path: string, body: object, options: ApiWriteOptions = {}): Promise<ApiResource<T>> {
+    return this.write<T>({
+      method: 'PUT',
+      url: this.buildUrl(path),
+      body,
+      contentType: 'application/ld+json',
       ifMatch: options.ifMatch,
     });
   }

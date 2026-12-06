@@ -54,7 +54,7 @@ class GlobalSearchController extends AppAdminController
             'breadcrumb' => $breadcrumb,
             'translate' => $globalSearchTranslate->getTranslate(),
             'urls' => [
-                'listingPage' => $this->generateUrl('admin_page_index'),
+                'listingPage' => $this->generateUrl('admin_app', ['path' => 'pages']),
                 'searchPage' => $this->generateUrl('admin_search_global'),
             ],
             'limit' => intval($this->optionUserService->getValueByKey(OptionUser::OU_NB_ELEMENT->value)),

@@ -42,6 +42,13 @@ final readonly class AdminTagProvider implements ProviderInterface
         $tag =
             $this->tagService->find((int) ($uriVariables['id'] ?? 0)) ??
             throw new NotFoundException($this->translator->trans('tag.error.not_found', domain: 'tag'));
+
+        // Tag désigné par son IRI dans un corps de requête : seule son identité sert
+        if ($context['api_denormalize'] ?? false) {
+            $resource = new AdminTag();
+            $resource->id = (int) $tag->getId();
+            return $resource;
+        }
         return $this->map($tag);
     }
 

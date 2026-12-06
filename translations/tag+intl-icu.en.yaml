@@ -1,4 +1,3 @@
-tag.page.error.tag.disabled: This tag is disabled, it cannot be added
 tag.error.forbidden: You are not allowed to perform this action on this tag.
 tag.error.not_found: This tag does not exist or has been deleted.
 tag.error.label.blank: The tag label cannot be empty.
@@ -9,7 +8,6 @@ tag.error.translations_required: 'Enter at least one label.'
 tag.error.locale: 'Unsupported language: {locale}.'
 tag.error.locale_duplicate: 'The language {locale} is sent twice.'
 tag.error.duplicate_label: 'The label "{label}" is already used by another tag in this language.'
-tag.error.tag_by_name: The label or language of the tag is invalid.
 tag.collection.button_new: 'New tag'
 tag.collection.column_author: 'Author'
 tag.collection.column_id: 'ID'

@@ -222,7 +222,7 @@ class IndexControllerTest extends AppWebTestCase
         $page = $this->createPageAllDataDefault($owner);
         $this->setTheme(Template::NATHEO_BASE);
         $url = $this->pageUrl($page);
-        $editUrl = $this->router->generate('admin_page_update', ['_locale' => 'fr', 'id' => $page->getId()]);
+        $editUrl = $this->router->generate('admin_app', ['_locale' => 'fr', 'path' => 'pages/' . $page->getId()]);
 
         $this->client->loginUser($owner, 'admin');
         $props = $this->getVueProps($this->client->request('GET', $url));

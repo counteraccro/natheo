@@ -43,4 +43,25 @@ class MarkdownControllerTest extends AppWebTestCase
         $this->assertNull($content['media']);
         $this->assertNull($content['internalLinks']);
     }
+
+    /**
+     * Test méthode internalLinks
+     * @return void
+     */
+    public function testInternalLinks(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $this->checkNoAccess('admin_markdown_internal_links');
+
+        $this->client->loginUser($this->createUserContributeur(), 'admin');
+        $this->client->request('GET', $this->router->generate('admin_markdown_internal_links'));
+        $this->assertResponseIsSuccessful();
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+        $this->assertCount(1, $content['pages']);
+        $this->assertArrayHasKey($page->getId(), $content['pages']);
+
+        $this->container->get(ModuleActivationService::class)->setModuleDisabled(CoreModuleId::PAGE->value, true);
+        $this->client->request('GET', $this->router->generate('admin_markdown_internal_links'));
+        $this->assertResponseStatusCodeSame(404);
+    }
 }

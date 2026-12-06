@@ -9,7 +9,7 @@ import type { ComboboxOption } from '@/ts/Admin/Ui/Form/UiCombobox.type';
 const OPTIONS: ComboboxOption<number>[] = [
   { value: 1, label: 'Accueil', description: '/fr/page/accueil', badge: { label: 'En ligne', tone: 'success' } },
   { value: 2, label: 'Archivée', note: 'Réservé à un administrateur', disabled: true },
-  { value: 3, label: 'Équipe', note: 'Affiche « Menu du haut »' },
+  { value: 3, label: 'Équipe', note: 'Affiche « Menu du haut »', color: '#ff0000' },
 ];
 
 /** Attend la recherche lancée après le délai, nul dans ces tests */
@@ -45,6 +45,8 @@ describe('UiCombobox', () => {
     expect(options[0].text()).toContain('En ligne');
     expect(options[1].attributes('aria-disabled')).toBe('true');
     expect(options[1].text()).toContain('Réservé à un administrateur');
+    expect(options[0].find('[style]').exists()).toBe(false);
+    expect(options[2].get('[aria-hidden="true"][style]').attributes('style')).toContain('background-color');
     expect(wrapper.get('[role="status"]').text()).toBe('combobox.results(3)');
     wrapper.unmount();
   });

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Onglets (motif « tabs ») : focus itinérant, flèches, Début et Fin, activation par Entrée ou Espace ;
  * chaque panneau est monté à sa première ouverture (emplacement nommé par l'id de l'onglet) ; dans un UiForm,
- * errorPrefixes marque les onglets dont un champ est en erreur et les ouvre depuis le récapitulatif
+ * errorPrefixes marque les onglets dont un champ est en erreur et les ouvre depuis le récapitulatif ;
+ * l'emplacement « end » se place à droite de la barre d'onglets
  */
 import { computed, nextTick, onBeforeUnmount, reactive, ref, useId, watch } from 'vue';
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
@@ -81,33 +82,38 @@ const onKeydown = (event: KeyboardEvent): void => {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div
-      ref="list"
-      role="tablist"
-      :aria-label="label"
-      class="flex gap-0.5 self-start rounded-md border border-line bg-surface p-[3px]"
-      @keydown="onKeydown"
-    >
-      <button
-        v-for="tab in tabs"
-        :id="tabId(tab.id)"
-        :key="tab.id"
-        type="button"
-        role="tab"
-        :aria-selected="tab.id === active"
-        :aria-controls="visited.has(tab.id) ? panelId(tab.id) : undefined"
-        :tabindex="tab.id === focused ? 0 : -1"
-        class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-3 font-semibold text-fg-muted hover:text-fg aria-selected:bg-bg aria-selected:text-fg aria-selected:shadow-[0_1px_2px_rgb(17_17_20/.08),0_0_0_1px_var(--line)]"
-        @click="active = tab.id"
-        @focus="focused = tab.id"
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div
+        ref="list"
+        role="tablist"
+        :aria-label="label"
+        class="flex gap-0.5 rounded-md border border-line bg-surface p-[3px]"
+        @keydown="onKeydown"
       >
-        <UiIcon v-if="tab.icon" :name="tab.icon" class="size-4" />
-        <slot name="tab" :tab="tab">{{ tab.label }}</slot>
-        <template v-if="invalid.has(tab.id)">
-          <UiIcon name="exclamation-circle" class="size-3.5 text-danger" />
-          <span class="sr-only">({{ labels.tabs.hasErrors }})</span>
-        </template>
-      </button>
+        <button
+          v-for="tab in tabs"
+          :id="tabId(tab.id)"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          :aria-selected="tab.id === active"
+          :aria-controls="visited.has(tab.id) ? panelId(tab.id) : undefined"
+          :tabindex="tab.id === focused ? 0 : -1"
+          class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-3 font-semibold text-fg-muted hover:text-fg aria-selected:bg-bg aria-selected:text-fg aria-selected:shadow-[0_1px_2px_rgb(17_17_20/.08),0_0_0_1px_var(--line)]"
+          @click="active = tab.id"
+          @focus="focused = tab.id"
+        >
+          <UiIcon v-if="tab.icon" :name="tab.icon" class="size-4" />
+          <slot name="tab" :tab="tab">{{ tab.label }}</slot>
+          <template v-if="invalid.has(tab.id)">
+            <UiIcon name="exclamation-circle" class="size-3.5 text-danger" />
+            <span class="sr-only">({{ labels.tabs.hasErrors }})</span>
+          </template>
+        </button>
+      </div>
+      <div v-if="$slots.end" class="ml-auto flex flex-wrap items-center gap-2">
+        <slot name="end" />
+      </div>
     </div>
     <template v-for="tab in tabs" :key="tab.id">
       <div

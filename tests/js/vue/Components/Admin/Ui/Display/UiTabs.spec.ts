@@ -45,6 +45,21 @@ describe('UiTabs', () => {
     expect(en.attributes('aria-controls')).toBeUndefined();
   });
 
+  it("place l'emplacement end sur la ligne des onglets, hors de la liste d'onglets", () => {
+    wrapper = mount(
+      UiTabs,
+      withLabels({
+        props: { tabs, label: 'Langues', modelValue: 'fr' },
+        slots: { fr: () => h('p', 'Panneau FR'), end: () => h('button', { type: 'button' }, 'Action') },
+      })
+    );
+    const tablist = wrapper.get('[role="tablist"]');
+    const action = wrapper.get('button[type="button"]:not([role="tab"])');
+    expect(action.text()).toBe('Action');
+    expect(tablist.element.contains(action.element)).toBe(false);
+    expect(tablist.element.parentElement?.contains(action.element)).toBe(true);
+  });
+
   it('déplace le focus avec les flèches sans activer, puis active au clic', async () => {
     wrapper = mountTabs();
     const tab = (i: number) => wrapper.findAll('[role="tab"]')[i];

@@ -9,7 +9,7 @@ import {
   translationKey as t,
 } from '@/vue/Composables/Admin/Screen/defineScreen';
 import { MENU_POSITIONS } from '@/vue/Composables/Admin/Menu/menuLayouts';
-import { PAGE_COLLECTION } from '@/vue/Composables/Admin/Menu/menuPageSearch';
+import { PAGE_COLLECTION } from '@/vue/Composables/Admin/Page/pageSearch';
 import type { AdminMenu, AdminMenuPage } from '@/ts/Admin/Api/AdminMenu.type';
 
 const RESOURCE = '/admin/menus';

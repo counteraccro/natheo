@@ -1,4 +1,3 @@
-tag.page.error.tag.disabled: Esta etiqueta está desactivada, no se puede añadir
 tag.error.forbidden: No tiene permisos para realizar esta acción en esta etiqueta.
 tag.error.not_found: Esta etiqueta no existe o ha sido eliminada.
 tag.error.label.blank: El nombre de la etiqueta no puede estar vacío.
@@ -9,7 +8,6 @@ tag.error.translations_required: 'Indique al menos un nombre.'
 tag.error.locale: 'Idioma no admitido: {locale}.'
 tag.error.locale_duplicate: 'El idioma {locale} se envía dos veces.'
 tag.error.duplicate_label: 'El nombre «{label}» ya lo utiliza otra etiqueta en este idioma.'
-tag.error.tag_by_name: El nombre o el idioma de la etiqueta no es válido.
 tag.collection.button_new: 'Nueva etiqueta'
 tag.collection.column_author: 'Autor'
 tag.collection.column_id: 'ID'

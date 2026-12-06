@@ -10,7 +10,7 @@ import { UiBadge, UiButton, UiCombobox, UiField, UiIcon } from '@ui';
 import { notify } from '@/vue/Composables/Global/toast';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useCan } from '@/vue/Composables/Admin/useCan';
-import { PAGE_SEARCH_OPERATION } from '@/vue/Composables/Admin/Menu/menuPageSearch';
+import { PAGE_SEARCH_OPERATION } from '@/vue/Composables/Admin/Page/pageSearch';
 import { pageStatusBadge } from '@/vue/Composables/Admin/Menu/menuPageStatus';
 import { createMenuPages, lockReason } from '@/vue/Composables/Admin/Menu/useMenuPages';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';

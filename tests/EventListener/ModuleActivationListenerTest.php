@@ -62,7 +62,7 @@ class ModuleActivationListenerTest extends AppApiV2TestCase
     public function testTwigRouteOfDisabledModule(): void
     {
         $this->client->loginUser($this->createUserContributeur(), 'admin');
-        $url = $this->router->generate('admin_tag_search', ['locale' => 'fr', 'search' => 'label']);
+        $url = $this->router->generate('admin_tag_preview', ['locale' => 'fr']);
 
         $this->client->request('GET', $url);
         $this->assertResponseIsSuccessful();

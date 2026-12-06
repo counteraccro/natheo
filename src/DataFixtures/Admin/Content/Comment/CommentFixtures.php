@@ -34,7 +34,6 @@ class CommentFixtures extends AppFixtures implements FixtureGroupInterface, Orde
             return;
         }
 
-        $nbValidated = [];
         $dates = [];
         foreach ($data['comments'] as $ref => $commentData) {
             $comment = new Comment();
@@ -55,9 +54,6 @@ class CommentFixtures extends AppFixtures implements FixtureGroupInterface, Orde
                         $this->setData($key, $value, $comment);
                 }
             }
-            if ($comment->getStatus() === CommentStatus::VALIDATE->value) {
-                $nbValidated[$commentData['page']] = ($nbValidated[$commentData['page']] ?? 0) + 1;
-            }
             $manager->persist($comment);
             $this->addReference($ref, $comment);
             if (isset($commentData['date'])) {
@@ -65,9 +61,6 @@ class CommentFixtures extends AppFixtures implements FixtureGroupInterface, Orde
             }
         }
 
-        foreach ($nbValidated as $pageRef => $nb) {
-            $this->getReference($pageRef, Page::class)->setNbComment($nb);
-        }
         $manager->flush();
         $this->backdate($manager, $dates);
     }
