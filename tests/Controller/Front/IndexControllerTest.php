@@ -463,4 +463,19 @@ class IndexControllerTest extends AppWebTestCase
             'slug' => $page->getPageTranslationByLocale('fr')->getUrl(),
         ]);
     }
+
+    /**
+     * Route publique : chaque catégorie de PageCategory est acceptée, une catégorie inconnue ne l'est pas
+     * @return void
+     */
+    public function testIndexCategoryRequirement(): void
+    {
+        $router = $this->container->get('router');
+        foreach (PageCategory::getSlugs() as $slug) {
+            $this->assertSame('front_index_2', $router->match('/fr/' . $slug . '/slug')['_route'], $slug);
+        }
+
+        $this->client->request('GET', '/fr/inconnue/slug');
+        $this->assertResponseStatusCodeSame(404);
+    }
 }

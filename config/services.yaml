@@ -52,6 +52,7 @@ services:
             - '../src/Factory/'
             - '../src/Populate/'
             - '../src/Formatter/'
+            - '../src/Routing/Requirement/'
             # API v2 : ressources, entrées, objets intégrés et mappers sont instanciés à la main
             - '../src/Api/V2/{Input,Mapper,Output,Resource}/'
 
