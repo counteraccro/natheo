@@ -198,12 +198,11 @@ const submit = async (): Promise<void> => {
       <PageNotes />
       <UiErrorSummary />
 
-      <div v-if="translated && bootstrap.locales.length > 1" class="flex flex-wrap items-center justify-end gap-2">
-        <span class="text-sm text-fg-muted">{{ t('page.editor.locale') }}</span>
-        <UiSegmentedControl v-model="locale" :options="locales" :label="t('page.editor.locale')" />
-      </div>
-
       <UiTabs v-model="tab" :tabs="tabs" :label="t('page.tabs.label')">
+        <template v-if="translated && bootstrap.locales.length > 1" #end>
+          <span class="text-sm text-fg-muted">{{ t('page.editor.locale') }}</span>
+          <UiSegmentedControl v-model="locale" :options="locales" :label="t('page.editor.locale')" />
+        </template>
         <template v-for="item in tabs" :key="item.id" #[item.id]>
           <section class="rounded-lg border border-line bg-bg p-5 shadow-panel">
             <PageInfoTab v-if="item.id === 'info'" />
