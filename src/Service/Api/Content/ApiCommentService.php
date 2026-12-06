@@ -200,6 +200,11 @@ class ApiCommentService extends AppApiService
         $comment->setDisabled(false);
         $this->save($comment);
 
+        // Une page dont l'auteur a été supprimé n'a personne à prévenir
+        if ($page->getUser() === null) {
+            return $comment;
+        }
+
         $notificationFactory = new NotificationFactory($page->getUser());
         $notificationFactory->addNotification(Notification::NEW_COMMENT->value, [
             'author' => htmlspecialchars($comment->getAuthor(), ENT_QUOTES),

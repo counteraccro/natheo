@@ -8,11 +8,13 @@ declare(strict_types=1);
  */
 namespace App\Tests\Service\Admin;
 
+use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\Content\Page\PageStatistics;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\System\Options\OptionSystem;
 use App\Service\Admin\DashboardService;
 use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\System\User\UserService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -225,5 +227,27 @@ class DashboardServiceTest extends AppWebTestCase
         $this->assertTrue($array[$key]['success']);
         $this->assertArrayHasKey('msg', $array[$key]);
         $this->assertNotEmpty($array[$key]['msg']);
+    }
+
+    /**
+     * test méthode getBlockPagesPendingValidation() : soumission d'un utilisateur supprimé
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testGetBlockPagesPendingValidationDeletedAuthor(): void
+    {
+        $this->optionSystemService->saveValueByKee(OptionSystem::OS_PAGE_VALIDATION->value, '1');
+        $user = $this->createUserContributeur();
+        $page = $this->createPage(customData: ['validationStatus' => PageValidationStatus::PENDING->value]);
+        $page->setValidationUser($user);
+        $this->persistAndFlush($page);
+        $this->container->get(UserService::class)->removeUser($user);
+        $this->em->clear();
+
+        $result = $this->dashboardService->getBlockPagesPendingValidation();
+        $this->assertTrue($result['success']);
+        $authors = array_column($result['body'], 'author', 'id');
+        $this->assertSame('Utilisateur supprimé', $authors[$page->getId()]);
     }
 }

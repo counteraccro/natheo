@@ -571,7 +571,9 @@ export function createCollectionScreen<T extends ScreenItem>(
       })),
     cellText(column: CollectionColumn, row: T): string {
       const value = (row as unknown as Record<string, unknown>)[column.key];
-      if (column.type === 'author') return (value as ScreenAuthor | null)?.login ?? '—';
+      if (column.type === 'author') {
+        return (value as ScreenAuthor | null)?.login ?? t('admin_app.screen.author_deleted');
+      }
       if (column.type === 'date') return formatDateTime(value as string | null, locale);
       return String(value ?? '');
     },

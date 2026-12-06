@@ -57,6 +57,8 @@ export interface FrontArticleFooterTranslate {
 
 export interface FrontListingTranslate {
   by: string;
+  authorDeleted: string;
+  authorDeletedInline: string;
   empty: string;
   pages: FrontPluralTranslate;
 }

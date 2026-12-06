@@ -23,7 +23,6 @@ use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Content\Page\PageRender;
 use App\Enum\Admin\Content\Page\PageStatistics;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Service\Admin\System\User\PersonalData;
 
 final readonly class PageMapper
@@ -128,10 +127,11 @@ final readonly class PageMapper
         if ($user === null) {
             return null;
         }
-        $render = $user->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)?->getValue();
-        $personalData = $render === null ? new PersonalData($user) : new PersonalData($user, $render);
-        $name = $personalData->getPersonalData();
-        return new Author($name, $user->getDescription() ?: null, $user->getAvatar() ?: null);
+        return new Author(
+            (string) PersonalData::nameOf($user),
+            $user->getDescription() ?: null,
+            $user->getAvatar() ?: null,
+        );
     }
 
     /**

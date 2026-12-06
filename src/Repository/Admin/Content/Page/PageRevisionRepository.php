@@ -107,6 +107,16 @@ class PageRevisionRepository extends ServiceEntityRepository
     }
 
     /**
+     * Supprime les révisions de la page pas encore créée de $user
+     * @param User $user
+     * @return void
+     */
+    public function removeNewPageRevisions(User $user): void
+    {
+        $this->scope(null, $user)->delete()->getQuery()->execute();
+    }
+
+    /**
      * @param Page|null $page
      * @param User $user
      * @return QueryBuilder

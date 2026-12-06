@@ -13,6 +13,7 @@ use App\Dto\Api\Content\Comment\ApiAddCommentDto;
 use App\Dto\Api\Content\Comment\ApiCommentByPageDto;
 use App\Dto\Api\Content\Comment\ApiModerateCommentDto;
 use App\Entity\Admin\Content\Comment\Comment;
+use App\Entity\Admin\Notification;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\System\Options\OptionSystem;
@@ -456,5 +457,33 @@ class ApiCommentServiceTest extends AppWebTestCase
         $this->assertEquals(CommentStatus::MODERATE->value, $saved->getStatus());
         $this->assertEquals('Spam', $saved->getModerationComment());
         $this->assertEquals($user->getId(), $saved->getUserModeration()->getId());
+    }
+
+    /**
+     * Test méthode addNewComment() : page d'un utilisateur supprimé, commentaire enregistré sans notification
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testAddNewCommentDeletedAuthor(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $page->setUser(null);
+        $this->persistAndFlush($page);
+
+        $dto = new ApiAddCommentDto(
+            0,
+            $page->getPageTranslationByLocale('fr')->getUrl(),
+            'fr',
+            self::getFaker()->name(),
+            self::getFaker()->email(),
+            self::getFaker()->text(),
+            self::getFaker()->ipv4(),
+            self::getFaker()->userAgent(),
+        );
+        $notifications = $this->em->getRepository(Notification::class)->count();
+        $result = $this->apiCommentService->addNewComment($dto);
+        $this->assertIsInt($result->getId());
+        $this->assertSame($notifications, $this->em->getRepository(Notification::class)->count());
     }
 }

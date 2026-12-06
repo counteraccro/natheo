@@ -15,6 +15,7 @@ global_search.page.author: by
 global_search.page.no_result_content: No results found in the page content
 global_search.index.total_results: result(s) for
 global_search.index.total_no_results: No results for
+global_search.index.author_deleted: 'Deleted user'
 global_search.page.loading: Searching the pages...
 global_search.menu.tab: Menus
 global_search.menu.title: result(s) for menus

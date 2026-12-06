@@ -287,7 +287,12 @@ class DashboardService extends AppAdminService
             $body[] = [
                 'id' => $page->getId(),
                 'title' => $page->getPageTranslationByLocale($currentLocale)?->getTitre() ?? '',
-                'author' => $page->getValidationUser()?->getLogin() ?? '',
+                'author' =>
+                    $page->getValidationUser()?->getLogin() ??
+                    $this->getTranslator()->trans(
+                        'dashboard.pages_pending_validation.author_deleted',
+                        domain: 'dashboard',
+                    ),
                 'date' => $page->getValidationAt()?->format('Y-m-d H:i:s') ?? '',
                 'url' => $router->generate('admin_app', ['path' => 'pages/' . $page->getId()]),
             ];

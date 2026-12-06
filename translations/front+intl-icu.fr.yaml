@@ -49,6 +49,8 @@ front.listing.by: "Par"
 front.listing.empty: "Aucun élément trouvé"
 front.listing.pages_one: "# page"
 front.listing.pages_other: "# pages"
+front.listing.author_deleted: 'Utilisateur supprimé'
+front.listing.author_deleted_inline: 'un utilisateur supprimé'
 front.pagination.of: "sur"
 front.pagination.label: "Pagination"
 front.pagination.first: "Première page"

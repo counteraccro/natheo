@@ -107,6 +107,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - FAQ : les titres et réponses vides sont refusés, un contributeur sans droit de désactivation ne peut plus désactiver une catégorie ou une question, et chaque écriture est inscrite au journal des actions ([#570](https://github.com/counteraccro/natheo/issues/570))
 - Commentaires : la modération suit la même règle dans le back-office et dans l'API publique (`PATCH /api/v2/comments/{id}`, API v1). Le modérateur et la raison sont enregistrés pour un commentaire modéré et effacés quand il est validé ou remis en attente ([#573](https://github.com/counteraccro/natheo/issues/573))
 - Médiathèque : le site ne sert plus les fichiers mis à la corbeille, la suppression définitive efface aussi la miniature, un média utilisé par une page ou une FAQ ne peut plus être supprimé (409) et supprimer un utilisateur garde ses médias. Les images WebP ont une miniature et la recherche fonctionne ([#575](https://github.com/counteraccro/natheo/issues/575))
+- Utilisateurs : supprimer un compte ne supprime plus ses pages (landing page comprise), FAQ, menus, révisions et requêtes SQL, qui restent avec l'auteur « Utilisateur supprimé » ; la suppression d'un utilisateur ayant modéré un commentaire n'échoue plus ([#586](https://github.com/counteraccro/natheo/issues/586))
 
 ### Sécurité
 

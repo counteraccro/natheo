@@ -31,6 +31,7 @@ class Comment
     private ?Page $page = null;
 
     #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $userModeration = null;
 
     #[ORM\Column(length: 255)]

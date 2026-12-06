@@ -225,4 +225,23 @@ class ApiPageServiceTest extends AppWebTestCase
         $this->apiPageService->releasePreviewPage($pageInDb, $pageInDb);
         $this->assertSame($pageInDb, $this->em->getRepository(Page::class)->find($page->getId()));
     }
+
+    /**
+     * Page d'un utilisateur supprimé : auteur null dans le listing par catégorie de l'API v1
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testDeletedAuthor(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $page->setUser(null);
+        $this->persistAndFlush($page);
+
+        $result = $this->apiPageService->getListingPageByCategoryForApi(
+            new ApiFindPageCategoryDto('Page', 'fr', 1, 10, ''),
+        );
+        $this->assertCount(1, $result['pages']);
+        $this->assertNull($result['pages'][0]['author']);
+    }
 }

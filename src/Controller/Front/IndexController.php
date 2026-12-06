@@ -11,6 +11,8 @@ namespace App\Controller\Front;
 
 use App\Entity\Admin\Content\Page\PageMeta;
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\Content\Page\PageCategory;
+use App\Routing\Requirement\EnumSlugRequirement;
 use App\Service\Api\Content\ApiCommentService;
 use App\Service\Api\Content\Page\ApiPageService;
 use App\Service\Api\Global\ApiSitemapService;
@@ -89,7 +91,7 @@ class IndexController extends AppFrontController
             name: 'index_2',
             requirements: [
                 'locale' => '%app.supported_locales%',
-                'category' => '|faq|page|article|projet|blog|evenement|news|documentation|evolution',
+                'category' => new EnumSlugRequirement(PageCategory::class, allowEmpty: true),
             ],
         ),
     ]

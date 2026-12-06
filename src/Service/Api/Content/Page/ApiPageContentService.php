@@ -17,7 +17,6 @@ use App\Entity\Admin\Content\Page\PageContent;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Repository\Admin\Content\Page\PageRepository;
 use App\Service\Api\AppApiService;
 use App\Service\Admin\System\User\PersonalData;
@@ -289,11 +288,6 @@ class ApiPageContentService extends AppApiService
 
         foreach ($listePages as $page) {
             /** @var Page $page */
-            $render = $page
-                ->getUser()
-                ->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)
-                ->getValue();
-            $personalData = new PersonalData($page->getUser(), $render);
 
             if ($page->getPageTranslations()->count() === 0) {
                 continue;
@@ -305,7 +299,7 @@ class ApiPageContentService extends AppApiService
                 'title' => $pageTranslation->getTitre(),
                 'slug' => $pageTranslation->getUrl(),
                 'category' => $page->getCategory(),
-                'author' => $personalData->getPersonalData(),
+                'author' => PersonalData::nameOf($page->getUser()),
                 'created' => $page->getCreatedAt()->getTimestamp(),
                 'update' => $page->getUpdateAt()->getTimestamp(),
             ];

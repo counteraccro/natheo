@@ -219,6 +219,8 @@ class FrontTranslate extends AppTranslate
     {
         return [
             'by' => $this->trans('front.listing.by'),
+            'authorDeleted' => $this->trans('front.listing.author_deleted'),
+            'authorDeletedInline' => $this->trans('front.listing.author_deleted_inline'),
             'empty' => $this->trans('front.listing.empty'),
             'pages' => $this->transPlural('front.listing.pages'),
         ];

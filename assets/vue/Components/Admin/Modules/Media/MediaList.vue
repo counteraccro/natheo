@@ -120,7 +120,7 @@ const HEAD = 'border-b border-line px-3 py-2 text-left text-xs font-[650] text-f
           <td :class="CELL" class="whitespace-nowrap">
             {{ formatDateTime(folder.trashedAt ?? folder.createdAt, locale) }}
           </td>
-          <td :class="CELL">{{ folder.author?.login ?? '—' }}</td>
+          <td :class="CELL">{{ folder.author?.login ?? t('media.explorer.author_deleted') }}</td>
         </tr>
         <tr
           v-for="media in medias"
@@ -166,7 +166,7 @@ const HEAD = 'border-b border-line px-3 py-2 text-left text-xs font-[650] text-f
           <td :class="CELL" class="whitespace-nowrap">
             {{ formatDateTime(media.trashedAt ?? media.createdAt, locale) }}
           </td>
-          <td :class="CELL">{{ media.author?.login ?? '—' }}</td>
+          <td :class="CELL">{{ media.author?.login ?? t('media.explorer.author_deleted') }}</td>
         </tr>
       </tbody>
     </table>

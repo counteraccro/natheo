@@ -28,6 +28,7 @@ class Menu
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'menus')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $user = null;
 
     #[ORM\Column(length: 255)]

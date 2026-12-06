@@ -315,7 +315,7 @@ class PageRepository extends ServiceEntityRepository
             ->join('p.pageTranslations', 'pt')
             ->leftJoin('p.pageContents', 'pc')
             ->leftJoin('pc.pageContentTranslations', 'pct')
-            ->join('p.user', 'u')
+            ->leftJoin('p.user', 'u')
             ->andWhere('pt.locale = :locale')
             ->andWhere('pt.titre like :search')
             ->orWhere('pc.type = :type AND pct.text like :search AND pct.locale = :locale')

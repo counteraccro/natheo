@@ -379,4 +379,19 @@ class PageTest extends AppApiV2TestCase
         $this->assertEquals(204, $this->requestV2('POST', '/page_reads', body: $body)->getStatusCode());
         $this->assertLessThan($getCount, $this->client->getProfile()->getCollector('db')->getQueryCount());
     }
+
+    /**
+     * Page d'un utilisateur supprimé : auteur null
+     * @return void
+     */
+    public function testGetPageDeletedAuthor(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $page->setUser(null);
+        $this->persistAndFlush($page);
+
+        $content = $this->decode($this->requestV2('GET', '/pages/' . $page->getId() . '?locale=fr'));
+        $this->assertMatchesResourceItemJsonSchema(PageResource::class);
+        $this->assertNull($content['author']);
+    }
 }

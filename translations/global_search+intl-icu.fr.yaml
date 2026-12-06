@@ -17,6 +17,7 @@ global_search.page.loading: 'Recherche dans les pages...'
 global_search.page.content: 'Contenu de la page'
 global_search.index.total_results: 'résultat(s) pour'
 global_search.index.total_no_results: 'Aucun résultat pour'
+global_search.index.author_deleted: 'Utilisateur supprimé'
 global_search.menu.tab: Menus
 global_search.menu.title: 'résultat(s) pour les menus'
 global_search.menu.description: 'Liste des menus trouvés'

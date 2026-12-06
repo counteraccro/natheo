@@ -221,7 +221,7 @@ class MenuRepository extends ServiceEntityRepository
         $query = $this->createQueryBuilder('m');
 
         $query
-            ->join('m.user', 'u')
+            ->leftJoin('m.user', 'u')
             ->leftJoin('m.menuElements', 'me')
             ->leftJoin('me.menuElementTranslations', 'met')
             ->andWhere('m.name like :search')

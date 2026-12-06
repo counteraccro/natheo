@@ -20,6 +20,7 @@ const editLink = useEditLink();
 const format = useFormat();
 const updatedAt = computed(() => format.date(props.page.updatedAt));
 const article = computed(() => props.page.category !== 'page');
+const author = computed(() => props.page.author?.name ?? translate.main.listing.authorDeletedInline);
 </script>
 
 <template>
@@ -61,8 +62,8 @@ const article = computed(() => props.page.category !== 'page');
 
       <div class="mt-5 text-[0.98rem] text-fg-muted">
         <p>
-          <template v-if="article && page.author">
-            {{ translate.main.listing.by }} <strong class="font-semibold text-fg">{{ page.author.name }}</strong>.
+          <template v-if="article">
+            {{ translate.main.listing.by }} <strong class="font-semibold text-fg">{{ author }}</strong>.
           </template>
           <template v-if="updatedAt">
             {{ translate.main.updatedAt }} <time :datetime="page.updatedAt ?? undefined">{{ updatedAt }}</time>.

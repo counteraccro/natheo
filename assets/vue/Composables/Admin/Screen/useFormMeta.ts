@@ -46,7 +46,7 @@ export function useFormMeta<T extends ScreenItem>(screen: FormScreenState<T>): C
         return {
           name,
           label: t('admin_app.screen.meta_author'),
-          value: author?.login ?? t('admin_app.screen.meta_author_none'),
+          value: author?.login ?? t('admin_app.screen.author_deleted'),
         };
       }
       if (name === 'pageCount') {
