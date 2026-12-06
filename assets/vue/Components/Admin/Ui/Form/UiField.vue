@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Champ de formulaire : libellé, aide et erreurs reliés au contrôle placé dans l'emplacement par défaut ; dans un UiForm,
  * name (chemin de propriété de l'API) lit ses erreurs et les efface dès que le champ est modifié ; l'emplacement below
  * place un contenu sous le contrôle, à gauche du compteur (case à cocher liée…)
@@ -94,8 +94,8 @@ provideField({
       >
     </label>
     <slot :id="id" :described-by="describedBy" :invalid="messages.length > 0" />
-    <div v-if="messages.length || counter || $slots.below" class="-mt-0.5 flex items-start gap-3">
-      <div v-if="messages.length || $slots.below" class="flex flex-col gap-1.5">
+    <div v-if="messages.length || counter || help || $slots.below" class="-mt-0.5 flex items-start gap-3">
+      <div v-if="messages.length || help || $slots.below" class="flex flex-col gap-1.5">
         <Below v-if="$slots.below"><slot name="below" /></Below>
         <div v-if="messages.length" :id="errorId" class="flex flex-col gap-1">
           <p
@@ -107,9 +107,9 @@ provideField({
             {{ message }}
           </p>
         </div>
+        <p v-if="help" :id="helpId" class="m-0 text-sm text-fg-subtle">{{ help }}</p>
       </div>
       <p v-if="counter" class="m-0 ml-auto shrink-0 text-xs leading-5 text-fg-subtle tabular-nums">{{ counter }}</p>
     </div>
-    <p v-if="help" :id="helpId" class="text-sm text-fg-subtle">{{ help }}</p>
   </div>
 </template>
