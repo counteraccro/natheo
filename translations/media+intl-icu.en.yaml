@@ -142,6 +142,7 @@ media.explorer.used_by: '{count, plural, one {Used by # content} other {Used by 
 media.explorer.view_grid: 'Grid'
 media.explorer.view_label: 'Display'
 media.explorer.view_list: 'List'
+media.explorer.author_deleted: 'Deleted user'
 media.folder.download: 'Download'
 media.folder.menu: 'Actions of the folder {name}'
 media.folder.move: 'Move'

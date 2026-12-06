@@ -63,7 +63,7 @@ const format = useFormat();
             </a>
           </h3>
           <p class="text-[0.92rem] text-fg-muted">
-            <template v-if="summary.author">{{ translate.main.listing.by }} {{ summary.author.name }}, </template>
+            {{ translate.main.listing.by }} {{ summary.author?.name ?? translate.main.listing.authorDeleted }},
             {{ format.date(summary.createdAt) }}
           </p>
         </li>

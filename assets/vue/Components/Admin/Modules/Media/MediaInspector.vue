@@ -308,7 +308,7 @@ const SECTION = 'grid gap-3 border-b border-line px-5 py-[18px] last:border-b-0'
             class="m-0 flex items-start gap-2 rounded-lg bg-surface px-3 py-2.5 text-[13px] text-fg-muted"
           >
             <UiIcon name="lock" class="mt-px size-4" />
-            {{ t('media.detail.read_only', { login: media.author?.login ?? '—' }) }}
+            {{ t('media.detail.read_only', { login: media.author?.login ?? t('media.explorer.author_deleted') }) }}
           </p>
           <UiTabs v-model="language" :tabs="tabs" :label="t('media.detail.languages')" :error-prefixes="prefixes">
             <template v-for="tab in tabs" :key="tab.id" #[tab.id]>
@@ -380,7 +380,7 @@ const SECTION = 'grid gap-3 border-b border-line px-5 py-[18px] last:border-b-0'
               <template v-else>{{ pathLabel(media.folderPath, t('media.explorer.root')) }}</template>
             </dd>
             <dt class="text-fg-subtle">{{ t('media.detail.author') }}</dt>
-            <dd class="m-0 text-right">{{ media.author?.login ?? '—' }}</dd>
+            <dd class="m-0 text-right">{{ media.author?.login ?? t('media.explorer.author_deleted') }}</dd>
             <dt class="text-fg-subtle">{{ t('media.detail.created_at') }}</dt>
             <dd class="m-0 text-right">{{ formatDateTime(media.createdAt, locale) }}</dd>
           </dl>

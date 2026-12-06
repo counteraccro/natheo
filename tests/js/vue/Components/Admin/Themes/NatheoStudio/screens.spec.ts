@@ -114,7 +114,7 @@ describe('CollectionScreen (Natheo-Studio)', () => {
     expect(rows[0].text()).toContain('Tag 1');
     expect(rows[0].text()).toContain('R-Admin');
     expect(rows[1].classes()).toContain('text-fg-subtle');
-    expect(rows[1].text()).toContain('—');
+    expect(rows[1].text()).toContain('admin_app.screen.author_deleted');
     expect(screen.collection.sql.value).toBe('SELECT 1');
   });
 });

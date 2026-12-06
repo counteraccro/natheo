@@ -31,14 +31,16 @@ const date = (iso: string | null | undefined): string => formatDateTime(iso, boo
       {{ t('page.notes.archived_text') }}
     </UiAlert>
     <UiAlert v-else-if="!page.permissions.edit" variant="info" :title="t('page.notes.forbidden_title')">
-      {{ t('page.notes.forbidden_text', { login: page.author?.login ?? '' }) }}
+      {{ t('page.notes.forbidden_text', { login: page.author?.login ?? t('page.editor.author_deleted') }) }}
     </UiAlert>
     <UiAlert
       v-if="page.validationStatus === 'pending'"
       variant="warning"
       :title="
         page.can.validate
-          ? t('page.notes.pending_validator_title', { login: validation?.user?.login ?? '' })
+          ? t('page.notes.pending_validator_title', {
+              login: validation?.user?.login ?? t('page.editor.author_deleted'),
+            })
           : t('page.notes.pending_title')
       "
     >
@@ -51,7 +53,12 @@ const date = (iso: string | null | undefined): string => formatDateTime(iso, boo
     <UiAlert
       v-else-if="page.validationStatus === 'refused'"
       variant="danger"
-      :title="t('page.notes.refused_title', { login: validation?.user?.login ?? '', date: date(validation?.at) })"
+      :title="
+        t('page.notes.refused_title', {
+          login: validation?.user?.login ?? t('page.editor.author_deleted'),
+          date: date(validation?.at),
+        })
+      "
     >
       <template v-if="validation?.comment">
         <span class="block">{{ t('page.notes.refused_reason') }}</span>
@@ -62,7 +69,7 @@ const date = (iso: string | null | undefined): string => formatDateTime(iso, boo
     <UiAlert v-if="page.status === 'publish' && draft" variant="info" :title="t('page.notes.draft_title')">
       {{
         t('page.notes.draft_text', {
-          login: draft.author?.login ?? '',
+          login: draft.author?.login ?? t('page.editor.author_deleted'),
           date: date(draft.updatedAt),
           online: date(page.updatedAt),
         })
@@ -76,7 +83,7 @@ const date = (iso: string | null | undefined): string => formatDateTime(iso, boo
     {{
       t('page.notes.revision_text', {
         date: date(editor.newerRevision.value.createdAt),
-        login: editor.newerRevision.value.author?.login ?? '',
+        login: editor.newerRevision.value.author?.login ?? t('page.editor.author_deleted'),
       })
     }}
     <template #action>

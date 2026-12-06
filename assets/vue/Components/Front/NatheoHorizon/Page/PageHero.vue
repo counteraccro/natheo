@@ -20,6 +20,7 @@ const editLink = useEditLink();
 
 const format = useFormat();
 const updatedAt = computed(() => format.date(props.page.updatedAt));
+const author = computed(() => props.page.author?.name ?? translate.main.listing.authorDeleted);
 </script>
 
 <template>
@@ -59,8 +60,8 @@ const updatedAt = computed(() => format.date(props.page.updatedAt));
         <div
           class="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-[0.98rem] text-on-night-muted motion-safe:animate-rise motion-safe:[animation-delay:80ms]"
         >
-          <p v-if="page.author">
-            {{ translate.main.listing.by }} <strong class="font-semibold text-on-night">{{ page.author.name }}</strong>
+          <p>
+            {{ translate.main.listing.by }} <strong class="font-semibold text-on-night">{{ author }}</strong>
           </p>
           <p v-if="updatedAt">{{ translate.main.updatedAt }} {{ updatedAt }}</p>
           <p v-if="readingTime">{{ format.plural(readingTime, translate.main.readingTime) }}</p>

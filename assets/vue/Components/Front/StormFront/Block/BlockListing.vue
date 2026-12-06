@@ -52,8 +52,8 @@ const format = useFormat();
                 {{ summary.title }}
               </a>
             </h3>
-            <p v-if="summary.author" class="mt-1.5 text-[0.92rem] text-fg-muted">
-              {{ translate.main.listing.by }} {{ summary.author.name }}
+            <p class="mt-1.5 text-[0.92rem] text-fg-muted">
+              {{ translate.main.listing.by }} {{ summary.author?.name ?? translate.main.listing.authorDeleted }}
             </p>
             <TagList v-if="full" :tags="summary.tags" class="mt-2.5" />
           </div>

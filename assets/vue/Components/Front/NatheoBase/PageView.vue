@@ -59,7 +59,7 @@ const updatedAt = computed(() => format.date(props.page.updatedAt, 'short'));
         <a v-if="editLink" :href="editLink" class="text-sm underline">{{ translate.main.editLink }}</a>
       </div>
       <p class="text-sm text-gray-500">
-        <span v-if="page.author">{{ translate.main.listing.by }} {{ page.author.name }}</span>
+        <span>{{ translate.main.listing.by }} {{ page.author?.name ?? translate.main.listing.authorDeleted }}</span>
         <span v-if="updatedAt"> · {{ translate.main.updatedAt }} {{ updatedAt }}</span>
         <span> · {{ format.plural(page.reads, translate.main.articleFooter.reads) }}</span>
       </p>

@@ -135,7 +135,7 @@ const description = computed(() => {
   if (page === null) return t('page.editor.description_new');
   return t('page.editor.description', {
     category: t(pageCategoryLabel(page.category)),
-    login: page.author?.login ?? t('page.history.unknown'),
+    login: page.author?.login ?? t('page.editor.author_deleted'),
   });
 });
 
