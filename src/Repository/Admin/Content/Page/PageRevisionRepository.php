@@ -113,13 +113,7 @@ class PageRevisionRepository extends ServiceEntityRepository
      */
     public function removeNewPageRevisions(User $user): void
     {
-        $this->createQueryBuilder('revision')
-            ->delete()
-            ->where('revision.page IS NULL')
-            ->andWhere('revision.user = :user')
-            ->setParameter('user', $user->getId())
-            ->getQuery()
-            ->execute();
+        $this->scope(null, $user)->delete()->getQuery()->execute();
     }
 
     /**

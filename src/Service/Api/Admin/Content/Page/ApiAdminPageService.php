@@ -18,7 +18,6 @@ use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageRender;
 use App\Enum\Admin\Content\Page\PageStatistics;
 use App\Enum\Admin\System\Options\OptionSystem;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Service\Admin\System\User\PersonalData;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Comment\Comment;
@@ -297,10 +296,9 @@ class ApiAdminPageService extends AppApiService
 
         $writer = $this->getPageContentWriter();
         $writer->apply($page, $content);
-        $render = $user->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)?->getValue();
         $writer->fillDefaultMetas(
             $page,
-            ($render === null ? new PersonalData($user) : new PersonalData($user, $render))->getPersonalData(),
+            PersonalData::nameOf($user),
             $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_SITE_NAME->value) . ' ' . date('Y'),
         );
         $this->save($page);

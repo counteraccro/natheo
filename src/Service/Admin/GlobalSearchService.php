@@ -18,7 +18,6 @@ use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Global\GlobalSearchEntity;
 use App\Enum\Admin\System\Options\OptionSystem;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Service\Admin\System\User\PersonalData;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Psr\Container\ContainerExceptionInterface;
@@ -104,12 +103,7 @@ class GlobalSearchService extends AppAdminService
     {
         $router = $this->getRouter();
 
-        $personalData = new PersonalData(
-            $user,
-            $user->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)->getValue(),
-        );
-
-        $label = $this->highlightText($search, $personalData->getPersonalData());
+        $label = $this->highlightText($search, PersonalData::nameOf($user));
 
         return [
             'id' => $user->getId(),
