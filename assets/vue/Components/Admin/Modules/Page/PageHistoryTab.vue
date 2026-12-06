@@ -60,7 +60,7 @@ const restore = async (revision: AdminPageRevision): Promise<void> => {
         <span class="flex min-w-0 flex-1 flex-col">
           <b class="font-[650]">{{ formatDateTime(revision.createdAt, bootstrap.locale) }}</b>
           <small class="text-xs text-fg-muted">
-            {{ t('page.history.by', { login: revision.author?.login ?? t('page.editor.author_deleted') }) }}
+            {{ t('page.history.by', { login: revision.author?.login ?? t('page.editor.author_deleted_inline') }) }}
           </small>
         </span>
         <UiButton

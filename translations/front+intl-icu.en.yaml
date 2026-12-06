@@ -50,6 +50,7 @@ front.listing.empty: No item found
 front.listing.pages_one: "# page"
 front.listing.pages_other: "# pages"
 front.listing.author_deleted: 'Deleted user'
+front.listing.author_deleted_inline: 'a deleted user'
 front.pagination.of: of
 front.pagination.label: Pagination
 front.pagination.first: First page

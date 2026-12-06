@@ -20,7 +20,7 @@ const editLink = useEditLink();
 
 const format = useFormat();
 const updatedAt = computed(() => format.date(props.page.updatedAt));
-const author = computed(() => props.page.author?.name ?? translate.main.listing.authorDeleted);
+const author = computed(() => props.page.author?.name ?? translate.main.listing.authorDeletedInline);
 </script>
 
 <template>

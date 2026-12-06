@@ -53,7 +53,7 @@ const format = useFormat();
               </a>
             </h3>
             <p class="mt-1.5 text-[0.92rem] text-fg-muted">
-              {{ translate.main.listing.by }} {{ summary.author?.name ?? translate.main.listing.authorDeleted }}
+              {{ translate.main.listing.by }} {{ summary.author?.name ?? translate.main.listing.authorDeletedInline }}
             </p>
             <TagList v-if="full" :tags="summary.tags" class="mt-2.5" />
           </div>

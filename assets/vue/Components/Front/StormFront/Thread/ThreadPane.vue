@@ -64,7 +64,9 @@ function choose(event: MouseEvent, summary: PageSummary): void {
             {{ summary.title }}
           </a>
         </h3>
-        <p class="mt-1.5 text-[0.88rem] text-fg-muted">{{ summary.author?.name ?? translate.main.listing.authorDeleted }}</p>
+        <p class="mt-1.5 text-[0.88rem] text-fg-muted">
+          {{ summary.author?.name ?? translate.main.listing.authorDeleted }}
+        </p>
         <TagList :tags="summary.tags" class="mt-2" />
         <div
           v-if="summary.id === page.id"

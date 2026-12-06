@@ -63,7 +63,7 @@ const format = useFormat();
             </a>
           </h3>
           <p class="text-[0.92rem] text-fg-muted">
-            {{ translate.main.listing.by }} {{ summary.author?.name ?? translate.main.listing.authorDeleted }},
+            {{ translate.main.listing.by }} {{ summary.author?.name ?? translate.main.listing.authorDeletedInline }},
             {{ format.date(summary.createdAt) }}
           </p>
         </li>

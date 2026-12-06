@@ -34,6 +34,7 @@ const SIZES: Record<BlockSize, string> = {
 
 const showComments = computed(() => options.value?.open_comment === true && props.page.openComment);
 const format = useFormat();
+const author = computed(() => props.page.author?.name ?? translate.main.listing.authorDeletedInline);
 const updatedAt = computed(() => format.date(props.page.updatedAt, 'short'));
 </script>
 
@@ -59,7 +60,7 @@ const updatedAt = computed(() => format.date(props.page.updatedAt, 'short'));
         <a v-if="editLink" :href="editLink" class="text-sm underline">{{ translate.main.editLink }}</a>
       </div>
       <p class="text-sm text-gray-500">
-        <span>{{ translate.main.listing.by }} {{ page.author?.name ?? translate.main.listing.authorDeleted }}</span>
+        <span>{{ translate.main.listing.by }} {{ author }}</span>
         <span v-if="updatedAt"> · {{ translate.main.updatedAt }} {{ updatedAt }}</span>
         <span> · {{ format.plural(page.reads, translate.main.articleFooter.reads) }}</span>
       </p>

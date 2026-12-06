@@ -31,7 +31,7 @@ const date = (iso: string | null | undefined): string => formatDateTime(iso, boo
       {{ t('page.notes.archived_text') }}
     </UiAlert>
     <UiAlert v-else-if="!page.permissions.edit" variant="info" :title="t('page.notes.forbidden_title')">
-      {{ t('page.notes.forbidden_text', { login: page.author?.login ?? t('page.editor.author_deleted') }) }}
+      {{ t('page.notes.forbidden_text', { login: page.author?.login ?? t('page.editor.author_deleted_inline') }) }}
     </UiAlert>
     <UiAlert
       v-if="page.validationStatus === 'pending'"
@@ -55,7 +55,7 @@ const date = (iso: string | null | undefined): string => formatDateTime(iso, boo
       variant="danger"
       :title="
         t('page.notes.refused_title', {
-          login: validation?.user?.login ?? t('page.editor.author_deleted'),
+          login: validation?.user?.login ?? t('page.editor.author_deleted_inline'),
           date: date(validation?.at),
         })
       "
@@ -69,7 +69,7 @@ const date = (iso: string | null | undefined): string => formatDateTime(iso, boo
     <UiAlert v-if="page.status === 'publish' && draft" variant="info" :title="t('page.notes.draft_title')">
       {{
         t('page.notes.draft_text', {
-          login: draft.author?.login ?? t('page.editor.author_deleted'),
+          login: draft.author?.login ?? t('page.editor.author_deleted_inline'),
           date: date(draft.updatedAt),
           online: date(page.updatedAt),
         })
@@ -83,7 +83,7 @@ const date = (iso: string | null | undefined): string => formatDateTime(iso, boo
     {{
       t('page.notes.revision_text', {
         date: date(editor.newerRevision.value.createdAt),
-        login: editor.newerRevision.value.author?.login ?? t('page.editor.author_deleted'),
+        login: editor.newerRevision.value.author?.login ?? t('page.editor.author_deleted_inline'),
       })
     }}
     <template #action>

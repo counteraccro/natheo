@@ -23,7 +23,7 @@ const { data: pages, loading, page, goTo, pageUrl } = useListing(props.content);
         <li v-for="summary in pages.members" :key="summary.id">
           <a :href="pageUrl(summary)" class="font-medium underline">{{ summary.title }}</a>
           <p class="text-sm text-gray-500">
-            {{ translate.main.listing.by }} {{ summary.author?.name ?? translate.main.listing.authorDeleted }}
+            {{ translate.main.listing.by }} {{ summary.author?.name ?? translate.main.listing.authorDeletedInline }}
           </p>
         </li>
       </ul>
