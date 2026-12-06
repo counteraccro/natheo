@@ -44,7 +44,7 @@ test.describe('administrateur', () => {
     await page.getByRole('button', { name: 'Publier', exact: true }).click();
     await confirmDialog(page).getByRole('button', { name: 'Publier' }).click();
     await expect(toasts(page)).toContainText('publiée.');
-    await expect(page.getByText('Cette page est en ligne')).toBeVisible();
+    await expect(page.getByText('Les modifications de cette page en ligne')).toBeVisible();
 
     await page.getByRole('tab', { name: 'Informations' }).click();
     await page.getByRole('textbox', { name: 'Titre (Français)' }).fill(`${title} modifiée`);
