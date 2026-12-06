@@ -64,6 +64,14 @@ final class Version20261206100000 extends AbstractMigration
     {
         $this->skipIf(!($this->platform instanceof PostgreSQLPlatform), 'Migration réservée à PostgreSQL');
 
+        $orphans = (int) $this->connection->fetchOne(
+            'SELECT (SELECT COUNT(*) FROM page WHERE user_id IS NULL) + (SELECT COUNT(*) FROM faq WHERE user_id IS NULL)' .
+                ' + (SELECT COUNT(*) FROM sql_manager WHERE user_id IS NULL)' .
+                ' + (SELECT COUNT(*) FROM page_revision WHERE user_id IS NULL)',
+        );
+        $founders = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM "user" WHERE founder = true');
+        $this->abortIf($orphans > 0 && $founders === 0, 'Aucun fondateur pour reprendre les contenus sans auteur');
+
         $this->addSql('ALTER TABLE page DROP CONSTRAINT FK_140AB620A76ED395');
         $this->addSql(
             'UPDATE page SET user_id = (SELECT MIN(id) FROM "user" WHERE founder = true) WHERE user_id IS NULL',

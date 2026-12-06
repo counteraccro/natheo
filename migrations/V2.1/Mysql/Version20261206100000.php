@@ -64,6 +64,14 @@ final class Version20261206100000 extends AbstractMigration
     {
         $this->skipIf(!($this->platform instanceof AbstractMySQLPlatform), 'Migration réservée à MySQL / MariaDB');
 
+        $orphans = (int) $this->connection->fetchOne(
+            'SELECT (SELECT COUNT(*) FROM page WHERE user_id IS NULL) + (SELECT COUNT(*) FROM faq WHERE user_id IS NULL)' .
+                ' + (SELECT COUNT(*) FROM sql_manager WHERE user_id IS NULL)' .
+                ' + (SELECT COUNT(*) FROM page_revision WHERE user_id IS NULL)',
+        );
+        $founders = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM `user` WHERE founder = 1');
+        $this->abortIf($orphans > 0 && $founders === 0, 'Aucun fondateur pour reprendre les contenus sans auteur');
+
         $this->addSql('ALTER TABLE page DROP FOREIGN KEY FK_140AB620A76ED395');
         $this->addSql('UPDATE page SET user_id = (SELECT MIN(id) FROM `user` WHERE founder = 1) WHERE user_id IS NULL');
         $this->addSql('ALTER TABLE page CHANGE user_id user_id INT NOT NULL');
