@@ -92,4 +92,27 @@ class ApiPageContentServiceTest extends AppWebTestCase
         $this->assertArrayHasKey('pages', $result['content']);
         $this->assertCount(2, $result['content']['pages']);
     }
+
+    /**
+     * Test méthode getFormatContent() sur un bloc listing contenant la page d'un utilisateur supprimé
+     * @return void
+     * @throws CommonMarkException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testGetFormatContentListingDeletedAuthor(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $page->setUser(null);
+        $this->persistAndFlush($page);
+
+        $pageContent = $this->createPageContent(
+            customData: ['type' => PageContentType::LISTING->value, 'typeId' => PageCategory::PAGE->value],
+        );
+        $dto = new ApiFindPageContentDto($pageContent->getId(), 'fr', 1, 20, '');
+        $result = $this->apiPageContentService->getFormatContent($pageContent, $dto);
+
+        $this->assertCount(1, $result['content']['pages']);
+        $this->assertNull($result['content']['pages'][0]['author']);
+    }
 }

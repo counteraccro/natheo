@@ -227,7 +227,7 @@ class ApiPageServiceTest extends AppWebTestCase
     }
 
     /**
-     * Page d'un utilisateur supprimé : auteur null dans la page et les listings de l'API v1
+     * Page d'un utilisateur supprimé : auteur null dans le listing par catégorie de l'API v1
      * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

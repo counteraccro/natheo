@@ -13,6 +13,7 @@ use App\Dto\Api\Content\Comment\ApiAddCommentDto;
 use App\Dto\Api\Content\Comment\ApiCommentByPageDto;
 use App\Dto\Api\Content\Comment\ApiModerateCommentDto;
 use App\Entity\Admin\Content\Comment\Comment;
+use App\Entity\Admin\Notification;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\System\Options\OptionSystem;
@@ -480,7 +481,9 @@ class ApiCommentServiceTest extends AppWebTestCase
             self::getFaker()->ipv4(),
             self::getFaker()->userAgent(),
         );
+        $notifications = $this->em->getRepository(Notification::class)->count();
         $result = $this->apiCommentService->addNewComment($dto);
         $this->assertIsInt($result->getId());
+        $this->assertSame($notifications, $this->em->getRepository(Notification::class)->count());
     }
 }
