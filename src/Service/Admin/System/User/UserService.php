@@ -334,13 +334,22 @@ class UserService extends AppAdminService
      * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
+     * @throws \Doctrine\DBAL\Exception
      */
     public function removeUser(User $user): void
     {
         /** @var PageRevisionRepository $revisionRepository */
         $revisionRepository = $this->getRepository(PageRevision::class);
+        $connection = $this->getEntityManager()->getConnection();
+        $connection->beginTransaction();
         $revisionRepository->removeNewPageRevisions($user);
         $this->remove($user);
+        // remove() journalise l'échec sans le relancer : les révisions ne partent qu'avec l'utilisateur
+        if ($this->getResponseAjax()['success']) {
+            $connection->commit();
+            return;
+        }
+        $connection->rollBack();
     }
 
     /**
