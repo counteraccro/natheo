@@ -9,7 +9,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Admin\System\User;
 
+use App\Entity\Admin\Content\Comment\Comment;
+use App\Entity\Admin\Content\Faq\Faq;
+use App\Entity\Admin\Content\Menu\Menu;
+use App\Entity\Admin\Content\Page\Page;
+use App\Entity\Admin\Content\Page\PageRevision;
 use App\Entity\Admin\System\User;
+use App\Entity\Admin\Tools\SqlManager;
 use App\Service\Admin\System\User\UserService;
 use App\Tests\AppWebTestCase;
 use App\Service\Admin\System\User\Anonymous;
@@ -240,5 +246,58 @@ class UserServiceTest extends AppWebTestCase
         $this->assertFalse($this->userService->isValidPassword('AZERTY123!'));
         $this->assertFalse($this->userService->isValidPassword('Azertyuiop!'));
         $this->assertFalse($this->userService->isValidPassword('Azerty1234'));
+    }
+
+    /**
+     * Suppression d'un utilisateur : ses contenus restent sans auteur, les révisions de sa page pas encore créée partent
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testRemoveUser(): void
+    {
+        $user = $this->createUserContributeur();
+        $landing = $this->createPage($user, ['landingPage' => true]);
+        $other = $this->createPage();
+        $faq = $this->createFaq($user);
+        $menu = $this->createMenu($user);
+        $sql = $this->createSqlManager($user);
+        $comment = $this->createComment($other, $user);
+        $kept = $this->createRevision($other, $user);
+        $removed = $this->createRevision(null, $user);
+        $ids = [$user->getId(), $kept->getId(), $removed->getId()];
+
+        $this->userService->removeUser($user);
+        $em = $this->container->get('doctrine')->getManager();
+        $em->clear();
+
+        $this->assertNull($em->find(User::class, $ids[0]));
+        $landing = $em->find(Page::class, $landing->getId());
+        $this->assertNotNull($landing);
+        $this->assertTrue($landing->isLandingPage());
+        $this->assertNull($landing->getUser());
+        $this->assertNull($em->find(Faq::class, $faq->getId())?->getUser());
+        $this->assertNotNull($em->find(Faq::class, $faq->getId()));
+        $this->assertNotNull($em->find(Menu::class, $menu->getId()));
+        $this->assertNull($em->find(Menu::class, $menu->getId())->getUser());
+        $this->assertNotNull($em->find(SqlManager::class, $sql->getId()));
+        $this->assertNull($em->find(SqlManager::class, $sql->getId())->getUser());
+        $this->assertNull($em->find(Comment::class, $comment->getId())->getUserModeration());
+        $this->assertNotNull($em->find(PageRevision::class, $ids[1]));
+        $this->assertNull($em->find(PageRevision::class, $ids[1])->getUser());
+        $this->assertNull($em->find(PageRevision::class, $ids[2]));
+    }
+
+    /**
+     * Révision de $page, ou de la page pas encore créée de $user si $page est null
+     * @param Page|null $page
+     * @param User $user
+     * @return PageRevision
+     */
+    private function createRevision(?Page $page, User $user): PageRevision
+    {
+        $revision = (new PageRevision())->setPage($page)->setUser($user)->setData([]);
+        $this->persistAndFlush($revision);
+        return $revision;
     }
 }

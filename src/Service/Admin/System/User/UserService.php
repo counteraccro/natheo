@@ -10,7 +10,9 @@ declare(strict_types=1);
 
 namespace App\Service\Admin\System\User;
 
+use App\Entity\Admin\Content\Page\PageRevision;
 use App\Entity\Admin\System\User;
+use App\Repository\Admin\Content\Page\PageRevisionRepository;
 use App\Service\Admin\AppAdminService;
 use App\Service\Admin\GridService;
 use App\Service\Admin\System\User\Anonymous;
@@ -323,6 +325,22 @@ class UserService extends AppAdminService
         $anonymous = new Anonymous($user);
         $user = $anonymous->anonymizer();
         $this->save($user);
+    }
+
+    /**
+     * Supprime un utilisateur : ses contenus restent, sans auteur, et les révisions de sa page pas encore créée
+     * sont supprimées
+     * @param User $user
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function removeUser(User $user): void
+    {
+        /** @var PageRevisionRepository $revisionRepository */
+        $revisionRepository = $this->getRepository(PageRevision::class);
+        $revisionRepository->removeNewPageRevisions($user);
+        $this->remove($user);
     }
 
     /**

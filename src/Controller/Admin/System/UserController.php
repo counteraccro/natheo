@@ -223,7 +223,7 @@ class UserController extends AppAdminController
                     $fileSystem->remove($avatarDirectory . DIRECTORY_SEPARATOR . $user->getAvatar());
                 }
 
-                $userService->remove($user);
+                $userService->removeUser($user);
                 $msg = $translator->trans('user.success.remove', domain: 'user');
             }
         } else {
@@ -613,7 +613,7 @@ class UserController extends AppAdminController
                         $fileSystem->remove($avatarDirectory . DIRECTORY_SEPARATOR . $user->getAvatar());
                     }
 
-                    $userService->remove($user);
+                    $userService->removeUser($user);
                     $msg = $translator->trans('user.danger_zone.success_remove', domain: 'user');
                     $url = $this->generateUrl('front_no_local');
                 }
