@@ -64,3 +64,4 @@ dashboard.pages_pending_validation.column_action: Acción
 dashboard.pages_pending_validation.link_edit: 'Revisar'
 dashboard.pages_pending_validation.empty: 'Ninguna página pendiente de validación.'
 dashboard.pages_pending_validation.error_inactive: 'La validación de páginas está desactivada.'
+dashboard.pages_pending_validation.author_deleted: 'Usuario eliminado'

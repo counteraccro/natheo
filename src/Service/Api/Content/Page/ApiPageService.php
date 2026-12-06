@@ -22,7 +22,6 @@ use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatistics;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Repository\Admin\Content\Menu\MenuRepository;
 use App\Repository\Admin\Content\Page\PageRepository;
 use App\Security\Voter\ContentVoter;
@@ -271,17 +270,11 @@ class ApiPageService extends AppApiService
         foreach ($pages as $page) {
             /** @var Page $page */
 
-            $render = $page
-                ->getUser()
-                ->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)
-                ->getValue();
-            $personalData = new PersonalData($page->getUser(), $render);
-
             $pageTranslation = $page->getPageTranslationByLocale($locale);
             $return[] = [
                 'title' => $pageTranslation->getTitre(),
                 'slug' => $pageTranslation->getUrl(),
-                'author' => $personalData->getPersonalData(),
+                'author' => PersonalData::nameOf($page->getUser()),
                 'created' => $page->getCreatedAt()->getTimestamp(),
                 'update' => $page->getUpdateAt()->getTimestamp(),
             ];

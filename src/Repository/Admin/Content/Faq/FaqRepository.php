@@ -208,7 +208,7 @@ class FaqRepository extends ServiceEntityRepository
             ->leftJoin(FaqCategory::DEFAULT_ALIAS . '.faqCategoryTranslations', FaqCategoryTranslation::DEFAULT_ALIAS)
             ->leftJoin(FaqCategory::DEFAULT_ALIAS . '.faqQuestions', FaqQuestion::DEFAULT_ALIAS)
             ->leftJoin(FaqQuestion::DEFAULT_ALIAS . '.faqQuestionTranslations', FaqQuestionTranslation::DEFAULT_ALIAS)
-            ->join(Faq::DEFAULT_ALIAS . '.user', User::DEFAULT_ALIAS)
+            ->leftJoin(Faq::DEFAULT_ALIAS . '.user', User::DEFAULT_ALIAS)
             ->orWhere(
                 FaqTranslation::DEFAULT_ALIAS .
                     '.title like :search AND ' .

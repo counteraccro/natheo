@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Service\Admin\System\User;
 
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\System\Options\OptionUser;
 
 class PersonalData
 {
@@ -71,6 +72,20 @@ class PersonalData
     {
         $this->user = $user;
         $this->optionRender = $optionRender;
+    }
+
+    /**
+     * Nom affiché de $user selon sa préférence d'affichage, null pour un utilisateur supprimé
+     * @param User|null $user
+     * @return string|null
+     */
+    public static function nameOf(?User $user): ?string
+    {
+        if ($user === null) {
+            return null;
+        }
+        $render = $user->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)?->getValue();
+        return (new self($user, $render ?? self::OU_PERSONAL_DATA_RENDER_ANONYME))->getPersonalData();
     }
 
     /**

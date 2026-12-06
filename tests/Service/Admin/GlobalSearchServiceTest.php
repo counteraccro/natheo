@@ -108,4 +108,32 @@ class GlobalSearchServiceTest extends AppWebTestCase
         $this->assertSame(0, $result['total']);
         $this->assertSame([], $result['elements']);
     }
+
+    /**
+     * Test méthode globalSearch() : contenus sans auteur trouvés, auteur affiché « Utilisateur supprimé »
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testGlobalSearchDeletedAuthor(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $faq = $this->createFaqAllDataDefault();
+        $menu = $this->createMenuAllDataDefault();
+        foreach ([$page, $faq, $menu] as $content) {
+            $content->setUser(null);
+            $this->persistAndFlush($content);
+        }
+
+        $searches = [
+            'page' => $page->getPageTranslationByLocale('fr')->getTitre(),
+            'faq' => $faq->getFaqTranslationByLocale('fr')->getTitle(),
+            'menu' => $menu->getName(),
+        ];
+        foreach ($searches as $entity => $search) {
+            $result = $this->searchService->globalSearch($entity, $search, 1, 10);
+            $this->assertCount(1, $result['elements'], $entity);
+            $this->assertSame('Utilisateur supprimé', $result['elements'][0]['author'], $entity);
+        }
+    }
 }

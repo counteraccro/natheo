@@ -457,4 +457,30 @@ class ApiCommentServiceTest extends AppWebTestCase
         $this->assertEquals('Spam', $saved->getModerationComment());
         $this->assertEquals($user->getId(), $saved->getUserModeration()->getId());
     }
+
+    /**
+     * Test méthode addNewComment() : page d'un utilisateur supprimé, commentaire enregistré sans notification
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testAddNewCommentDeletedAuthor(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $page->setUser(null);
+        $this->persistAndFlush($page);
+
+        $dto = new ApiAddCommentDto(
+            0,
+            $page->getPageTranslationByLocale('fr')->getUrl(),
+            'fr',
+            self::getFaker()->name(),
+            self::getFaker()->email(),
+            self::getFaker()->text(),
+            self::getFaker()->ipv4(),
+            self::getFaker()->userAgent(),
+        );
+        $result = $this->apiCommentService->addNewComment($dto);
+        $this->assertIsInt($result->getId());
+    }
 }

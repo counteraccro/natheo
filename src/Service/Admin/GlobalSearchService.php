@@ -172,11 +172,6 @@ class GlobalSearchService extends AppAdminService
         $label = $faq->getFaqTranslationByLocale($locale)->getTitle();
         $label = $this->highlightText($search, $label);
 
-        $personalData = new PersonalData(
-            $faq->getUser(),
-            $faq->getUser()->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)->getValue(),
-        );
-
         $re = '/(\B||\b)((?-i:\w+[^\w\n]+){0,10}' . preg_quote($search, '/') . '(\B||\b)(?-i:[^\w\n]+\w+){0,10})/mu';
         $content = [];
         foreach ($faq->getFaqCategories() as $faqCategory) {
@@ -210,7 +205,7 @@ class GlobalSearchService extends AppAdminService
                 'create' => $faq->getCreatedAt()->format('d/m/y H:i'),
                 'update' => $faq->getUpdateAt()->format('d/m/y H:i'),
             ],
-            'author' => $this->highlightText($search, $personalData->getPersonalData()),
+            'author' => $this->authorLabel($faq->getUser(), $search),
             'urls' => [
                 'edit' => $router->generate('admin_app', ['path' => 'faqs/' . $faq->getId()]),
             ],
@@ -243,11 +238,6 @@ class GlobalSearchService extends AppAdminService
             }
         }
 
-        $personalData = new PersonalData(
-            $menu->getUser(),
-            $menu->getUser()->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)->getValue(),
-        );
-
         return [
             'id' => $menu->getId(),
             'label' => $label,
@@ -256,7 +246,7 @@ class GlobalSearchService extends AppAdminService
                 'create' => $menu->getCreatedAt()->format('d/m/y H:i'),
                 'update' => $menu->getUpdateAt()->format('d/m/y H:i'),
             ],
-            'author' => $this->highlightText($search, $personalData->getPersonalData()),
+            'author' => $this->authorLabel($menu->getUser(), $search),
             'urls' => [
                 'edit' => $router->generate('admin_app', ['path' => 'menus/' . $menu->getId()]),
             ],
@@ -291,11 +281,6 @@ class GlobalSearchService extends AppAdminService
         }
 
         $router = $this->getRouter();
-        $personalData = new PersonalData(
-            $page->getUser(),
-            $page->getUser()->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)->getValue(),
-        );
-
         $url = $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_ADRESSE_SITE->value);
         $pageService = $this->getPageService();
         $preview =
@@ -316,12 +301,29 @@ class GlobalSearchService extends AppAdminService
                 'create' => $page->getCreatedAt()->format('d/m/y H:i'),
                 'update' => $page->getUpdateAt()->format('d/m/y H:i'),
             ],
-            'author' => $this->highlightText($search, $personalData->getPersonalData()),
+            'author' => $this->authorLabel($page->getUser(), $search),
             'urls' => [
                 'edit' => $router->generate('admin_app', ['path' => 'pages/' . $page->getId()]),
                 'preview' => $preview,
             ],
         ];
+    }
+
+    /**
+     * Auteur surligné, ou libellé d'un utilisateur supprimé
+     * @param User|null $user
+     * @param string $search
+     * @return string
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function authorLabel(?User $user, string $search): string
+    {
+        $name = PersonalData::nameOf($user);
+        if ($name === null) {
+            return $this->getTranslator()->trans('global_search.index.author_deleted', domain: 'global_search');
+        }
+        return $this->highlightText($search, $name);
     }
 
     /**
