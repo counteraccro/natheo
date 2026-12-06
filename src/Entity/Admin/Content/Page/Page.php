@@ -36,7 +36,7 @@ class Page
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'pages')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $user = null;
 
     #[ORM\Column]

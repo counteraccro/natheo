@@ -29,7 +29,7 @@ class SqlManager
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'sqlManagers')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $user = null;
 
     #[ORM\Column(length: 255)]

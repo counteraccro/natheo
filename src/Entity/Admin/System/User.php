@@ -90,19 +90,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\OneToMany(targetEntity: Media::class, mappedBy: 'user')]
     private Collection $medias;
 
-    #[ORM\OneToMany(targetEntity: Page::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Page::class, mappedBy: 'user')]
     private Collection $pages;
 
-    #[ORM\OneToMany(targetEntity: Faq::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Faq::class, mappedBy: 'user')]
     private Collection $faqs;
 
-    #[ORM\OneToMany(targetEntity: SqlManager::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: SqlManager::class, mappedBy: 'user')]
     private Collection $sqlManagers;
 
     /**
      * @var Collection<int, Menu>
      */
-    #[ORM\OneToMany(targetEntity: Menu::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Menu::class, mappedBy: 'user')]
     private Collection $menus;
 
     #[ORM\Column(length: 255, nullable: true)]

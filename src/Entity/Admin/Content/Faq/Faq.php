@@ -31,7 +31,7 @@ class Faq
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'faqs')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $user = null;
 
     #[ORM\Column]
