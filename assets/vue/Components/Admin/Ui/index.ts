@@ -80,7 +80,15 @@ export { default as AdminDebugBar } from '@admin/Layout/AdminDebugBar.vue';
 export { default as AdminAppearanceMenu } from '@admin/Layout/AdminAppearanceMenu.vue';
 export { default as AdminUserMenu } from '@admin/Layout/AdminUserMenu.vue';
 export { default as AdminNotFound } from '@admin/Layout/AdminNotFound.vue';
+export { default as AdminDashboardBlock } from '@admin/App/DashboardBlockFrame.vue';
 export type { SidebarItem, SidebarUser } from '@/ts/Admin/Layout/AdminSidebar.type';
 export type { HeaderSection, HeaderShortcut, LayoutChoice } from '@/ts/Admin/Layout/AdminHeader.type';
 export type { BreadcrumbItem } from '@/ts/Admin/Layout/AdminBreadcrumb.type';
 export type { DebugSection, DebugUser } from '@/ts/Admin/Layout/AdminDebugBar.type';
+export type {
+  DashboardBlock,
+  DashboardBlockDefinition,
+  DashboardBlockFrameProps,
+  DashboardBlockProps,
+  DashboardScreenState,
+} from '@/ts/Admin/Dashboard/DashboardBlock.type';

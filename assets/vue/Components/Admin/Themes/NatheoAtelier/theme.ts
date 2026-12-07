@@ -13,5 +13,7 @@ export default defineAdminTheme({
   screens: {
     collection: () => import('@admin/Themes/NatheoAtelier/Screens/CollectionScreen.vue'),
     form: () => import('@admin/Themes/NatheoAtelier/Screens/FormScreen.vue'),
+    dashboard: () => import('@admin/Themes/NatheoAtelier/Screens/DashboardScreen.vue'),
+    dashboardBlock: () => import('@admin/Themes/NatheoAtelier/Screens/DashboardBlockFrame.vue'),
   },
 });

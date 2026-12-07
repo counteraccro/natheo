@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Contrat d'un thème du back-office : layout autour des écrans, page introuvable, rendus des écrans décrits
  * par des données et écrans spécifiques redéfinis
  */
@@ -39,8 +39,16 @@ export interface AdminTheme {
   layout: Component;
   /** Reçoit AdminNotFoundProps, affiché dans le layout */
   notFound: ThemeComponent;
-  /** Rendus des écrans de liste et de formulaire, reçoivent AdminScreenProps */
-  screens: { collection: ThemeComponent; form: ThemeComponent };
+  /**
+   * Rendus des écrans de liste, de formulaire et du tableau de bord, reçoivent AdminScreenProps ; dashboardBlock
+   * est le cadre d'un bloc du tableau de bord (DashboardBlockFrameProps, contenu dans son slot)
+   */
+  screens: {
+    collection: ThemeComponent;
+    form: ThemeComponent;
+    dashboard: ThemeComponent;
+    dashboardBlock: ThemeComponent;
+  };
   /** Écrans spécifiques redéfinis, par nom de route ; une route absente garde le composant de son module */
   pages?: Record<string, ThemeComponent>;
 }
