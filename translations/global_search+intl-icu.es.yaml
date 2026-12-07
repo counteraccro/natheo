@@ -54,3 +54,36 @@ global_search.tag.create: Creada el
 global_search.tag.update: modificada el
 global_search.tag.author: por
 global_search.tag.loading: Buscando en las etiquetas
+global_search.screen.title: Búsqueda
+global_search.screen.field: 'Buscar en los contenidos'
+global_search.screen.total: '{count, plural, one {# resultado} other {# resultados}} para «{term}»'
+global_search.screen.filter_label: 'Tipos de resultados'
+global_search.screen.filter_all: Todo
+global_search.screen.type_page: Páginas
+global_search.screen.type_menu: Menús
+global_search.screen.type_faq: FAQ
+global_search.screen.type_tag: Etiquetas
+global_search.screen.type_user: Usuarios
+global_search.screen.type_comment: Comentarios
+global_search.screen.type_media: Medios
+global_search.screen.more_page: 'Ver las {count} páginas'
+global_search.screen.more_menu: 'Ver los {count} menús'
+global_search.screen.more_faq: 'Ver las {count} FAQ'
+global_search.screen.more_tag: 'Ver las {count} etiquetas'
+global_search.screen.more_user: 'Ver los {count} usuarios'
+global_search.screen.more_comment: 'Ver los {count} comentarios'
+global_search.screen.more_media: 'Ver los {count} medios'
+global_search.screen.empty_types: 'Sin resultados: {types}'
+global_search.screen.short_title: 'Escriba al menos 2 caracteres'
+global_search.screen.short_text: 'La búsqueda abarca las páginas, los menús, las FAQ, las etiquetas, los usuarios, los comentarios y los medios.'
+global_search.screen.empty_title: 'Ningún resultado para «{term}»'
+global_search.screen.empty_text: 'Compruebe la ortografía o pruebe con una palabra más corta. Un autor se busca por su identificador.'
+global_search.screen.results: Resultados
+global_search.screen.pages: 'Páginas de resultados'
+global_search.screen.previous: Anteriores
+global_search.screen.next: Siguientes
+global_search.screen.position: '{page} de {last}'
+global_search.screen.public: 'Ver en el sitio'
+global_search.screen.public_label: 'Ver «{title}» en el sitio'
+global_search.screen.open: Abrir
+global_search.screen.pane_empty: 'Ningún resultado que mostrar.'

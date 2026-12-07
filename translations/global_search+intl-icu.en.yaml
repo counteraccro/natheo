@@ -54,3 +54,36 @@ global_search.tag.create: Created on
 global_search.tag.update: edited on
 global_search.tag.author: by
 global_search.tag.loading: Searching the tags
+global_search.screen.title: Search
+global_search.screen.field: 'Search the contents'
+global_search.screen.total: '{count, plural, one {# result} other {# results}} for “{term}”'
+global_search.screen.filter_label: 'Result types'
+global_search.screen.filter_all: All
+global_search.screen.type_page: Pages
+global_search.screen.type_menu: Menus
+global_search.screen.type_faq: FAQ
+global_search.screen.type_tag: Tags
+global_search.screen.type_user: Users
+global_search.screen.type_comment: Comments
+global_search.screen.type_media: Media
+global_search.screen.more_page: 'See the {count} pages'
+global_search.screen.more_menu: 'See the {count} menus'
+global_search.screen.more_faq: 'See the {count} FAQ'
+global_search.screen.more_tag: 'See the {count} tags'
+global_search.screen.more_user: 'See the {count} users'
+global_search.screen.more_comment: 'See the {count} comments'
+global_search.screen.more_media: 'See the {count} media'
+global_search.screen.empty_types: 'No result in: {types}'
+global_search.screen.short_title: 'Type at least 2 characters'
+global_search.screen.short_text: 'The search covers pages, menus, FAQ, tags, users, comments and media.'
+global_search.screen.empty_title: 'No result for “{term}”'
+global_search.screen.empty_text: 'Check the spelling or try a shorter word. An author is found by their login.'
+global_search.screen.results: Results
+global_search.screen.pages: 'Result pages'
+global_search.screen.previous: Previous
+global_search.screen.next: Next
+global_search.screen.position: '{page} of {last}'
+global_search.screen.public: 'View on the site'
+global_search.screen.public_label: 'View “{title}” on the site'
+global_search.screen.open: Open
+global_search.screen.pane_empty: 'No result to show.'

@@ -17,4 +17,7 @@ export default defineAdminTheme({
     dashboard: () => import('@admin/Themes/NatheoAtelier/Screens/DashboardScreen.vue'),
     dashboardBlock: () => import('@admin/Themes/NatheoAtelier/Screens/DashboardBlockFrame.vue'),
   },
+  pages: {
+    search: () => import('@admin/Themes/NatheoAtelier/Pages/SearchScreen.vue'),
+  },
 });

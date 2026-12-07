@@ -54,3 +54,36 @@ global_search.tag.create: Créé le
 global_search.tag.update: modifié le
 global_search.tag.author: par
 global_search.tag.loading: 'Recherche dans les tags'
+global_search.screen.title: Recherche
+global_search.screen.field: 'Rechercher dans les contenus'
+global_search.screen.total: '{count, plural, one {# résultat} other {# résultats}} pour « {term} »'
+global_search.screen.filter_label: 'Types de résultats'
+global_search.screen.filter_all: Tout
+global_search.screen.type_page: Pages
+global_search.screen.type_menu: Menus
+global_search.screen.type_faq: FAQ
+global_search.screen.type_tag: Tags
+global_search.screen.type_user: Utilisateurs
+global_search.screen.type_comment: Commentaires
+global_search.screen.type_media: Médias
+global_search.screen.more_page: 'Voir les {count} pages'
+global_search.screen.more_menu: 'Voir les {count} menus'
+global_search.screen.more_faq: 'Voir les {count} FAQ'
+global_search.screen.more_tag: 'Voir les {count} tags'
+global_search.screen.more_user: 'Voir les {count} utilisateurs'
+global_search.screen.more_comment: 'Voir les {count} commentaires'
+global_search.screen.more_media: 'Voir les {count} médias'
+global_search.screen.empty_types: 'Sans résultat : {types}'
+global_search.screen.short_title: 'Saisissez au moins 2 caractères'
+global_search.screen.short_text: 'La recherche porte sur les pages, les menus, les FAQ, les tags, les utilisateurs, les commentaires et les médias.'
+global_search.screen.empty_title: 'Aucun résultat pour « {term} »'
+global_search.screen.empty_text: 'Vérifiez l''orthographe ou essayez un mot plus court. Un auteur se cherche par son identifiant.'
+global_search.screen.results: Résultats
+global_search.screen.pages: 'Pages de résultats'
+global_search.screen.previous: Précédents
+global_search.screen.next: Suivants
+global_search.screen.position: '{page} sur {last}'
+global_search.screen.public: 'Voir sur le site'
+global_search.screen.public_label: 'Voir « {title} » sur le site'
+global_search.screen.open: Ouvrir
+global_search.screen.pane_empty: 'Aucun résultat à afficher.'
