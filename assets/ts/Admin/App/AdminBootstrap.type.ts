@@ -58,6 +58,13 @@ export interface AdminBootstrapOptions {
   media: AdminBootstrapMediaUpload;
 }
 
+/** Notifications de l'utilisateur au chargement de la page */
+export interface AdminBootstrapNotifications {
+  unread: number;
+  /** Jours après lesquels une notification lue est supprimée, 0 sans purge */
+  purgeDays: number;
+}
+
 /** Fichiers acceptés par la médiathèque, tailles en octets */
 export interface AdminBootstrapMediaUpload {
   extensions: string[];
@@ -117,6 +124,7 @@ export interface AdminBootstrap {
   site: { name: string; version: string; url: string; theme: AdminBootstrapSiteTheme | null };
   urls: AdminBootstrapUrls;
   options: AdminBootstrapOptions;
+  notifications: AdminBootstrapNotifications;
   /** Thème de l'utilisateur, natheo_studio pour une valeur inconnue */
   theme: string;
   themes: AdminBootstrapTheme[];

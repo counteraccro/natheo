@@ -99,6 +99,7 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
         videoMaxSize: 209715200,
       },
     },
+    notifications: { unread: 2, purgeDays: 30 },
     theme: 'natheo_studio',
     themes: [
       { id: 'natheo_studio', label: 'Natheo-Studio' },

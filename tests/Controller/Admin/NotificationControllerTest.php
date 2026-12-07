@@ -165,7 +165,7 @@ class NotificationControllerTest extends AppWebTestCase
 
         $this->client->loginUser($user, 'admin');
         $content = json_encode(['notifications' => $tab]);
-        $url = $this->router->generate('admin_notification_delete');
+        $url = $this->router->generate('admin_notification_delete_selected');
 
         /** @var NotificationRepository $notificationRepository */
         $notificationRepository = $this->em->getRepository(Notification::class);

@@ -100,6 +100,8 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertSame(['mp4', 'webm'], $bootstrap['options']['media']['videoExtensions']);
         $this->assertLessThanOrEqual(20 * 1024 * 1024, $bootstrap['options']['media']['maxSize']);
         $this->assertIsInt($bootstrap['options']['media']['videoMaxSize']);
+        $this->assertSame(0, $bootstrap['notifications']['unread']);
+        $this->assertIsInt($bootstrap['notifications']['purgeDays']);
         $this->assertSame(['admin_ui', 'admin_app'], array_keys($bootstrap['messages']));
         $this->assertArrayHasKey('admin_ui.dialog.close', $bootstrap['messages']['admin_ui']);
         $this->assertNull($bootstrap['debug']);

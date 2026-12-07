@@ -93,7 +93,7 @@ class NotificationController extends AppAdminController
                 'purge' => $this->generateUrl('admin_notification_purge'),
                 'update' => $this->generateUrl('admin_notification_update'),
                 'readAll' => $this->generateUrl('admin_notification_read_all'),
-                'delete' => $this->generateUrl('admin_notification_delete'),
+                'delete' => $this->generateUrl('admin_notification_delete_selected'),
             ],
             'categories' => $catNotifications,
             'csrfTokenUpdate' => NotificationCsrfToken::UPDATE->value,
@@ -197,7 +197,7 @@ class NotificationController extends AppAdminController
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    #[Route('/ajax/delete', name: 'delete', methods: ['POST'])]
+    #[Route('/ajax/delete', name: 'delete_selected', methods: ['POST'])]
     public function deleteNotification(
         Request $request,
         NotificationService $notificationService,

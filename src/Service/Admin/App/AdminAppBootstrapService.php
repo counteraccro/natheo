@@ -21,6 +21,7 @@ use App\Service\Admin\AppAdminService;
 use App\Service\Admin\Dev\DevInfoService;
 use App\Service\Admin\Module\AdminMenuBuilder;
 use App\Service\Admin\System\OptionUserService;
+use App\Service\Api\Admin\Global\Notification\ApiAdminNotificationService;
 use App\Service\Api\System\TranslationCatalogueService;
 use App\Service\Api\System\User\UserSessionAccessToken;
 use App\Service\Api\System\User\UserSessionService;
@@ -60,6 +61,7 @@ class AdminAppBootstrapService extends AppAdminService
         private readonly EntrypointsLookupCollection $entrypointsLookups,
         private readonly MediaUploadPolicy $mediaUploadPolicy,
         private readonly AdminMenuBuilder $menuBuilder,
+        private readonly ApiAdminNotificationService $notificationService,
     ) {
         parent::__construct($handlers);
     }
@@ -134,6 +136,10 @@ class AdminAppBootstrapService extends AppAdminService
                     $optionSystem->getValueByKey(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value) === '1',
                 'pageValidation' => $optionSystem->isPageValidationActive(),
                 'media' => $this->getMediaUpload(),
+            ],
+            'notifications' => [
+                'unread' => $this->notificationService->countUnread($user),
+                'purgeDays' => $this->notificationService->getPurgeDays(),
             ],
             'theme' => $this->getTheme()->value,
             'themes' => $this->getThemes(),
