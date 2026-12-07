@@ -2,7 +2,8 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Cadre Natheo-Studio d'un bloc du tableau de bord : panneau avec icône, titre, nombre et lien vers la liste
+ * Cadre Natheo-Studio d'un bloc du tableau de bord : panneau avec icône, titre, nombre et lien vers la liste ; un bloc
+ * teinté garde le panneau, son contenu porte l'état
  */
 import { useId } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -10,13 +11,16 @@ import { UiIcon } from '@ui';
 import type { DashboardBlockFrameProps } from '@/ts/Admin/Dashboard/DashboardBlock.type';
 
 defineProps<DashboardBlockFrameProps>();
-defineSlots<{ default?: () => unknown }>();
+defineSlots<{ default?: () => unknown; aside?: () => unknown }>();
 
 const titleId = `dashboard-block-${useId()}`;
 </script>
 
 <template>
-  <section class="h-full rounded-lg border border-line bg-bg shadow-panel" :aria-labelledby="titleId">
+  <section v-if="bare" class="h-full rounded-lg border border-line bg-bg shadow-panel" :aria-label="title">
+    <slot />
+  </section>
+  <section v-else class="h-full rounded-lg border border-line bg-bg shadow-panel" :aria-labelledby="titleId">
     <header class="flex items-center gap-3 border-b border-line px-5 py-4">
       <span
         v-if="icon"
@@ -29,8 +33,11 @@ const titleId = `dashboard-block-${useId()}`;
         {{ title }}
         <span v-if="count !== undefined" class="ml-1 font-medium text-fg-subtle tabular-nums">{{ count }}</span>
       </h2>
+      <div v-if="$slots.aside" class="ml-auto">
+        <slot name="aside" />
+      </div>
       <RouterLink
-        v-if="more"
+        v-else-if="more"
         :to="more.to"
         class="ui-ring ml-auto rounded-xs text-sm font-semibold whitespace-nowrap text-primary no-underline hover:underline"
       >

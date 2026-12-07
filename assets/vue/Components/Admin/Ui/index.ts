@@ -81,6 +81,7 @@ export { default as AdminAppearanceMenu } from '@admin/Layout/AdminAppearanceMen
 export { default as AdminUserMenu } from '@admin/Layout/AdminUserMenu.vue';
 export { default as AdminNotFound } from '@admin/Layout/AdminNotFound.vue';
 export { default as AdminDashboardBlock } from '@admin/App/DashboardBlockFrame.vue';
+export { default as AdminDashboardList } from '@admin/App/DashboardBlockList.vue';
 export type { SidebarItem, SidebarUser } from '@/ts/Admin/Layout/AdminSidebar.type';
 export type { HeaderSection, HeaderShortcut, LayoutChoice } from '@/ts/Admin/Layout/AdminHeader.type';
 export type { BreadcrumbItem } from '@/ts/Admin/Layout/AdminBreadcrumb.type';
@@ -92,3 +93,4 @@ export type {
   DashboardBlockProps,
   DashboardScreenState,
 } from '@/ts/Admin/Dashboard/DashboardBlock.type';
+export type { DashboardListItem } from '@/ts/Admin/Dashboard/DashboardBlockList.type';

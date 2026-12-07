@@ -36,7 +36,9 @@ export function blockComponent(block: DashboardBlock): Component {
 export function dashboardBlocksOf(modules: AdminModuleDefinition[]): DashboardBlock[] {
   return modules
     .filter((module) => !module.debug)
-    .flatMap((module) => (module.dashboard ?? []).map((block) => ({ ...block, module: module.id })));
+    .flatMap((module) =>
+      (module.dashboard ?? []).map((block) => ({ ...block, module: module.id, domains: module.domains ?? [] }))
+    );
 }
 
 /**
@@ -66,5 +68,5 @@ export function visibleDashboardBlocks(
 export function useDashboardBlocks(): ComputedRef<DashboardBlock[]> {
   const blocks = inject(DASHBOARD_BLOCKS, []);
   const { menu, bootstrap, can } = useAdminContext();
-  return computed(() => visibleDashboardBlocks(blocks, menu, { bootstrap, can }));
+  return computed(() => visibleDashboardBlocks(blocks, menu, { bootstrap, can, menu }));
 }

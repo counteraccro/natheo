@@ -49,9 +49,9 @@ describe('DashboardScreen', () => {
     Object.assign(context, { menu: createAdminMenu(api, '/admin/fr/') });
     await context.menu.load();
     const blocks: DashboardBlock[] = [
-      { id: 'page_last', module: 'page', component: Content, position: 2, size: 'half' },
-      { id: 'statistics', module: 'dashboard', component: Content, position: 1, size: 'full' },
-      { id: 'tag_last', module: 'tag', component: Content, position: 0, size: 'half' },
+      { id: 'page_last', module: 'page', component: Content, position: 2, size: 'half', domains: [] },
+      { id: 'statistics', module: 'dashboard', component: Content, position: 1, size: 'full', domains: [] },
+      { id: 'tag_last', module: 'tag', component: Content, position: 0, size: 'half', domains: [] },
     ];
 
     const wrapper = mount(DashboardScreen, {

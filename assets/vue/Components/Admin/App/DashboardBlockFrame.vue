@@ -8,13 +8,23 @@ import { useAdminTheme, toComponent } from '@/vue/Composables/Admin/Screen/admin
 import type { DashboardBlockFrameProps } from '@/ts/Admin/Dashboard/DashboardBlock.type';
 
 defineProps<DashboardBlockFrameProps>();
-defineSlots<{ default?: () => unknown }>();
+defineSlots<{ default?: () => unknown; aside?: () => unknown }>();
 
 const frame = toComponent(useAdminTheme().screens.dashboardBlock);
 </script>
 
 <template>
-  <component :is="frame" :block="block" :title="title" :icon="icon" :count="count" :more="more">
+  <component
+    :is="frame"
+    :block="block"
+    :title="title"
+    :icon="icon"
+    :count="count"
+    :more="more"
+    :bare="bare"
+    :tone="tone"
+  >
     <slot />
+    <template v-if="$slots.aside" #aside><slot name="aside" /></template>
   </component>
 </template>

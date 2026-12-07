@@ -16,6 +16,7 @@ const Block = defineComponent({ render: () => null });
 const modules = [
   defineAdminModule({
     id: 'page',
+    domains: ['page'],
     routes: [],
     dashboard: [
       { id: 'page_last', component: Block, operation: 'admin_page_get_collection', position: 60, size: 'half' },
@@ -56,18 +57,19 @@ function menuWith(visible: string[], operations: string[]): Pick<AdminMenu, 'isM
 function contextWith(pageValidation: boolean): DashboardBlockContext {
   const data = bootstrap();
   data.options.pageValidation = pageValidation;
-  return { bootstrap: data, can: createCan(data.user.roles, menuWith([], []) as AdminMenu) };
+  const menu = menuWith([], []);
+  return { bootstrap: data, can: createCan(data.user.roles, menu as AdminMenu), menu };
 }
 
 describe('dashboardBlocks', () => {
-  it('rassemble les blocs des modules avec leur module, sans les outils de dev', () => {
+  it('rassemble les blocs des modules avec leur module et ses domaines, sans les outils de dev', () => {
     const blocks = dashboardBlocksOf(modules);
-    expect(blocks.map((block) => [block.id, block.module])).toEqual([
-      ['page_last', 'page'],
-      ['page_pending', 'page'],
-      ['statistics', 'dashboard'],
-      ['guide', 'dashboard'],
-      ['tag_last', 'tag'],
+    expect(blocks.map((block) => [block.id, block.module, block.domains])).toEqual([
+      ['page_last', 'page', ['page']],
+      ['page_pending', 'page', ['page']],
+      ['statistics', 'dashboard', []],
+      ['guide', 'dashboard', []],
+      ['tag_last', 'tag', []],
     ]);
   });
 

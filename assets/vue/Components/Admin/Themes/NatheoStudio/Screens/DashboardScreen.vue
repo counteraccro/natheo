@@ -15,7 +15,12 @@ defineProps<AdminScreenProps<DashboardScreenState>>();
 <template>
   <AdminPageHeader :title="screen.title" :description="screen.description" :icon="screen.icon" />
   <div class="mt-6 grid grid-cols-2 gap-5 max-lg:grid-cols-1">
-    <div v-for="block in screen.blocks" :key="block.id" :class="block.size === 'full' ? 'col-span-full' : ''">
+    <div
+      v-for="block in screen.blocks"
+      :key="block.id"
+      class="empty:hidden"
+      :class="block.size === 'full' ? 'col-span-full' : ''"
+    >
       <component :is="blockComponent(block)" :block="block" />
     </div>
   </div>

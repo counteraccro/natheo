@@ -21,7 +21,7 @@ const columns = computed(() => props.screen.blocks.filter((block) => block.size 
       <h1 class="m-0 text-xl font-[650] tracking-[-0.01em]">{{ screen.title }}</h1>
       <p class="m-0 text-sm text-fg-subtle">{{ screen.description }}</p>
     </div>
-    <div v-for="block in strips" :key="block.id" class="mb-[18px]">
+    <div v-for="block in strips" :key="block.id" class="mb-[18px] empty:hidden">
       <component :is="blockComponent(block)" :block="block" />
     </div>
     <div class="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-3.5 max-md:grid-cols-1">

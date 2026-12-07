@@ -6,6 +6,7 @@
 import type { RouteLocationRaw } from 'vue-router';
 import type { AdminBootstrap } from '@/ts/Admin/App/AdminBootstrap.type';
 import type { AdminCan } from '@/vue/Composables/Admin/useCan';
+import type { AdminMenu } from '@/vue/Composables/Admin/useAdminMenu';
 import type { ThemeComponent } from '@/ts/Admin/Theme/AdminTheme.type';
 import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 
@@ -16,6 +17,8 @@ export type DashboardBlockSize = 'full' | 'half';
 export interface DashboardBlockContext {
   bootstrap: AdminBootstrap;
   can: AdminCan;
+  /** Modules visibles de l'utilisateur */
+  menu: Pick<AdminMenu, 'isModuleVisible'>;
 }
 
 export interface DashboardBlockDefinition {
@@ -36,6 +39,8 @@ export interface DashboardBlockDefinition {
 export interface DashboardBlock extends DashboardBlockDefinition {
   /** Module qui déclare le bloc */
   module: string;
+  /** Domaines de traduction du module, chargés avant le bloc */
+  domains: string[];
 }
 
 /** Props du composant d'un bloc */
@@ -43,13 +48,16 @@ export interface DashboardBlockProps {
   block: DashboardBlock;
 }
 
+export type DashboardBlockTone = 'warning' | 'success';
+
 /** Lien du cadre vers la liste du bloc */
 export interface DashboardBlockMore {
   label: string;
   to: RouteLocationRaw;
 }
 
-/** Props du cadre d'un bloc, rendu par le thème ; le contenu arrive dans son slot par défaut */
+/** Props du cadre d'un bloc, rendu par le thème ; le contenu arrive dans son slot par défaut, l'état à droite du titre
+ * (avancement) dans son slot aside, à la place du lien */
 export interface DashboardBlockFrameProps {
   block: DashboardBlock;
   title: string;
@@ -58,6 +66,10 @@ export interface DashboardBlockFrameProps {
   /** Nombre affiché après le titre */
   count?: number;
   more?: DashboardBlockMore;
+  /** Sans en-tête : le titre nomme seulement la région */
+  bare?: boolean;
+  /** Teinte d'un bloc qui demande une action ou annonce une réussite */
+  tone?: DashboardBlockTone;
 }
 
 /** État du tableau de bord donné au rendu du thème */
