@@ -1,5 +1,5 @@
 notification.msg.welcome.title: 'Bienvenue sur le site'
-notification.msg.welcome.content: Bienvenue {login}, vous pouvez dès à présent contribuer au site. Votre compte possède les droits <strong>{role}</strong> sur le site. <br /> Pour toute question, consultez <a href="{url_aide}">l'aide</a> du site
+notification.msg.welcome.content: 'Bienvenue {login}, vous pouvez dès à présent contribuer au site. Votre compte a les droits {role}. Pour toute question, consultez l''aide du site.'
 notification.msg.self_disabled.title: 'Désactivation de compte'
 notification.msg.self_disabled.content: '{login} a décidé de désactiver son compte'
 notification.msg.self_delete.title: 'Suppression de compte'
@@ -7,7 +7,7 @@ notification.msg.self_delete.content: '{login} a décidé de supprimer son compt
 notification.msg.self_anonymous.title: 'Anonymisation de compte'
 notification.msg.self_anonymous.content: '{login} a décidé d''anonymiser son compte'
 notification.msg.dump_sql.title: 'Dump SQL disponible'
-notification.msg.dump_sql.content: Le dump SQL {file} est disponible, vous pouvez le télécharger <a href="{url}">ici</a> ou directement depuis l'interface de sauvegarde
+notification.msg.dump_sql.content: 'Le dump SQL {file} est prêt. Téléchargez-le depuis cette notification ou depuis l''écran des sauvegardes.'
 notification.msg.dump_sql_error.title: 'Échec du dump SQL'
 notification.msg.dump_sql_error.content: "La génération du dump SQL {file} a échoué. Consultez les logs de l'application pour plus de détails"
 notification.index.title: 'Centre de notifications'
@@ -19,9 +19,9 @@ notification.filter.unread: Non lues
 notification.list.read_all: 'Marquer tout comme lu'
 notification.filter.all: Toutes
 notification.msg.new_fondateur.title: 'Bienvenue !'
-notification.msg.new_fondateur.content: Bonjour <b>{login}</b>, vous venez de finaliser l'installation de Nathéo CMS. Encore quelques paramétrages et votre site sera opérationnel. <br /> Pour vous accompagner dans la mise en ligne de votre site, vous pouvez consulter <a href="{url_aide}" target='_blank'>l'aide</a> du site
+notification.msg.new_fondateur.content: 'Bonjour {login}, l''installation de Nathéo CMS est terminée. Il reste quelques réglages avant la mise en ligne du site, l''aide du site vous guide pas à pas.'
 notification.msg.new_comment.title: 'Nouveau commentaire'
-notification.msg.new_comment.content: Bonjour, un nouveau commentaire a été ajouté par <b>{author}</b> sur la page <b>{page}</b>, son statut est <b>{status}</b>
+notification.msg.new_comment.content: '{author} a laissé un commentaire sur la page {page}. Statut du commentaire : {status}.'
 notification.stats.unread: Non lues
 notification.stats.today: "Aujourd'hui"
 notification.stats.all: Total
@@ -45,10 +45,11 @@ notification.item.mark_read: 'Marquer comme lu'
 notification.item.time: 'il y a '
 notification.confirm.message_single: 'Vous êtes sur le point de supprimer cette notification'
 notification.msg.page_validation_submitted.title: 'Page à valider'
-notification.msg.page_validation_submitted.content: '<b>{login}</b> a soumis la page <b>{page}</b> à validation.'
+notification.msg.page_validation_submitted.content: '{login} a soumis la page {page} à validation.'
 notification.msg.page_validation_approved.title: 'Page validée'
-notification.msg.page_validation_approved.content: 'Votre page <b>{page}</b> a été validée et publiée par <b>{login}</b>.'
+notification.msg.page_validation_approved.content: 'Votre page {page} a été validée et publiée par {login}.'
 notification.msg.page_validation_refused.title: 'Page refusée'
-notification.msg.page_validation_refused.content: 'Votre page <b>{page}</b> a été refusée par <b>{login}</b>. Motif : {reason}'
+notification.msg.page_validation_refused.content: 'Votre page {page} a été refusée par {login}. Motif : {reason}'
 notification.item.see_page: 'Voir la page'
 notification.category.page: 'Pages'
+notification.error.not_found: 'Notification introuvable'

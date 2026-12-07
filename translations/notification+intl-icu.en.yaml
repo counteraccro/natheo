@@ -1,5 +1,5 @@
 notification.msg.welcome.title: Welcome to the site
-notification.msg.welcome.content: Welcome {login}, you can now contribute to the site. Your account has the <strong>{role}</strong> rights on the site. <br /> If you have any questions, read the site <a href="{url_aide}">help</a>
+notification.msg.welcome.content: 'Welcome {login}, you can now contribute to the site. Your account has the {role} rights. If you have any questions, read the site help.'
 notification.msg.self_disabled.title: Account deactivation
 notification.msg.self_disabled.content: '{login} has decided to deactivate their account'
 notification.msg.self_delete.title: Account deletion
@@ -7,11 +7,11 @@ notification.msg.self_delete.content: '{login} has decided to delete their accou
 notification.msg.self_anonymous.title: Account anonymization
 notification.msg.self_anonymous.content: '{login} has decided to anonymize their account'
 notification.msg.dump_sql.title: SQL dump available
-notification.msg.dump_sql.content: The SQL dump {file} is available, you can download it <a href="{url}">here</a> or directly from the backup interface
+notification.msg.dump_sql.content: 'The SQL dump {file} is ready. Download it from this notification or from the backup screen.'
 notification.msg.dump_sql_error.title: SQL dump failed
 notification.msg.dump_sql_error.content: The generation of the SQL dump {file} failed. Check the application logs for more details
 notification.msg.new_fondateur.title: 'Welcome!'
-notification.msg.new_fondateur.content: Hello <b>{login}</b>, you have just completed the installation of Nathéo CMS. A few more settings and your site will be up and running. <br /> To help you put your site online, you can read the site <a href="{url_aide}" target='_blank'>help</a>
+notification.msg.new_fondateur.content: 'Hello {login}, the installation of Nathéo CMS is complete. A few settings remain before the site goes online, and the site help walks you through them.'
 notification.index.title: Notification center
 notification.index.description: List of my notifications, hover your mouse {mouse} over them to mark them as read.
 notification.list.loading: Loading data
@@ -43,12 +43,13 @@ notification.item.mark_read: Mark as read
 notification.item.time: 'Posted '
 notification.confirm.message_single: You are about to delete this notification
 notification.msg.new_comment.title: 'New comment'
-notification.msg.new_comment.content: 'Hello, a new comment has been added by <b>{author}</b> on the page <b>{page}</b>, its status is <b>{status}</b>'
+notification.msg.new_comment.content: '{author} left a comment on the page {page}. Comment status: {status}.'
 notification.msg.page_validation_submitted.title: 'Page to validate'
-notification.msg.page_validation_submitted.content: '<b>{login}</b> has submitted the page <b>{page}</b> for validation.'
+notification.msg.page_validation_submitted.content: '{login} has submitted the page {page} for validation.'
 notification.msg.page_validation_approved.title: 'Page approved'
-notification.msg.page_validation_approved.content: 'Your page <b>{page}</b> has been approved and published by <b>{login}</b>.'
+notification.msg.page_validation_approved.content: 'Your page {page} has been approved and published by {login}.'
 notification.msg.page_validation_refused.title: 'Page rejected'
-notification.msg.page_validation_refused.content: 'Your page <b>{page}</b> has been rejected by <b>{login}</b>. Reason: {reason}'
+notification.msg.page_validation_refused.content: 'Your page {page} has been rejected by {login}. Reason: {reason}'
 notification.item.see_page: 'See the page'
 notification.category.page: 'Pages'
+notification.error.not_found: 'Notification not found'

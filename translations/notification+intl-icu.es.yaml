@@ -1,5 +1,5 @@
 notification.msg.welcome.title: Bienvenido al sitio
-notification.msg.welcome.content: Bienvenido {login}, ya puede contribuir al sitio. Su cuenta tiene los permisos <strong>{role}</strong> en el sitio. <br /> Para cualquier pregunta, consulte la <a href="{url_aide}">ayuda</a> del sitio
+notification.msg.welcome.content: 'Bienvenido {login}, ya puede contribuir al sitio. Su cuenta tiene los permisos {role}. Para cualquier pregunta, consulte la ayuda del sitio.'
 notification.msg.self_disabled.title: Desactivación de cuenta
 notification.msg.self_disabled.content: '{login} ha decidido desactivar su cuenta'
 notification.msg.self_delete.title: Eliminación de cuenta
@@ -7,11 +7,11 @@ notification.msg.self_delete.content: '{login} ha decidido eliminar su cuenta'
 notification.msg.self_anonymous.title: Anonimización de cuenta
 notification.msg.self_anonymous.content: '{login} ha decidido anonimizar su cuenta'
 notification.msg.dump_sql.title: Volcado SQL disponible
-notification.msg.dump_sql.content: El volcado SQL {file} está disponible, puede descargarlo <a href="{url}">aquí</a> o directamente desde la interfaz de copias de seguridad
+notification.msg.dump_sql.content: 'El volcado SQL {file} está listo. Descárguelo desde esta notificación o desde la pantalla de copias de seguridad.'
 notification.msg.dump_sql_error.title: Error del volcado SQL
 notification.msg.dump_sql_error.content: La generación del volcado SQL {file} ha fallado. Consulte los logs de la aplicación para más detalles
 notification.msg.new_fondateur.title: '¡Bienvenido!'
-notification.msg.new_fondateur.content: Hola <b>{login}</b>, acaba de finalizar la instalación de Nathéo CMS. Con unos pocos ajustes más su sitio estará operativo. <br /> Para ayudarle a publicar su sitio, puede consultar la <a href="{url_aide}" target='_blank'>ayuda</a> del sitio
+notification.msg.new_fondateur.content: 'Hola {login}, la instalación de Nathéo CMS ha terminado. Quedan algunos ajustes antes de publicar el sitio y la ayuda del sitio le guía paso a paso.'
 notification.index.title: Centro de notificaciones
 notification.index.description: Lista de mis notificaciones, pase el ratón {mouse} por encima para marcarlas como leídas.
 notification.list.loading: Cargando datos
@@ -43,12 +43,13 @@ notification.item.mark_read: Marcar como leído
 notification.item.time: 'hace '
 notification.confirm.message_single: Está a punto de eliminar esta notificación
 notification.msg.new_comment.title: 'Nuevo comentario'
-notification.msg.new_comment.content: 'Hola, <b>{author}</b> ha añadido un nuevo comentario en la página <b>{page}</b>, su estado es <b>{status}</b>'
+notification.msg.new_comment.content: '{author} ha dejado un comentario en la página {page}. Estado del comentario: {status}.'
 notification.msg.page_validation_submitted.title: 'Página por validar'
-notification.msg.page_validation_submitted.content: '<b>{login}</b> ha enviado la página <b>{page}</b> a validación.'
+notification.msg.page_validation_submitted.content: '{login} ha enviado la página {page} a validación.'
 notification.msg.page_validation_approved.title: 'Página validada'
-notification.msg.page_validation_approved.content: 'Su página <b>{page}</b> ha sido validada y publicada por <b>{login}</b>.'
+notification.msg.page_validation_approved.content: 'Su página {page} ha sido validada y publicada por {login}.'
 notification.msg.page_validation_refused.title: 'Página rechazada'
-notification.msg.page_validation_refused.content: 'Su página <b>{page}</b> ha sido rechazada por <b>{login}</b>. Motivo: {reason}'
+notification.msg.page_validation_refused.content: 'Su página {page} ha sido rechazada por {login}. Motivo: {reason}'
 notification.item.see_page: 'Ver la página'
 notification.category.page: 'Páginas'
+notification.error.not_found: 'Notificación no encontrada'
