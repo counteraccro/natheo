@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Module Pages : liste des pages, création et édition dans un écran spécifique
+ * @version 1.1
+ * Module Pages : liste des pages, création et édition dans un écran spécifique, blocs du tableau de bord
  */
 import { collectionRoute, defineAdminModule } from '@/vue/Composables/Admin/defineAdminModule';
 import { pageCollection } from '@admin/Modules/Page/screens';
@@ -12,6 +12,30 @@ export default defineAdminModule({
   id: 'page',
   domains: ['page'],
   badges: ['/admin/pages'],
+  dashboard: [
+    {
+      id: 'page_pending',
+      component: () => import('@admin/Modules/Page/Dashboard/PagePendingBlock.vue'),
+      operation: 'admin_page_get_collection',
+      visible: ({ bootstrap, can }) => bootstrap.options.pageValidation && can.hasRole('ROLE_ADMIN'),
+      position: 30,
+      size: 'half',
+    },
+    {
+      id: 'page_most_read',
+      component: () => import('@admin/Modules/Page/Dashboard/PageMostReadBlock.vue'),
+      operation: 'admin_page_get_collection',
+      position: 50,
+      size: 'half',
+    },
+    {
+      id: 'page_last',
+      component: () => import('@admin/Modules/Page/Dashboard/PageLastBlock.vue'),
+      operation: 'admin_page_get_collection',
+      position: 60,
+      size: 'half',
+    },
+  ],
   routes: [
     collectionRoute('/pages', 'page_index', pageCollection),
     {
