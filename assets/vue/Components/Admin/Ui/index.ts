@@ -40,6 +40,7 @@ export type { DropdownItemType } from '@/ts/Admin/Ui/Overlay/UiDropdown.type';
 export type { FloatingPlacement, FloatingPosition } from '@/ts/Admin/Ui/Overlay/UiFloating.type';
 export { default as UiTabs } from '@admin/Ui/Display/UiTabs.vue';
 export { default as UiBadge } from '@admin/Ui/Display/UiBadge.vue';
+export { default as UiHighlight } from '@admin/Ui/Display/UiHighlight.vue';
 export { default as UiAlert } from '@admin/Ui/Feedback/UiAlert.vue';
 export { default as UiToastRegion } from '@admin/Ui/Feedback/UiToastRegion.vue';
 export { default as UiEmptyState } from '@admin/Ui/Feedback/UiEmptyState.vue';

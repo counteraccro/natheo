@@ -11,6 +11,7 @@ import {
   AdminPageHeader,
   UiAlert,
   UiBadge,
+  UiHighlight,
   UiButton,
   UiCheckbox,
   UiChoiceCards,
@@ -503,6 +504,9 @@ const PANEL_TITLE = 'm-0 text-md font-[650]';
           <UiBadge tone="primary">Brouillon</UiBadge>
           <UiBadge tone="primary" :count="12" />
         </div>
+        <p class="m-0 text-sm text-fg-muted">
+          <UiHighlight text="Le café de l'Été : horaires d'été et menu" term="ete" />
+        </p>
         <div class="flex flex-wrap gap-2">
           <UiButton size="sm" icon="info" @click="dialogOpen = true">Modale</UiButton>
           <UiButton size="sm" icon="check" @click="confirmOpen = true">Confirmation</UiButton>
