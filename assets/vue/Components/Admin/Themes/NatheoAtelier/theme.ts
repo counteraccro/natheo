@@ -1,10 +1,11 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Thème Natheo-Atelier : navigation en haut, palette de commandes, liste et élément côte à côte
  */
 import { defineAdminTheme } from '@/vue/Composables/Admin/defineAdminTheme';
 import NatheoAtelierLayout from '@admin/Themes/NatheoAtelier/NatheoAtelierLayout.vue';
+import '@admin/Themes/NatheoAtelier/atelier.css';
 
 export default defineAdminTheme({
   id: 'natheo_atelier',

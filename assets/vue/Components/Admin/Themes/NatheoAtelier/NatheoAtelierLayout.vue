@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Layout du thème Natheo-Atelier : barre du haut (sections du menu et leurs compteurs, palette de commandes, « Nouveau », apparence,
  * notifications, menu utilisateur), onglets des modules de la section, établi et barre de debug en dev
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import {
   AdminAppearanceMenu,
   AdminDebugBar,
@@ -40,6 +41,7 @@ const mac = isMac();
 const shortcutKey = mac ? { label: '⌘ K', aria: 'Meta+K' } : { label: 'Ctrl K', aria: 'Control+K' };
 const paletteOpen = ref(false);
 const group = useScreenGroup();
+const route = useRoute();
 
 /**
  * Entrée courante ou ancêtre de l'entrée courante
@@ -268,6 +270,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         <div :id="ATELIER_PANE_TOP" />
         <div aria-live="polite"><slot /></div>
       </div>
+    </main>
+    <main
+      v-else-if="route.meta.bench"
+      class="grid min-h-0 flex-1 grid-cols-[360px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] max-[860px]:grid-cols-1"
+    >
+      <slot />
     </main>
     <main v-else class="min-h-0 flex-1 overflow-auto">
       <div class="flex flex-col gap-5 px-[18px] pt-6 pb-14 max-md:px-2.5 max-md:pt-4">

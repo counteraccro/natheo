@@ -23,6 +23,8 @@ declare module 'vue-router' {
     screenGroup?: string;
     /** Opération d'API sans laquelle l'écran est introuvable */
     operation?: string;
+    /** Écran qui occupe tout l'établi (liste et volet) dans un thème qui en a un */
+    bench?: boolean;
   }
 }
 
