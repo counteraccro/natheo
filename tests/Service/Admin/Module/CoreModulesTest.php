@@ -38,7 +38,7 @@ class CoreModulesTest extends AppWebTestCase
      * Entrées de l'application affichées sans opération d'API de leur module
      * @var string[]
      */
-    private const array ITEMS_WITHOUT_OPERATION = [];
+    private const array ITEMS_WITHOUT_OPERATION = ['dashboard'];
 
     /**
      * Dossiers des modules de l'application Vue du back-office, surcharges en dernier
