@@ -21,6 +21,7 @@ admin_module.menu.menu.label: Menus
 admin_module.menu.menu_index.label: 'Menu management'
 admin_module.menu.menu_new.label: 'New menu'
 admin_module.menu.module_activation.label: Modules
+admin_module.menu.notification.label: 'Notifications'
 admin_module.menu.option_system.label: 'System options'
 admin_module.menu.page.label: Pages
 admin_module.menu.page_index.label: 'Page management'
@@ -52,6 +53,8 @@ admin_module.module.database_manager.description: 'View the database and its sta
 admin_module.module.database_manager.label: Database
 admin_module.module.faq.description: 'FAQ management'
 admin_module.module.faq.label: FAQ
+admin_module.module.global_search.description: 'Search in the contents the user can see'
+admin_module.module.global_search.label: 'Global search'
 admin_module.module.info.description: 'Information about the CMS'
 admin_module.module.info.label: Information
 admin_module.module.log.description: 'Management and viewing of the application logs'
@@ -66,6 +69,8 @@ admin_module.module.module_activation.description: 'Activation of the back-offic
 admin_module.module.module_activation.label: Modules
 admin_module.module.my_account.description: 'Personal pages of each user: account, options, password'
 admin_module.module.my_account.label: 'My account'
+admin_module.module.notification.description: 'Notifications of each user and their bell in the header'
+admin_module.module.notification.label: 'Notifications'
 admin_module.module.option_system.description: 'CMS configuration'
 admin_module.module.option_system.label: 'System options'
 admin_module.module.page.description: 'Page management'

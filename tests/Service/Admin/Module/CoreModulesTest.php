@@ -3,13 +3,14 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Cohérence des modules du back-office avec les routes, les rôles des contrôleurs et les traductions
  */
 
 namespace App\Tests\Service\Admin\Module;
 
 use App\Api\V2\Metadata\AdminModuleOperationFinder;
+use App\Enum\Admin\Module\CoreModuleId;
 use App\Service\Admin\Module\AdminMenuRegistry;
 use App\Service\Admin\Module\AdminModuleRegistry;
 use App\Tests\Api\V2\Module\ProbeModule;
@@ -225,6 +226,27 @@ class CoreModulesTest extends AppWebTestCase
                 $this->assertGreaterThan(0, $count, sprintf('Aucune route pour le module « %s »', $module->id));
             }
         }
+    }
+
+    /**
+     * La recherche globale et les notifications sont ouvertes à tout utilisateur, verrouillées et sans entrée visible
+     * @return void
+     */
+    public function testModulesWithoutVisibleEntry(): void
+    {
+        $menu = $this->getMenuRegistry();
+        foreach ([CoreModuleId::GLOBAL_SEARCH, CoreModuleId::NOTIFICATION] as $id) {
+            $module = $this->getModuleRegistry()->get($id->value);
+            $this->assertNotNull($module, sprintf('Module « %s » absent', $id->value));
+            $this->assertSame('ROLE_USER', $module->role);
+            $this->assertTrue($module->locked, sprintf('Module « %s » non verrouillé', $id->value));
+            $items = array_filter($menu->all(), fn($item) => $menu->getModule($item->id)?->id === $id->value);
+            foreach ($items as $item) {
+                $this->assertTrue($item->hidden, sprintf('Entrée « %s » visible', $item->id));
+            }
+        }
+
+        $this->assertTrue($menu->get(CoreModuleId::NOTIFICATION->value)?->hidden);
     }
 
     /**

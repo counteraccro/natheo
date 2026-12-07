@@ -46,9 +46,22 @@ class AdminModuleTest extends AppApiV2TestCase
     {
         $adminModules = ['option_system', 'api_token', 'api_doc', 'mail', 'translation'];
         $cases = [
-            'createUser' => ['dashboard', 'my_account'],
-            'createUserContributeur' => [...self::CONTENT_MODULES, 'my_account', ProbeModule::ID],
-            'createUserAdmin' => [...self::CONTENT_MODULES, ...$adminModules, 'my_account', ProbeModule::ID],
+            'createUser' => ['dashboard', 'notification', 'global_search', 'my_account'],
+            'createUserContributeur' => [
+                ...self::CONTENT_MODULES,
+                'notification',
+                'global_search',
+                'my_account',
+                ProbeModule::ID,
+            ],
+            'createUserAdmin' => [
+                ...self::CONTENT_MODULES,
+                'notification',
+                ...$adminModules,
+                'global_search',
+                'my_account',
+                ProbeModule::ID,
+            ],
         ];
         foreach ($cases as $factory => $expected) {
             $headers = $this->adminSessionHeaders($this->$factory(['disabled' => false, 'anonymous' => false]));
