@@ -93,6 +93,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertIsBool($bootstrap['options']['notifications']);
         $this->assertIsInt($bootstrap['options']['itemsPerPage']);
         $this->assertIsBool($bootstrap['options']['openComment']);
+        $this->assertIsBool($bootstrap['options']['pageValidation']);
         $this->assertIsBool($bootstrap['options']['commentWaitValidation']);
         $this->assertSame('/admin/fr/pages/0', $bootstrap['urls']['pageEdit']);
         $this->assertContains('png', $bootstrap['options']['media']['extensions']);

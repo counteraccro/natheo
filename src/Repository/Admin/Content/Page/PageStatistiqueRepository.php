@@ -36,6 +36,24 @@ class PageStatistiqueRepository extends ServiceEntityRepository
     }
 
     /**
+     * Somme d'une statistique sur les pages publiées
+     * @param string $key
+     * @return int
+     */
+    public function sumOfPublishedPages(string $key): int
+    {
+        return (int) $this->createQueryBuilder('statistic')
+            ->select('SUM(TO_INTEGER(statistic.value))')
+            ->join('statistic.page', 'page')
+            ->where('statistic.key = :key')
+            ->andWhere('page.status = :status')
+            ->setParameter('key', $key)
+            ->setParameter('status', PageStatus::PUBLISH->value)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
      * Retourne un total de statistique en fonction d'un clée
      * @param string $key
      * @return int

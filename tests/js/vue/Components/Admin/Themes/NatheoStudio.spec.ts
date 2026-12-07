@@ -53,6 +53,7 @@ describe('NatheoStudioLayout', () => {
         itemsPerPage: 20,
         openComment: true,
         commentWaitValidation: true,
+        pageValidation: false,
         media: {
           extensions: ['png', 'jpg', 'pdf', 'mp4'],
           videoExtensions: ['mp4'],

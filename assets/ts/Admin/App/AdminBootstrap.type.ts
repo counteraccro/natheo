@@ -53,6 +53,8 @@ export interface AdminBootstrapOptions {
   openComment: boolean;
   /** Nouveaux commentaires en attente de validation (OS_NEW_COMMENT_WAIT_VALIDATION) */
   commentWaitValidation: boolean;
+  /** Pages soumises à validation avant publication (OS_PAGE_VALIDATION) */
+  pageValidation: boolean;
   media: AdminBootstrapMediaUpload;
 }
 

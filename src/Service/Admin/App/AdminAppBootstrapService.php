@@ -132,6 +132,7 @@ class AdminAppBootstrapService extends AppAdminService
                 'openComment' => $optionSystem->getValueByKey(OptionSystem::OS_OPEN_COMMENT->value) === '1',
                 'commentWaitValidation' =>
                     $optionSystem->getValueByKey(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value) === '1',
+                'pageValidation' => $optionSystem->isPageValidationActive(),
                 'media' => $this->getMediaUpload(),
             ],
             'theme' => $this->getTheme()->value,
