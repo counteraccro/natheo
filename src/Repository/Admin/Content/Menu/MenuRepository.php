@@ -12,6 +12,8 @@ use App\Repository\Trait\OrderedQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Repository\Trait\AdminSearchQueryTrait;
+use App\Entity\Admin\Content\Menu\MenuElementTranslation;
 
 /**
  * @extends ServiceEntityRepository<Menu>
@@ -20,6 +22,7 @@ class MenuRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
     use OrderedQueryTrait;
+    use AdminSearchQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -245,5 +248,74 @@ class MenuRepository extends ServiceEntityRepository
     public function findActiveDefaults(): array
     {
         return $this->findBy(['defaultMenu' => true, 'disabled' => false], ['id' => 'ASC']);
+    }
+
+    /**
+     * Page de la recherche globale : menus dont le nom, un libellé de lien de $locale ou le login de l'auteur
+     * contient $term. Chaque ligne vaut ['id', 'title', 'authorId', 'authorLogin', 'createdAt', 'updatedAt']
+     * @param string $term
+     * @param string $locale
+     * @param int $page
+     * @param int $limit
+     * @return Paginator
+     */
+    public function getAdminSearchResults(string $term, string $locale, int $page, int $limit): Paginator
+    {
+        $qb = $this->createQueryBuilder('menu')
+            ->select(
+                'menu.id AS id',
+                'menu.name AS title',
+                'menu.createdAt AS createdAt',
+                'menu.updateAt AS updatedAt',
+                'author.id AS authorId',
+                'author.login AS authorLogin',
+            )
+            ->leftJoin('menu.user', 'author');
+        $qb->andWhere(
+            $qb
+                ->expr()
+                ->orX(
+                    $this->searchCondition('menu.name'),
+                    $this->searchCondition('author.login'),
+                    'EXISTS (SELECT search_link.id FROM ' .
+                        MenuElementTranslation::class .
+                        ' search_link JOIN search_link.menuElement search_element' .
+                        ' WHERE search_element.menu = menu AND search_link.locale = :locale AND ' .
+                        $this->searchCondition('search_link.textLink') .
+                        ')',
+                ),
+        )->setParameter('locale', $locale);
+        return $this->paginateSearch($qb, $term, 'menu.updateAt', 'menu.id', $page, $limit);
+    }
+
+    /**
+     * Libellés des liens de $locale des menus $ids
+     * @param int[] $ids
+     * @param string $locale
+     * @return array<int, string[]> id du menu => libellés
+     */
+    public function findSearchTexts(array $ids, string $locale): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $rows = $this->getEntityManager()
+            ->createQueryBuilder()
+            ->select('IDENTITY(element.menu) AS menuId', 'link.textLink AS text')
+            ->from(MenuElementTranslation::class, 'link')
+            ->join('link.menuElement', 'element')
+            ->where('element.menu IN (:ids)')
+            ->andWhere('link.locale = :locale')
+            ->setParameter('ids', $ids)
+            ->setParameter('locale', $locale)
+            ->orderBy('element.renderOrder', 'ASC')
+            ->addOrderBy('element.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+        $texts = [];
+        foreach ($rows as $row) {
+            $texts[(int) $row['menuId']][] = (string) $row['text'];
+        }
+        return $texts;
     }
 }

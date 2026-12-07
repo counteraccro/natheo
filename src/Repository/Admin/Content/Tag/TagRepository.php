@@ -17,6 +17,7 @@ use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Repository\Trait\AdminSearchQueryTrait;
 
 /**
  * @extends ServiceEntityRepository<Tag>
@@ -30,6 +31,7 @@ class TagRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
     use TranslatedFieldQueryTrait;
+    use AdminSearchQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -160,5 +162,42 @@ class TagRepository extends ServiceEntityRepository
             ->setFirstResult($limit * ($page - 1))
             ->setMaxResults($limit);
         return $paginator;
+    }
+
+    /**
+     * Page de la recherche globale : tags dont le libellé de $locale contient $term. Chaque ligne vaut ['id',
+     * 'title' (libellé de $locale, à défaut de $defaultLocale), 'authorId', 'authorLogin', 'createdAt', 'updatedAt']
+     * @param string $term
+     * @param string $locale
+     * @param string $defaultLocale
+     * @param int $page
+     * @param int $limit
+     * @return Paginator
+     */
+    public function getAdminSearchResults(
+        string $term,
+        string $locale,
+        string $defaultLocale,
+        int $page,
+        int $limit,
+    ): Paginator {
+        $qb = $this->createQueryBuilder('tag')
+            ->select(
+                'tag.id AS id',
+                'tag.createdAt AS createdAt',
+                'tag.updateAt AS updatedAt',
+                'author.id AS authorId',
+                'author.login AS authorLogin',
+            )
+            ->leftJoin('tag.user', 'author');
+        $title = $this->joinTranslatedField($qb, 'tag.tagTranslations', 'label', $locale, $defaultLocale);
+        $qb->addSelect($title . ' AS title')->andWhere(
+            'EXISTS (SELECT search_label.id FROM ' .
+                TagTranslation::class .
+                ' search_label WHERE search_label.tag = tag AND search_label.locale = :locale AND ' .
+                $this->searchCondition('search_label.label') .
+                ')',
+        );
+        return $this->paginateSearch($qb, $term, 'tag.updateAt', 'tag.id', $page, $limit);
     }
 }

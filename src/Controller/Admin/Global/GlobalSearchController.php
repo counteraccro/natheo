@@ -64,7 +64,11 @@ class GlobalSearchController extends AppAdminController
                     fn(GlobalSearchEntity $type) => $type->value,
                     array_filter(
                         GlobalSearchEntity::cases(),
-                        fn(GlobalSearchEntity $type) => $menuBuilder->isModuleVisible($type->getModule()),
+                        fn(GlobalSearchEntity $type) => !in_array(
+                            $type,
+                            [GlobalSearchEntity::COMMENT, GlobalSearchEntity::MEDIA],
+                            true,
+                        ) && $menuBuilder->isModuleVisible($type->getModule()),
                     ),
                 ),
             ),

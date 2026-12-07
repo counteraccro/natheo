@@ -14,6 +14,7 @@ use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
+use App\Repository\Trait\AdminSearchQueryTrait;
 
 /**
  * @extends ServiceEntityRepository<User>
@@ -26,6 +27,7 @@ use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 class UserRepository extends ServiceEntityRepository implements UserLoaderInterface, PasswordUpgraderInterface
 {
     use OrderedQueryTrait;
+    use AdminSearchQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -152,5 +154,38 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
             ->setFirstResult($limit * ($page - 1))
             ->setMaxResults($limit);
         return $paginator;
+    }
+
+    /**
+     * Page de la recherche globale : utilisateurs dont le login, le prénom, le nom ou l'email contient $term.
+     * Chaque ligne vaut ['id', 'title' (login), 'firstname', 'lastname', 'email', 'avatar', 'createdAt', 'updatedAt']
+     * @param string $term
+     * @param int $page
+     * @param int $limit
+     * @return Paginator
+     */
+    public function getAdminSearchResults(string $term, int $page, int $limit): Paginator
+    {
+        $qb = $this->createQueryBuilder('user')->select(
+            'user.id AS id',
+            'user.login AS title',
+            'user.firstname AS firstname',
+            'user.lastname AS lastname',
+            'user.email AS email',
+            'user.avatar AS avatar',
+            'user.createdAt AS createdAt',
+            'user.updateAt AS updatedAt',
+        );
+        $qb->andWhere(
+            $qb
+                ->expr()
+                ->orX(
+                    $this->searchCondition('user.login'),
+                    $this->searchCondition('user.firstname'),
+                    $this->searchCondition('user.lastname'),
+                    $this->searchCondition('user.email'),
+                ),
+        );
+        return $this->paginateSearch($qb, $term, 'user.updateAt', 'user.id', $page, $limit);
     }
 }

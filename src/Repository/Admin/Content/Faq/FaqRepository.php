@@ -23,6 +23,7 @@ use Doctrine\ORM\Query\AST\Join;
 use Doctrine\ORM\Query\Expr;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Repository\Trait\AdminSearchQueryTrait;
 
 /**
  * @extends ServiceEntityRepository<Faq>
@@ -38,6 +39,7 @@ class FaqRepository extends ServiceEntityRepository
     use LikeQueryTrait;
     use OrderedQueryTrait;
     use TranslatedFieldQueryTrait;
+    use AdminSearchQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -243,5 +245,120 @@ class FaqRepository extends ServiceEntityRepository
             ->setFirstResult($limit * ($page - 1))
             ->setMaxResults($limit);
         return $paginator;
+    }
+
+    /**
+     * Page de la recherche globale : FAQ dont le titre, une catégorie, une question ou une réponse de $locale, ou le
+     * login de l'auteur, contient $term. Chaque ligne vaut ['id', 'title' (titre de $locale, à défaut de
+     * $defaultLocale), 'authorId', 'authorLogin', 'createdAt', 'updatedAt']
+     * @param string $term
+     * @param string $locale
+     * @param string $defaultLocale
+     * @param int $page
+     * @param int $limit
+     * @return Paginator
+     */
+    public function getAdminSearchResults(
+        string $term,
+        string $locale,
+        string $defaultLocale,
+        int $page,
+        int $limit,
+    ): Paginator {
+        $qb = $this->createQueryBuilder('faq')
+            ->select(
+                'faq.id AS id',
+                'faq.createdAt AS createdAt',
+                'faq.updateAt AS updatedAt',
+                'author.id AS authorId',
+                'author.login AS authorLogin',
+            )
+            ->leftJoin('faq.user', 'author');
+        $title = $this->joinTranslatedField($qb, 'faq.faqTranslations', 'title', $locale, $defaultLocale);
+        $qb->addSelect($title . ' AS title')->andWhere(
+            $qb
+                ->expr()
+                ->orX(
+                    'EXISTS (SELECT search_title.id FROM ' .
+                        FaqTranslation::class .
+                        ' search_title WHERE search_title.faq = faq AND search_title.locale = :locale AND ' .
+                        $this->searchCondition('search_title.title') .
+                        ')',
+                    'EXISTS (SELECT search_category_title.id FROM ' .
+                        FaqCategoryTranslation::class .
+                        ' search_category_title JOIN search_category_title.faqCategory search_category' .
+                        ' WHERE search_category.faq = faq AND search_category_title.locale = :locale AND ' .
+                        $this->searchCondition('search_category_title.title') .
+                        ')',
+                    'EXISTS (SELECT search_question_text.id FROM ' .
+                        FaqQuestionTranslation::class .
+                        ' search_question_text JOIN search_question_text.faqQuestion search_question' .
+                        ' JOIN search_question.faqCategory search_question_category' .
+                        ' WHERE search_question_category.faq = faq AND search_question_text.locale = :locale AND (' .
+                        $this->searchCondition('search_question_text.title') .
+                        ' OR ' .
+                        $this->searchCondition('search_question_text.answer') .
+                        '))',
+                    $this->searchCondition('author.login'),
+                ),
+        );
+        return $this->paginateSearch($qb, $term, 'faq.updateAt', 'faq.id', $page, $limit);
+    }
+
+    /**
+     * Catégories, questions et réponses de $locale des FAQ $ids, dans l'ordre des catégories et des questions
+     * @param int[] $ids
+     * @param string $locale
+     * @return array<int, list<array{text: string, markdown: bool}>> id de la FAQ => textes, réponses en Markdown
+     */
+    public function findSearchTexts(array $ids, string $locale): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $categories = $this->getEntityManager()
+            ->createQueryBuilder()
+            ->select('IDENTITY(category.faq) AS faqId', 'category.id AS categoryId', 'category_title.title AS title')
+            ->from(FaqCategoryTranslation::class, 'category_title')
+            ->join('category_title.faqCategory', 'category')
+            ->where('category.faq IN (:ids)')
+            ->andWhere('category_title.locale = :locale')
+            ->setParameter('ids', $ids)
+            ->setParameter('locale', $locale)
+            ->orderBy('category.renderOrder', 'ASC')
+            ->addOrderBy('category.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+        $questions = $this->getEntityManager()
+            ->createQueryBuilder()
+            ->select(
+                'IDENTITY(question.faqCategory) AS categoryId',
+                'question_text.title AS title',
+                'question_text.answer AS answer',
+            )
+            ->from(FaqQuestionTranslation::class, 'question_text')
+            ->join('question_text.faqQuestion', 'question')
+            ->join('question.faqCategory', 'category')
+            ->where('category.faq IN (:ids)')
+            ->andWhere('question_text.locale = :locale')
+            ->setParameter('ids', $ids)
+            ->setParameter('locale', $locale)
+            ->orderBy('question.renderOrder', 'ASC')
+            ->addOrderBy('question.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        $byCategory = [];
+        foreach ($questions as $question) {
+            $byCategory[(int) $question['categoryId']][] = ['text' => (string) $question['title'], 'markdown' => false];
+            $byCategory[(int) $question['categoryId']][] = ['text' => (string) $question['answer'], 'markdown' => true];
+        }
+        $texts = [];
+        foreach ($categories as $category) {
+            $faqId = (int) $category['faqId'];
+            $texts[$faqId][] = ['text' => (string) $category['title'], 'markdown' => false];
+            array_push($texts[$faqId], ...$byCategory[(int) $category['categoryId']] ?? []);
+        }
+        return $texts;
     }
 }
