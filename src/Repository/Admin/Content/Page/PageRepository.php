@@ -53,7 +53,8 @@ class PageRepository extends ServiceEntityRepository
 
     /**
      * Page de la collection d'administration. Chaque ligne vaut [0 => Page, 'title' => titre de $locale, à défaut
-     * de $defaultLocale, 'authorId', 'authorLogin', 'readCount', 'commentCount', 'draftCount']
+     * de $defaultLocale, 'authorId', 'authorLogin', 'validatorId', 'validatorLogin', 'readCount', 'commentCount',
+     * 'draftCount']
      * @param AdminCollectionQuery $query
      * @param string $locale
      * @param string $defaultLocale
@@ -74,7 +75,9 @@ class PageRepository extends ServiceEntityRepository
             ->addSelect(
                 'author.id AS authorId',
                 'author.login AS authorLogin',
-                '(SELECT MAX(statistic.value) FROM ' .
+                'validator.id AS validatorId',
+                'validator.login AS validatorLogin',
+                '(SELECT COALESCE(MAX(TO_INTEGER(statistic.value)), 0) FROM ' .
                     PageStatistique::class .
                     ' statistic WHERE statistic.page = page AND statistic.key = :read_key) AS readCount',
                 '(SELECT COUNT(comment.id) FROM ' .
@@ -83,6 +86,7 @@ class PageRepository extends ServiceEntityRepository
                 '(SELECT COUNT(draft.id) FROM ' . PageDraft::class . ' draft WHERE draft.page = page) AS draftCount',
             )
             ->leftJoin('page.user', 'author')
+            ->leftJoin('page.validationUser', 'validator')
             ->setParameter('read_key', PageStatistics::NB_READ->value);
         $title = $this->joinTranslatedField($qb, 'page.pageTranslations', 'titre', $locale, $defaultLocale);
         $qb->addSelect($title . ' AS title');
@@ -107,11 +111,18 @@ class PageRepository extends ServiceEntityRepository
         return $this->paginateAdminCollection(
             $qb,
             $query,
-            ['id' => 'page.id', 'title' => $title, 'status' => 'page.status', 'updatedAt' => 'page.updateAt'],
+            [
+                'id' => 'page.id',
+                'title' => $title,
+                'status' => 'page.status',
+                'createdAt' => 'page.createdAt',
+                'updatedAt' => 'page.updateAt',
+                'validationAt' => 'page.validationAt',
+            ],
             'page.disabled',
             'page.id',
             'page.user',
-            orderFields: ['title' => 'title'],
+            orderFields: ['title' => 'title', 'readCount' => 'readCount'],
         );
     }
 

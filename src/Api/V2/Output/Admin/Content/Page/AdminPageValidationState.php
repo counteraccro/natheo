@@ -25,15 +25,18 @@ final readonly class AdminPageValidationState
      */
     public function __construct(
         #[
-            Groups(['admin_page:read']),
+            Groups(['admin_page:read', 'admin_page:list']),
             ApiProperty(
                 required: true,
                 extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => PageValidationStatus::class],
             ),
         ]
         public string $status,
-        #[Groups(['admin_page:read'])] #[ApiProperty(required: true, genId: false)] public ?AdminAuthor $user,
-        #[Groups(['admin_page:read'])] #[ApiProperty(required: true)] public ?string $at,
-        #[Groups(['admin_page:read'])] #[ApiProperty(required: true)] public ?string $comment,
+        #[Groups(['admin_page:read', 'admin_page:list'])] #[
+            ApiProperty(required: true, genId: false),
+        ]
+        public ?AdminAuthor $user,
+        #[Groups(['admin_page:read', 'admin_page:list'])] #[ApiProperty(required: true)] public ?string $at,
+        #[Groups(['admin_page:read', 'admin_page:list'])] #[ApiProperty(required: true)] public ?string $comment,
     ) {}
 }

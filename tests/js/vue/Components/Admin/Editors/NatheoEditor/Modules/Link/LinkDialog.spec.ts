@@ -193,6 +193,8 @@ function pageOf(id: number, title: string, status: AdminPage['status']): AdminPa
     author: null,
     readCount: 0,
     commentCount: 0,
+    validation: null,
+    createdAt: null,
     updatedAt: null,
     permissions: { edit: true, disable: true, delete: true },
     menuLock: null,
