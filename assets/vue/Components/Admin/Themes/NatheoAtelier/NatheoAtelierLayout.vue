@@ -33,6 +33,7 @@ defineSlots<{ default?: () => unknown }>();
 const { t } = useAdminContext();
 const labels = useUiLabels();
 const actions = useLayoutActions(props.bootstrap);
+const unread = actions.unreadNotifications;
 const { impersonating, debugSections, debugUsers, themeChoice } = actions;
 
 const mac = isMac();
@@ -161,13 +162,21 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
             :layout="bootstrap.theme"
             @select-layout="themeChoice.choose"
           />
-          <UiButton
-            v-if="bootstrap.options.notifications"
-            variant="ghost"
-            icon="bell"
-            :aria-label="labels.header.notifications"
-            @click="actions.openNotifications()"
-          />
+          <span v-if="bootstrap.options.notifications" class="relative inline-flex">
+            <UiButton
+              variant="ghost"
+              icon="bell"
+              :aria-label="unread ? labels.header.notificationsUnread(unread) : labels.header.notifications"
+              @click="actions.openNotifications()"
+            />
+            <span
+              v-if="unread"
+              class="pointer-events-none absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-on-primary"
+              aria-hidden="true"
+            >
+              {{ unread > 99 ? '99+' : unread }}
+            </span>
+          </span>
           <UiDropdown :label="labels.sidebar.userMenu">
             <template #trigger="{ props: triggerProps, setRef }">
               <button

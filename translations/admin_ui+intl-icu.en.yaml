@@ -60,6 +60,7 @@ admin_ui.header.mode_dark: Dark
 admin_ui.header.mode_light: Light
 admin_ui.header.new: New
 admin_ui.header.notifications: Notifications
+admin_ui.header.notifications_unread: '{count, plural, one {Notifications, # unread} other {Notifications, # unread}}'
 admin_ui.header.open_menu: 'Open menu'
 admin_ui.header.search_label: 'Global search'
 admin_ui.header.search_placeholder: Search…

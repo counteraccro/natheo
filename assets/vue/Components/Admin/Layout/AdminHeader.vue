@@ -139,7 +139,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', focusSearch));
           <UiButton
             variant="ghost"
             icon="bell"
-            :aria-label="labels.header.notifications"
+            :aria-label="notifications ? labels.header.notificationsUnread(notifications) : labels.header.notifications"
             @click="emit('openNotifications')"
           />
           <span
@@ -147,7 +147,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', focusSearch));
             class="pointer-events-none absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-on-primary"
             aria-hidden="true"
           >
-            {{ notifications }}
+            {{ notifications > 99 ? '99+' : notifications }}
           </span>
         </span>
         <UiDropdown v-if="$slots['user-menu'] && userInitials" :label="labels.sidebar.userMenu">

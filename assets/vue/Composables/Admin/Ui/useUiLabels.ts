@@ -110,6 +110,7 @@ export function buildUiLabels(t: UiTranslator): UiLabels {
         red: t('admin_ui.header.theme_red'),
       },
       notifications: t('admin_ui.header.notifications'),
+      notificationsUnread: (count) => t('admin_ui.header.notifications_unread', { count }),
       impersonation: (name) => t('admin_ui.header.impersonation', { name }),
       impersonationExit: t('admin_ui.header.impersonation_exit'),
     },

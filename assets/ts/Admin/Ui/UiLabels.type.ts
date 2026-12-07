@@ -73,6 +73,7 @@ export interface UiLabels {
     color: string;
     themes: Record<'violet' | 'blue' | 'green' | 'red', string>;
     notifications: string;
+    notificationsUnread: (count: number) => string;
     impersonation: (name: string) => string;
     impersonationExit: string;
   };

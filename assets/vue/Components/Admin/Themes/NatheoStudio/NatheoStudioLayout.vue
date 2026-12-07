@@ -14,8 +14,16 @@ const props = defineProps<AdminLayoutProps>();
 defineSlots<{ default?: () => unknown }>();
 
 const { t } = useAdminContext();
-const { user, impersonating, debugSections, debugUsers, submitSearch, openNotifications, themeChoice } =
-  useLayoutActions(props.bootstrap);
+const {
+  user,
+  impersonating,
+  debugSections,
+  debugUsers,
+  unreadNotifications,
+  submitSearch,
+  openNotifications,
+  themeChoice,
+} = useLayoutActions(props.bootstrap);
 </script>
 
 <template>
@@ -41,6 +49,7 @@ const { user, impersonating, debugSections, debugUsers, submitSearch, openNotifi
         :user-initials="bootstrap.user.initials"
         :impersonating="impersonating"
         :notifiable="bootstrap.options.notifications"
+        :notifications="unreadNotifications"
         :layouts="bootstrap.themes"
         :layout="bootstrap.theme"
         @open-nav="openNav"

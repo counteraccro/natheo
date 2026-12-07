@@ -1,7 +1,8 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Contexte de l'application du back-office : données de démarrage, client API, traductions, menu, droits et départ
+ * @version 1.1
+ * Contexte de l'application du back-office : données de démarrage, client API, traductions, menu, droits, départ
+ * et notifications non lues
  */
 import { inject, ref, type InjectionKey, type Ref } from 'vue';
 import { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
@@ -9,6 +10,7 @@ import { createAdminAccessToken, type AdminAccessTokenOptions } from '@/vue/Comp
 import { createAdminLeave, type AdminLeave } from '@/vue/Composables/Admin/adminLeave';
 import { createAdminMenu, type AdminMenu } from '@/vue/Composables/Admin/useAdminMenu';
 import { createCan, type AdminCan } from '@/vue/Composables/Admin/useCan';
+import { createNotificationCount, type NotificationCount } from '@/vue/Composables/Admin/Layout/notificationCount';
 import { useConfirm } from '@/vue/Composables/Admin/useConfirm';
 import { createTranslator, type Translator } from '@/vue/Composables/Admin/useTranslate';
 import type { AdminBootstrap } from '@/ts/Admin/App/AdminBootstrap.type';
@@ -26,6 +28,7 @@ export interface AdminContext {
   leave: AdminLeave;
   /** Écran affiché (titre, icône), renseigné par les écrans décrits par des données */
   page: Ref<AdminPage | null>;
+  notifications: NotificationCount;
 }
 
 export const ADMIN_CONTEXT: InjectionKey<AdminContext> = Symbol('natheo.admin.context');
@@ -70,6 +73,7 @@ export function createAdminContext(bootstrap: AdminBootstrap, options: AdminAcce
       }),
     }),
     page: ref(null),
+    notifications: createNotificationCount(api, bootstrap.notifications.unread, bootstrap.options.notifications),
   };
 }
 

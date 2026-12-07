@@ -41,7 +41,10 @@ describe('NatheoStudioLayout', () => {
     expect(wrapper.text()).toContain('Administrateur');
     expect(wrapper.find('a[href="/admin/fr/page/index"]').exists()).toBe(true);
     expect(wrapper.find('main .screen').exists()).toBe(true);
-    expect(wrapper.find('[aria-label="admin_ui.header.notifications"]').exists()).toBe(true);
+    // Deux notifications non lues au démarrage : nombre dans le libellé et sur la pastille
+    const bell = wrapper.find('[aria-label="admin_ui.header.notifications_unread"]');
+    expect(bell.exists()).toBe(true);
+    expect(bell.element.parentElement?.textContent).toContain('2');
     expect(wrapper.text()).not.toContain('admin_ui.debug_bar.open');
   });
 
