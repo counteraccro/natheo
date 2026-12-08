@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
@@ -6,6 +6,7 @@ import { ADMIN_CONTEXT, createAdminContext } from '@/vue/Composables/Admin/useAd
 import { createNotificationCount } from '@/vue/Composables/Admin/Layout/notificationCount';
 import { useConfirm } from '@/vue/Composables/Admin/useConfirm';
 import { useNotificationFeed, type NotificationFeed } from '@/vue/Composables/Admin/Notification/useNotificationFeed';
+import * as toast from '@/vue/Composables/Global/toast';
 import { bootstrap } from '@tests/vue/Composables/Admin/support';
 import type { ApiClient, ApiQuery } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminNotification } from '@/ts/Admin/Api/AdminNotification.type';
@@ -78,6 +79,8 @@ async function setup(path: string) {
 }
 
 describe('useNotificationFeed', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('lit les non lues quand l’adresse le demande, avec le total de toutes les notifications', async () => {
     const { feed, getCollection } = await setup('/notifications?read=false');
     expect(feed.unreadOnly.value).toBe(true);
@@ -100,6 +103,31 @@ describe('useNotificationFeed', () => {
     await feed.setRead([2, 3], true);
     expect(patch).toHaveBeenCalledTimes(1);
     expect(patch).toHaveBeenCalledWith('/admin/notifications/2', { read: true });
+  });
+
+  it('annonce le nombre de notifications modifiées', async () => {
+    const { feed } = await setup('/notifications');
+    const notify = vi.spyOn(toast, 'notify');
+    expect(await feed.setRead([2, 3], true)).toBe(true);
+    expect(notify).toHaveBeenCalledWith('success', 'notification.screen.marked_read');
+    expect(notify.mock.calls).toHaveLength(1);
+  });
+
+  it('n’annonce pas de succès quand une requête échoue', async () => {
+    const { feed, patch } = await setup('/notifications');
+    patch.mockRejectedValueOnce(new Error('réseau'));
+    const notify = vi.spyOn(toast, 'notify');
+    expect(await feed.setRead([1, 2], true)).toBe(false);
+    expect(notify.mock.calls.map(([type]) => type)).toEqual(['danger']);
+  });
+
+  it('ne saute pas de page quand le chargement de la suivante échoue', async () => {
+    const { feed, getCollection } = await setup('/notifications');
+    getCollection.mockRejectedValueOnce(new Error('réseau'));
+    await feed.loadMore();
+    await feed.loadMore();
+    const pages = getCollection.mock.calls.map(([, query]) => query?.page);
+    expect(pages.slice(-2)).toEqual([2, 2]);
   });
 
   it('supprime après confirmation seulement', async () => {

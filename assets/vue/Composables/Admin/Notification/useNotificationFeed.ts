@@ -37,11 +37,13 @@ export interface NotificationFeed {
   setUnreadOnly(value: boolean): Promise<void>;
   loadMore(): Promise<void>;
   toggleSelected(id: number): void;
-  setRead(ids: number[], read: boolean): Promise<void>;
-  remove(ids: number[]): Promise<void>;
+  /** Vrai si toutes les notifications ont été modifiées */
+  setRead(ids: number[], read: boolean): Promise<boolean>;
+  /** Vrai si toutes les notifications ont été supprimées */
+  remove(ids: number[]): Promise<boolean>;
   readAll(): Promise<void>;
-  /** Marque lue sans message, à l'ouverture dans un volet */
-  open(notification: AdminNotification): Promise<void>;
+  /** Marque lue sans message, à l'ouverture dans un volet ; vrai si elle est lue */
+  open(notification: AdminNotification): Promise<boolean>;
   /** Marque lue puis ouvre l'élément ou le fichier lié */
   follow(notification: AdminNotification): Promise<void>;
 }
@@ -69,7 +71,8 @@ export function useNotificationFeed(): NotificationFeed {
     notify('danger', error.title, error.detail ?? undefined);
   };
 
-  const load = async (append = false): Promise<void> => {
+  /** Faux si la requête a échoué */
+  const load = async (append = false): Promise<boolean> => {
     const current = ++request;
     loading.value = true;
     try {
@@ -81,12 +84,14 @@ export function useNotificationFeed(): NotificationFeed {
         }),
         unreadOnly.value ? api.getCollection(NOTIFICATIONS_RESOURCE, { itemsPerPage: 1 }) : null,
       ]);
-      if (current !== request) return;
+      if (current !== request) return true;
       items.value = append ? [...items.value, ...list.members] : list.members;
       listTotal.value = list.total;
       total.value = all?.total ?? list.total;
+      return true;
     } catch (caught) {
       if (current === request) fail(caught);
+      return false;
     } finally {
       if (current === request) loading.value = false;
     }
@@ -115,14 +120,16 @@ export function useNotificationFeed(): NotificationFeed {
     { immediate: true }
   );
 
-  const setRead = async (ids: number[], read: boolean): Promise<void> => {
+  /** Nombre de notifications modifiées, null si une requête a échoué */
+  const setRead = async (ids: number[], read: boolean): Promise<number | null> => {
     const targets = ids.filter((id) => items.value.find((item) => item.id === id)?.read !== read);
-    try {
-      await Promise.all(targets.map((id) => api.patch(`${NOTIFICATIONS_RESOURCE}/${id}`, { read })));
-    } catch (caught) {
-      fail(caught);
-    }
+    const results = await Promise.allSettled(
+      targets.map((id) => api.patch(`${NOTIFICATIONS_RESOURCE}/${id}`, { read }))
+    );
+    const failure = results.find((result) => result.status === 'rejected');
+    if (failure) fail(failure.reason);
     await reload();
+    return failure ? null : targets.length;
   };
 
   return {
@@ -140,24 +147,26 @@ export function useNotificationFeed(): NotificationFeed {
     },
     async loadMore(): Promise<void> {
       page.value++;
-      await load(true);
+      if (!(await load(true))) page.value--;
     },
     toggleSelected(id: number): void {
       selected.value = selected.value.includes(id)
         ? selected.value.filter((candidate) => candidate !== id)
         : [...selected.value, id];
     },
-    async setRead(ids: number[], read: boolean): Promise<void> {
-      await setRead(ids, read);
+    async setRead(ids: number[], read: boolean): Promise<boolean> {
+      const count = await setRead(ids, read);
+      if (count === null) return false;
       selected.value = selected.value.filter((id) => !ids.includes(id));
-      notify(
-        'success',
-        read
-          ? t('notification.screen.marked_read', { count: ids.length })
-          : t('notification.screen.marked_unread', { count: ids.length })
-      );
+      if (count > 0) {
+        notify(
+          'success',
+          read ? t('notification.screen.marked_read', { count }) : t('notification.screen.marked_unread', { count })
+        );
+      }
+      return true;
     },
-    async remove(ids: number[]): Promise<void> {
+    async remove(ids: number[]): Promise<boolean> {
       const unread = items.value.filter((item) => ids.includes(item.id) && !item.read).length;
       const ok = await confirm({
         title: t('notification.screen.delete_title', { count: ids.length }),
@@ -169,15 +178,17 @@ export function useNotificationFeed(): NotificationFeed {
         confirmLabel: t('notification.screen.delete'),
         confirmIcon: 'trash',
       });
-      if (!ok) return;
-      try {
-        await Promise.all(ids.map((id) => api.delete(`${NOTIFICATIONS_RESOURCE}/${id}`)));
+      if (!ok) return false;
+      const results = await Promise.allSettled(ids.map((id) => api.delete(`${NOTIFICATIONS_RESOURCE}/${id}`)));
+      const failure = results.find((result) => result.status === 'rejected');
+      if (failure) {
+        fail(failure.reason);
+      } else {
         notify('success', t('notification.screen.deleted', { count: ids.length }));
-      } catch (caught) {
-        fail(caught);
       }
       selected.value = selected.value.filter((id) => !ids.includes(id));
       await reload();
+      return !failure;
     },
     async readAll(): Promise<void> {
       try {
@@ -188,8 +199,8 @@ export function useNotificationFeed(): NotificationFeed {
       }
       await reload();
     },
-    async open(notification: AdminNotification): Promise<void> {
-      if (!notification.read) await setRead([notification.id], true);
+    async open(notification: AdminNotification): Promise<boolean> {
+      return notification.read || (await setRead([notification.id], true)) !== null;
     },
     async follow(notification: AdminNotification): Promise<void> {
       const link = notification.link;
