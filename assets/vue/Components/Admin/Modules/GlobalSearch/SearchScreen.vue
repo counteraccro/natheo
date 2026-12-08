@@ -30,7 +30,7 @@ const when = (iso: string | null) => formatRelative(iso, bootstrap.locale);
 </script>
 
 <template>
-  <div class="max-w-[920px]">
+  <div>
     <div class="mt-1 mb-[18px]">
       <h1 class="sr-only">{{ t('global_search.screen.title') }}</h1>
       <SearchField :term="search.term.value" @submit="search.submit" />

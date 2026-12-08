@@ -30,7 +30,7 @@ const locale = bootstrap.locale;
 </script>
 
 <template>
-  <div class="max-w-[820px]">
+  <div>
     <header class="mt-1 mb-[18px] flex flex-wrap items-end gap-4">
       <div class="min-w-0 flex-1">
         <h1 class="m-0 text-2xl font-bold tracking-[-0.015em]">{{ t('notification.screen.title') }}</h1>
