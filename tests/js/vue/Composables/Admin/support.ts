@@ -82,6 +82,7 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
       myAccount: '/admin/fr/user/my-account',
       myOptions: '/admin/fr/user/my-options',
       pageEdit: '/admin/fr/pages/0',
+      userEdit: '/admin/fr/user/update/0',
     },
     options: {
       notifications: true,

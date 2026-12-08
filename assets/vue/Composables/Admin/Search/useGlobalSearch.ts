@@ -69,6 +69,8 @@ export interface GlobalSearch {
   total: ComputedRef<number>;
   /** Résultats de la page du type choisi */
   list: ShallowRef<AdminSearchResult[]>;
+  /** Groupes affichés : un par type dans la vue « Tout », le type choisi sinon */
+  shown: ComputedRef<SearchGroup[]>;
   lastPage: ComputedRef<number>;
   submit(term: string): Promise<void>;
   setType(type: AdminSearchType | null): Promise<void>;
@@ -148,6 +150,7 @@ export function useGlobalSearch(): GlobalSearch {
   watch(term, () => void loadSummary(), { immediate: true });
   watch([term, type, page], () => void loadList(), { immediate: true });
 
+  const hits = computed(() => groups.value.filter((group) => group.total > 0));
   const misses = computed(() => groups.value.filter((group) => group.total === 0).map((group) => group.view));
 
   const go = (query: Record<string, string | undefined>) =>
@@ -159,11 +162,16 @@ export function useGlobalSearch(): GlobalSearch {
     page,
     tooShort,
     loading,
-    hits: computed(() => groups.value.filter((group) => group.total > 0)),
+    hits,
     misses,
     missesText: computed(() => misses.value.map((view) => translate(view.label)).join(', ')),
     total: computed(() => groups.value.reduce((sum, group) => sum + group.total, 0)),
     list,
+    shown: computed(() => {
+      if (type.value === null) return hits.value;
+      const group = hits.value.find((hit) => hit.view.type === type.value);
+      return group ? [{ ...group, items: list.value }] : [];
+    }),
     lastPage: computed(() => Math.max(1, Math.ceil(listTotal.value / perPage))),
     async submit(searched: string): Promise<void> {
       const q = searched.trim();
@@ -175,7 +183,9 @@ export function useGlobalSearch(): GlobalSearch {
       if (result.type === 'media') return { name: 'media', query: { media: String(result.id) } };
       const name = ITEM_ROUTES[result.type];
       // Utilisateurs : écran Twig tant que leur module n'est pas dans l'application
-      if (result.type === 'user' && !router.hasRoute(name)) return `${bootstrap.basePath}user/update/${result.id}`;
+      if (result.type === 'user' && !router.hasRoute(name)) {
+        return bootstrap.urls.userEdit?.replace(/\/0$/, `/${result.id}`) ?? '#';
+      }
       return { name, params: { id: result.id } };
     },
     iconOf(searched: AdminSearchType): string | undefined {

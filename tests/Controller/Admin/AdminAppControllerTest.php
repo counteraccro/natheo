@@ -89,13 +89,17 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertSame('Contributeur', $bootstrap['user']['role']);
         $this->assertNull($bootstrap['user']['impersonating']);
         $this->assertNull($bootstrap['urls']['impersonationExit']);
-        $this->assertSame($this->router->generate('admin_app', ['path' => 'dashboard']), $bootstrap['urls']['dashboard']);
+        $this->assertSame(
+            $this->router->generate('admin_app', ['path' => 'dashboard']),
+            $bootstrap['urls']['dashboard'],
+        );
         $this->assertIsBool($bootstrap['options']['notifications']);
         $this->assertIsInt($bootstrap['options']['itemsPerPage']);
         $this->assertIsBool($bootstrap['options']['openComment']);
         $this->assertIsBool($bootstrap['options']['pageValidation']);
         $this->assertIsBool($bootstrap['options']['commentWaitValidation']);
         $this->assertSame('/admin/fr/pages/0', $bootstrap['urls']['pageEdit']);
+        $this->assertNull($bootstrap['urls']['userEdit']);
         $this->assertContains('png', $bootstrap['options']['media']['extensions']);
         $this->assertSame(['mp4', 'webm'], $bootstrap['options']['media']['videoExtensions']);
         $this->assertLessThanOrEqual(20 * 1024 * 1024, $bootstrap['options']['media']['maxSize']);

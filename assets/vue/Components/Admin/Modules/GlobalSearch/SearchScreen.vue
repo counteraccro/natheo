@@ -5,7 +5,7 @@
  * Écran des résultats de la recherche globale : champ, pastilles des types, trois résultats par type ou résultats
  * paginés du type choisi
  */
-import { computed, onBeforeUnmount, watchEffect } from 'vue';
+import { onBeforeUnmount, watchEffect } from 'vue';
 import { UiHighlight, UiIcon } from '@ui';
 import SearchField from '@admin/Modules/GlobalSearch/SearchField.vue';
 import SearchTypeChips from '@admin/Modules/GlobalSearch/SearchTypeChips.vue';
@@ -14,7 +14,7 @@ import SearchResultLink from '@admin/Modules/GlobalSearch/SearchResultLink.vue';
 import SearchEmpty from '@admin/Modules/GlobalSearch/SearchEmpty.vue';
 import SearchPager from '@admin/Modules/GlobalSearch/SearchPager.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import { useGlobalSearch, type SearchGroup } from '@/vue/Composables/Admin/Search/useGlobalSearch';
+import { useGlobalSearch } from '@/vue/Composables/Admin/Search/useGlobalSearch';
 import { formatRelative } from '@/vue/Composables/Admin/Screen/screenFormat';
 
 const { t, page, bootstrap } = useAdminContext();
@@ -26,13 +26,6 @@ onBeforeUnmount(() => {
   if (page.value === current) page.value = null;
 });
 
-/** Groupes affichés : un par type dans la vue « Tout », le type choisi sinon */
-const shown = computed<SearchGroup[]>(() => {
-  const type = search.type.value;
-  if (type === null) return search.hits.value;
-  const group = search.hits.value.find((hit) => hit.view.type === type);
-  return group ? [{ ...group, items: search.list.value }] : [];
-});
 const when = (iso: string | null) => formatRelative(iso, bootstrap.locale);
 </script>
 
@@ -61,7 +54,7 @@ const when = (iso: string | null) => formatRelative(iso, bootstrap.locale);
 
     <div v-else class="grid gap-3.5" :aria-busy="search.loading.value || undefined">
       <section
-        v-for="group in shown"
+        v-for="group in search.shown.value"
         :key="group.view.type"
         class="rounded-lg border border-line bg-bg shadow-panel"
         :aria-labelledby="`search-group-${group.view.type}`"
