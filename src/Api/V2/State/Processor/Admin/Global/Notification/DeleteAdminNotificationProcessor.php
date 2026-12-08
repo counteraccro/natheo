@@ -36,4 +36,13 @@ final class DeleteAdminNotificationProcessor extends AbstractAdminProcessor
         $this->notificationService->delete($this->notificationProvider->find($uriVariables));
         return null;
     }
+
+    /**
+     * Notifications de l'utilisateur lui-même : rien dans le journal
+     * @return bool
+     */
+    protected function isLogged(): bool
+    {
+        return false;
+    }
 }

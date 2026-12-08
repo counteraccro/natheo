@@ -44,23 +44,11 @@ final class CreateAdminNotificationReadingProcessor extends AbstractAdminProcess
     }
 
     /**
-     * Nombre de notifications modifiées
-     * @param mixed $resource
-     * @return string|null
+     * Notifications de l'utilisateur lui-même : rien dans le journal
+     * @return bool
      */
-    protected function getLogLabel(mixed $resource): ?string
+    protected function isLogged(): bool
     {
-        return $resource instanceof AdminNotificationReading ? (string) $resource->updated : null;
-    }
-
-    /**
-     * Action sans élément désigné
-     * @param mixed $resource
-     * @param array $uriVariables
-     * @return string|null
-     */
-    protected function getLogResourceId(mixed $resource, array $uriVariables): ?string
-    {
-        return null;
+        return false;
     }
 }

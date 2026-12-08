@@ -12,6 +12,7 @@ namespace App\Tests\Api\V2\Admin\Global\Notification;
 use App\Api\V2\Resource\Admin\Global\Notification\AdminNotification;
 use App\Api\V2\Resource\Admin\Global\Notification\AdminNotificationReading;
 use App\Entity\Admin\Notification;
+use App\Entity\Admin\System\ActionLog;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Global\Notification\Notification as NotificationEnum;
 use App\Enum\Admin\Global\Notification\NotificationCategory;
@@ -70,16 +71,16 @@ class AdminNotificationTest extends AppApiV2TestCase
     }
 
     /**
-     * Texte sans HTML avec les paramètres échappés à l'enregistrement décodés, traduit dans la langue demandée
+     * Texte sans HTML avec les paramètres tels qu'enregistrés, traduit dans la langue demandée
      * @return void
      */
     public function testText(): void
     {
         $headers = $this->contributorHeaders($user);
         $notification = $this->createCatalogueNotification($user, NotificationEnum::NEW_COMMENT, [
-            'author' => htmlspecialchars('Jean & <Marie>', ENT_QUOTES),
+            'author' => 'Jean & <Marie>',
             'status' => 'Validé',
-            'page' => htmlspecialchars("L'été", ENT_QUOTES),
+            'page' => "L'été",
             'id' => 12,
         ]);
 
@@ -115,6 +116,9 @@ class AdminNotificationTest extends AppApiV2TestCase
         $external = $this->createCatalogueNotification($user, NotificationEnum::DUMP_SQL, [
             'url' => '//example.org/dump.sql',
         ]);
+        $backslash = $this->createCatalogueNotification($user, NotificationEnum::DUMP_SQL, [
+            'url' => '/\\example.org/dump.sql',
+        ]);
 
         $this->assertSame(['module' => 'comment', 'id' => 7, 'href' => null], $this->link($comment, $headers));
         $this->assertSame(['module' => 'page', 'id' => 3, 'href' => null], $this->link($page, $headers));
@@ -123,13 +127,14 @@ class AdminNotificationTest extends AppApiV2TestCase
             $this->link($dump, $headers),
         );
         $this->assertNull($this->link($external, $headers));
+        $this->assertNull($this->link($backslash, $headers));
 
         $this->container->get(ModuleActivationService::class)->setModuleDisabled(CoreModuleId::COMMENT->value, true);
         $this->assertNull($this->link($comment, $headers));
     }
 
     /**
-     * Notification marquée lue puis non lue ; 404 pour celle d'un autre utilisateur
+     * Notification marquée lue puis non lue, sans entrée au journal ; 404 pour celle d'un autre utilisateur
      * @return void
      */
     public function testPatch(): void
@@ -146,6 +151,7 @@ class AdminNotificationTest extends AppApiV2TestCase
 
         $this->requestV2('PATCH', $path, body: ['read' => false], headers: $headers);
         $this->assertFalse($this->isRead($notification));
+        $this->assertSame([], $this->em->getRepository(ActionLog::class)->findAll());
 
         $this->assertProblem($this->requestV2('PATCH', $path, body: ['read' => null], headers: $headers), 422);
 
@@ -198,7 +204,8 @@ class AdminNotificationTest extends AppApiV2TestCase
     }
 
     /**
-     * La liste supprime d'abord les notifications lues de l'utilisateur plus anciennes que la purge
+     * La première page de la liste complète supprime d'abord les notifications lues de l'utilisateur plus anciennes que
+     * la purge ; le nombre de non lues ne purge pas
      * @return void
      */
     public function testPurgeOnRead(): void
@@ -216,6 +223,10 @@ class AdminNotificationTest extends AppApiV2TestCase
         foreach ([$oldRead, $oldUnread, $otherUser] as $notification) {
             $this->setCreatedAt($notification, new \DateTimeImmutable('-400 days'));
         }
+
+        $this->requestV2('GET', '/admin/notifications?read=false', headers: $headers);
+        $this->em->clear();
+        $this->assertNotNull($this->em->getRepository(Notification::class)->find($oldRead->getId()));
 
         $content = $this->decode($this->requestV2('GET', '/admin/notifications', headers: $headers));
         $this->assertEqualsCanonicalizing(

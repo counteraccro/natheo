@@ -23,7 +23,8 @@ use Psr\Container\NotFoundExceptionInterface;
 class ApiAdminNotificationService extends AppApiService
 {
     /**
-     * Notifications de l'utilisateur, après la purge de ses notifications lues trop anciennes
+     * Notifications de l'utilisateur ; la première page de la liste complète purge d'abord ses notifications lues trop
+     * anciennes, les autres lectures (nombre de non lues, pages suivantes) n'écrivent rien
      * @param User $user
      * @param bool|null $read null pour toutes
      * @param AdminCollectionQuery $query
@@ -33,7 +34,9 @@ class ApiAdminNotificationService extends AppApiService
      */
     public function getCollection(User $user, ?bool $read, AdminCollectionQuery $query): Paginator
     {
-        $this->purge($user);
+        if ($read === null && $query->page === 1) {
+            $this->purge($user);
+        }
         return $this->getNotificationRepository()->getAdminCollection((int) $user->getId(), $read, $query);
     }
 
@@ -127,7 +130,7 @@ class ApiAdminNotificationService extends AppApiService
     }
 
     /**
-     * Titre et texte traduits dans la langue de l'interface, paramètres enregistrés échappés décodés
+     * Titre et texte traduits dans la langue de l'interface
      * @param Notification $notification
      * @return array{0: string, 1: string}
      * @throws ContainerExceptionInterface
@@ -136,10 +139,7 @@ class ApiAdminNotificationService extends AppApiService
     public function getTexts(Notification $notification): array
     {
         $translator = $this->getTranslator();
-        $parameters = [];
-        foreach ($this->getParameters($notification) as $name => $value) {
-            $parameters[$name] = html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5);
-        }
+        $parameters = array_map(fn(mixed $value): string => (string) $value, $this->getParameters($notification));
         return [
             $translator->trans((string) $notification->getTitle(), domain: 'notification'),
             $translator->trans((string) $notification->getContent(), $parameters, 'notification'),
@@ -162,7 +162,7 @@ class ApiAdminNotificationService extends AppApiService
         $value = $this->getParameters($notification)[$link['parameter']] ?? null;
         $module = $link['module'] ?? null;
         if ($module === null) {
-            return is_string($value) && str_starts_with($value, '/') && !str_starts_with($value, '//')
+            return is_string($value) && $this->isLocalPath($value)
                 ? ['module' => null, 'id' => null, 'href' => $value]
                 : null;
         }
@@ -170,6 +170,16 @@ class ApiAdminNotificationService extends AppApiService
             return null;
         }
         return ['module' => $module, 'id' => (int) $value, 'href' => null];
+    }
+
+    /**
+     * Adresse relative au site : commence par un seul « / », que les navigateurs ne lisent pas comme « // »
+     * @param string $value
+     * @return bool
+     */
+    private function isLocalPath(string $value): bool
+    {
+        return str_starts_with($value, '/') && !in_array($value[1] ?? '', ['/', '\\'], true);
     }
 
     /**

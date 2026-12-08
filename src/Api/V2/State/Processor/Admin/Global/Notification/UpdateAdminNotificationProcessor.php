@@ -41,12 +41,11 @@ final class UpdateAdminNotificationProcessor extends AbstractAdminProcessor
     }
 
     /**
-     * État enregistré
-     * @param mixed $resource
-     * @return string|null
+     * Notifications de l'utilisateur lui-même : rien dans le journal
+     * @return bool
      */
-    protected function getLogLabel(mixed $resource): ?string
+    protected function isLogged(): bool
     {
-        return $resource instanceof AdminNotification ? ($resource->read ? 'read' : 'unread') : null;
+        return false;
     }
 }
