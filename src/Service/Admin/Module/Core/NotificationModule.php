@@ -53,7 +53,9 @@ final class NotificationModule implements AdminModuleInterface
                 label: t('admin_module.menu.notification.label', domain: 'admin_module'),
                 icon: 'M12 5.365V3m0 2.365a5.338 5.338 0 0 1 5.133 5.368v1.8c0 2.386 1.867 2.982 1.867 4.175 0 .593 0 1.193-.538 1.193H5.538c-.538 0-.538-.6-.538-1.193 0-1.193 1.867-1.789 1.867-4.175v-1.8A5.338 5.338 0 0 1 12 5.365ZM8.733 18c.094.852.306 1.54.944 2.112a3.48 3.48 0 0 0 4.646 0c.638-.572 1.236-1.8 1.236-2.112h-6.826Z',
                 position: 20,
-                legacyRoute: 'admin_notification_index',
+                route: 'notifications',
+                path: 'notifications',
+                operation: 'admin_notification_get_collection',
                 hidden: true,
             ),
         ];

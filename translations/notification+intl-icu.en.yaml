@@ -53,3 +53,47 @@ notification.msg.page_validation_refused.content: 'Your page {page} has been rej
 notification.item.see_page: 'See the page'
 notification.category.page: 'Pages'
 notification.error.not_found: 'Notification not found'
+notification.screen.title: Notifications
+notification.screen.summary: '{unread, plural, one {# unread} other {# unread}} out of {total, plural, one {# notification} other {# notifications}}'
+notification.screen.summary_read: 'All your notifications have been read.'
+notification.screen.read_all: 'Mark all as read'
+notification.screen.read_all_done: '{count, plural, =0 {No notification to mark} one {# notification marked as read} other {# notifications marked as read}}'
+notification.screen.filter_label: 'Notifications shown'
+notification.screen.filter_unread: Unread
+notification.screen.filter_all: All
+notification.screen.day_today: Today
+notification.screen.day_yesterday: Yesterday
+notification.screen.day_week: 'Last 7 days'
+notification.screen.day_older: Older
+notification.screen.category_comment: Comment
+notification.screen.category_page: Page
+notification.screen.category_sql: Backup
+notification.screen.category_admin: Administration
+notification.screen.level_info: Information
+notification.screen.level_warning: Warning
+notification.screen.level_alert: Alert
+notification.screen.link_comment: 'View the comment'
+notification.screen.link_page: 'View the page'
+notification.screen.link_file: 'Download the file'
+notification.screen.select: 'Select "{title}"'
+notification.screen.selected: '{count, plural, one {# selected} other {# selected}}'
+notification.screen.bulk_read: 'Mark as read'
+notification.screen.bulk_unread: 'Mark as unread'
+notification.screen.clear: Cancel
+notification.screen.mark_read: 'Mark as read'
+notification.screen.mark_unread: 'Mark as unread'
+notification.screen.marked_read: '{count, plural, one {Notification marked as read} other {# notifications marked as read}}'
+notification.screen.marked_unread: '{count, plural, one {Notification marked as unread} other {# notifications marked as unread}}'
+notification.screen.delete: Delete
+notification.screen.delete_title: '{count, plural, one {Delete this notification?} other {Delete these # notifications?}}'
+notification.screen.delete_text: 'This cannot be undone.'
+notification.screen.delete_text_unread: '{unread, plural, one {One notification has not been read yet.} other {# notifications have not been read yet.}} This cannot be undone.'
+notification.screen.deleted: '{count, plural, one {Notification deleted} other {# notifications deleted}}'
+notification.screen.more: 'Show more'
+notification.screen.empty_unread_title: 'Nothing new'
+notification.screen.empty_unread_text: 'You have read all your notifications.'
+notification.screen.empty_title: 'No notifications'
+notification.screen.empty_text: 'New comments, pages awaiting approval and finished backups will show up here.'
+notification.screen.purge: '{days, plural, one {A read notification is deleted after one day.} other {A read notification is deleted after # days.}}'
+notification.screen.read_all_short: 'Read all'
+notification.screen.pane_empty: 'Pick a notification in the list.'
