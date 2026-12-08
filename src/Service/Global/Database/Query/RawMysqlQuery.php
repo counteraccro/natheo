@@ -64,20 +64,6 @@ class RawMysqlQuery implements RawQueryInterface
     /**
      * @inheritDoc
      */
-    public static function getQueryPurgeNotification(string $table): string
-    {
-        return 'DELETE n
-                FROM ' .
-            $table .
-            " n
-                WHERE n.user_id = :user_id
-                    AND n.`read` = 1
-                    AND DATEDIFF(CURRENT_DATE(), n.created_at) > :nb_day";
-    }
-
-    /**
-     * @inheritDoc
-     */
     public static function getQueryTotalStatByKey(): string
     {
         return 'SELECT SUM(CAST(ps.value AS SIGNED)) AS nb

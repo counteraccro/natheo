@@ -215,12 +215,12 @@ class ApiCommentServiceTest extends AppWebTestCase
     }
 
     /**
-     * Test méthode addNewComment() : texte brut conservé, notification échappée
+     * Test méthode addNewComment() : texte brut conservé dans le commentaire et dans la notification
      * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function testAddNewCommentRawTextAndEscapedNotification(): void
+    public function testAddNewCommentRawText(): void
     {
         $page = $this->createPageAllDataDefault();
         $translation = $page->getPageTranslationByLocale('fr');
@@ -244,8 +244,8 @@ class ApiCommentServiceTest extends AppWebTestCase
 
         $notification = $page->getUser()->getNotifications()->last();
         $parameters = json_decode($notification->getParameters(), true);
-        $this->assertEquals('Tom &amp; &quot;Jerry&quot;', $parameters['author']);
-        $this->assertEquals('&lt;img src=x onerror=alert(1)&gt;', $parameters['page']);
+        $this->assertEquals('Tom & "Jerry"', $parameters['author']);
+        $this->assertEquals('<img src=x onerror=alert(1)>', $parameters['page']);
     }
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Types d'éléments de la recherche globale, dans l'ordre des onglets
+ * Types d'éléments de la recherche globale, dans l'ordre d'affichage des résultats
  */
 
 namespace App\Enum\Admin\Global;

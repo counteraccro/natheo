@@ -113,20 +113,6 @@ class RawPostgresQuery implements RawQueryInterface
         return 'SELECT * FROM pg_database';
     }
 
-    /**
-     * @inheritDoc
-     */
-    public static function getQueryPurgeNotification(string $table): string
-    {
-        return 'DELETE
-            FROM ' .
-            $table .
-            ' n
-            WHERE n.user_id = :user_id
-            AND n.read = true
-            AND EXTRACT(day from ((CURRENT_DATE - n.created_at))) > :nb_day';
-    }
-
     public static function getQueryCheckConnexion(): string
     {
         return 'SELECT 1';

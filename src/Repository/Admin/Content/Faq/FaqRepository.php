@@ -6,21 +6,17 @@ namespace App\Repository\Admin\Content\Faq;
 
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Faq\Faq;
-use App\Entity\Admin\Content\Faq\FaqCategory;
 use App\Entity\Admin\Content\Faq\FaqCategoryTranslation;
 use App\Entity\Admin\Content\Faq\FaqQuestion;
 use App\Entity\Admin\Content\Faq\FaqQuestionTranslation;
 use App\Entity\Admin\Content\Faq\FaqTranslation;
 use App\Entity\Admin\Content\Page\PageContent;
-use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\LikeQueryTrait;
 use App\Repository\Trait\OrderedQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\Query\AST\Join;
-use Doctrine\ORM\Query\Expr;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Repository\Trait\AdminSearchQueryTrait;
@@ -184,61 +180,6 @@ class FaqRepository extends ServiceEntityRepository
             $query->andWhere(Faq::DEFAULT_ALIAS . '.user = :userId');
             $query->setParameter('userId', $queryParams['userId']);
         }
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
-    }
-
-    /**
-     * Recherche dans les faqs
-     * @param string $search
-     * @param string $locale
-     * @param int $page
-     * @param int $limit
-     * @return Paginator
-     */
-    public function search(string $search, string $locale, int $page, int $limit): Paginator
-    {
-        $query = $this->createQueryBuilder(Faq::DEFAULT_ALIAS);
-
-        $query
-            ->join(Faq::DEFAULT_ALIAS . '.faqTranslations', FaqTranslation::DEFAULT_ALIAS)
-            ->leftJoin(Faq::DEFAULT_ALIAS . '.faqCategories', FaqCategory::DEFAULT_ALIAS)
-            ->leftJoin(FaqCategory::DEFAULT_ALIAS . '.faqCategoryTranslations', FaqCategoryTranslation::DEFAULT_ALIAS)
-            ->leftJoin(FaqCategory::DEFAULT_ALIAS . '.faqQuestions', FaqQuestion::DEFAULT_ALIAS)
-            ->leftJoin(FaqQuestion::DEFAULT_ALIAS . '.faqQuestionTranslations', FaqQuestionTranslation::DEFAULT_ALIAS)
-            ->leftJoin(Faq::DEFAULT_ALIAS . '.user', User::DEFAULT_ALIAS)
-            ->orWhere(
-                FaqTranslation::DEFAULT_ALIAS .
-                    '.title like :search AND ' .
-                    FaqTranslation::DEFAULT_ALIAS .
-                    '.locale = :locale',
-            )
-            ->orWhere(
-                FaqCategoryTranslation::DEFAULT_ALIAS .
-                    '.title like :search AND ' .
-                    FaqCategoryTranslation::DEFAULT_ALIAS .
-                    '.locale = :locale',
-            )
-            ->orWhere(
-                FaqQuestionTranslation::DEFAULT_ALIAS .
-                    '.title like :search AND ' .
-                    FaqQuestionTranslation::DEFAULT_ALIAS .
-                    '.locale = :locale',
-            )
-            ->orWhere(
-                FaqQuestionTranslation::DEFAULT_ALIAS .
-                    '.answer like :search AND ' .
-                    FaqQuestionTranslation::DEFAULT_ALIAS .
-                    '.locale = :locale',
-            )
-            ->orWhere(User::DEFAULT_ALIAS . '.login like :search')
-            ->setParameter('search', '%' . $search . '%')
-            ->setParameter('locale', $locale);
-
         $paginator = new Paginator($query->getQuery(), true);
         $paginator
             ->getQuery()

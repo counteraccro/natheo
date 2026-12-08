@@ -12,36 +12,6 @@ notification.msg.dump_sql_error.title: Error del volcado SQL
 notification.msg.dump_sql_error.content: La generación del volcado SQL {file} ha fallado. Consulte los logs de la aplicación para más detalles
 notification.msg.new_fondateur.title: '¡Bienvenido!'
 notification.msg.new_fondateur.content: 'Hola {login}, la instalación de Nathéo CMS ha terminado. Quedan algunos ajustes antes de publicar el sitio y la ayuda del sitio le guía paso a paso.'
-notification.index.title: Centro de notificaciones
-notification.index.description: Lista de mis notificaciones, pase el ratón {mouse} por encima para marcarlas como leídas.
-notification.list.loading: Cargando datos
-notification.list.empty: Ninguna notificación por el momento...
-notification.index.purge_info: Las notificaciones leídas se eliminarán automáticamente al cabo de <b>{nb_day}</b> días
-notification.filter.unread: No leídas
-notification.list.read_all: Marcar todo como leído
-notification.filter.all: Todas
-notification.stats.unread: No leídas
-notification.stats.today: Hoy
-notification.stats.all: Total
-notification.category.comment: Comentario
-notification.category.sql: Volcado
-notification.category.admin: Administración
-notification.list.delete_selected: Eliminar
-notification.list.delete_all: Eliminar todo
-notification.list.unread_success: Notificaciones marcadas como no leídas
-notification.list.read_success: Notificaciones marcadas como leídas
-notification.list.mark_unread: Marcar como no leído
-notification.list.mark_read: Marcar como leído
-notification.list.read_all_success: Todas las notificaciones se han marcado como leídas
-notification.confirm.title: ¿Confirma esta acción?
-notification.confirm.button_ok: Sí, confirmo
-notification.confirm.button_no: 'No'
-notification.confirm.message: Está a punto de eliminar {total} notificación(es), de las cuales {noRead} no leída(s)
-notification.list.delete_success: Notificación(es) eliminada(s) correctamente
-notification.item.see_comment: Ver el comentario
-notification.item.mark_read: Marcar como leído
-notification.item.time: 'hace '
-notification.confirm.message_single: Está a punto de eliminar esta notificación
 notification.msg.new_comment.title: 'Nuevo comentario'
 notification.msg.new_comment.content: '{author} ha dejado un comentario en la página {page}. Estado del comentario: {status}.'
 notification.msg.page_validation_submitted.title: 'Página por validar'
@@ -50,8 +20,6 @@ notification.msg.page_validation_approved.title: 'Página validada'
 notification.msg.page_validation_approved.content: 'Su página {page} ha sido validada y publicada por {login}.'
 notification.msg.page_validation_refused.title: 'Página rechazada'
 notification.msg.page_validation_refused.content: 'Su página {page} ha sido rechazada por {login}. Motivo: {reason}'
-notification.item.see_page: 'Ver la página'
-notification.category.page: 'Páginas'
 notification.error.not_found: 'Notificación no encontrada'
 notification.screen.title: Notificaciones
 notification.screen.summary: '{unread, plural, one {# sin leer} other {# sin leer}} de {total, plural, one {# notificación} other {# notificaciones}}'

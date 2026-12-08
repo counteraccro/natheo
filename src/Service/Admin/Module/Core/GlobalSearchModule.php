@@ -37,7 +37,6 @@ final class GlobalSearchModule implements AdminModuleInterface
             label: t('admin_module.module.global_search.label', domain: 'admin_module'),
             description: t('admin_module.module.global_search.description', domain: 'admin_module'),
             locked: true,
-            routePrefixes: ['admin_search_'],
         );
     }
 

@@ -37,7 +37,6 @@ final class NotificationModule implements AdminModuleInterface
             label: t('admin_module.module.notification.label', domain: 'admin_module'),
             description: t('admin_module.module.notification.description', domain: 'admin_module'),
             locked: true,
-            routePrefixes: ['admin_notification_'],
         );
     }
 

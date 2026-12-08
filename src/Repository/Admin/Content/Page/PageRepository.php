@@ -314,39 +314,6 @@ class PageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Recherche dans les pages
-     * @param string $search
-     * @param string $locale
-     * @param int $page
-     * @param int $limit
-     * @return Paginator
-     */
-    public function search(string $search, string $locale, int $page, int $limit): Paginator
-    {
-        $query = $this->createQueryBuilder('p');
-
-        $query
-            ->join('p.pageTranslations', 'pt')
-            ->leftJoin('p.pageContents', 'pc')
-            ->leftJoin('pc.pageContentTranslations', 'pct')
-            ->leftJoin('p.user', 'u')
-            ->andWhere('pt.locale = :locale')
-            ->andWhere('pt.titre like :search')
-            ->orWhere('pc.type = :type AND pct.text like :search AND pct.locale = :locale')
-            ->orWhere('u.login like :search')
-            ->setParameter('search', '%' . $search . '%')
-            ->setParameter('type', PageContentType::TEXT->value)
-            ->setParameter('locale', $locale);
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
-    }
-
-    /**
      * Retourne les pages en attente de validation, les plus anciennes soumissions en premier
      * @param int $limit
      * @return Page[]

@@ -212,36 +212,6 @@ class MenuRepository extends ServiceEntityRepository
     }
 
     /**
-     * Recherche pour les menus
-     * @param string $search
-     * @param string $locale
-     * @param int $page
-     * @param int $limit
-     * @return Paginator
-     */
-    public function search(string $search, string $locale, int $page, int $limit): Paginator
-    {
-        $query = $this->createQueryBuilder('m');
-
-        $query
-            ->leftJoin('m.user', 'u')
-            ->leftJoin('m.menuElements', 'me')
-            ->leftJoin('me.menuElementTranslations', 'met')
-            ->andWhere('m.name like :search')
-            ->orWhere('u.login like :search')
-            ->orWhere('met.textLink like :search and met.locale = :locale')
-            ->setParameter('search', '%' . $search . '%')
-            ->setParameter('locale', $locale);
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
-    }
-
-    /**
      * Retourne les menus par défaut actifs
      * @return Menu[]
      */

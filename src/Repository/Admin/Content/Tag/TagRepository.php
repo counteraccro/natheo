@@ -134,37 +134,6 @@ class TagRepository extends ServiceEntityRepository
     }
 
     /**
-     * Recherche dans les tags
-     * @param string $search
-     * @param string $locale
-     * @param int $page
-     * @param int $limit
-     * @return Paginator
-     */
-    public function search(string $search, string $locale, int $page, int $limit): Paginator
-    {
-        $query = $this->createQueryBuilder(Tag::DEFAULT_ALIAS);
-
-        $query
-            ->join(Tag::DEFAULT_ALIAS . '.tagTranslations', TagTranslation::DEFAULT_ALIAS)
-            ->orWhere(
-                TagTranslation::DEFAULT_ALIAS .
-                    '.label like :search AND ' .
-                    TagTranslation::DEFAULT_ALIAS .
-                    '.locale = :locale',
-            )
-            ->setParameter('search', '%' . $search . '%')
-            ->setParameter('locale', $locale);
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
-    }
-
-    /**
      * Page de la recherche globale : tags dont le libellé de $locale contient $term. Chaque ligne vaut ['id',
      * 'title' (libellé de $locale, à défaut de $defaultLocale), 'authorId', 'authorLogin', 'createdAt', 'updatedAt']
      * @param string $term

@@ -37,7 +37,6 @@ final class DashboardModule implements AdminModuleInterface
             label: t('admin_module.module.dashboard.label', domain: 'admin_module'),
             description: t('admin_module.module.dashboard.description', domain: 'admin_module'),
             locked: true,
-            routePrefixes: ['admin_dashboard_'],
         );
     }
 

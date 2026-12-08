@@ -12,36 +12,6 @@ notification.msg.dump_sql_error.title: SQL dump failed
 notification.msg.dump_sql_error.content: The generation of the SQL dump {file} failed. Check the application logs for more details
 notification.msg.new_fondateur.title: 'Welcome!'
 notification.msg.new_fondateur.content: 'Hello {login}, the installation of Nathéo CMS is complete. A few settings remain before the site goes online, and the site help walks you through them.'
-notification.index.title: Notification center
-notification.index.description: List of my notifications, hover your mouse {mouse} over them to mark them as read.
-notification.list.loading: Loading data
-notification.list.empty: No notifications yet...
-notification.index.purge_info: Read notifications will be automatically deleted after <b>{nb_day}</b> days
-notification.filter.unread: Unread
-notification.list.read_all: Mark all as read
-notification.filter.all: All
-notification.stats.unread: Unread
-notification.stats.today: Today
-notification.stats.all: Total
-notification.category.comment: Comment
-notification.category.sql: Dump
-notification.category.admin: Administration
-notification.list.delete_selected: Delete
-notification.list.delete_all: Delete all
-notification.list.unread_success: Notifications marked as unread
-notification.list.read_success: Notifications marked as read
-notification.list.mark_unread: Mark as unread
-notification.list.mark_read: Mark as read
-notification.list.read_all_success: All notifications have been marked as read
-notification.confirm.title: Do you confirm this action?
-notification.confirm.button_ok: Yes, I confirm
-notification.confirm.button_no: 'No'
-notification.confirm.message: You are about to delete {total} notification(s), including {noRead} unread
-notification.list.delete_success: Notification(s) deleted successfully
-notification.item.see_comment: See the comment
-notification.item.mark_read: Mark as read
-notification.item.time: 'Posted '
-notification.confirm.message_single: You are about to delete this notification
 notification.msg.new_comment.title: 'New comment'
 notification.msg.new_comment.content: '{author} left a comment on the page {page}. Comment status: {status}.'
 notification.msg.page_validation_submitted.title: 'Page to validate'
@@ -50,8 +20,6 @@ notification.msg.page_validation_approved.title: 'Page approved'
 notification.msg.page_validation_approved.content: 'Your page {page} has been approved and published by {login}.'
 notification.msg.page_validation_refused.title: 'Page rejected'
 notification.msg.page_validation_refused.content: 'Your page {page} has been rejected by {login}. Reason: {reason}'
-notification.item.see_page: 'See the page'
-notification.category.page: 'Pages'
 notification.error.not_found: 'Notification not found'
 notification.screen.title: Notifications
 notification.screen.summary: '{unread, plural, one {# unread} other {# unread}} out of {total, plural, one {# notification} other {# notifications}}'

@@ -207,9 +207,9 @@ class ApiCommentService extends AppApiService
 
         $notificationFactory = new NotificationFactory($page->getUser());
         $notificationFactory->addNotification(Notification::NEW_COMMENT->value, [
-            'author' => htmlspecialchars($comment->getAuthor(), ENT_QUOTES),
+            'author' => $comment->getAuthor(),
             'status' => $status->getLabel()->trans($translator),
-            'page' => htmlspecialchars((string) $page->getPageTranslationByLocale($locale)?->getTitre(), ENT_QUOTES),
+            'page' => (string) $page->getPageTranslationByLocale($locale)?->getTitre(),
             'id' => $comment->getId(),
         ]);
         $this->save($notificationFactory->getUser());

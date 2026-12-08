@@ -10,48 +10,16 @@ notification.msg.dump_sql.title: 'Dump SQL disponible'
 notification.msg.dump_sql.content: 'Le dump SQL {file} est prêt. Téléchargez-le depuis cette notification ou depuis l''écran des sauvegardes.'
 notification.msg.dump_sql_error.title: 'Échec du dump SQL'
 notification.msg.dump_sql_error.content: "La génération du dump SQL {file} a échoué. Consultez les logs de l'application pour plus de détails"
-notification.index.title: 'Centre de notifications'
-notification.index.description: Liste de mes notifications, passez votre souris {mouse} dessus pour les marquer comme lues.
-notification.list.loading: 'Chargement des données'
-notification.index.purge_info: 'Les notifications lues seront automatiquement supprimées au bout de <b>{nb_day}</b> jours'
-notification.list.empty: Aucune notification pour le moment...
-notification.filter.unread: Non lues
-notification.list.read_all: 'Marquer tout comme lu'
-notification.filter.all: Toutes
 notification.msg.new_fondateur.title: 'Bienvenue !'
 notification.msg.new_fondateur.content: 'Bonjour {login}, l''installation de Nathéo CMS est terminée. Il reste quelques réglages avant la mise en ligne du site, l''aide du site vous guide pas à pas.'
 notification.msg.new_comment.title: 'Nouveau commentaire'
 notification.msg.new_comment.content: '{author} a laissé un commentaire sur la page {page}. Statut du commentaire : {status}.'
-notification.stats.unread: Non lues
-notification.stats.today: "Aujourd'hui"
-notification.stats.all: Total
-notification.category.comment: Commentaire
-notification.category.sql: Dump
-notification.category.admin: Administration
-notification.list.delete_selected: Supprimer
-notification.list.delete_all: 'Tout supprimer'
-notification.list.read_success: 'Notifications marquées comme lues'
-notification.list.unread_success: 'Notifications marquées comme non lues'
-notification.list.mark_unread: 'Marquer comme non lu'
-notification.list.mark_read: 'Marquer comme lu'
-notification.list.read_all_success: Toutes les notifications ont été marquées comme lues
-notification.confirm.title: Confirmez-vous cette action ?
-notification.confirm.button_ok: Oui, je confirme
-notification.confirm.button_no: Non
-notification.confirm.message: Vous êtes sur le point de supprimer {total} notification(s), dont {noRead} non lue(s)
-notification.list.delete_success: 'Notification(s) supprimée(s) avec succès'
-notification.item.see_comment: 'Voir le commentaire'
-notification.item.mark_read: 'Marquer comme lu'
-notification.item.time: 'il y a '
-notification.confirm.message_single: 'Vous êtes sur le point de supprimer cette notification'
 notification.msg.page_validation_submitted.title: 'Page à valider'
 notification.msg.page_validation_submitted.content: '{login} a soumis la page {page} à validation.'
 notification.msg.page_validation_approved.title: 'Page validée'
 notification.msg.page_validation_approved.content: 'Votre page {page} a été validée et publiée par {login}.'
 notification.msg.page_validation_refused.title: 'Page refusée'
 notification.msg.page_validation_refused.content: 'Votre page {page} a été refusée par {login}. Motif : {reason}'
-notification.item.see_page: 'Voir la page'
-notification.category.page: 'Pages'
 notification.error.not_found: 'Notification introuvable'
 notification.screen.title: Notifications
 notification.screen.summary: '{unread, plural, one {# non lue} other {# non lues}} sur {total, plural, one {# notification} other {# notifications}}'
