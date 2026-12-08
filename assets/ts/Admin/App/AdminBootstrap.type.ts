@@ -38,8 +38,6 @@ export interface AdminBootstrapUrls {
   impersonationExit: string | null;
   myAccount: string;
   myOptions: string;
-  search: string;
-  notifications: string;
   /** Édition d'une page, identifiant 0 à remplacer ; null quand le module Pages est masqué */
   pageEdit: string | null;
 }

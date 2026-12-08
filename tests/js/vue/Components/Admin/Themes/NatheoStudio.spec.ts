@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import NatheoStudioLayout from '@/vue/Components/Admin/Themes/NatheoStudio/NatheoStudioLayout.vue';
@@ -12,7 +12,10 @@ function mountWith(component: object, props: Record<string, unknown>, data: Admi
   const context = createAdminContext(data);
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { render: () => null } }],
+    routes: [
+      { path: '/', component: { render: () => null } },
+      { path: '/search', name: 'search', component: { render: () => null } },
+    ],
   });
   const wrapper = mount(component, {
     props,
@@ -72,17 +75,13 @@ describe('NatheoStudioLayout', () => {
     expect(wrapper.find('a[href="/admin/fr/dashboard/index?_switch_user=_exit"]').exists()).toBe(true);
   });
 
-  it('envoie la recherche globale à la page Twig', async () => {
-    const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => {});
+  it('ouvre les résultats de la recherche globale', async () => {
     const data = bootstrap();
     const { wrapper } = mountWith(NatheoStudioLayout, layoutProps(data), data);
     await wrapper.find('input[type="search"]').setValue('accueil');
     await wrapper.find('form[role="search"]').trigger('submit');
     await flushPromises();
-    expect(submit).toHaveBeenCalledTimes(1);
-    const form = submit.mock.contexts[0] as HTMLFormElement;
-    expect(form.getAttribute('action')).toBe('/admin/fr/search');
-    expect((form.elements.namedItem('global-search-input') as HTMLInputElement).value).toBe('accueil');
+    expect(wrapper.vm.$router.currentRoute.value.fullPath).toBe('/search?q=accueil');
   });
 
   it('affiche la barre de debug en dev', () => {

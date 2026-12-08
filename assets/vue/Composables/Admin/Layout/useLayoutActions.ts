@@ -26,7 +26,7 @@ export interface LayoutActions {
   debugUsers: ComputedRef<DebugUser[]>;
   /** Notifications non lues, 0 quand les notifications sont arrêtées sur le site */
   unreadNotifications: ComputedRef<number>;
-  /** Recherche globale : écran des résultats de l'application, page Twig tant qu'il n'existe pas */
+  /** Recherche globale : écran des résultats, terme vide ignoré */
   submitSearch(term: string): Promise<void>;
   openNotifications(): Promise<void>;
   /** Ouvre une adresse comme un clic sur un lien : routeur pour un écran de l'application, rechargement sinon */
@@ -39,7 +39,7 @@ export interface LayoutActions {
  * @param bootstrap
  */
 export function useLayoutActions(bootstrap: AdminBootstrap): LayoutActions {
-  const { t, leave, notifications } = useAdminContext();
+  const { t, notifications } = useAdminContext();
   const router = useRouter();
 
   const debugSections = computed<DebugSection[]>(() => {
@@ -95,30 +95,10 @@ export function useLayoutActions(bootstrap: AdminBootstrap): LayoutActions {
     async submitSearch(term: string): Promise<void> {
       const q = term.trim();
       if (q === '') return;
-      if (router.hasRoute(SEARCH_ROUTE)) {
-        await router.push({ name: SEARCH_ROUTE, query: { q } });
-        return;
-      }
-      if (!(await leave.confirmLeave())) return;
-      const form = document.createElement('form');
-      form.method = 'post';
-      form.action = bootstrap.urls.search;
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = 'global-search-input';
-      input.value = q;
-      form.append(input);
-      document.body.append(form);
-      form.submit();
+      await router.push({ name: SEARCH_ROUTE, query: { q } });
     },
     async openNotifications(): Promise<void> {
-      if (router.hasRoute(NOTIFICATIONS_ROUTE)) {
-        await router.push({ name: NOTIFICATIONS_ROUTE });
-        return;
-      }
-      if (await leave.confirmLeave()) {
-        window.location.assign(bootstrap.urls.notifications);
-      }
+      await router.push({ name: NOTIFICATIONS_ROUTE });
     },
     open(href: string): void {
       // Le clic passe par les écoutes de l'application (routeur, confirmation de départ)
