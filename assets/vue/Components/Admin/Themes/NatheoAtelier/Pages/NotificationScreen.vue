@@ -3,9 +3,9 @@
  * @author Gourdon Aymeric
  * @version 1.0
  * Rendu Natheo-Atelier des notifications : fil classé par jour dans la liste de l'établi, notification ouverte dans
- * le volet ; l'ouvrir la marque lue
+ * le volet ; l'ouvrir la marque lue ; sur écran étroit, la liste et le volet s'affichent l'un après l'autre
  */
-import { computed, onBeforeUnmount, ref, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, shallowRef, watch, watchEffect } from 'vue';
 import { UiButton, UiIcon } from '@ui';
 import NotificationMark from '@admin/Modules/Notification/NotificationMark.vue';
 import NotificationToolbar from '@admin/Modules/Notification/NotificationToolbar.vue';
@@ -32,17 +32,45 @@ onBeforeUnmount(() => {
 
 const locale = bootstrap.locale;
 const selecting = computed(() => feed.selected.value.length > 0);
-const picked = ref<number | null>(null);
-const opened = computed(() => feed.items.value.find((item) => item.id === picked.value) ?? null);
+/** Copie gardée quand le filtre « Non lues » retire la notification de la liste */
+const opened = shallowRef<AdminNotification | null>(null);
+const paneOpen = shallowRef(false);
 
-const open = (notification: AdminNotification): void => {
-  picked.value = notification.id;
-  void feed.open(notification);
+watch(feed.items, (items) => {
+  if (opened.value === null) return;
+  const id = opened.value.id;
+  opened.value = items.find((item) => item.id === id) ?? opened.value;
+});
+
+/** Met à jour la copie si la notification ouverte est toujours la même */
+const patchOpened = (id: number, read: boolean): void => {
+  if (opened.value?.id === id && opened.value.read !== read) opened.value = { ...opened.value, read };
+};
+
+const open = async (notification: AdminNotification): Promise<void> => {
+  opened.value = notification;
+  paneOpen.value = true;
+  if (await feed.open(notification)) patchOpened(notification.id, true);
+};
+
+const toggleRead = async (notification: AdminNotification): Promise<void> => {
+  const read = !notification.read;
+  if (await feed.setRead([notification.id], read)) patchOpened(notification.id, read);
+};
+
+const remove = async (notification: AdminNotification): Promise<void> => {
+  if (!(await feed.remove([notification.id])) || opened.value?.id !== notification.id) return;
+  opened.value = null;
+  paneOpen.value = false;
 };
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-col border-r border-line bg-bench" aria-labelledby="atelier-notification-title">
+  <section
+    class="flex min-h-0 flex-col border-r border-line bg-bench"
+    :class="{ 'max-[860px]:hidden': paneOpen }"
+    aria-labelledby="atelier-notification-title"
+  >
     <div class="flex items-center gap-2 pt-4 pr-3.5 pb-2.5 pl-[18px]">
       <h1 id="atelier-notification-title" class="m-0 flex-1 text-[15px] font-[650]">
         {{ t('notification.screen.title') }}
@@ -77,7 +105,7 @@ const open = (notification: AdminNotification): void => {
           :key="notification.id"
           class="atelier-row notification-row grid-cols-[34px_minmax(0,1fr)] items-start"
           :class="{ 'bg-primary-soft': feed.selected.value.includes(notification.id) }"
-          :aria-current="notification.id === picked ? 'true' : undefined"
+          :aria-current="notification.id === opened?.id ? 'true' : undefined"
         >
           <NotificationMark
             :notification="notification"
@@ -128,9 +156,17 @@ const open = (notification: AdminNotification): void => {
     </p>
   </section>
 
-  <div class="min-h-0 min-w-0 overflow-auto bg-bg max-[860px]:hidden" aria-live="polite">
+  <div class="min-h-0 min-w-0 overflow-auto bg-bg" :class="{ 'max-[860px]:hidden': !paneOpen }" aria-live="polite">
     <p v-if="!opened" class="m-0 px-10 pt-10 text-fg-subtle">{{ t('notification.screen.pane_empty') }}</p>
     <article v-else class="max-w-[680px] px-10 pt-10 pb-16 max-md:px-5">
+      <button
+        type="button"
+        class="ui-ring mb-3 hidden cursor-pointer items-center gap-1.5 rounded-xs border-0 bg-transparent p-0 font-semibold text-fg-muted max-[860px]:inline-flex"
+        @click="paneOpen = false"
+      >
+        <UiIcon name="chevron-left" class="size-4" />
+        {{ t('notification.screen.title') }}
+      </button>
       <NotificationMark :notification="opened" big />
       <p class="mt-[18px] mb-2 flex items-center gap-2 text-[13px] font-[650] text-fg-muted">
         {{ t(NOTIFICATION_CATEGORIES[opened.category]?.label ?? NOTIFICATION_CATEGORIES.admin.label) }}
@@ -151,10 +187,10 @@ const open = (notification: AdminNotification): void => {
         >
           {{ t(notificationLink(opened.link).label) }}
         </UiButton>
-        <UiButton size="sm" :icon="opened.read ? 'mail' : 'check'" @click="feed.setRead([opened.id], !opened.read)">
+        <UiButton size="sm" :icon="opened.read ? 'mail' : 'check'" @click="toggleRead(opened)">
           {{ opened.read ? t('notification.screen.mark_unread') : t('notification.screen.mark_read') }}
         </UiButton>
-        <UiButton variant="danger-soft" size="sm" icon="trash" @click="feed.remove([opened.id])">
+        <UiButton variant="danger-soft" size="sm" icon="trash" @click="remove(opened)">
           {{ t('notification.screen.delete') }}
         </UiButton>
       </div>

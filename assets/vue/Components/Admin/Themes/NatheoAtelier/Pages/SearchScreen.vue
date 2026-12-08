@@ -3,9 +3,9 @@
  * @author Gourdon Aymeric
  * @version 1.0
  * Rendu Natheo-Atelier de la recherche globale : résultats dans la liste de l'établi, aperçu du résultat choisi dans
- * le volet
+ * le volet ; sur écran étroit, la liste et le volet s'affichent l'un après l'autre
  */
-import { computed, onBeforeUnmount, ref, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watchEffect } from 'vue';
 import { UiButton, UiHighlight, UiIcon } from '@ui';
 import SearchField from '@admin/Modules/GlobalSearch/SearchField.vue';
 import SearchTypeChips from '@admin/Modules/GlobalSearch/SearchTypeChips.vue';
@@ -13,7 +13,7 @@ import SearchResultLink from '@admin/Modules/GlobalSearch/SearchResultLink.vue';
 import SearchEmpty from '@admin/Modules/GlobalSearch/SearchEmpty.vue';
 import SearchPager from '@admin/Modules/GlobalSearch/SearchPager.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import { useGlobalSearch, type SearchGroup } from '@/vue/Composables/Admin/Search/useGlobalSearch';
+import { useGlobalSearch } from '@/vue/Composables/Admin/Search/useGlobalSearch';
 import { formatRelative } from '@/vue/Composables/Admin/Screen/screenFormat';
 import type { AdminSearchResult } from '@/ts/Admin/Api/AdminSearchResult.type';
 
@@ -27,23 +27,26 @@ onBeforeUnmount(() => {
 });
 
 const keyOf = (result: AdminSearchResult): string => `${result.type}:${result.id}`;
-const groups = computed<SearchGroup[]>(() => {
-  const type = search.type.value;
-  if (type === null) return search.hits.value;
-  const group = search.hits.value.find((hit) => hit.view.type === type);
-  return group ? [{ ...group, items: search.list.value }] : [];
-});
 const picked = ref<string | null>(null);
+const paneOpen = shallowRef(false);
 const selected = computed(() => {
-  const results = groups.value.flatMap((group) => group.items);
+  const results = search.shown.value.flatMap((group) => group.items);
   return results.find((result) => keyOf(result) === picked.value) ?? results[0] ?? null;
 });
+const pick = (result: AdminSearchResult): void => {
+  picked.value = keyOf(result);
+  paneOpen.value = true;
+};
 const line = (result: AdminSearchResult): string =>
   [result.author?.login, formatRelative(result.updatedAt, bootstrap.locale)].filter(Boolean).join(' · ');
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-col border-r border-line bg-bench" :aria-labelledby="'atelier-search-title'">
+  <section
+    class="flex min-h-0 flex-col border-r border-line bg-bench"
+    :class="{ 'max-[860px]:hidden': paneOpen }"
+    aria-labelledby="atelier-search-title"
+  >
     <div class="flex items-center gap-2 pt-4 pr-3.5 pb-2.5 pl-[18px]">
       <h1 id="atelier-search-title" class="m-0 flex-1 text-[15px] font-[650]">
         {{ t('global_search.screen.title') }}
@@ -67,7 +70,7 @@ const line = (result: AdminSearchResult): string =>
       :aria-busy="search.loading.value || undefined"
       :aria-label="t('global_search.screen.results')"
     >
-      <template v-for="group in groups" :key="group.view.type">
+      <template v-for="group in search.shown.value" :key="group.view.type">
         <li class="flex items-center gap-[7px] pt-3.5 pr-3.5 pb-1.5 pl-3 text-[12.5px] font-[650] text-fg-subtle">
           <UiIcon v-if="search.iconOf(group.view.type)" :path="search.iconOf(group.view.type)" class="size-4" />
           {{ t(group.view.label) }}
@@ -82,7 +85,7 @@ const line = (result: AdminSearchResult): string =>
           <a
             href="#"
             class="block min-w-0 text-fg no-underline after:absolute after:inset-0"
-            @click.prevent="picked = keyOf(result)"
+            @click.prevent="pick(result)"
           >
             <strong class="block truncate font-semibold"
               ><UiHighlight :text="result.title" :term="search.term.value"
@@ -112,9 +115,17 @@ const line = (result: AdminSearchResult): string =>
     </p>
   </section>
 
-  <div class="min-h-0 min-w-0 overflow-auto bg-bg max-[860px]:hidden" aria-live="polite">
+  <div class="min-h-0 min-w-0 overflow-auto bg-bg" :class="{ 'max-[860px]:hidden': !paneOpen }" aria-live="polite">
     <p v-if="!selected" class="m-0 px-10 pt-10 text-fg-subtle">{{ t('global_search.screen.pane_empty') }}</p>
     <article v-else class="max-w-[720px] px-10 pt-7 pb-16 max-md:px-5">
+      <button
+        type="button"
+        class="ui-ring mb-3 hidden cursor-pointer items-center gap-1.5 rounded-xs border-0 bg-transparent p-0 font-semibold text-fg-muted max-[860px]:inline-flex"
+        @click="paneOpen = false"
+      >
+        <UiIcon name="chevron-left" class="size-4" />
+        {{ t('global_search.screen.results') }}
+      </button>
       <img
         v-if="selected.image"
         :src="selected.image"
