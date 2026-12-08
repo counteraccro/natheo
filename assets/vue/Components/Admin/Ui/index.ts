@@ -78,6 +78,7 @@ export { default as AdminBreadcrumb } from '@admin/Layout/AdminBreadcrumb.vue';
 export { default as AdminPageHeader } from '@admin/Layout/AdminPageHeader.vue';
 export { default as AdminDebugBar } from '@admin/Layout/AdminDebugBar.vue';
 export { default as AdminAppearanceMenu } from '@admin/Layout/AdminAppearanceMenu.vue';
+export { default as AdminNotificationBell } from '@admin/Layout/AdminNotificationBell.vue';
 export { default as AdminUserMenu } from '@admin/Layout/AdminUserMenu.vue';
 export { default as AdminNotFound } from '@admin/Layout/AdminNotFound.vue';
 export { default as AdminDashboardBlock } from '@admin/App/DashboardBlockFrame.vue';

@@ -10,9 +10,9 @@ import { useRoute } from 'vue-router';
 import {
   AdminAppearanceMenu,
   AdminDebugBar,
+  AdminNotificationBell,
   AdminUserMenu,
   BrandLogo,
-  UiButton,
   UiDropdown,
   UiDropdownItem,
   UiIcon,
@@ -164,21 +164,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
             :layout="bootstrap.theme"
             @select-layout="themeChoice.choose"
           />
-          <span v-if="bootstrap.options.notifications" class="relative inline-flex">
-            <UiButton
-              variant="ghost"
-              icon="bell"
-              :aria-label="unread ? labels.header.notificationsUnread(unread) : labels.header.notifications"
-              @click="actions.openNotifications()"
-            />
-            <span
-              v-if="unread"
-              class="pointer-events-none absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-on-primary"
-              aria-hidden="true"
-            >
-              {{ unread > 99 ? '99+' : unread }}
-            </span>
-          </span>
+          <AdminNotificationBell
+            v-if="bootstrap.options.notifications"
+            :count="unread"
+            compact
+            @open="actions.openNotifications()"
+          />
           <UiDropdown :label="labels.sidebar.userMenu">
             <template #trigger="{ props: triggerProps, setRef }">
               <button

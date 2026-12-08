@@ -11,6 +11,7 @@ import UiButton from '@admin/Ui/Form/UiButton.vue';
 import UiDropdown from '@admin/Ui/Overlay/UiDropdown.vue';
 import UiDropdownItem from '@admin/Ui/Overlay/UiDropdownItem.vue';
 import AdminAppearanceMenu from '@admin/Layout/AdminAppearanceMenu.vue';
+import AdminNotificationBell from '@admin/Layout/AdminNotificationBell.vue';
 import { useUiLabels } from '@/vue/Composables/Admin/Ui/useUiLabels';
 import type { HeaderSection, HeaderShortcut, LayoutChoice } from '@/ts/Admin/Layout/AdminHeader.type';
 import { isMac } from '@/vue/Composables/Global/isMac';
@@ -135,21 +136,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', focusSearch));
         </UiDropdown>
         <slot name="actions" />
         <AdminAppearanceMenu :layouts="layouts" :layout="layout" @select-layout="emit('selectLayout', $event)" />
-        <span v-if="notifiable" class="relative inline-flex">
-          <UiButton
-            variant="ghost"
-            icon="bell"
-            :aria-label="notifications ? labels.header.notificationsUnread(notifications) : labels.header.notifications"
-            @click="emit('openNotifications')"
-          />
-          <span
-            v-if="notifications"
-            class="pointer-events-none absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-on-primary"
-            aria-hidden="true"
-          >
-            {{ notifications > 99 ? '99+' : notifications }}
-          </span>
-        </span>
+        <AdminNotificationBell v-if="notifiable" :count="notifications" @open="emit('openNotifications')" />
         <UiDropdown v-if="$slots['user-menu'] && userInitials" :label="labels.sidebar.userMenu">
           <template #trigger="{ props: triggerProps, setRef }">
             <button

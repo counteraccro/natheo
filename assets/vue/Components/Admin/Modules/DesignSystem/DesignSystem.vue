@@ -8,6 +8,7 @@
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import {
   AdminBreadcrumb,
+  AdminNotificationBell,
   AdminPageHeader,
   UiAlert,
   UiBadge,
@@ -358,6 +359,11 @@ const PANEL_TITLE = 'm-0 text-md font-[650]';
           <UiDropdownSeparator />
           <UiDropdownItem icon="trash" danger>Supprimer</UiDropdownItem>
         </UiDropdown>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <AdminNotificationBell />
+        <AdminNotificationBell :count="3" />
+        <AdminNotificationBell :count="120" />
       </div>
     </div>
   </section>
