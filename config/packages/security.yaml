@@ -49,7 +49,7 @@ security:
             # https://symfony.com/doc/current/security.html#the-firewall
 
             # https://symfony.com/doc/current/security/impersonating_user.html
-            switch_user: { target_route: admin_dashboard_index }
+            switch_user: { target_route: admin_app }
 
     role_hierarchy:
         ROLE_CONTRIBUTEUR: ROLE_USER

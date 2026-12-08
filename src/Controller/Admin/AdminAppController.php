@@ -24,8 +24,7 @@ class AdminAppController extends AppAdminController
 {
     /**
      * Page de l'application pour toute navigation sous /admin/<langue>/ qu'aucune page Twig ne sert. La racine renvoie
-     * vers le tableau de bord tant qu'il est en Twig. Les appels AJAX et les autres méthodes gardent le 404 ou le 405
-     * de Symfony
+     * vers le tableau de bord. Les appels AJAX et les autres méthodes gardent le 404 ou le 405 de Symfony
      * @param Request $request
      * @param AdminAppBootstrapService $bootstrapService
      * @param EntrypointsLookupCollection $entrypoints
@@ -51,7 +50,7 @@ class AdminAppController extends AppAdminController
         string $path,
     ): Response {
         if ($path === '') {
-            return $this->redirectToRoute('admin_dashboard_index');
+            return $this->redirectToRoute('admin_app', ['path' => 'dashboard']);
         }
 
         $nonce = base64_encode(random_bytes(16));

@@ -764,7 +764,7 @@ class UserController extends AppAdminController
     public function switch(Request $request): RedirectResponse
     {
         $email = $request->query->get('user');
-        return $this->redirectToRoute('admin_dashboard_index', ['_switch_user' => $email]);
+        return $this->redirectToRoute('admin_app', ['path' => 'dashboard', '_switch_user' => $email]);
     }
 
     /**

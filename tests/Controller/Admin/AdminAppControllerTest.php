@@ -45,7 +45,7 @@ class AdminAppControllerTest extends AppWebTestCase
     {
         $this->loginContributeur();
         $this->client->request('GET', '/admin/fr/', server: self::HTML);
-        $this->assertResponseRedirects($this->router->generate('admin_dashboard_index'));
+        $this->assertResponseRedirects($this->router->generate('admin_app', ['path' => 'dashboard']));
     }
 
     /**
@@ -89,7 +89,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertSame('Contributeur', $bootstrap['user']['role']);
         $this->assertNull($bootstrap['user']['impersonating']);
         $this->assertNull($bootstrap['urls']['impersonationExit']);
-        $this->assertSame($this->router->generate('admin_dashboard_index'), $bootstrap['urls']['dashboard']);
+        $this->assertSame($this->router->generate('admin_app', ['path' => 'dashboard']), $bootstrap['urls']['dashboard']);
         $this->assertIsBool($bootstrap['options']['notifications']);
         $this->assertIsInt($bootstrap['options']['itemsPerPage']);
         $this->assertIsBool($bootstrap['options']['openComment']);
@@ -139,7 +139,7 @@ class AdminAppControllerTest extends AppWebTestCase
     public function testTwigRoutesTakePriority(): void
     {
         $this->loginContributeur();
-        $this->client->request('GET', $this->router->generate('admin_dashboard_index'), server: self::HTML);
+        $this->client->request('GET', $this->router->generate('admin_user_my_account'), server: self::HTML);
         $this->assertResponseIsSuccessful();
         $this->assertCount(0, $this->client->getCrawler()->filter('#admin-bootstrap'));
     }

@@ -760,7 +760,9 @@ class UserControllerTest extends AppWebTestCase
             'GET',
             $this->router->generate('admin_user_switch', ['user' => $userToSwitch->getEmail()]),
         );
-        $this->assertResponseStatusCodeSame(302);
+        $this->assertResponseRedirects(
+            $this->router->generate('admin_app', ['path' => 'dashboard', '_switch_user' => $userToSwitch->getEmail()]),
+        );
 
         // Prise de contrôle directe du fondateur ou d'un autre super admin refusée
         $founder = $this->createUserFounder();
@@ -768,16 +770,18 @@ class UserControllerTest extends AppWebTestCase
         foreach ([$founder, $otherSuperAdmin] as $target) {
             $this->client->request(
                 'GET',
-                $this->router->generate('admin_dashboard_index', ['_switch_user' => $target->getEmail()]),
+                $this->router->generate('admin_app', ['path' => 'dashboard', '_switch_user' => $target->getEmail()]),
+                server: ['HTTP_ACCEPT' => 'text/html'],
             );
             $this->assertResponseStatusCodeSame(403);
         }
 
         $this->client->request(
             'GET',
-            $this->router->generate('admin_dashboard_index', ['_switch_user' => $userToSwitch->getEmail()]),
+            $this->router->generate('admin_app', ['path' => 'dashboard', '_switch_user' => $userToSwitch->getEmail()]),
+            server: ['HTTP_ACCEPT' => 'text/html'],
         );
-        $this->assertResponseRedirects($this->router->generate('admin_dashboard_index'));
+        $this->assertResponseRedirects($this->router->generate('admin_app'));
     }
 
     /**

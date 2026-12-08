@@ -111,18 +111,16 @@ class AdminAppBootstrapService extends AppAdminService
                 'theme' => $this->getSiteTheme(),
             ],
             'urls' => [
-                'dashboard' => $router->generate('admin_dashboard_index', $parameters),
+                'dashboard' => $router->generate('admin_app', [...$parameters, 'path' => 'dashboard']),
                 'logout' => $router->generate('auth_logout', $parameters),
                 'impersonationExit' =>
                     $impersonator === null
                         ? null
                         : $this->impersonateUrlGenerator->generateExitPath(
-                            $router->generate('admin_dashboard_index', $parameters),
+                            $router->generate('admin_app', [...$parameters, 'path' => 'dashboard']),
                         ),
                 'myAccount' => $router->generate('admin_user_my_account', $parameters),
                 'myOptions' => $router->generate('admin_user_my_option', $parameters),
-                'search' => $router->generate('admin_search_index', $parameters),
-                'notifications' => $router->generate('admin_notification_index', $parameters),
                 'pageEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::PAGE->value)
                     ? $router->generate('admin_app', [...$parameters, 'path' => 'pages/0'])
                     : null,

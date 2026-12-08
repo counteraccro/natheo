@@ -55,7 +55,7 @@ class GlobalSearchController extends AppAdminController
             'translate' => $globalSearchTranslate->getTranslate(),
             'urls' => [
                 'listingPage' => $this->generateUrl('admin_app', ['path' => 'pages']),
-                'searchPage' => $this->generateUrl('admin_search_global'),
+                'searchPage' => rtrim($this->generateUrl('admin_search_index'), '/'),
             ],
             'limit' => intval($this->optionUserService->getValueByKey(OptionUser::OU_NB_ELEMENT->value)),
             'page' => 1,
@@ -80,7 +80,7 @@ class GlobalSearchController extends AppAdminController
      * @param Request $request
      * @param GlobalSearchService $globalSearchService
      * @param AdminMenuBuilder $menuBuilder
-     * @param string|null $entity
+     * @param string $entity
      * @param string|null $search
      * @param int $page
      * @param int $limit
@@ -93,7 +93,7 @@ class GlobalSearchController extends AppAdminController
         Request $request,
         GlobalSearchService $globalSearchService,
         AdminMenuBuilder $menuBuilder,
-        ?string $entity = null,
+        string $entity,
         int $page = 1,
         int $limit = 20,
         ?string $search = null,

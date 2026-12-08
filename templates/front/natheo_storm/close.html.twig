@@ -16,7 +16,7 @@
             {{ 'front_error.closed_site.block_text'|trans({}, 'front_error', locale) }}
         </p>
         <p class="mt-10 border-t border-rail-line pt-6">
-            <a href="{{ path('admin_dashboard_index') }}" class="text-on-rail-muted hover:text-on-rail">
+            <a href="{{ path('admin_app', {path: 'dashboard'}) }}" class="text-on-rail-muted hover:text-on-rail">
                 {{ 'front_error.closed_site.admin_link'|trans({}, 'front_error', locale) }}
             </a>
         </p>

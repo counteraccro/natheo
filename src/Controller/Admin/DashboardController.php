@@ -42,8 +42,6 @@ class DashboardController extends AppAdminController
      * @return Response
      */
     #[Route('/index', name: 'index')]
-    #[Route('/', 'index_3')]
-    #[Route('', name: 'index_2')]
     public function index(
         DashboardTranslate $dashboardTranslate,
         UserDataService $userDataService,
