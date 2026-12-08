@@ -19,7 +19,12 @@ const theme = defineAdminTheme({
     },
   }),
   notFound: defineComponent({ render: () => h('p', { class: 'not-found' }) }),
-  screens: { collection: defineComponent({ render: () => null }), form: defineComponent({ render: () => null }) },
+  screens: {
+    collection: defineComponent({ render: () => null }),
+    form: defineComponent({ render: () => null }),
+    dashboard: defineComponent({ render: () => null }),
+    dashboardBlock: defineComponent({ render: () => null }),
+  },
 });
 
 /** Écran qui ne lit sa prop qu'à sa création, comme AdminScreen */

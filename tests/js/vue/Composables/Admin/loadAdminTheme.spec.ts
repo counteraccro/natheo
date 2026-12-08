@@ -12,7 +12,7 @@ const theme = (id: string): AdminTheme => ({
   id,
   layout: {},
   notFound: {},
-  screens: { collection: {}, form: {} },
+  screens: { collection: {}, form: {}, dashboard: {}, dashboardBlock: {} },
 });
 
 const core = {

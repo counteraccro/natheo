@@ -1,67 +1,32 @@
-dashboard.index.title: 'Tableau de bord'
-dashboard.index.description: "Vue d'ensemble de l'activité du site."
-dashboard.help_first_connection.title: 'Aide pour la configuration'
-dashboard.help_first_connection.loading: "Chargement de l'aide"
-dashboard.help_first_connection.sub_title: 'Configurations manquantes'
-dashboard.help_first_connection.text_1: Certaines options sont encore configurées avec leurs valeurs par défaut, il est recommandé de les modifier.
-dashboard.help_first_connection.text_end_success: Félicitations, vous avez terminé la configuration de votre site
-dashboard.help_first_connection.button_hide: Masquer
-dashboard.index.error_load_block: Une erreur est survenue lors du chargement du bloc
-dashboard.last_comments.title: 'Derniers commentaires'
-dashboard.last_comments.loading: 'Chargement des derniers commentaires'
-dashboard.help_first_connection.site_name_success: Le nom de votre site a été changé
-dashboard.help_first_connection.site_address_success: L'URL du front a été saisie
-dashboard.help_first_connection.site_open_success: 'Votre site est ouvert au public'
-dashboard.help_first_connection.site_name_warning: "Le nom de votre site est celui défini lors de l'installation"
-dashboard.help_first_connection.site_address_warning: Aucune URL n'est actuellement définie pour le front
-dashboard.help_first_connection.site_open_warning: 'Votre site est fermé au public'
-dashboard.help_first_connection.text_end: Encore un petit effort et la configuration de votre site sera terminée.
-dashboard.help_first_connection.modal.title: Confirmez-vous cette action ?
-dashboard.help_first_connection.modal.body_1: Vous êtes sur le point de masquer l'aide à l'installation du CMS, confirmez-vous cette action ?
-dashboard.help_first_connection.modal.body_2: Il sera possible de faire réapparaître ce bloc depuis votre profil
-dashboard.help_first_connection.modal.button_ok: Oui
-dashboard.help_first_connection.modal.button_ko: Non
-dashboard.help_first_connection.hide_success: Bloc masqué avec succès
-dashboard.help_first_connection.api_token_success: 'Token présent et correctement configuré'
-dashboard.help_first_connection.api_token_default_warning: 'Token(s) de test détecté(s) :'
-dashboard.help_first_connection.api_token_default_warning_detail: Le token {name} est présent, supprimez-le !
-dashboard.help_first_connection.api_token_empty_warning: "Aucun token n'est configuré"
-dashboard.last_comments.column_id: '#'
-dashboard.last_comments.column_author: Auteur
-dashboard.last_comments.column_status: Statut
-dashboard.last_comments.column_date: Date
-dashboard.last_comments.link_comment: 'Gestion des commentaires'
-dashboard.last_pages.title: 'Dernières pages'
-dashboard.last_pages.loading: 'Chargement des dernières pages...'
-dashboard.help_first_connection.link_options: 'Options système'
-dashboard.help_first_connection.link_tokens: 'Gérer les tokens'
-dashboard.statistics.total_pages: 'Pages publiées'
-dashboard.statistics.total_comments: 'Commentaires validés'
-dashboard.statistics.total_comments_waiting: 'en attente'
-dashboard.statistics.total_users: Utilisateurs
-dashboard.statistics.total_views: 'Vues des pages'
-dashboard.statistics.link_pages: Gérer
-dashboard.statistics.link_users: Gérer
-dashboard.statistics.info_cache: 'Données en cache (5 minutes)'
-dashboard.last_pages.link_page: 'Gestion des pages'
-dashboard.last_pages.column_id: '#'
-dashboard.last_pages.column_status: Statut
-dashboard.last_pages.column_title: Titre
-dashboard.last_pages.column_date: Date
-dashboard.most_viewed_pages.title: 'Pages les plus vues'
-dashboard.most_viewed_pages.link_page: 'Gestion des pages'
-dashboard.most_viewed_pages.column_id: '#'
-dashboard.most_viewed_pages.column_title: Titre
-dashboard.most_viewed_pages.column_views: Vues
-dashboard.most_viewed_pages.column_date: Date
-dashboard.pages_pending_validation.title: 'Pages à valider'
-dashboard.pages_pending_validation.link_page: 'Voir toutes les pages en attente'
-dashboard.pages_pending_validation.column_id: '#'
-dashboard.pages_pending_validation.column_title: Titre
-dashboard.pages_pending_validation.column_author: 'Soumise par'
-dashboard.pages_pending_validation.column_date: 'Soumise le'
-dashboard.pages_pending_validation.column_action: Action
-dashboard.pages_pending_validation.link_edit: 'Traiter'
-dashboard.pages_pending_validation.empty: 'Aucune page en attente de validation.'
-dashboard.pages_pending_validation.error_inactive: 'La validation des pages est désactivée.'
-dashboard.pages_pending_validation.author_deleted: 'Utilisateur supprimé'
+dashboard.error.statistic_not_found: 'Cette statistique n''existe pas ou son module ne vous est pas ouvert.'
+dashboard.error.setup_guide_forbidden: 'Le guide de configuration demande l''accès aux options système et aux tokens d''API.'
+dashboard.screen.title: 'Tableau de bord'
+dashboard.screen.description: 'L''activité du site et ce qui attend une action de votre part.'
+dashboard.setup_guide.title: 'Terminer la configuration du site'
+dashboard.setup_guide.description: 'Ces réglages ont encore leur valeur d''installation.'
+dashboard.setup_guide.progress: '{done} sur {total}'
+dashboard.setup_guide.site_name_ok: 'Le nom du site est choisi.'
+dashboard.setup_guide.site_name_todo: 'Le site porte encore le nom donné à l''installation.'
+dashboard.setup_guide.site_address_ok: 'L''adresse du site public est renseignée.'
+dashboard.setup_guide.site_address_todo: 'L''adresse du site public n''est pas renseignée.'
+dashboard.setup_guide.site_open_ok: 'Le site est ouvert au public.'
+dashboard.setup_guide.site_open_todo: 'Le site est fermé au public.'
+dashboard.setup_guide.api_token_ok: 'Les tokens d''API créés à l''installation sont remplacés.'
+dashboard.setup_guide.api_token_todo: 'Les tokens d''API créés à l''installation sont encore actifs.'
+dashboard.setup_guide.tokens: 'À remplacer : {tokens}'
+dashboard.setup_guide.link_options: 'Ouvrir les options'
+dashboard.setup_guide.link_tokens: 'Gérer les tokens'
+dashboard.setup_guide.footer: 'L''aide reste visible tant qu''elle n''est pas masquée.'
+dashboard.setup_guide.hide: 'Masquer l''aide'
+dashboard.setup_guide.confirm_title: 'Masquer l''aide à la configuration ?'
+dashboard.setup_guide.confirm_text: 'Le bloc ne s''affichera plus sur le tableau de bord. Vous pourrez le réafficher depuis Mon compte.'
+dashboard.setup_guide.confirm_button: 'Masquer'
+dashboard.setup_guide.hidden: 'Aide masquée'
+dashboard.setup_guide.complete_title: 'La configuration du site est terminée.'
+dashboard.setup_guide.complete_text: 'Tous les réglages recommandés sont faits.'
+dashboard.site_statistics.title: 'Statistiques du site'
+dashboard.site_statistics.published_pages: 'Pages publiées'
+dashboard.site_statistics.page_reads: 'Lectures des pages'
+dashboard.site_statistics.validated_comments: 'Commentaires validés'
+dashboard.site_statistics.pending_comments: 'Commentaires en attente'
+dashboard.site_statistics.users: 'Comptes utilisateurs'

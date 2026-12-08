@@ -40,6 +40,7 @@ export type { DropdownItemType } from '@/ts/Admin/Ui/Overlay/UiDropdown.type';
 export type { FloatingPlacement, FloatingPosition } from '@/ts/Admin/Ui/Overlay/UiFloating.type';
 export { default as UiTabs } from '@admin/Ui/Display/UiTabs.vue';
 export { default as UiBadge } from '@admin/Ui/Display/UiBadge.vue';
+export { default as UiHighlight } from '@admin/Ui/Display/UiHighlight.vue';
 export { default as UiAlert } from '@admin/Ui/Feedback/UiAlert.vue';
 export { default as UiToastRegion } from '@admin/Ui/Feedback/UiToastRegion.vue';
 export { default as UiEmptyState } from '@admin/Ui/Feedback/UiEmptyState.vue';
@@ -77,9 +78,20 @@ export { default as AdminBreadcrumb } from '@admin/Layout/AdminBreadcrumb.vue';
 export { default as AdminPageHeader } from '@admin/Layout/AdminPageHeader.vue';
 export { default as AdminDebugBar } from '@admin/Layout/AdminDebugBar.vue';
 export { default as AdminAppearanceMenu } from '@admin/Layout/AdminAppearanceMenu.vue';
+export { default as AdminNotificationBell } from '@admin/Layout/AdminNotificationBell.vue';
 export { default as AdminUserMenu } from '@admin/Layout/AdminUserMenu.vue';
 export { default as AdminNotFound } from '@admin/Layout/AdminNotFound.vue';
+export { default as AdminDashboardBlock } from '@admin/App/DashboardBlockFrame.vue';
+export { default as AdminDashboardList } from '@admin/App/DashboardBlockList.vue';
 export type { SidebarItem, SidebarUser } from '@/ts/Admin/Layout/AdminSidebar.type';
 export type { HeaderSection, HeaderShortcut, LayoutChoice } from '@/ts/Admin/Layout/AdminHeader.type';
 export type { BreadcrumbItem } from '@/ts/Admin/Layout/AdminBreadcrumb.type';
 export type { DebugSection, DebugUser } from '@/ts/Admin/Layout/AdminDebugBar.type';
+export type {
+  DashboardBlock,
+  DashboardBlockDefinition,
+  DashboardBlockFrameProps,
+  DashboardBlockProps,
+  DashboardScreenState,
+} from '@/ts/Admin/Dashboard/DashboardBlock.type';
+export type { DashboardListItem } from '@/ts/Admin/Dashboard/DashboardBlockList.type';

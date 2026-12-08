@@ -22,6 +22,8 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Repository\Trait\AdminSearchQueryTrait;
+use App\Entity\Admin\Content\Page\PageContentTranslation;
 
 /**
  * @extends ServiceEntityRepository<Page>
@@ -36,6 +38,7 @@ class PageRepository extends ServiceEntityRepository
     use AdminCollectionQueryTrait;
     use OrderedQueryTrait;
     use TranslatedFieldQueryTrait;
+    use AdminSearchQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -53,7 +56,8 @@ class PageRepository extends ServiceEntityRepository
 
     /**
      * Page de la collection d'administration. Chaque ligne vaut [0 => Page, 'title' => titre de $locale, à défaut
-     * de $defaultLocale, 'authorId', 'authorLogin', 'readCount', 'commentCount', 'draftCount']
+     * de $defaultLocale, 'authorId', 'authorLogin', 'validatorId', 'validatorLogin', 'readCount', 'commentCount',
+     * 'draftCount']
      * @param AdminCollectionQuery $query
      * @param string $locale
      * @param string $defaultLocale
@@ -74,7 +78,9 @@ class PageRepository extends ServiceEntityRepository
             ->addSelect(
                 'author.id AS authorId',
                 'author.login AS authorLogin',
-                '(SELECT MAX(statistic.value) FROM ' .
+                'validator.id AS validatorId',
+                'validator.login AS validatorLogin',
+                '(SELECT COALESCE(MAX(TO_INTEGER(statistic.value)), 0) FROM ' .
                     PageStatistique::class .
                     ' statistic WHERE statistic.page = page AND statistic.key = :read_key) AS readCount',
                 '(SELECT COUNT(comment.id) FROM ' .
@@ -83,6 +89,7 @@ class PageRepository extends ServiceEntityRepository
                 '(SELECT COUNT(draft.id) FROM ' . PageDraft::class . ' draft WHERE draft.page = page) AS draftCount',
             )
             ->leftJoin('page.user', 'author')
+            ->leftJoin('page.validationUser', 'validator')
             ->setParameter('read_key', PageStatistics::NB_READ->value);
         $title = $this->joinTranslatedField($qb, 'page.pageTranslations', 'titre', $locale, $defaultLocale);
         $qb->addSelect($title . ' AS title');
@@ -107,11 +114,18 @@ class PageRepository extends ServiceEntityRepository
         return $this->paginateAdminCollection(
             $qb,
             $query,
-            ['id' => 'page.id', 'title' => $title, 'status' => 'page.status', 'updatedAt' => 'page.updateAt'],
+            [
+                'id' => 'page.id',
+                'title' => $title,
+                'status' => 'page.status',
+                'createdAt' => 'page.createdAt',
+                'updatedAt' => 'page.updateAt',
+                'validationAt' => 'page.validationAt',
+            ],
             'page.disabled',
             'page.id',
             'page.user',
-            orderFields: ['title' => 'title'],
+            orderFields: ['title' => 'title', 'readCount' => 'readCount'],
         );
     }
 
@@ -300,39 +314,6 @@ class PageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Recherche dans les pages
-     * @param string $search
-     * @param string $locale
-     * @param int $page
-     * @param int $limit
-     * @return Paginator
-     */
-    public function search(string $search, string $locale, int $page, int $limit): Paginator
-    {
-        $query = $this->createQueryBuilder('p');
-
-        $query
-            ->join('p.pageTranslations', 'pt')
-            ->leftJoin('p.pageContents', 'pc')
-            ->leftJoin('pc.pageContentTranslations', 'pct')
-            ->leftJoin('p.user', 'u')
-            ->andWhere('pt.locale = :locale')
-            ->andWhere('pt.titre like :search')
-            ->orWhere('pc.type = :type AND pct.text like :search AND pct.locale = :locale')
-            ->orWhere('u.login like :search')
-            ->setParameter('search', '%' . $search . '%')
-            ->setParameter('type', PageContentType::TEXT->value)
-            ->setParameter('locale', $locale);
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
-    }
-
-    /**
      * Retourne les pages en attente de validation, les plus anciennes soumissions en premier
      * @param int $limit
      * @return Page[]
@@ -381,5 +362,95 @@ class PageRepository extends ServiceEntityRepository
             ->setFirstResult($limit * ($page - 1))
             ->setMaxResults($limit);
         return $paginator;
+    }
+
+    /**
+     * Page de la recherche globale : pages dont le titre ou un bloc texte de $locale, ou le login de l'auteur,
+     * contient $term. Chaque ligne vaut ['id', 'title' (titre de $locale, à défaut de $defaultLocale), 'slug' (de
+     * $locale), 'image', 'status', 'disabled', 'category', 'authorId', 'authorLogin', 'createdAt', 'updatedAt']
+     * @param string $term
+     * @param string $locale
+     * @param string $defaultLocale
+     * @param int $page
+     * @param int $limit
+     * @return Paginator
+     */
+    public function getAdminSearchResults(
+        string $term,
+        string $locale,
+        string $defaultLocale,
+        int $page,
+        int $limit,
+    ): Paginator {
+        $qb = $this->createQueryBuilder('page')
+            ->select(
+                'page.id AS id',
+                'page.headerImg AS image',
+                'page.status AS status',
+                'page.disabled AS disabled',
+                'page.category AS category',
+                'page.createdAt AS createdAt',
+                'page.updateAt AS updatedAt',
+                'author.id AS authorId',
+                'author.login AS authorLogin',
+            )
+            ->leftJoin('page.user', 'author');
+        $title = $this->joinTranslatedField($qb, 'page.pageTranslations', 'titre', $locale, $defaultLocale);
+        $qb->addSelect($title . ' AS title', 'translation.url AS slug')
+            ->andWhere(
+                $qb
+                    ->expr()
+                    ->orX(
+                        'EXISTS (SELECT search_translation.id FROM ' .
+                            PageTranslation::class .
+                            ' search_translation WHERE search_translation.page = page' .
+                            ' AND search_translation.locale = :locale AND ' .
+                            $this->searchCondition('search_translation.titre') .
+                            ')',
+                        'EXISTS (SELECT search_text.id FROM ' .
+                            PageContentTranslation::class .
+                            ' search_text JOIN search_text.pageContent search_content' .
+                            ' WHERE search_content.page = page AND search_content.type = :search_type' .
+                            ' AND search_text.locale = :locale AND ' .
+                            $this->searchCondition('search_text.text') .
+                            ')',
+                        $this->searchCondition('author.login'),
+                    ),
+            )
+            ->setParameter('search_type', PageContentType::TEXT->value);
+        return $this->paginateSearch($qb, $term, 'page.updateAt', 'page.id', $page, $limit);
+    }
+
+    /**
+     * Textes des blocs texte de $locale des pages $ids, dans l'ordre des blocs
+     * @param int[] $ids
+     * @param string $locale
+     * @return array<int, string[]> id de la page => textes Markdown
+     */
+    public function findSearchTexts(array $ids, string $locale): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $rows = $this->getEntityManager()
+            ->createQueryBuilder()
+            ->select('IDENTITY(content.page) AS pageId', 'block_text.text AS text')
+            ->from(PageContentTranslation::class, 'block_text')
+            ->join('block_text.pageContent', 'content')
+            ->where('content.page IN (:ids)')
+            ->andWhere('content.type = :type')
+            ->andWhere('block_text.locale = :locale')
+            ->setParameter('ids', $ids)
+            ->setParameter('type', PageContentType::TEXT->value)
+            ->setParameter('locale', $locale)
+            ->orderBy('content.renderBlock', 'ASC')
+            ->addOrderBy('content.renderOrder', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+        $texts = [];
+        foreach ($rows as $row) {
+            $texts[(int) $row['pageId']][] = (string) $row['text'];
+        }
+        return $texts;
     }
 }

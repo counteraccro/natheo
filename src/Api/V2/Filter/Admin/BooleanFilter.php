@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Filtre activé par true, le nom du paramètre étant celui déclaré sur l'opération
+ * Filtre booléen (true ou false), le nom du paramètre étant celui déclaré sur l'opération
  */
 
 namespace App\Api\V2\Filter\Admin;
@@ -37,5 +37,20 @@ final class BooleanFilter implements FilterInterface, JsonSchemaFilterInterface
     public static function isEnabled(Operation $operation, string $name): bool
     {
         return $operation->getParameters()?->get($name)?->getValue(null) === 'true';
+    }
+
+    /**
+     * Valeur du paramètre $name, null quand il est absent
+     * @param Operation $operation
+     * @param string $name
+     * @return bool|null
+     */
+    public static function getValue(Operation $operation, string $name): ?bool
+    {
+        return match ($operation->getParameters()?->get($name)?->getValue(null)) {
+            'true' => true,
+            'false' => false,
+            default => null,
+        };
     }
 }

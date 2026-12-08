@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Identifiants des modules du back-office fournis par le cœur
  */
 
@@ -12,6 +12,10 @@ namespace App\Enum\Admin\Module;
 enum CoreModuleId: string
 {
     case DASHBOARD = 'dashboard';
+
+    case GLOBAL_SEARCH = 'global_search';
+
+    case NOTIFICATION = 'notification';
 
     case PAGE = 'page';
 

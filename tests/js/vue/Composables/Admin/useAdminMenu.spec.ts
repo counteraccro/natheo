@@ -110,4 +110,12 @@ describe('createAdminMenu', () => {
       ['faq_new', '/admin/fr/faq/add'],
     ]);
   });
+
+  it('donne l’adresse d’une entrée visible, rien pour une entrée cachée ou absente', async () => {
+    const { menu } = await loadedMenu();
+    expect(menu.hrefOf('tag_index')).toBe('/admin/fr/tags');
+    expect(menu.hrefOf('page')).toBe('/admin/fr/page/index');
+    expect(menu.hrefOf('faq_new')).toBeUndefined();
+    expect(menu.hrefOf('inconnue')).toBeUndefined();
+  });
 });

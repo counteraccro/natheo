@@ -3,9 +3,9 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.5
- * Données des tests de bout en bout : options du site, comptes de accounts.json, tags, FAQ, commentaires, médias et
- * menus des parcours
+ * @version 1.6
+ * Données des tests de bout en bout : options du site, comptes de accounts.json, tags, FAQ, commentaires, médias,
+ * menus et notifications des parcours
  */
 
 use App\Entity\Admin\Content\Faq\Faq;
@@ -19,6 +19,8 @@ use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageContentType;
+use App\Enum\Admin\Global\Notification\Notification as NotificationKey;
+use App\Enum\Admin\Global\Notification\NotificationKeyConfig;
 use App\Enum\Admin\System\Options\OptionSystem as OptionSystemEnum;
 use App\Kernel;
 use App\Service\Global\Media\MediaStorage;
@@ -95,6 +97,32 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         // Une page à archiver par thème du back-office
         $this->createTitledPage($users['admin'], 'Archivage Studio', 'archivage-studio');
         $this->createTitledPage($users['admin'], 'Archivage Atelier', 'archivage-atelier');
+        $this->createNotifications($users['admin']);
+    }
+
+    /**
+     * Notifications non lues de l'administrateur, en double (suffixe « Studio » ou « Atelier »), un jeu par projet
+     * @param User $admin
+     * @return void
+     */
+    private function createNotifications(User $admin): void
+    {
+        foreach (['Studio', 'Atelier'] as $suffix) {
+            foreach ([NotificationKey::NEW_COMMENT, NotificationKey::SELF_DISABLED] as $key) {
+                $config = NotificationKey::getNotification($key->value);
+                $parameters = $key === NotificationKey::NEW_COMMENT
+                    ? ['author' => 'Elsa ' . $suffix, 'status' => 'En attente', 'page' => 'Page commentée fr', 'id' => '']
+                    : ['login' => 'compte-' . strtolower($suffix)];
+                $this->createNotification($admin, [
+                    'title' => $config[NotificationKeyConfig::TITLE->value],
+                    'content' => $config[NotificationKeyConfig::CONTENT->value],
+                    'level' => $config[NotificationKeyConfig::LEVEL->value],
+                    'category' => $config[NotificationKeyConfig::CATEGORY->value],
+                    'parameters' => json_encode($parameters),
+                    'read' => false,
+                ]);
+            }
+        }
     }
 
     /**

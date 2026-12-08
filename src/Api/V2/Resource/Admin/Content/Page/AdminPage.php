@@ -91,7 +91,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                     ),
                     AdminOrderFilter::PARAMETER => new QueryParameter(
                         filter: AdminOrderFilter::class,
-                        properties: ['id', 'title', 'status', 'updatedAt'],
+                        properties: ['id', 'title', 'status', 'createdAt', 'updatedAt', 'validationAt', 'readCount'],
                         description: 'Tri, order[id]=desc par défaut',
                     ),
                     StatusFilter::PARAMETER => new QueryParameter(
@@ -253,7 +253,7 @@ final class AdminPage implements VersionedResourceInterface
      * Auteur, date et motif de la soumission ou du refus en cours
      */
     #[ApiProperty(required: true, genId: false)]
-    #[Groups(['admin_page:read'])]
+    #[Groups(['admin_page:read', 'admin_page:list'])]
     public ?AdminPageValidationState $validation = null;
 
     #[ApiProperty(required: true)]
@@ -272,7 +272,7 @@ final class AdminPage implements VersionedResourceInterface
     public ?AdminAuthor $author = null;
 
     #[ApiProperty(required: true)]
-    #[Groups(['admin_page:read'])]
+    #[Groups(['admin_page:read', 'admin_page:list'])]
     public ?string $createdAt = null;
 
     #[ApiProperty(required: true)]

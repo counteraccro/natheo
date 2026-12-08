@@ -70,16 +70,6 @@ class RawQueryManager
     }
 
     /**
-     * Permet pour purger les notifications
-     * @param string $table nom de la table notification, déjà quoté
-     * @return string
-     */
-    public function getQueryPurgeNotification(string $table): string
-    {
-        return $this->rawClass::getQueryPurgeNotification($table);
-    }
-
-    /**
      * Test la connexion au SGBD
      * @return string
      */

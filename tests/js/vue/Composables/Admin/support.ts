@@ -76,14 +76,13 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
     },
     site: { name: 'Nathéo', version: '2.1.0-dev', url: '/', theme: null },
     urls: {
-      dashboard: '/admin/fr/dashboard/index',
+      dashboard: '/admin/fr/dashboard',
       logout: '/admin/fr/logout',
       impersonationExit: null,
       myAccount: '/admin/fr/user/my-account',
       myOptions: '/admin/fr/user/my-options',
-      search: '/admin/fr/search',
-      notifications: '/admin/fr/notification/index',
       pageEdit: '/admin/fr/pages/0',
+      userEdit: '/admin/fr/user/update/0',
     },
     options: {
       notifications: true,
@@ -91,6 +90,7 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
       itemsPerPage: 20,
       openComment: true,
       commentWaitValidation: true,
+      pageValidation: false,
       media: {
         extensions: ['png', 'jpg', 'pdf', 'mp4'],
         videoExtensions: ['mp4'],
@@ -98,6 +98,7 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
         videoMaxSize: 209715200,
       },
     },
+    notifications: { unread: 2, purgeDays: 30 },
     theme: 'natheo_studio',
     themes: [
       { id: 'natheo_studio', label: 'Natheo-Studio' },

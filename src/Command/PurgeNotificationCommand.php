@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * @author Gourdon Aymeric
+ * @version 1.0
+ * Supprime les notifications lues depuis plus de jours que l'option OS_PURGE_NOTIFICATION, pour tous les utilisateurs
+ */
+
+namespace App\Command;
+
+use App\Service\Api\Admin\Global\Notification\ApiAdminNotificationService;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+
+#[
+    AsCommand(
+        name: 'natheo:notification:purge',
+        description: 'Supprime les notifications lues plus anciennes que la durée de l\'option de purge',
+    ),
+]
+class PurgeNotificationCommand extends Command
+{
+    public function __construct(private readonly ApiAdminNotificationService $notificationService)
+    {
+        parent::__construct();
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $days = $this->notificationService->getPurgeDays();
+        if ($days === 0) {
+            $output->writeln('Purge des notifications arrêtée (OS_PURGE_NOTIFICATION = 0).');
+            return Command::SUCCESS;
+        }
+        $count = $this->notificationService->purge();
+        $output->writeln(sprintf('%d notification(s) lue(s) depuis plus de %d jours supprimée(s).', $count, $days));
+        return Command::SUCCESS;
+    }
+}

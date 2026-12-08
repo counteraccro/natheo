@@ -19,6 +19,7 @@ use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Repository\Trait\AdminSearchQueryTrait;
 
 /**
  * @extends ServiceEntityRepository<Comment>
@@ -28,6 +29,7 @@ class CommentRepository extends ServiceEntityRepository
     use AdminCollectionQueryTrait;
     use OrderedQueryTrait;
     use TranslatedFieldQueryTrait;
+    use AdminSearchQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -52,11 +54,7 @@ class CommentRepository extends ServiceEntityRepository
         string $defaultLocale,
     ): Paginator {
         $qb = $this->createQueryBuilder('comment')
-            ->addSelect(
-                'page.id AS pageId',
-                'moderator.id AS moderatorId',
-                'moderator.login AS moderatorLogin',
-            )
+            ->addSelect('page.id AS pageId', 'moderator.id AS moderatorId', 'moderator.login AS moderatorLogin')
             ->innerJoin('comment.page', 'page')
             ->leftJoin('comment.userModeration', 'moderator');
 
@@ -177,5 +175,35 @@ class CommentRepository extends ServiceEntityRepository
             ->setMaxResults($limit);
 
         return new Paginator($query->getQuery(), false);
+    }
+
+    /**
+     * Page de la recherche globale : commentaires dont le texte, l'auteur ou l'email contient $term. Chaque ligne
+     * vaut ['id', 'title' (auteur), 'text', 'email', 'createdAt', 'updatedAt']
+     * @param string $term
+     * @param int $page
+     * @param int $limit
+     * @return Paginator
+     */
+    public function getAdminSearchResults(string $term, int $page, int $limit): Paginator
+    {
+        $qb = $this->createQueryBuilder('comment')->select(
+            'comment.id AS id',
+            'comment.author AS title',
+            'comment.comment AS text',
+            'comment.email AS email',
+            'comment.createdAt AS createdAt',
+            'comment.updateAt AS updatedAt',
+        );
+        $qb->andWhere(
+            $qb
+                ->expr()
+                ->orX(
+                    $this->searchCondition('comment.comment'),
+                    $this->searchCondition('comment.author'),
+                    $this->searchCondition('comment.email'),
+                ),
+        );
+        return $this->paginateSearch($qb, $term, 'comment.updateAt', 'comment.id', $page, $limit);
     }
 }

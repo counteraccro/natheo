@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Menu du back-office : modules et entrées visibles lus une fois dans l'API, arbre de la sidebar et raccourcis
  */
 import { shallowRef, type ShallowRef } from 'vue';
@@ -39,6 +39,8 @@ export interface AdminMenu {
   section(location: MenuLocation): HeaderSection | null;
   /** Entrées du bouton « Nouveau » */
   shortcuts(): HeaderShortcut[];
+  /** Adresse d'une entrée visible, undefined si elle est absente ou cachée */
+  hrefOf(id: string): string | undefined;
 }
 
 /**
@@ -145,6 +147,10 @@ export function createAdminMenu(api: ApiClient, basePath: string): AdminMenu {
       return page?.icon
         ? { group: parent?.label, label, iconName: page.icon }
         : { group: parent?.label, label, icon: active.icon || undefined };
+    },
+    hrefOf(id: string): string | undefined {
+      const item = items.value.find((candidate) => candidate.id === id && !candidate.hidden);
+      return item === undefined ? undefined : hrefOf(item);
     },
     shortcuts(): HeaderShortcut[] {
       return items.value.flatMap((item) => {

@@ -21,6 +21,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Repository\Trait\AdminSearchQueryTrait;
 
 /**
  * @extends ServiceEntityRepository<Media>
@@ -34,6 +35,7 @@ class MediaRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
     use TranslatedFieldQueryTrait;
+    use AdminSearchQueryTrait;
 
     /**
      * Préfixe des colonnes de résultat qui comptent les usages, suivi de la valeur de MediaUsageType
@@ -513,5 +515,46 @@ class MediaRepository extends ServiceEntityRepository
                 ')',
             ],
         ];
+    }
+
+    /**
+     * Page de la recherche globale : médias hors corbeille dont le nom de fichier, ou le titre ou le texte
+     * alternatif de $locale, contient $term. Chaque ligne vaut ['id', 'title' (nom du fichier), 'mediaTitle', 'alt'
+     * (de $locale), 'path', 'hasThumbnail', 'authorId', 'authorLogin', 'createdAt', 'updatedAt']
+     * @param string $term
+     * @param string $locale
+     * @param int $page
+     * @param int $limit
+     * @return Paginator
+     */
+    public function getAdminSearchResults(string $term, string $locale, int $page, int $limit): Paginator
+    {
+        $qb = $this->createQueryBuilder('media')
+            ->select(
+                'media.id AS id',
+                'media.name AS title',
+                'translation.title AS mediaTitle',
+                'translation.alt AS alt',
+                'media.path AS path',
+                'media.hasThumbnail AS hasThumbnail',
+                'media.createdAt AS createdAt',
+                'media.updateAt AS updatedAt',
+                'author.id AS authorId',
+                'author.login AS authorLogin',
+            )
+            ->leftJoin('media.user', 'author')
+            ->leftJoin('media.mediaTranslations', 'translation', 'WITH', 'translation.locale = :locale')
+            ->where('media.trashedAt IS NULL')
+            ->setParameter('locale', $locale);
+        $qb->andWhere(
+            $qb
+                ->expr()
+                ->orX(
+                    $this->searchCondition('media.name'),
+                    $this->searchCondition('translation.title'),
+                    $this->searchCondition('translation.alt'),
+                ),
+        );
+        return $this->paginateSearch($qb, $term, 'media.updateAt', 'media.id', $page, $limit);
     }
 }

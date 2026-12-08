@@ -168,6 +168,71 @@ class AdminPageGetCollectionTest extends AdminPageTestCase
     }
 
     /**
+     * Tris du tableau de bord : lectures comparées en nombre, date de création, date de soumission ; date de
+     * création et état de la validation dans le résumé
+     * @return void
+     */
+    public function testDashboardOrders(): void
+    {
+        $headers = $this->contributorHeaders($user);
+        $nine = $this->createTitledPage($user, 'Neuf');
+        $hundred = $this->createTitledPage($user, 'Cent', [
+            'status' => PageStatus::DRAFT->value,
+            'validationStatus' => PageValidationStatus::PENDING->value,
+            'validationAt' => new \DateTimeImmutable('2026-02-02 10:00:00'),
+            'validationUser' => $user,
+        ]);
+        $none = $this->createTitledPage(null, 'Aucune', [
+            'status' => PageStatus::DRAFT->value,
+            'validationStatus' => PageValidationStatus::PENDING->value,
+            'validationAt' => new \DateTimeImmutable('2026-02-01 10:00:00'),
+        ]);
+        // La création de l'entité impose la date du jour
+        foreach (['2026-01-03' => $nine, '2026-01-01' => $hundred, '2026-01-02' => $none] as $date => $page) {
+            $this->persistAndFlush($page->setCreatedAt(new \DateTimeImmutable($date)));
+        }
+        $this->createPageStatistique($nine, ['key' => PageStatistics::NB_READ->value, 'value' => '9']);
+        $this->createPageStatistique($hundred, ['key' => PageStatistics::NB_READ->value, 'value' => '100']);
+
+        $this->assertSame(
+            [$hundred->getId(), $nine->getId(), $none->getId()],
+            $this->ids('/admin/pages?order[readCount]=desc', $headers),
+        );
+        $this->assertSame(
+            [$nine->getId(), $none->getId(), $hundred->getId()],
+            $this->ids('/admin/pages?order[createdAt]=desc', $headers),
+        );
+        $this->assertSame(
+            [$none->getId(), $hundred->getId()],
+            $this->ids('/admin/pages?validation=pending&order[validationAt]=asc', $headers),
+        );
+
+        $response = $this->requestV2('GET', '/admin/pages?order[createdAt]=asc', headers: $headers);
+        $this->assertMatchesResourceCollectionJsonSchema(AdminPage::class);
+        [$hundredItem, , $nineItem] = $this->decode($response)['member'];
+        $this->assertSame(
+            (new \DateTimeImmutable('2026-01-01'))->format(\DateTimeInterface::ATOM),
+            $hundredItem['createdAt'],
+        );
+        $this->assertSame(
+            [
+                'pending',
+                ['id' => $user->getId(), 'login' => $user->getLogin()],
+                (new \DateTimeImmutable('2026-02-02 10:00:00'))->format(\DateTimeInterface::ATOM),
+            ],
+            [
+                $hundredItem['validation']['status'],
+                array_diff_key($hundredItem['validation']['user'], ['@type' => 0]),
+                $hundredItem['validation']['at'],
+            ],
+        );
+        $this->assertSame(
+            ['none', null, null],
+            array_values(array_intersect_key($nineItem['validation'], ['status' => 0, 'user' => 0, 'at' => 0])),
+        );
+    }
+
+    /**
      * Statut de publication, validation, slug exact dans la langue de contenu, état et auteur
      * @return void
      */
@@ -225,6 +290,7 @@ class AdminPageGetCollectionTest extends AdminPageTestCase
                 '/admin/pages?sql=true&pageStatus=publish&validation=none&status=enabled&author=me',
                 '/admin/pages?sql=true&slug=L-T-A-B&locale=fr',
                 '/admin/pages?sql=true&order[status]=desc',
+                '/admin/pages?sql=true&order[readCount]=desc&order[validationAt]=asc',
             ]
             as $path
         ) {

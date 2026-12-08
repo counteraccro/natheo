@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace App\Enum\Admin\Global\Notification;
 
+use App\Enum\Admin\Module\CoreModuleId;
+
 enum Notification: string
 {
     /**
@@ -120,10 +122,11 @@ enum Notification: string
             ],
             NotificationKeyConfig::TITLE->value => 'notification.msg.dump_sql.title',
             NotificationKeyConfig::CONTENT->value => 'notification.msg.dump_sql.content',
+            NotificationKeyConfig::LINK->value => ['parameter' => 'url'],
         ],
         self::DUMP_SQL_ERROR->value => [
             NotificationKeyConfig::CATEGORY->value => NotificationCategory::SQL->value,
-            NotificationKeyConfig::LEVEL->value => NotificationLevel::ALERTE->value,
+            NotificationKeyConfig::LEVEL->value => NotificationLevel::ALERT->value,
             NotificationKeyConfig::PARAMETERS->value => [
                 'file' => '',
             ],
@@ -151,6 +154,7 @@ enum Notification: string
             ],
             NotificationKeyConfig::TITLE->value => 'notification.msg.new_comment.title',
             NotificationKeyConfig::CONTENT->value => 'notification.msg.new_comment.content',
+            NotificationKeyConfig::LINK->value => ['parameter' => 'id', 'module' => CoreModuleId::COMMENT->value],
         ],
         self::PAGE_VALIDATION_SUBMITTED->value => [
             NotificationKeyConfig::CATEGORY->value => NotificationCategory::PAGE->value,
@@ -162,6 +166,7 @@ enum Notification: string
             ],
             NotificationKeyConfig::TITLE->value => 'notification.msg.page_validation_submitted.title',
             NotificationKeyConfig::CONTENT->value => 'notification.msg.page_validation_submitted.content',
+            NotificationKeyConfig::LINK->value => ['parameter' => 'page_id', 'module' => CoreModuleId::PAGE->value],
         ],
         self::PAGE_VALIDATION_APPROVED->value => [
             NotificationKeyConfig::CATEGORY->value => NotificationCategory::PAGE->value,
@@ -173,6 +178,7 @@ enum Notification: string
             ],
             NotificationKeyConfig::TITLE->value => 'notification.msg.page_validation_approved.title',
             NotificationKeyConfig::CONTENT->value => 'notification.msg.page_validation_approved.content',
+            NotificationKeyConfig::LINK->value => ['parameter' => 'page_id', 'module' => CoreModuleId::PAGE->value],
         ],
         self::PAGE_VALIDATION_REFUSED->value => [
             NotificationKeyConfig::CATEGORY->value => NotificationCategory::PAGE->value,
@@ -185,6 +191,7 @@ enum Notification: string
             ],
             NotificationKeyConfig::TITLE->value => 'notification.msg.page_validation_refused.title',
             NotificationKeyConfig::CONTENT->value => 'notification.msg.page_validation_refused.content',
+            NotificationKeyConfig::LINK->value => ['parameter' => 'page_id', 'module' => CoreModuleId::PAGE->value],
         ],
     ];
 
@@ -196,6 +203,30 @@ enum Notification: string
     public static function getNotification(string $key): array
     {
         return self::CONFIG[$key];
+    }
+
+    /**
+     * Notification dont le titre porte cette clé de traduction, les clés étant enregistrées en base
+     * @param string|null $title
+     * @return self|null
+     */
+    public static function tryFromTitle(?string $title): ?self
+    {
+        foreach (self::cases() as $case) {
+            if (self::CONFIG[$case->value][NotificationKeyConfig::TITLE->value] === $title) {
+                return $case;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Lien de la notification : paramètre qui le porte et module cible (sans module, le paramètre est une adresse)
+     * @return array{parameter: string, module?: string}|null
+     */
+    public function getLink(): ?array
+    {
+        return self::CONFIG[$this->value][NotificationKeyConfig::LINK->value] ?? null;
     }
 
     /**

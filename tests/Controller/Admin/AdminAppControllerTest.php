@@ -45,7 +45,7 @@ class AdminAppControllerTest extends AppWebTestCase
     {
         $this->loginContributeur();
         $this->client->request('GET', '/admin/fr/', server: self::HTML);
-        $this->assertResponseRedirects($this->router->generate('admin_dashboard_index'));
+        $this->assertResponseRedirects($this->router->generate('admin_app', ['path' => 'dashboard']));
     }
 
     /**
@@ -89,16 +89,23 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertSame('Contributeur', $bootstrap['user']['role']);
         $this->assertNull($bootstrap['user']['impersonating']);
         $this->assertNull($bootstrap['urls']['impersonationExit']);
-        $this->assertSame($this->router->generate('admin_dashboard_index'), $bootstrap['urls']['dashboard']);
+        $this->assertSame(
+            $this->router->generate('admin_app', ['path' => 'dashboard']),
+            $bootstrap['urls']['dashboard'],
+        );
         $this->assertIsBool($bootstrap['options']['notifications']);
         $this->assertIsInt($bootstrap['options']['itemsPerPage']);
         $this->assertIsBool($bootstrap['options']['openComment']);
+        $this->assertIsBool($bootstrap['options']['pageValidation']);
         $this->assertIsBool($bootstrap['options']['commentWaitValidation']);
         $this->assertSame('/admin/fr/pages/0', $bootstrap['urls']['pageEdit']);
+        $this->assertNull($bootstrap['urls']['userEdit']);
         $this->assertContains('png', $bootstrap['options']['media']['extensions']);
         $this->assertSame(['mp4', 'webm'], $bootstrap['options']['media']['videoExtensions']);
         $this->assertLessThanOrEqual(20 * 1024 * 1024, $bootstrap['options']['media']['maxSize']);
         $this->assertIsInt($bootstrap['options']['media']['videoMaxSize']);
+        $this->assertSame(0, $bootstrap['notifications']['unread']);
+        $this->assertIsInt($bootstrap['notifications']['purgeDays']);
         $this->assertSame(['admin_ui', 'admin_app'], array_keys($bootstrap['messages']));
         $this->assertArrayHasKey('admin_ui.dialog.close', $bootstrap['messages']['admin_ui']);
         $this->assertNull($bootstrap['debug']);
@@ -136,7 +143,7 @@ class AdminAppControllerTest extends AppWebTestCase
     public function testTwigRoutesTakePriority(): void
     {
         $this->loginContributeur();
-        $this->client->request('GET', $this->router->generate('admin_dashboard_index'), server: self::HTML);
+        $this->client->request('GET', $this->router->generate('admin_user_my_account'), server: self::HTML);
         $this->assertResponseIsSuccessful();
         $this->assertCount(0, $this->client->getCrawler()->filter('#admin-bootstrap'));
     }

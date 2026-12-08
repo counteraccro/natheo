@@ -1,12 +1,13 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Déclaration des écrans d'un module dans l'application du back-office (module.ts du dossier du module)
  */
 import type { RouteRecordRaw } from 'vue-router';
 import type { CollectionScreenDescriptor } from '@/ts/Admin/Screen/CollectionScreen.type';
 import type { FormScreenDescriptor } from '@/ts/Admin/Screen/FormScreen.type';
 import type { ScreenItem } from '@/ts/Admin/Screen/Screen.type';
+import type { DashboardBlockDefinition } from '@/ts/Admin/Dashboard/DashboardBlock.type';
 import type { AdminMenu } from '@/vue/Composables/Admin/useAdminMenu';
 import { onResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
 
@@ -22,6 +23,8 @@ declare module 'vue-router' {
     screenGroup?: string;
     /** Opération d'API sans laquelle l'écran est introuvable */
     operation?: string;
+    /** Écran qui occupe tout l'établi (liste et volet) dans un thème qui en a un */
+    bench?: boolean;
   }
 }
 
@@ -34,6 +37,8 @@ export interface AdminModuleDefinition {
   domains?: string[];
   /** Ressources dont une écriture change les badges du menu (/admin/comments), relus après elle */
   badges?: string[];
+  /** Blocs du module sur le tableau de bord */
+  dashboard?: DashboardBlockDefinition[];
   routes: RouteRecordRaw[];
 }
 

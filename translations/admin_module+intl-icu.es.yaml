@@ -21,6 +21,7 @@ admin_module.menu.menu.label: Menús
 admin_module.menu.menu_index.label: 'Gestión de los menús'
 admin_module.menu.menu_new.label: 'Nuevo menú'
 admin_module.menu.module_activation.label: Módulos
+admin_module.menu.notification.label: 'Notificaciones'
 admin_module.menu.option_system.label: 'Opciones del sistema'
 admin_module.menu.page.label: Páginas
 admin_module.menu.page_index.label: 'Gestión de las páginas'
@@ -52,6 +53,8 @@ admin_module.module.database_manager.description: 'Permite visualizar la base de
 admin_module.module.database_manager.label: 'Base de datos'
 admin_module.module.faq.description: 'Gestión de las FAQ'
 admin_module.module.faq.label: FAQ
+admin_module.module.global_search.description: 'Búsqueda en los contenidos que el usuario puede consultar'
+admin_module.module.global_search.label: 'Búsqueda global'
 admin_module.module.info.description: 'Información sobre el CMS'
 admin_module.module.info.label: Información
 admin_module.module.log.description: 'Gestión y visualización de los logs de la aplicación'
@@ -66,6 +69,8 @@ admin_module.module.module_activation.description: 'Activación de los módulos 
 admin_module.module.module_activation.label: Módulos
 admin_module.module.my_account.description: 'Páginas personales de cada usuario: cuenta, opciones, contraseña'
 admin_module.module.my_account.label: 'Mi cuenta'
+admin_module.module.notification.description: 'Notificaciones de cada usuario y su campana en la cabecera'
+admin_module.module.notification.label: 'Notificaciones'
 admin_module.module.option_system.description: 'Configuración del CMS'
 admin_module.module.option_system.label: 'Opciones del sistema'
 admin_module.module.page.description: 'Gestión de las páginas'

@@ -73,6 +73,9 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
         $this->checkPrecondition($current, $context['request'] ?? null);
         $result = $this->write($data, $operation, $uriVariables, $context);
 
+        if (!$this->isLogged()) {
+            return $result;
+        }
         $resource = $result ?? $current;
         $this->log(
             $operation,
@@ -82,6 +85,15 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
             $this->getLogLabel($resource),
         );
         return $result;
+    }
+
+    /**
+     * Faux pour une écriture qui ne touche que les données de l'utilisateur de la session, absente du journal
+     * @return bool
+     */
+    protected function isLogged(): bool
+    {
+        return true;
     }
 
     /**

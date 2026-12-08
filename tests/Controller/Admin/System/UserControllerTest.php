@@ -181,22 +181,8 @@ class UserControllerTest extends AppWebTestCase
     }
 
     /**
-     * Retourne l'entête portant le jeton CSRF de mise à jour des UserData transmis au composant Vue Dashboard
-     * @return array
-     */
-    private function getDashboardCsrfHeader(): array
-    {
-        $crawler = $this->client->request('GET', $this->router->generate('admin_dashboard_index'));
-        $props = $crawler
-            ->filter('[data-symfony--ux-vue--vue-component-value="Admin/Dashboard/Dashboard"]')
-            ->attr('data-symfony--ux-vue--vue-props-value');
-
-        return ['HTTP_X-CSRF-TOKEN' => json_decode($props, true)['csrf_tokens']['update_user_data']];
-    }
-
-    /**
      * Génère un jeton CSRF dans la session du client, pour les actions dont le composant
-     * n'est pas affiché à l'utilisateur connecté (danger zone d'un super admin)
+     * n'est pas affiché à l'utilisateur connecté (danger zone d'un super admin, options d'un utilisateur)
      * @param string $tokenId
      * @return array
      */
@@ -610,7 +596,7 @@ class UserControllerTest extends AppWebTestCase
 
         /** @var NotificationRepository $notificationRepository */
         $notificationRepository = $this->em->getRepository(Notification::class);
-        $result = $notificationRepository->getNbByUser($userFounder);
+        $result = $notificationRepository->countUnread((int) $userFounder->getId());
         $this->assertEquals(1, $result);
     }
 
@@ -681,7 +667,7 @@ class UserControllerTest extends AppWebTestCase
 
         /** @var NotificationRepository $notificationRepository */
         $notificationRepository = $this->em->getRepository(Notification::class);
-        $result = $notificationRepository->getNbByUser($userFounder);
+        $result = $notificationRepository->countUnread((int) $userFounder->getId());
         $this->assertEquals(1, $result);
 
         $mailService = $this->container->get(MailService::class);
@@ -712,7 +698,7 @@ class UserControllerTest extends AppWebTestCase
             $content['msg'],
         );
 
-        $result = $notificationRepository->getNbByUser($userFounder);
+        $result = $notificationRepository->countUnread((int) $userFounder->getId());
         $this->assertEquals(2, $result);
         $userToCheck = $userRepository->findOneBy(['id' => $userToDelete->getId()]);
         $this->assertNull($userToCheck);
@@ -760,7 +746,9 @@ class UserControllerTest extends AppWebTestCase
             'GET',
             $this->router->generate('admin_user_switch', ['user' => $userToSwitch->getEmail()]),
         );
-        $this->assertResponseStatusCodeSame(302);
+        $this->assertResponseRedirects(
+            $this->router->generate('admin_app', ['path' => 'dashboard', '_switch_user' => $userToSwitch->getEmail()]),
+        );
 
         // Prise de contrôle directe du fondateur ou d'un autre super admin refusée
         $founder = $this->createUserFounder();
@@ -768,16 +756,18 @@ class UserControllerTest extends AppWebTestCase
         foreach ([$founder, $otherSuperAdmin] as $target) {
             $this->client->request(
                 'GET',
-                $this->router->generate('admin_dashboard_index', ['_switch_user' => $target->getEmail()]),
+                $this->router->generate('admin_app', ['path' => 'dashboard', '_switch_user' => $target->getEmail()]),
+                server: ['HTTP_ACCEPT' => 'text/html'],
             );
             $this->assertResponseStatusCodeSame(403);
         }
 
         $this->client->request(
             'GET',
-            $this->router->generate('admin_dashboard_index', ['_switch_user' => $userToSwitch->getEmail()]),
+            $this->router->generate('admin_app', ['path' => 'dashboard', '_switch_user' => $userToSwitch->getEmail()]),
+            server: ['HTTP_ACCEPT' => 'text/html'],
         );
-        $this->assertResponseRedirects($this->router->generate('admin_dashboard_index'));
+        $this->assertResponseRedirects($this->router->generate('admin_app'));
     }
 
     /**
@@ -844,7 +834,7 @@ class UserControllerTest extends AppWebTestCase
         );
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
 
-        $server = $this->getDashboardCsrfHeader();
+        $server = $this->generateCsrfHeader(UserCsrfToken::UPDATE_USER_DATA->value);
 
         // Clé non modifiable par l'utilisateur
         $this->client->request(

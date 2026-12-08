@@ -42,7 +42,7 @@ class AdminMenuRegistryTest extends TestCase
             [
                 $this->createTestMenu([
                     $this->createTestMenuItem('content', null, 10),
-                    $this->createTestMenuItem('home', null, 5, 'admin_dashboard_index'),
+                    $this->createTestMenuItem('home', null, 5, 'admin_user_my_account'),
                 ]),
             ],
         );

@@ -1,56 +1,33 @@
-global_search.index.title: 'Recherche globale'
-global_search.index.sub_title: Résultats dans les pages
-global_search.index.error_not_found: 'Aucun résultat'
-global_search.pagination.page: Page
-global_search.pagination.on: sur
-global_search.pagination.row: résultat(s)
-global_search.page.tab: Pages
-global_search.page.title: 'résultat(s) pour les pages'
-global_search.page.description: Liste des pages trouvées
-global_search.page.no_result: Aucune page trouvée pour votre recherche
-global_search.index.description: 'Retrouvez le résultat de votre recherche classé par type de données'
-global_search.page.create: 'Créé le'
-global_search.page.update: modifié le
-global_search.page.author: par
-global_search.page.no_result_content: 'Aucun résultat trouvé dans les contenus de la page'
-global_search.page.loading: 'Recherche dans les pages...'
-global_search.page.content: 'Contenu de la page'
-global_search.index.total_results: 'résultat(s) pour'
-global_search.index.total_no_results: 'Aucun résultat pour'
-global_search.index.author_deleted: 'Utilisateur supprimé'
-global_search.menu.tab: Menus
-global_search.menu.title: 'résultat(s) pour les menus'
-global_search.menu.description: 'Liste des menus trouvés'
-global_search.menu.no_result: Aucun menu trouvé pour votre recherche
-global_search.menu.loading: 'Recherche dans les menus'
-global_search.menu.content: 'Liens dans le menu'
-global_search.menu.create: 'Créé le'
-global_search.menu.update: modifié le
-global_search.menu.author: par
-global_search.menu.no_result_content: 'Aucun résultat trouvé dans les liens du menu'
-global_search.faq.tab: FAQ
-global_search.faq.title: résultat(s) pour les FAQ
-global_search.faq.description: Liste des FAQ trouvées
-global_search.faq.content: Contenu de la FAQ
-global_search.faq.no_result: Aucune FAQ trouvée pour votre recherche
-global_search.faq.create: Créée le
-global_search.faq.update: modifiée le
-global_search.faq.author: par
-global_search.faq.no_result_content: Aucun résultat trouvé dans les questions / réponses de la FAQ
-global_search.faq.loading: Recherche dans les FAQ
-global_search.user.tab: Utilisateurs
-global_search.user.title: 'résultat(s) pour les utilisateurs'
-global_search.user.description: Liste des utilisateurs trouvés
-global_search.user.no_result: Aucun utilisateur trouvé pour votre recherche
-global_search.user.create: Créé le
-global_search.user.update: modifié le
-global_search.user.author: par
-global_search.user.loading: 'Recherche dans les utilisateurs'
-global_search.tag.tab: Tags
-global_search.tag.title: 'résultat(s) pour les tags'
-global_search.tag.description: 'Liste des tags trouvés'
-global_search.tag.no_result: Aucun tag trouvé pour votre recherche
-global_search.tag.create: Créé le
-global_search.tag.update: modifié le
-global_search.tag.author: par
-global_search.tag.loading: 'Recherche dans les tags'
+global_search.screen.title: Recherche
+global_search.screen.field: 'Rechercher dans les contenus'
+global_search.screen.total: '{count, plural, one {# résultat} other {# résultats}} pour « {term} »'
+global_search.screen.filter_label: 'Types de résultats'
+global_search.screen.filter_all: Tout
+global_search.screen.type_page: Pages
+global_search.screen.type_menu: Menus
+global_search.screen.type_faq: FAQ
+global_search.screen.type_tag: Tags
+global_search.screen.type_user: Utilisateurs
+global_search.screen.type_comment: Commentaires
+global_search.screen.type_media: Médias
+global_search.screen.more_page: 'Voir les {count} pages'
+global_search.screen.more_menu: 'Voir les {count} menus'
+global_search.screen.more_faq: 'Voir les {count} FAQ'
+global_search.screen.more_tag: 'Voir les {count} tags'
+global_search.screen.more_user: 'Voir les {count} utilisateurs'
+global_search.screen.more_comment: 'Voir les {count} commentaires'
+global_search.screen.more_media: 'Voir les {count} médias'
+global_search.screen.empty_types: 'Sans résultat : {types}'
+global_search.screen.short_title: 'Saisissez au moins 2 caractères'
+global_search.screen.short_text: 'La recherche porte sur les pages, les menus, les FAQ, les tags, les utilisateurs, les commentaires et les médias.'
+global_search.screen.empty_title: 'Aucun résultat pour « {term} »'
+global_search.screen.empty_text: 'Vérifiez l''orthographe ou essayez un mot plus court. Un auteur se cherche par son identifiant.'
+global_search.screen.results: Résultats
+global_search.screen.pages: 'Pages de résultats'
+global_search.screen.previous: Précédents
+global_search.screen.next: Suivants
+global_search.screen.position: '{page} sur {last}'
+global_search.screen.public: 'Voir sur le site'
+global_search.screen.public_label: 'Voir « {title} » sur le site'
+global_search.screen.open: Ouvrir
+global_search.screen.pane_empty: 'Aucun résultat à afficher.'

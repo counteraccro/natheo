@@ -38,10 +38,10 @@ export interface AdminBootstrapUrls {
   impersonationExit: string | null;
   myAccount: string;
   myOptions: string;
-  search: string;
-  notifications: string;
   /** Édition d'une page, identifiant 0 à remplacer ; null quand le module Pages est masqué */
   pageEdit: string | null;
+  /** Édition d'un utilisateur, identifiant 0 à remplacer ; null quand le module Utilisateurs est masqué */
+  userEdit: string | null;
 }
 
 export interface AdminBootstrapOptions {
@@ -53,7 +53,16 @@ export interface AdminBootstrapOptions {
   openComment: boolean;
   /** Nouveaux commentaires en attente de validation (OS_NEW_COMMENT_WAIT_VALIDATION) */
   commentWaitValidation: boolean;
+  /** Pages soumises à validation avant publication (OS_PAGE_VALIDATION) */
+  pageValidation: boolean;
   media: AdminBootstrapMediaUpload;
+}
+
+/** Notifications de l'utilisateur au chargement de la page */
+export interface AdminBootstrapNotifications {
+  unread: number;
+  /** Jours après lesquels une notification lue est supprimée, 0 sans purge */
+  purgeDays: number;
 }
 
 /** Fichiers acceptés par la médiathèque, tailles en octets */
@@ -115,6 +124,7 @@ export interface AdminBootstrap {
   site: { name: string; version: string; url: string; theme: AdminBootstrapSiteTheme | null };
   urls: AdminBootstrapUrls;
   options: AdminBootstrapOptions;
+  notifications: AdminBootstrapNotifications;
   /** Thème de l'utilisateur, natheo_studio pour une valeur inconnue */
   theme: string;
   themes: AdminBootstrapTheme[];

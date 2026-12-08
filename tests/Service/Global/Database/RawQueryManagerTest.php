@@ -98,17 +98,4 @@ class RawQueryManagerTest extends AppWebTestCase
         $this->assertNotEmpty($result['header']);
         $this->assertEmpty($result['error']);
     }
-
-    /**
-     * Test méthode getQueryPurgeNotification()
-     * @return void
-     */
-    public function testGetQueryPurgeNotification(): void
-    {
-        $sql = $this->rawQueryManager->getQueryPurgeNotification('notification');
-        $this->assertNotEmpty($sql);
-        $this->assertIsString($sql);
-        $this->assertStringContainsString('FROM notification n', $sql);
-        $this->assertStringNotContainsString('natheo.', $sql);
-    }
 }

@@ -63,7 +63,7 @@ class FrontThemeService extends AppFrontService
 
         return [
             'api' => (string) $this->getParameterBag()->get('app.api_v2.prefix'),
-            'adminAuth' => $router->generate('admin_dashboard_index'),
+            'adminAuth' => $router->generate('admin_app', ['path' => 'dashboard']),
             'sitemap' => $router->generate('front_sitemap'),
             'logout' => $router->generate('auth_logout'),
             'home' => $home,

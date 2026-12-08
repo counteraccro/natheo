@@ -21,6 +21,7 @@ use App\Service\Admin\AppAdminService;
 use App\Service\Admin\Dev\DevInfoService;
 use App\Service\Admin\Module\AdminMenuBuilder;
 use App\Service\Admin\System\OptionUserService;
+use App\Service\Api\Admin\Global\Notification\ApiAdminNotificationService;
 use App\Service\Api\System\TranslationCatalogueService;
 use App\Service\Api\System\User\UserSessionAccessToken;
 use App\Service\Api\System\User\UserSessionService;
@@ -60,6 +61,7 @@ class AdminAppBootstrapService extends AppAdminService
         private readonly EntrypointsLookupCollection $entrypointsLookups,
         private readonly MediaUploadPolicy $mediaUploadPolicy,
         private readonly AdminMenuBuilder $menuBuilder,
+        private readonly ApiAdminNotificationService $notificationService,
     ) {
         parent::__construct($handlers);
     }
@@ -109,20 +111,21 @@ class AdminAppBootstrapService extends AppAdminService
                 'theme' => $this->getSiteTheme(),
             ],
             'urls' => [
-                'dashboard' => $router->generate('admin_dashboard_index', $parameters),
+                'dashboard' => $router->generate('admin_app', [...$parameters, 'path' => 'dashboard']),
                 'logout' => $router->generate('auth_logout', $parameters),
                 'impersonationExit' =>
                     $impersonator === null
                         ? null
                         : $this->impersonateUrlGenerator->generateExitPath(
-                            $router->generate('admin_dashboard_index', $parameters),
+                            $router->generate('admin_app', [...$parameters, 'path' => 'dashboard']),
                         ),
                 'myAccount' => $router->generate('admin_user_my_account', $parameters),
                 'myOptions' => $router->generate('admin_user_my_option', $parameters),
-                'search' => $router->generate('admin_search_index', $parameters),
-                'notifications' => $router->generate('admin_notification_index', $parameters),
                 'pageEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::PAGE->value)
                     ? $router->generate('admin_app', [...$parameters, 'path' => 'pages/0'])
+                    : null,
+                'userEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::USER->value)
+                    ? $router->generate('admin_user_update', [...$parameters, 'id' => 0])
                     : null,
             ],
             'options' => [
@@ -132,7 +135,12 @@ class AdminAppBootstrapService extends AppAdminService
                 'openComment' => $optionSystem->getValueByKey(OptionSystem::OS_OPEN_COMMENT->value) === '1',
                 'commentWaitValidation' =>
                     $optionSystem->getValueByKey(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value) === '1',
+                'pageValidation' => $optionSystem->isPageValidationActive(),
                 'media' => $this->getMediaUpload(),
+            ],
+            'notifications' => [
+                'unread' => $this->notificationService->countUnread($user),
+                'purgeDays' => $this->notificationService->getPurgeDays(),
             ],
             'theme' => $this->getTheme()->value,
             'themes' => $this->getThemes(),

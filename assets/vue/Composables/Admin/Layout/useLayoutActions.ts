@@ -1,15 +1,22 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Données et actions communes aux layouts des thèmes : utilisateur, usurpation, barre de debug, recherche globale,
  * notifications, choix de la disposition et ouverture d'une adresse
  */
 import { computed, type ComputedRef } from 'vue';
+import { useRouter } from 'vue-router';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useAdminThemeChoice, type AdminThemeChoice } from '@/vue/Composables/Admin/useAdminThemeChoice';
 import type { AdminBootstrap } from '@/ts/Admin/App/AdminBootstrap.type';
 import type { DebugSection, DebugUser } from '@/ts/Admin/Layout/AdminDebugBar.type';
 import type { SidebarUser } from '@/ts/Admin/Layout/AdminSidebar.type';
+
+/** Écran des résultats de la recherche globale */
+export const SEARCH_ROUTE = 'search';
+
+/** Écran des notifications */
+export const NOTIFICATIONS_ROUTE = 'notifications';
 
 export interface LayoutActions {
   user: ComputedRef<SidebarUser>;
@@ -17,7 +24,9 @@ export interface LayoutActions {
   impersonating: ComputedRef<{ name: string; exitHref: string } | undefined>;
   debugSections: ComputedRef<DebugSection[]>;
   debugUsers: ComputedRef<DebugUser[]>;
-  /** Recherche globale, envoyée à la page Twig des résultats */
+  /** Notifications non lues, 0 quand les notifications sont arrêtées sur le site */
+  unreadNotifications: ComputedRef<number>;
+  /** Recherche globale : écran des résultats, terme vide ignoré */
   submitSearch(term: string): Promise<void>;
   openNotifications(): Promise<void>;
   /** Ouvre une adresse comme un clic sur un lien : routeur pour un écran de l'application, rechargement sinon */
@@ -30,7 +39,8 @@ export interface LayoutActions {
  * @param bootstrap
  */
 export function useLayoutActions(bootstrap: AdminBootstrap): LayoutActions {
-  const { t, leave } = useAdminContext();
+  const { t, notifications } = useAdminContext();
+  const router = useRouter();
 
   const debugSections = computed<DebugSection[]>(() => {
     const debug = bootstrap.debug;
@@ -81,23 +91,14 @@ export function useLayoutActions(bootstrap: AdminBootstrap): LayoutActions {
         current: debugUser.id === bootstrap.user.id,
       }))
     ),
+    unreadNotifications: computed(() => (bootstrap.options.notifications ? notifications.unread.value : 0)),
     async submitSearch(term: string): Promise<void> {
-      if (term.trim() === '' || !(await leave.confirmLeave())) return;
-      const form = document.createElement('form');
-      form.method = 'post';
-      form.action = bootstrap.urls.search;
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = 'global-search-input';
-      input.value = term;
-      form.append(input);
-      document.body.append(form);
-      form.submit();
+      const q = term.trim();
+      if (q === '') return;
+      await router.push({ name: SEARCH_ROUTE, query: { q } });
     },
     async openNotifications(): Promise<void> {
-      if (await leave.confirmLeave()) {
-        window.location.assign(bootstrap.urls.notifications);
-      }
+      await router.push({ name: NOTIFICATIONS_ROUTE });
     },
     open(href: string): void {
       // Le clic passe par les écoutes de l'application (routeur, confirmation de départ)

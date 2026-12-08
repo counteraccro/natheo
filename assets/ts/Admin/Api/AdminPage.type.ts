@@ -160,8 +160,10 @@ export interface AdminPage {
   menus: AdminPageMenu[];
   tags: AdminPageTag[];
   author: ScreenAuthor | null;
+  validation: AdminPageValidationState | null;
   readCount: number;
   commentCount: number;
+  createdAt: string | null;
   updatedAt: string | null;
   permissions: AdminPagePermissions;
   /** Null quand l'utilisateur peut changer les menus de la page */
@@ -170,8 +172,6 @@ export interface AdminPage {
 
 /** Lecture d'une page : version enregistrée, la version en ligne pour une page publiée */
 export interface AdminPageItem extends AdminPage, AdminPageContent {
-  validation: AdminPageValidationState | null;
-  createdAt: string | null;
   can: AdminPageCan;
   links: AdminPageLink[];
 }

@@ -177,7 +177,7 @@ class ApiAdminPageValidationService extends AppApiService
         $submitter = $page->getValidationUser();
         if ($submitter !== null && $submitter->getId() !== $user->getId()) {
             $params = $this->getNotificationParams($page, $user);
-            $params['reason'] = htmlspecialchars($reason !== '' ? $reason : '-', ENT_QUOTES);
+            $params['reason'] = $reason !== '' ? $reason : '-';
             $this->notify($submitter, Notification::PAGE_VALIDATION_REFUSED, $params);
         }
     }
@@ -293,8 +293,8 @@ class ApiAdminPageValidationService extends AppApiService
     {
         $title = $page->getPageTranslationByLocale($this->getContentLocale(), $this->getDefaultLocale())?->getTitre();
         return [
-            'login' => htmlspecialchars((string) $user->getLogin(), ENT_QUOTES),
-            'page' => htmlspecialchars((string) $title, ENT_QUOTES),
+            'login' => (string) $user->getLogin(),
+            'page' => (string) $title,
             'page_id' => (int) $page->getId(),
         ];
     }

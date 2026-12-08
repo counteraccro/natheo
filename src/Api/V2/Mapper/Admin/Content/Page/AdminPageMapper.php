@@ -48,8 +48,8 @@ final readonly class AdminPageMapper
     /**
      * Ressource d'une collection, champs lus par la requête de la collection et ses lectures groupées
      * @param Page $page
-     * @param array{title: ?string, authorId: ?int, authorLogin: ?string, readCount: ?string, commentCount: int,
-     *   draftCount: int} $row
+     * @param array{title: ?string, authorId: ?int, authorLogin: ?string, validatorId: ?int, validatorLogin: ?string,
+     *   readCount: int|string, commentCount: int, draftCount: int} $row
      * @param array<string, array{title: string, slug: string}> $translations titre et slug par langue
      * @param array<int, array{id: int, name: string, position: int}> $menus menus affichés par la page
      * @param list<array{id: int, label: string, color: string, disabled: bool}> $tags
@@ -70,6 +70,13 @@ final readonly class AdminPageMapper
         $resource->title = (string) $row['title'];
         $resource->author =
             $row['authorId'] === null ? null : new AdminAuthor((int) $row['authorId'], (string) $row['authorLogin']);
+        $resource->validation = $this->validationOf(
+            $page,
+            $row['validatorId'] === null
+                ? null
+                : new AdminAuthor((int) $row['validatorId'], (string) $row['validatorLogin']),
+        );
+        $resource->createdAt = $page->getCreatedAt()?->format(\DateTimeInterface::ATOM);
         $resource->readCount = (int) $row['readCount'];
         $resource->commentCount = (int) $row['commentCount'];
         $resource->hasDraft = (int) $row['draftCount'] > 0;
@@ -128,7 +135,11 @@ final readonly class AdminPageMapper
             CommentStatus::tryFrom((int) $page->getRuleComment())?->getSlug() ?? '',
         );
         $resource->blocks = $this->blocksOf($page, $faqs);
-        $resource->validation = $this->validationOf($page);
+        $validator = $page->getValidationUser();
+        $resource->validation = $this->validationOf(
+            $page,
+            $validator === null ? null : new AdminAuthor((int) $validator->getId(), (string) $validator->getLogin()),
+        );
         $user = $page->getUser();
         $resource->author = $user === null ? null : new AdminAuthor((int) $user->getId(), (string) $user->getLogin());
         $resource->createdAt = $page->getCreatedAt()?->format(\DateTimeInterface::ATOM);
@@ -303,18 +314,18 @@ final readonly class AdminPageMapper
     /**
      * État de la validation, auteur et date effacés quand la page n'est ni en attente ni refusée
      * @param Page $page
+     * @param AdminAuthor|null $user auteur de la soumission
      * @return AdminPageValidationState
      */
-    private function validationOf(Page $page): AdminPageValidationState
+    private function validationOf(Page $page, ?AdminAuthor $user): AdminPageValidationState
     {
         $status = PageValidationStatus::tryFrom($page->getValidationStatus()) ?? PageValidationStatus::NONE;
         if ($status === PageValidationStatus::NONE) {
             return new AdminPageValidationState($status->getSlug(), null, null, null);
         }
-        $user = $page->getValidationUser();
         return new AdminPageValidationState(
             $status->getSlug(),
-            $user === null ? null : new AdminAuthor((int) $user->getId(), (string) $user->getLogin()),
+            $user,
             $page->getValidationAt()?->format(\DateTimeInterface::ATOM),
             $page->getValidationComment(),
         );
