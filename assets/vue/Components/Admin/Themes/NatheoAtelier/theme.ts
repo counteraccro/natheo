@@ -19,5 +19,6 @@ export default defineAdminTheme({
   },
   pages: {
     search: () => import('@admin/Themes/NatheoAtelier/Pages/SearchScreen.vue'),
+    notifications: () => import('@admin/Themes/NatheoAtelier/Pages/NotificationScreen.vue'),
   },
 });
