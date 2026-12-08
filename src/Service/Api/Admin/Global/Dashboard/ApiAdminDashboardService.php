@@ -14,7 +14,6 @@ use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageStatistique;
 use App\Entity\Admin\System\ApiToken;
 use App\Entity\Admin\System\User;
-use App\Entity\Admin\System\UserData;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageStatistics;
 use App\Enum\Admin\Content\Page\PageStatus;
@@ -124,8 +123,7 @@ class ApiAdminDashboardService extends AppApiService
      */
     public function isSetupGuideDismissed(User $user): bool
     {
-        return $user->getUserDataByKey(UserDataKey::HELP_FIRST_CONNEXION->value)?->getValue() !==
-            self::SETUP_GUIDE_SHOWN;
+        return $user->getUserDataValue(UserDataKey::HELP_FIRST_CONNEXION->value) !== self::SETUP_GUIDE_SHOWN;
     }
 
     /**
@@ -138,14 +136,12 @@ class ApiAdminDashboardService extends AppApiService
      */
     public function setSetupGuideDismissed(User $user, bool $dismissed): void
     {
-        $key = UserDataKey::HELP_FIRST_CONNEXION->value;
-        $userData = $user->getUserDataByKey($key);
-        if ($userData === null) {
-            $userData = (new UserData())->setKey($key);
-            $user->addUserData($userData);
-        }
-        $userData->setValue($dismissed ? '0' : self::SETUP_GUIDE_SHOWN);
-        $this->save($userData);
+        $this->save(
+            $user->setUserDataValue(
+                UserDataKey::HELP_FIRST_CONNEXION->value,
+                $dismissed ? '0' : self::SETUP_GUIDE_SHOWN,
+            ),
+        );
     }
 
     /**

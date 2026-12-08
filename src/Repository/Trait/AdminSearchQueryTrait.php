@@ -14,6 +14,8 @@ use Doctrine\ORM\Tools\Pagination\Paginator;
 
 trait AdminSearchQueryTrait
 {
+    use LikeQueryTrait;
+
     /**
      * Condition « $path contient le terme », sans tenir compte de la casse ; le motif est le paramètre :search_term
      * @param string $path chemin DQL d'un champ texte
@@ -42,7 +44,7 @@ trait AdminSearchQueryTrait
         int $page,
         int $limit,
     ): Paginator {
-        $qb->setParameter('search_term', '%' . addcslashes(mb_strtolower($term), '%_\\') . '%')
+        $qb->setParameter('search_term', '%' . $this->escapeLike(mb_strtolower($term)) . '%')
             ->orderBy($updatedAt, 'DESC')
             ->addOrderBy($id, 'DESC')
             ->setFirstResult(max(0, $limit * ($page - 1)))

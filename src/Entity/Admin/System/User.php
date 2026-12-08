@@ -481,6 +481,32 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     }
 
     /**
+     * Valeur d'une donnée de l'utilisateur, null si elle n'est pas enregistrée
+     * @param string $key
+     * @return string|null
+     */
+    public function getUserDataValue(string $key): ?string
+    {
+        return $this->getUserDataByKey($key)?->getValue();
+    }
+
+    /**
+     * Enregistre la valeur d'une donnée de l'utilisateur, en la créant si besoin
+     * @param string $key
+     * @param string $value
+     * @return UserData donnée à sauvegarder
+     */
+    public function setUserDataValue(string $key, string $value): UserData
+    {
+        $userData = $this->getUserDataByKey($key);
+        if ($userData === null) {
+            $userData = (new UserData())->setKey($key);
+            $this->addUserData($userData);
+        }
+        return $userData->setValue($value);
+    }
+
+    /**
      * @return Collection<int, Media>
      */
     public function getMedias(): Collection

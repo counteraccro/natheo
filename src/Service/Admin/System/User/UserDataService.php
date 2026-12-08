@@ -31,15 +31,7 @@ class UserDataService extends AppAdminService
      */
     public function update(string $key, string $value, User $user): void
     {
-        $userData = $this->findKeyAndUser($key, $user);
-        if ($userData === null) {
-            $userData = new UserData();
-            $userData->setKey($key)->setValue($value);
-            $user->addUserData($userData);
-        } else {
-            $userData->setValue($value);
-        }
-        $this->save($userData);
+        $this->save($user->setUserDataValue($key, $value));
     }
 
     /**
@@ -95,16 +87,7 @@ class UserDataService extends AppAdminService
      */
     public function getHelpFirstConnexion(User $user): bool
     {
-        $userData = $user->getUserDataByKey(UserDataKey::HELP_FIRST_CONNEXION->value);
-
-        if ($userData === null) {
-            return false;
-        }
-
-        if (intval($userData->getValue()) === 1) {
-            return true;
-        }
-        return false;
+        return intval($user->getUserDataValue(UserDataKey::HELP_FIRST_CONNEXION->value)) === 1;
     }
 
     /**
