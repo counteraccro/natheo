@@ -660,7 +660,7 @@ class UserController extends AppAdminController
                 $notificationService->add($user, Notification::WELCOME->value, [
                     'login' => $user->getLogin(),
                     'url_aide' => 'url_aide',
-                    'role' => $user->getRoles()[0],
+                    'role' => Role::highest($user->getRoles())?->getSlug(),
                 ]);
             }
 

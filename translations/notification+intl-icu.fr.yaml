@@ -1,5 +1,5 @@
 notification.msg.welcome.title: 'Bienvenue sur le site'
-notification.msg.welcome.content: 'Bienvenue {login}, vous pouvez dès à présent contribuer au site. Votre compte a les droits {role}. Pour toute question, consultez l''aide du site.'
+notification.msg.welcome.content: 'Bienvenue {login}, vous pouvez dès à présent contribuer au site. {role, select, super_admin {Votre compte a les droits de super administrateur.} admin {Votre compte a les droits d''administrateur.} contributor {Votre compte a les droits de contributeur.} user {Votre compte a les droits d''utilisateur.} other {Votre compte est prêt.}} Pour toute question, consultez l''aide du site.'
 notification.msg.self_disabled.title: 'Désactivation de compte'
 notification.msg.self_disabled.content: '{login} a décidé de désactiver son compte'
 notification.msg.self_delete.title: 'Suppression de compte'

@@ -1,5 +1,5 @@
 notification.msg.welcome.title: Bienvenido al sitio
-notification.msg.welcome.content: 'Bienvenido {login}, ya puede contribuir al sitio. Su cuenta tiene los permisos {role}. Para cualquier pregunta, consulte la ayuda del sitio.'
+notification.msg.welcome.content: 'Bienvenido {login}, ya puede contribuir al sitio. {role, select, super_admin {Su cuenta tiene permisos de superadministrador.} admin {Su cuenta tiene permisos de administrador.} contributor {Su cuenta tiene permisos de colaborador.} user {Su cuenta tiene permisos de usuario.} other {Su cuenta está lista.}} Para cualquier pregunta, consulte la ayuda del sitio.'
 notification.msg.self_disabled.title: Desactivación de cuenta
 notification.msg.self_disabled.content: '{login} ha decidido desactivar su cuenta'
 notification.msg.self_delete.title: Eliminación de cuenta
