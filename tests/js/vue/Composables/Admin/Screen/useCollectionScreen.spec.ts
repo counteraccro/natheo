@@ -467,6 +467,50 @@ describe('modification de ligne du module', () => {
   });
 });
 
+describe('lien de ligne du module', () => {
+  const linked = defineCollectionScreen<Tag>({
+    ...descriptor,
+    actions: [
+      ...(descriptor.actions ?? []),
+      {
+        type: 'link',
+        id: 'impersonate',
+        label: 'user.index.action_impersonate',
+        icon: 'login',
+        href: (row) => (row.id === 3 ? null : `/admin/fr/user/switch/${row.id}`),
+        eligible: (row) => !row.disabled,
+      },
+    ],
+  });
+
+  it('montre le lien sur les lignes concernées qui ont une adresse', () => {
+    const { screen } = screenWith([], { descriptor: linked });
+    const ids = (row: Tag) => screen.actionsFor(row).map((action) => action.id);
+    expect(ids(tag(1))).toEqual(['edit', 'impersonate', 'disable', 'delete']);
+    expect(ids(tag(2, { disabled: true }))).toEqual(['edit', 'enable', 'delete']);
+    expect(ids(tag(3))).toEqual(['edit', 'disable', 'delete']);
+  });
+
+  it('ouvre l’adresse de la ligne dans l’onglet', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    const { screen } = screenWith([], { descriptor: linked });
+    await screen.runAction('impersonate', tag(1));
+    await screen.runAction('impersonate', tag(2, { disabled: true }));
+    expect(assign).toHaveBeenCalledExactlyOnceWith('/admin/fr/user/switch/1');
+    vi.unstubAllGlobals();
+  });
+
+  it('refuse un lien qui reprend l’identifiant d’une action', () => {
+    expect(() =>
+      defineCollectionScreen<Tag>({
+        ...descriptor,
+        actions: [{ type: 'link', id: 'delete', label: 'x', icon: 'login', href: () => '/' }],
+      })
+    ).toThrow('Action de ligne en double');
+  });
+});
+
 describe('état de la liste dans l’adresse', () => {
   const params = ['moderation', 'pageId'];
   const emptyApi = {

@@ -287,6 +287,51 @@ describe('createFormScreen', () => {
     expect(edited.screen.sections.value.map((section) => section.title)).toEqual(['always', 'edit']);
   });
 
+  it('envoie un champ date en AAAA-MM-JJ, vide sans valeur', async () => {
+    const dated = defineFormScreen<Tag>({
+      ...descriptor,
+      initial: () => ({ color: '#112233', disabled: false, translations: [], expiresAt: null }) as Partial<Tag>,
+      sections: [{ title: 'expiry', fields: [{ type: 'date', name: 'expiresAt' }] }],
+    });
+    const getResource = vi.fn().mockResolvedValue({
+      data: { id: 4, color: '#112233', disabled: false, translations: [], expiresAt: '2027-03-31T23:59:59+02:00' },
+      etag: '"v1"',
+    });
+    const patchResource = vi.fn().mockResolvedValue({ data: { id: 4, translations: [] }, etag: '"v2"' });
+    const { screen, resource } = screenWith(4, { getResource, patchResource }, dated);
+    await resource.load();
+    await screen.save();
+    expect(patchResource.mock.calls[0][1]).toEqual({ expiresAt: '2027-03-31' });
+
+    (resource.data.value as Record<string, unknown>).expiresAt = null;
+    await screen.save();
+    expect(patchResource.mock.calls[1][1]).toEqual({ expiresAt: '' });
+  });
+
+  it('appelle afterCreate avec l’élément créé avant d’ouvrir son édition, pas après une modification', async () => {
+    const order: string[] = [];
+    const afterCreate = vi.fn(() => {
+      order.push('afterCreate');
+    });
+    const withCallback = defineFormScreen<Tag>({ ...descriptor, afterCreate });
+    const created = { id: 9, color: '#112233', disabled: false, translations: [{ locale: 'fr', label: 'Été' }] };
+    const postResource = vi.fn().mockResolvedValue({ data: created, etag: '"v1"' });
+    const { screen, resource, router } = screenWith(null, { postResource }, withCallback);
+    router.replace.mockImplementation(() => order.push('replace'));
+    await resource.load();
+    await screen.save();
+    expect(afterCreate).toHaveBeenCalledWith(expect.objectContaining({ id: 9 }));
+    expect(order).toEqual(['afterCreate', 'replace']);
+
+    afterCreate.mockClear();
+    const patchResource = vi.fn().mockResolvedValue({ data: created, etag: '"v2"' });
+    const getResource = vi.fn().mockResolvedValue({ data: created, etag: '"v1"' });
+    const edit = screenWith(9, { getResource, patchResource }, withCallback);
+    await edit.resource.load();
+    await edit.screen.save();
+    expect(afterCreate).not.toHaveBeenCalled();
+  });
+
   it('n’envoie pas un champ masqué par visibleWhen', async () => {
     const conditional = defineFormScreen<Tag>({
       ...descriptor,

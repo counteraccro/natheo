@@ -1,9 +1,9 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.6
+ * @version 1.7
  * État et actions d'un écran de liste décrit par des données : colonnes, filtres, recherche, page et tri gardés dans
  * l'adresse et repris par les liens vers ses éléments, actions visibles selon les droits (dont les modifications de
- * ligne du module), confirmations, requêtes, notifications et actions groupées (une requête par élément, quatre à la fois, dialogue du module)
+ * ligne et liens du module), confirmations, requêtes, notifications et actions groupées (une requête par élément, quatre à la fois, dialogue du module)
  */
 import { computed, nextTick, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type RouteLocationNormalizedLoaded, type Router } from 'vue-router';
@@ -31,6 +31,7 @@ import type {
   CollectionMessages,
   CollectionPatchAction,
   CollectionRowAction,
+  CollectionRowLinkAction,
   CollectionRowPatchAction,
   CollectionScreenDescriptor,
   CollectionScreenState,
@@ -277,12 +278,17 @@ export function createCollectionScreen<T extends ScreenItem>(
   const term = deps.term ?? ref(collection.search.value);
   const listQuery = deps.listQuery ?? (() => ({}));
   const itemPath = (row: T): string => `${descriptor.resource}/${row.id}`;
-  const actionOf = <K extends Exclude<CollectionRowAction['type'], 'patch'>>(type: K) =>
+  const actionOf = <K extends Exclude<CollectionRowAction['type'], 'patch' | 'link'>>(type: K) =>
     descriptor.actions?.find((action) => action.type === type) as
       Extract<CollectionRowAction<T>, { type: K }> | undefined;
   const rowPatches = (descriptor.actions ?? []).filter(
     (action): action is CollectionRowPatchAction<T> => action.type === 'patch'
   );
+  const rowLinks = (descriptor.actions ?? []).filter(
+    (action): action is CollectionRowLinkAction<T> => action.type === 'link'
+  );
+  const linkOf = (action: CollectionRowLinkAction<T>, row: T): string | null =>
+    (action.eligible?.(row) ?? true) ? action.href(row) : null;
   const canPatch = (action: CollectionRowPatchAction<T>, row: T): boolean =>
     can.can('edit', action.operation, row) && (action.eligible?.(row) ?? true);
   const label = (row: T): string => descriptor.rowLabel(row);
@@ -330,6 +336,9 @@ export function createCollectionScreen<T extends ScreenItem>(
     }
     rowPatches
       .filter((action) => canPatch(action, row))
+      .forEach((action) => actions.push({ id: action.id, label: t(action.label), icon: action.icon }));
+    rowLinks
+      .filter((action) => linkOf(action, row) !== null)
       .forEach((action) => actions.push({ id: action.id, label: t(action.label), icon: action.icon }));
     const toggle = actionOf('toggle');
     if (toggle && can.can('disable', toggle.operation, row)) {
@@ -589,6 +598,12 @@ export function createCollectionScreen<T extends ScreenItem>(
       } else if (id === 'delete') {
         await remove(row);
       } else {
+        const link = rowLinks.find((candidate) => candidate.id === id);
+        const href = link ? linkOf(link, row) : null;
+        if (href !== null) {
+          window.location.assign(href);
+          return;
+        }
         const action = rowPatches.find((candidate) => candidate.id === id);
         if (action && canPatch(action, row)) await patchRow(action, row);
       }

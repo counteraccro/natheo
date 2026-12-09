@@ -13,7 +13,7 @@ defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
-    type?: 'text' | 'email' | 'number' | 'search' | 'password' | 'url';
+    type?: 'text' | 'email' | 'number' | 'search' | 'password' | 'url' | 'date';
     maxlength?: number;
     counter?: boolean;
   }>(),

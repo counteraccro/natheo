@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.5
+ * @version 1.6
  * Description d'un écran de formulaire, état calculé par useFormScreen() et affiché par le thème
  */
 import type { Ref } from 'vue';
@@ -37,6 +37,8 @@ export type FormField =
   | (BaseField & { type: 'switch' })
   | (BaseField & { type: 'select'; options: { value: string; label: string }[] })
   | (BaseField & { type: 'color'; suggestions?: number })
+  /** Date AAAA-MM-JJ, envoyée vide quand le champ est vidé ; min au même format */
+  | (BaseField & { type: 'date'; min?: () => string })
   /** Texte mis en forme, enregistré en Markdown */
   | (BaseField & TextEditorOptions & { type: 'textEditor' })
   /** Un champ par langue du site dans la liste translations ({ locale, <field> }), éditeur de texte avec textEditor */
@@ -129,6 +131,8 @@ export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
   /** Clés de traduction des notifications et de la suppression, {label} ; created avec create, les autres avec delete */
   messages: { saved: string; created?: string; confirmDelete?: string; deleted?: string };
   rowLabel: (item: T) => string;
+  /** Appelé avec l'élément créé, avant l'ouverture de sa page d'édition (valeur rendue une seule fois…) */
+  afterCreate?: (item: T) => void | Promise<void>;
 }
 
 export interface FormScreenState<T extends ScreenItem = ScreenItem> {

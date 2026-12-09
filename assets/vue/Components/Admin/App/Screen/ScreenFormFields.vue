@@ -1,9 +1,9 @@
 <script setup lang="ts" generic="T extends ScreenItem">
 /**
  * @author Gourdon Aymeric
- * @version 1.5
+ * @version 1.6
  * Champs affichés d'une section d'un écran de formulaire décrit par des données, communs aux thèmes : champs par langue en
- * onglets (langue partagée par les sections), texte, zone de texte, éditeur de texte, liste, couleur, interrupteur et
+ * onglets (langue partagée par les sections), texte, zone de texte, éditeur de texte, liste, date, couleur, interrupteur et
  * composant du module (v-model sur ses propriétés envoyées, placement dans une section wide)
  */
 import { computed } from 'vue';
@@ -140,6 +140,16 @@ const selectOptions = (field: Extract<FormField, { type: 'select' }>) =>
     </UiField>
     <UiField v-else-if="field.type === 'select'" :name="field.name" :label="labelOf(field)" :help="helpOf(field)">
       <UiSelect v-model="row[field.name] as string" :options="selectOptions(field)" :disabled="!canEdit" />
+    </UiField>
+    <UiField v-else-if="field.type === 'date'" :name="field.name" :label="labelOf(field)" :help="helpOf(field)">
+      <UiInput
+        type="date"
+        :model-value="String(row[field.name] ?? '').slice(0, 10)"
+        :min="field.min?.()"
+        :disabled="!canEdit"
+        class="max-w-[220px]"
+        @update:model-value="row[field.name] = String($event ?? '')"
+      />
     </UiField>
     <UiField v-else-if="field.type === 'color'" :name="field.name" :label="labelOf(field)">
       <UiColorInput

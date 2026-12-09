@@ -29,7 +29,7 @@ function requireMessages(screen: string, messages: object, required: string[]): 
   }
 }
 
-/** Identifiants des actions de ligne du socle, interdits aux modifications de ligne du module */
+/** Identifiants des actions de ligne du socle, interdits aux actions de ligne du module */
 const ROW_ACTION_IDS = ['edit', 'view', 'enable', 'disable', 'delete'];
 
 /**
@@ -53,7 +53,9 @@ export function defineCollectionScreen<T extends ScreenItem>(
   }
   const rowIds = [
     ...ROW_ACTION_IDS,
-    ...(descriptor.actions ?? []).flatMap((action) => (action.type === 'patch' ? [action.id] : [])),
+    ...(descriptor.actions ?? []).flatMap((action) =>
+      action.type === 'patch' || action.type === 'link' ? [action.id] : []
+    ),
   ];
   if (new Set(rowIds).size !== rowIds.length) {
     throw new Error(`Action de ligne en double dans l'écran « ${descriptor.resource} »`);

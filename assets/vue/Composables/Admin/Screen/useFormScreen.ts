@@ -1,9 +1,9 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.6
+ * @version 1.7
  * État et actions d'un écran de formulaire décrit par des données : lecture, champs par langue (recopie de la
  * langue de l'interface, cochée par défaut à la création), enregistrement, suppression, retour à la liste avec sa
- * recherche et ses filtres, suivi des écritures faites ailleurs
+ * recherche et ses filtres, rappel du module après une création, suivi des écritures faites ailleurs
  */
 import { computed, onScopeDispose, ref } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type Router } from 'vue-router';
@@ -107,6 +107,10 @@ export function createFormScreen<T extends ScreenItem>(
           else submittedNames(field).forEach((name) => (body[name] = data()[name]));
           return;
         }
+        if (field.type === 'date') {
+          body[field.name] = String(data()[field.name] ?? '').slice(0, 10);
+          return;
+        }
         body[field.name] =
           field.type === 'translations'
             ? locales.map((locale) => ({ locale, [field.field]: translation(field, locale) }))
@@ -168,6 +172,7 @@ export function createFormScreen<T extends ScreenItem>(
       if (saved === null) return;
       notifyResourceChange(descriptor.resource, { ids: [saved.id], source: resource });
       notify('success', message(created ? 'created' : 'saved', label()));
+      if (created) await descriptor.afterCreate?.(saved);
       if (created && descriptor.editRoute) {
         await router.replace({ name: descriptor.editRoute, params: { id: String(saved.id) }, query: listQuery() });
       }

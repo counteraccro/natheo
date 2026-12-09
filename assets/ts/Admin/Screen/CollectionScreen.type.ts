@@ -74,11 +74,26 @@ export interface CollectionRowPatchAction<T extends ScreenItem = ScreenItem> ext
   related?: (row: T, rows: T[]) => (string | number)[];
 }
 
+/** Lien d'une ligne vers une adresse hors de l'application (page Twig, usurpation…), ouverte dans l'onglet */
+export interface CollectionRowLinkAction<T extends ScreenItem = ScreenItem> {
+  type: 'link';
+  /** Identifiant de l'action, unique dans la liste */
+  id: string;
+  /** Clé de traduction */
+  label: string;
+  icon: IconName;
+  /** Adresse de la ligne, null quand le lien n'a pas lieu d'être */
+  href: (row: T) => string | null;
+  /** Élément concerné par le lien (droit lu dans permissions…) */
+  eligible?: (row: T) => boolean;
+}
+
 export type CollectionRowAction<T extends ScreenItem = ScreenItem> =
   | { type: 'edit'; route: string; operation: string }
   | { type: 'toggle'; operation: string }
   | { type: 'delete'; operation: string }
-  | CollectionRowPatchAction<T>;
+  | CollectionRowPatchAction<T>
+  | CollectionRowLinkAction<T>;
 
 /** Modification groupée propre au module : un PATCH par élément modifiable, corps complété par celui du dialogue */
 export interface CollectionPatchAction<T extends ScreenItem = ScreenItem> extends PatchActionBase<T> {
