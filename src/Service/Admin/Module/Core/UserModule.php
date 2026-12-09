@@ -62,7 +62,9 @@ final class UserModule implements AdminModuleInterface
                 icon: SvgIcon::LIST->value,
                 parent: self::ID,
                 position: 10,
-                legacyRoute: 'admin_user_index',
+                route: 'user_index',
+                path: 'users',
+                operation: 'admin_user_get_collection',
             ),
             new AdminMenuItem(
                 id: 'user_new',
@@ -70,7 +72,10 @@ final class UserModule implements AdminModuleInterface
                 icon: SvgIcon::PLUS->value,
                 parent: self::ID,
                 position: 20,
-                legacyRoute: 'admin_user_add',
+                route: 'user_new',
+                path: 'users/new',
+                shortcut: true,
+                operation: 'admin_user_post',
             ),
         ];
     }

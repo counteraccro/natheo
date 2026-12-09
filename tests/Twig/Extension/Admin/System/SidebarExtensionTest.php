@@ -60,11 +60,13 @@ class SidebarExtensionTest extends AppWebTestCase
     public function testCreatePage(): void
     {
         $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_add'));
+        $this->client->request('GET', $this->router->generate('admin_sql_manager_add'));
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('#submenu-system.open #submenu-user.open');
-        $this->assertSelectorExists('#sidebar a.active[href="' . $this->router->generate('admin_user_add') . '"]');
+        $this->assertSelectorExists('#submenu-tools.open #submenu-sql_manager.open');
+        $this->assertSelectorExists(
+            '#sidebar a.active[href="' . $this->router->generate('admin_sql_manager_add') . '"]',
+        );
         $this->assertCount(1, $this->client->getCrawler()->filter('#sidebar a.active'));
     }
 
@@ -74,13 +76,15 @@ class SidebarExtensionTest extends AppWebTestCase
      */
     public function testEditPage(): void
     {
-        $user = $this->createUserContributeur();
-        $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_update', ['id' => $user->getId()]));
+        $superAdmin = $this->createUserSuperAdmin();
+        $sqlManager = $this->createSqlManager($superAdmin);
+        $this->client->loginUser($superAdmin, 'admin');
+        $url = $this->router->generate('admin_sql_manager_update', ['id' => $sqlManager->getId()]);
+        $this->client->request('GET', $url);
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists(
-            '#submenu-user.open a.active[href="' . $this->router->generate('admin_user_index') . '"]',
+            '#submenu-sql_manager.open a.active[href="' . $this->router->generate('admin_sql_manager_index') . '"]',
         );
     }
 

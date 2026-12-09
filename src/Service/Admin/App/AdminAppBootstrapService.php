@@ -127,9 +127,6 @@ class AdminAppBootstrapService extends AppAdminService
                 'pageEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::PAGE->value)
                     ? $router->generate('admin_app', [...$parameters, 'path' => 'pages/0'])
                     : null,
-                'userEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::USER->value)
-                    ? $router->generate('admin_user_update', [...$parameters, 'id' => 0])
-                    : null,
                 'impersonate' => $this->menuBuilder->isModuleVisible(CoreModuleId::USER->value)
                     ? $router->generate('admin_user_switch', [...$parameters, 'id' => 0])
                     : null,

@@ -42,8 +42,6 @@ export interface AdminBootstrapUrls {
   myOptions: string;
   /** Édition d'une page, identifiant 0 à remplacer ; null quand le module Pages est masqué */
   pageEdit: string | null;
-  /** Édition d'un utilisateur, identifiant 0 à remplacer ; null quand le module Utilisateurs est masqué */
-  userEdit: string | null;
   /** Connexion en tant qu'un utilisateur, identifiant 0 à remplacer ; null quand le module Utilisateurs est masqué */
   impersonate: string | null;
 }

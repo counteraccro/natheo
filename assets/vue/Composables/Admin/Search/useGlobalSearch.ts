@@ -76,7 +76,7 @@ export interface GlobalSearch {
   setType(type: AdminSearchType | null): Promise<void>;
   setPage(page: number): Promise<void>;
   /** Écran d'un résultat : route de l'application, ou adresse d'une page qui n'y est pas encore */
-  linkOf(result: AdminSearchResult): RouteLocationRaw | string;
+  linkOf(result: AdminSearchResult): RouteLocationRaw;
   /** Tracé de l'icône du module d'un type, lu dans le menu */
   iconOf(type: AdminSearchType): string | undefined;
   viewOf(type: AdminSearchType): SearchTypeView;
@@ -179,13 +179,9 @@ export function useGlobalSearch(): GlobalSearch {
     },
     setType: (searched) => go({ type: searched ?? undefined }),
     setPage: (target) => go({ type: type.value ?? undefined, page: target > 1 ? String(target) : undefined }),
-    linkOf(result: AdminSearchResult): RouteLocationRaw | string {
+    linkOf(result: AdminSearchResult): RouteLocationRaw {
       if (result.type === 'media') return { name: 'media', query: { media: String(result.id) } };
       const name = ITEM_ROUTES[result.type];
-      // Utilisateurs : écran Twig tant que leur module n'est pas dans l'application
-      if (result.type === 'user' && !router.hasRoute(name)) {
-        return bootstrap.urls.userEdit?.replace(/\/0$/, `/${result.id}`) ?? '#';
-      }
       return { name, params: { id: result.id } };
     },
     iconOf(searched: AdminSearchType): string | undefined {

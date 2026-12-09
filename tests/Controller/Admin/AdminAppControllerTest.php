@@ -100,7 +100,6 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertIsBool($bootstrap['options']['pageValidation']);
         $this->assertIsBool($bootstrap['options']['commentWaitValidation']);
         $this->assertSame('/admin/fr/pages/0', $bootstrap['urls']['pageEdit']);
-        $this->assertNull($bootstrap['urls']['userEdit']);
         $this->assertNull($bootstrap['urls']['impersonate']);
         $this->assertFalse($bootstrap['user']['founder']);
         $this->assertContains($bootstrap['options']['userDeletion'], ['anonymize', 'delete', null]);
