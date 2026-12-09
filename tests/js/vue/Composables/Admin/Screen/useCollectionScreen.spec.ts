@@ -80,7 +80,13 @@ const LIST_QUERY = { search: 'été', page: '2' };
 
 function screenWith(
   rows: Tag[],
-  options: { operations?: string[]; confirm?: boolean; api?: object; descriptor?: typeof descriptor } = {}
+  options: {
+    operations?: string[];
+    confirm?: boolean;
+    api?: object;
+    descriptor?: typeof descriptor;
+    urls?: Record<string, string>;
+  } = {}
 ) {
   const api = {
     getCollection: vi.fn().mockResolvedValue({ members: rows, total: rows.length, page: 1, lastPage: 1 }),
@@ -107,6 +113,7 @@ function screenWith(
     collection,
     locale: 'fr',
     listQuery: () => LIST_QUERY,
+    urls: options.urls,
   });
   return { screen, api, confirm, router, collection };
 }
@@ -167,6 +174,22 @@ describe('createCollectionScreen', () => {
     const other = screenWith([tag(1)], { api: { delete: vi.fn().mockRejectedValue(refused) } });
     await other.screen.runAction('delete', tag(1));
     expect(notify).toHaveBeenLastCalledWith('danger', 'Conflit', 'Tag utilisé');
+  });
+
+  it('reprend le libellé et le texte de suppression du module', async () => {
+    const worded = defineCollectionScreen<Tag>({
+      ...descriptor,
+      messages: { ...descriptor.messages, deleteDetail: 'tag.dialog.delete_detail', deleteLabel: 'tag.dialog.delete' },
+    });
+    const { screen, confirm } = screenWith([tag(1)], { confirm: false, descriptor: worded });
+    expect(screen.actionsFor(tag(1)).find((action) => action.id === 'delete')?.label).toContain('tag.dialog.delete');
+    await screen.runAction('delete', tag(1));
+    expect(confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('tag.dialog.delete_detail'),
+        confirmLabel: expect.stringContaining('tag.dialog.delete'),
+      })
+    );
   });
 
   it('supprime en groupe les éléments supprimables et résume le résultat', async () => {
@@ -477,7 +500,7 @@ describe('lien de ligne du module', () => {
         id: 'impersonate',
         label: 'user.index.action_impersonate',
         icon: 'login',
-        href: (row) => (row.id === 3 ? null : `/admin/fr/user/switch/${row.id}`),
+        href: (row, urls) => (row.id === 3 ? null : `${urls.impersonate}/${row.id}`),
         eligible: (row) => !row.disabled,
       },
     ],
@@ -494,7 +517,7 @@ describe('lien de ligne du module', () => {
   it('ouvre l’adresse de la ligne dans l’onglet', async () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign });
-    const { screen } = screenWith([], { descriptor: linked });
+    const { screen } = screenWith([], { descriptor: linked, urls: { impersonate: '/admin/fr/user/switch' } });
     await screen.runAction('impersonate', tag(1));
     await screen.runAction('impersonate', tag(2, { disabled: true }));
     expect(assign).toHaveBeenCalledExactlyOnceWith('/admin/fr/user/switch/1');

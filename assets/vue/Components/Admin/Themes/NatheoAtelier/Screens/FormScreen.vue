@@ -25,7 +25,7 @@ const route = useRoute();
 const group = useScreenGroup();
 const descriptor = props.screen.descriptor;
 const { data, errors, loading, saving, conflict } = props.screen.resource;
-const { isNew, title, description, sections, wideSections, canEdit, canDelete, dirty } = props.screen;
+const { isNew, title, description, sections, wideSections, canEdit, canDelete, deleteLabel, dirty } = props.screen;
 const meta = useFormMeta(props.screen);
 const formId = useId();
 const backHref = computed(() => router.resolve({ name: descriptor.back, query: route.query }).href);
@@ -59,7 +59,7 @@ const backHref = computed(() => router.resolve({ name: descriptor.back, query: r
           :disabled="saving"
           @click="screen.remove()"
         >
-          {{ t('admin_app.screen.action_delete') }}
+          {{ deleteLabel }}
         </UiButton>
         <UiButton
           v-if="canEdit"

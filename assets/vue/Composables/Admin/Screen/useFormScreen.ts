@@ -130,10 +130,15 @@ export function createFormScreen<T extends ScreenItem>(
   const canEdit = computed(() => isNew.value || can.can('edit', descriptor.update.operation, resource.data.value));
   const mode = computed(() => (isNew.value ? 'create' : canEdit.value ? 'edit' : 'view'));
 
+  const deleteLabel = computed(() =>
+    descriptor.messages.deleteLabel ? message('deleteLabel', label()) : t('admin_app.screen.action_delete')
+  );
+
   return {
     descriptor,
     resource,
     isNew,
+    deleteLabel,
     title: computed(() =>
       isNew.value ? t(descriptor.title.create) : t(descriptor.title[mode.value], { id: String(resource.id.value) })
     ),
@@ -183,10 +188,12 @@ export function createFormScreen<T extends ScreenItem>(
     async remove(): Promise<void> {
       const confirmed = await confirm({
         title: message('confirmDelete', label()),
-        message: t('admin_app.screen.confirm_irreversible'),
+        message: descriptor.messages.deleteDetail
+          ? message('deleteDetail', label())
+          : t('admin_app.screen.confirm_irreversible'),
         tone: 'danger',
         icon: 'trash',
-        confirmLabel: t('admin_app.screen.action_delete'),
+        confirmLabel: deleteLabel.value,
         confirmIcon: 'trash',
       });
       const deleted = label();

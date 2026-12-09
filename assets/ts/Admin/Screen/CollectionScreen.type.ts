@@ -9,6 +9,7 @@ import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 import type { DataTableAction, DataTableColumn } from '@/ts/Admin/Ui/Data/UiDataTable.type';
 import type { AdminCollection } from '@/vue/Composables/Admin/useAdminCollection';
 import type { ScreenComponent, ScreenItem } from '@/ts/Admin/Screen/Screen.type';
+import type { AdminBootstrapUrls } from '@/ts/Admin/App/AdminBootstrap.type';
 
 /** Rendu d'une colonne : texte, nombre, date relative, pastille colorée, auteur */
 export type CollectionColumnType = 'text' | 'number' | 'date' | 'badge' | 'author';
@@ -82,8 +83,8 @@ export interface CollectionRowLinkAction<T extends ScreenItem = ScreenItem> {
   /** Clé de traduction */
   label: string;
   icon: IconName;
-  /** Adresse de la ligne, null quand le lien n'a pas lieu d'être */
-  href: (row: T) => string | null;
+  /** Adresse de la ligne, null quand le lien n'a pas lieu d'être ; urls = adresses du démarrage */
+  href: (row: T, urls: Partial<AdminBootstrapUrls>) => string | null;
   /** Élément concerné par le lien (droit lu dans permissions…) */
   eligible?: (row: T) => boolean;
 }
@@ -118,6 +119,10 @@ export interface CollectionMessages {
   confirmDisable?: string;
   /** Suppression d'un élément, {label} */
   confirmDelete?: string;
+  /** Texte du dialogue de suppression, {label} ; « action définitive » sans lui */
+  deleteDetail?: string;
+  /** Bouton du dialogue de suppression ; « Supprimer » sans lui */
+  deleteLabel?: string;
   /** Notification après désactivation, {label} */
   disabled?: string;
   /** Notification après activation, {label} */

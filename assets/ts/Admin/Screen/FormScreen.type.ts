@@ -99,6 +99,8 @@ export interface FormMetaField<T extends ScreenItem = ScreenItem> {
   href?: (item: T) => string | null;
   /** Valeur en date ISO 8601, affichée en date relative */
   date?: boolean;
+  /** Clé de traduction affichée à la place d'une valeur vide (« — » par défaut) */
+  empty?: string;
 }
 
 /** Informations affichées à côté du formulaire : communes par leur nom, propres au module par leur description */
@@ -129,7 +131,16 @@ export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
   update: { operation: string };
   delete?: { operation: string };
   /** Clés de traduction des notifications et de la suppression, {label} ; created avec create, les autres avec delete */
-  messages: { saved: string; created?: string; confirmDelete?: string; deleted?: string };
+  messages: {
+    saved: string;
+    created?: string;
+    confirmDelete?: string;
+    /** Texte du dialogue de suppression ; « action définitive » sans lui */
+    deleteDetail?: string;
+    /** Bouton du dialogue de suppression ; « Supprimer » sans lui */
+    deleteLabel?: string;
+    deleted?: string;
+  };
   rowLabel: (item: T) => string;
   /** Appelé avec l'élément créé, avant l'ouverture de sa page d'édition (valeur rendue une seule fois…) */
   afterCreate?: (item: T) => void | Promise<void>;
@@ -155,6 +166,8 @@ export interface FormScreenState<T extends ScreenItem = ScreenItem> {
   /** Modifications non enregistrées */
   dirty: Ref<boolean>;
   canDelete: Ref<boolean>;
+  /** Libellé des boutons de suppression */
+  deleteLabel: Ref<string>;
   canEdit: Ref<boolean>;
   /** Valeur d'un champ translations dans une langue */
   translation(field: TranslationsField, locale: string): string;

@@ -33,11 +33,12 @@ export function useFormMeta<T extends ScreenItem>(screen: FormScreenState<T>): C
       if (typeof name === 'object') {
         const element = screen.resource.data.value as T;
         const value = name.value(element);
+        const empty = name.empty ? t(name.empty) : '—';
         return {
           name: name.name,
           label: t(name.label),
-          value: name.date ? formatRelative(value, bootstrap.locale) : value || '—',
-          title: name.date ? formatDateTime(value, bootstrap.locale) : undefined,
+          value: (name.date ? formatRelative(value, bootstrap.locale) : value) || empty,
+          title: name.date && value ? formatDateTime(value, bootstrap.locale) : undefined,
           href: (value && name.href?.(element)) || undefined,
         };
       }

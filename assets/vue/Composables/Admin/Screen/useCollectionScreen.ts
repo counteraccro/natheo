@@ -23,6 +23,7 @@ import {
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminCan } from '@/vue/Composables/Admin/useCan';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
+import type { AdminBootstrapUrls } from '@/ts/Admin/App/AdminBootstrap.type';
 import type { DataTableAction, DataTableSort } from '@/ts/Admin/Ui/Data/UiDataTable.type';
 import type {
   BulkDialogRequest,
@@ -59,6 +60,8 @@ export interface CollectionScreenDeps<T> {
   listQuery?: () => LocationQuery;
   /** Paramètres ajoutés à label dans les textes du module (screenMessageParams) */
   messageParams?: Record<string, string>;
+  /** Adresses du démarrage, données aux actions de ligne link */
+  urls?: Partial<AdminBootstrapUrls>;
 }
 
 /**
@@ -290,7 +293,7 @@ export function createCollectionScreen<T extends ScreenItem>(
     (action): action is CollectionRowLinkAction<T> => action.type === 'link'
   );
   const linkOf = (action: CollectionRowLinkAction<T>, row: T): string | null =>
-    (action.eligible?.(row) ?? true) ? action.href(row) : null;
+    (action.eligible?.(row) ?? true) ? action.href(row, deps.urls ?? {}) : null;
   const canPatch = (action: CollectionRowPatchAction<T>, row: T): boolean =>
     can.can('edit', action.operation, row) && (action.eligible?.(row) ?? true);
   const label = (row: T): string => descriptor.rowLabel(row);
@@ -298,6 +301,8 @@ export function createCollectionScreen<T extends ScreenItem>(
   // Textes exigés par defineCollectionScreen quand leur action est déclarée
   const message = (key: keyof CollectionMessages, row: T): string =>
     t(descriptor.messages[key] ?? '', { ...deps.messageParams, label: label(row) });
+  const deleteLabel = (row: T): string =>
+    descriptor.messages.deleteLabel ? message('deleteLabel', row) : t('admin_app.screen.action_delete');
   const patchActions = (descriptor.bulkActions ?? []).filter(
     (action): action is CollectionPatchAction<T> => action.type === 'patch'
   );
@@ -352,7 +357,7 @@ export function createCollectionScreen<T extends ScreenItem>(
     }
     const remove = actionOf('delete');
     if (remove && can.can('delete', remove.operation, row)) {
-      actions.push({ id: 'delete', label: t('admin_app.screen.action_delete'), icon: 'trash', danger: true });
+      actions.push({ id: 'delete', label: deleteLabel(row), icon: 'trash', danger: true });
     }
     return actions;
   };
@@ -406,10 +411,12 @@ export function createCollectionScreen<T extends ScreenItem>(
   const remove = async (row: T): Promise<void> => {
     const confirmed = await confirm({
       title: message('confirmDelete', row),
-      message: t('admin_app.screen.confirm_irreversible'),
+      message: descriptor.messages.deleteDetail
+        ? message('deleteDetail', row)
+        : t('admin_app.screen.confirm_irreversible'),
       tone: 'danger',
       icon: 'trash',
-      confirmLabel: t('admin_app.screen.action_delete'),
+      confirmLabel: deleteLabel(row),
       confirmIcon: 'trash',
     });
     if (!confirmed) return;
@@ -690,5 +697,6 @@ export function useCollectionScreen<T extends ScreenItem>(
     term,
     listQuery: () => route.query,
     messageParams: screenMessageParams(bootstrap.options),
+    urls: bootstrap.urls,
   });
 }

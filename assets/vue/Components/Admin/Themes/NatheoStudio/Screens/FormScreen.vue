@@ -21,7 +21,7 @@ const props = defineProps<AdminScreenProps<FormScreenState<T>>>();
 const { t } = useAdminContext();
 const descriptor = props.screen.descriptor;
 const { data, errors, loading, saving, conflict } = props.screen.resource;
-const { isNew, title, description, sections, wideSections, canEdit, canDelete, dirty } = props.screen;
+const { isNew, title, description, sections, wideSections, canEdit, canDelete, deleteLabel, dirty } = props.screen;
 
 const PANEL = 'rounded-lg border border-line bg-bg shadow-panel';
 const PANEL_HEAD = 'flex items-center gap-3 border-b border-line px-5 py-4';
@@ -102,7 +102,7 @@ const meta = useFormMeta(props.screen);
                 :disabled="saving"
                 @click="screen.remove()"
               >
-                {{ t('admin_app.screen.action_delete') }}
+                {{ deleteLabel }}
               </UiButton>
             </template>
           </div>
@@ -164,7 +164,7 @@ const meta = useFormMeta(props.screen);
           :disabled="saving"
           @click="screen.remove()"
         >
-          {{ t('admin_app.screen.action_delete') }}
+          {{ deleteLabel }}
         </UiButton>
         <UiButton size="sm" icon="chevron-left" @click="screen.back()">{{ t('admin_app.screen.form_back') }}</UiButton>
         <UiButton
