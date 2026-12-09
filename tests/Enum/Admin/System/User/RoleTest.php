@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Tests de l'enum Role
  */
 
@@ -25,5 +25,16 @@ class RoleTest extends TestCase
         $this->assertSame(Role::USER, Role::highest(['ROLE_USER']));
         $this->assertNull(Role::highest(['ROLE_BUNDLE']));
         $this->assertNull(Role::highest([]));
+    }
+
+    /**
+     * Slugs des rôles, utilisés par l'API
+     * @return void
+     */
+    public function testSlugs(): void
+    {
+        $this->assertSame(['user', 'contributor', 'admin', 'super_admin'], Role::getSlugs());
+        $this->assertSame(Role::CONTRIBUTOR, Role::tryFromSlug('contributor'));
+        $this->assertNull(Role::tryFromSlug('ROLE_ADMIN'));
     }
 }

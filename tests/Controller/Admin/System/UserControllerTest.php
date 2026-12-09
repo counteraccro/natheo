@@ -105,7 +105,7 @@ class UserControllerTest extends AppWebTestCase
         $invalidData = [
             ['key' => OptionUserEnum::OU_NB_ELEMENT->value, 'value' => '7'],
             ['key' => OptionUserEnum::OU_DEFAULT_LANGUAGE->value, 'value' => 'xx'],
-            ['key' => OptionUserEnum::OU_THEME_SITE->value, 'value' => 'green'],
+            ['key' => 'OU_THEME_SITE', 'value' => 'green'],
             ['key' => 'UNKNOWN_KEY', 'value' => '50'],
         ];
         foreach ($invalidData as $data) {
@@ -405,9 +405,19 @@ class UserControllerTest extends AppWebTestCase
         $this->assertEquals(Anonymous::LAST_NAME, $userToCheck->getLastName());
         $this->assertEquals(Anonymous::LOGIN, $userToCheck->getLogin());
 
-        // Supprimer un utilisateur
+        // Un compte anonymisé ne se supprime plus
         $optionSystemService->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, '1');
         $optionSystemService->saveValueByKee(OptionSystem::OS_REPLACE_DELETE_USER->value, '0');
+        $this->client->request(
+            'DELETE',
+            $this->router->generate('admin_user_delete', ['id' => $userToDelete->getId()]),
+        );
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+        $this->assertEquals('false', $content['success']);
+        $this->assertNotNull($userRepository->findOneBy(['id' => $userToDelete->getId()]));
+
+        // Supprimer un utilisateur
+        $userToDelete = $this->createUserContributeur();
         $this->client->request(
             'DELETE',
             $this->router->generate('admin_user_delete', ['id' => $userToDelete->getId()]),
@@ -450,10 +460,7 @@ class UserControllerTest extends AppWebTestCase
 
         $this->client->request('GET', $this->router->generate('admin_user_update', ['id' => $userToUpdate->getId()]));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains(
-            'h1',
-            $this->translator->trans('user.update.title', domain: 'user'),
-        );
+        $this->assertSelectorTextContains('h1', $this->translator->trans('user.update.title', domain: 'user'));
     }
 
     /**
@@ -527,10 +534,7 @@ class UserControllerTest extends AppWebTestCase
         $this->client->loginUser($user, 'admin');
         $this->client->request('GET', $this->router->generate('admin_user_my_account'));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains(
-            'h1',
-            $this->translator->trans('user.my_account.title', domain: 'user'),
-        );
+        $this->assertSelectorTextContains('h1', $this->translator->trans('user.my_account.title', domain: 'user'));
     }
 
     /**

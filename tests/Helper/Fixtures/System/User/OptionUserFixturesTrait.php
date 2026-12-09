@@ -52,12 +52,6 @@ trait OptionUserFixturesTrait
     public function generateDefaultOptionUser(User $user): void
     {
         $data = [
-            'key' => OptionUserEnum::OU_THEME_SITE->value,
-            'value' => 'purple',
-        ];
-        $this->createOptionUser($user, $data);
-
-        $data = [
             'key' => OptionUserEnum::OU_DEFAULT_LANGUAGE->value,
             'value' => 'fr',
         ];

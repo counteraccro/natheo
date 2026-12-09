@@ -354,7 +354,7 @@ class AdminAppBootstrapService extends AppAdminService
         return match (Role::highest($roles)) {
             Role::SUPER_ADMIN => $translator->trans('admin_app.role.super_admin', domain: 'admin_app'),
             Role::ADMIN => $translator->trans('admin_app.role.admin', domain: 'admin_app'),
-            Role::CONTRIBUTEUR => $translator->trans('admin_app.role.contributor', domain: 'admin_app'),
+            Role::CONTRIBUTOR => $translator->trans('admin_app.role.contributor', domain: 'admin_app'),
             Role::USER => $translator->trans('admin_app.role.user', domain: 'admin_app'),
             null => $roles[0] ?? '',
         };

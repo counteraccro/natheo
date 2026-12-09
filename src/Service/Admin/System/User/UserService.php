@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Service lier à l'objet user
  */
 
@@ -13,15 +13,20 @@ namespace App\Service\Admin\System\User;
 use App\Entity\Admin\Content\Page\PageRevision;
 use App\Entity\Admin\System\User;
 use App\Repository\Admin\Content\Page\PageRevisionRepository;
+use App\Service\Admin\AppAdminHandlerService;
 use App\Service\Admin\AppAdminService;
 use App\Service\Admin\GridService;
+use App\Service\Admin\System\OptionUserService;
 use App\Service\Admin\System\User\Anonymous;
 use App\Service\Global\User\AvatarUrl;
 use App\Enum\Admin\System\User\Role;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Exception;
 use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\String\ByteString;
 
 class UserService extends AppAdminService
@@ -30,6 +35,17 @@ class UserService extends AppAdminService
      * Politique de mot de passe, identique aux règles du composant Vue ChangePassword
      */
     public const PASSWORD_PATTERN = '/^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[#?!@$%^&*-]).{8,}$/';
+
+    /**
+     * @param ContainerInterface $handlers
+     * @param OptionUserService $optionUserService
+     */
+    public function __construct(
+        #[AutowireLocator(AppAdminHandlerService::HANDLERS)] ContainerInterface $handlers,
+        private readonly OptionUserService $optionUserService,
+    ) {
+        parent::__construct($handlers);
+    }
 
     /**
      * Retourne une liste de user paginé
@@ -251,7 +267,7 @@ class UserService extends AppAdminService
 
     /**
      * Détermine si l'utilisateur courant peut gérer (modifier, désactiver, supprimer, incarner) le user.
-     * Le fondateur n'est gérable par personne, un super admin uniquement par le fondateur,
+     * Le fondateur et un compte anonymisé ne sont gérables par personne, un super admin uniquement par le fondateur,
      * et l'utilisateur courant ne peut pas se gérer lui-même
      * @param User $user
      * @param User|null $currentUser utilisateur qui agit, l'utilisateur connecté par défaut
@@ -262,12 +278,34 @@ class UserService extends AppAdminService
     public function canManage(User $user, ?User $currentUser = null): bool
     {
         $currentUser ??= $this->getSecurity()->getUser();
-        if (!($currentUser instanceof User) || $user->isFounder() || $currentUser->getId() === $user->getId()) {
+        if (
+            !($currentUser instanceof User) ||
+            $user->isFounder() ||
+            $user->isAnonymous() ||
+            $currentUser->getId() === $user->getId()
+        ) {
             return false;
         }
 
         $isSuperAdmin = Role::SUPER_ADMIN->isGrantedTo($user);
         return !$isSuperAdmin || $currentUser->isFounder();
+    }
+
+    /**
+     * Détermine si l'utilisateur courant peut donner le rôle : seul le fondateur donne le rôle super admin
+     * @param Role $role
+     * @param User|null $currentUser utilisateur qui agit, l'utilisateur connecté par défaut
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function canGiveRole(Role $role, ?User $currentUser = null): bool
+    {
+        $currentUser ??= $this->getSecurity()->getUser();
+        if (!($currentUser instanceof User)) {
+            return false;
+        }
+        return $role !== Role::SUPER_ADMIN || $currentUser->isFounder();
     }
 
     /**
@@ -313,7 +351,7 @@ class UserService extends AppAdminService
     }
 
     /**
-     * Permet d'anonymiser un user
+     * Anonymise un user ; le fichier de son avatar n'est supprimé qu'après l'écriture réussie
      * @param User $user
      * @return void
      * @throws ContainerExceptionInterface
@@ -322,14 +360,18 @@ class UserService extends AppAdminService
      */
     public function anonymizer(User $user): void
     {
+        $avatar = $user->getAvatar();
         $anonymous = new Anonymous($user);
         $user = $anonymous->anonymizer();
         $this->save($user);
+        if ($this->getResponseAjax()['success']) {
+            $this->removeAvatarFile($avatar);
+        }
     }
 
     /**
-     * Supprime un utilisateur : ses contenus restent, sans auteur, et les révisions de sa page pas encore créée
-     * sont supprimées
+     * Supprime un utilisateur : ses contenus restent, sans auteur, les révisions de sa page pas encore créée
+     * sont supprimées et le fichier de son avatar après l'écriture réussie
      * @param User $user
      * @return void
      * @throws ContainerExceptionInterface
@@ -342,14 +384,32 @@ class UserService extends AppAdminService
         $revisionRepository = $this->getRepository(PageRevision::class);
         $connection = $this->getEntityManager()->getConnection();
         $connection->beginTransaction();
+        $avatar = $user->getAvatar();
         $revisionRepository->removeNewPageRevisions($user);
         $this->remove($user);
         // remove() journalise l'échec sans le relancer : les révisions ne partent qu'avec l'utilisateur
         if ($this->getResponseAjax()['success']) {
             $connection->commit();
+            $this->removeAvatarFile($avatar);
             return;
         }
         $connection->rollBack();
+    }
+
+    /**
+     * Supprime le fichier d'un avatar du dossier des avatars
+     * @param string|null $avatar nom du fichier
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function removeAvatarFile(?string $avatar): void
+    {
+        if ($avatar === null || $avatar === '') {
+            return;
+        }
+        $directory = (string) $this->getParameterBag()->get('app.folder.upload.avatar');
+        (new Filesystem())->remove($directory . DIRECTORY_SEPARATOR . basename($avatar));
     }
 
     /**
@@ -381,8 +441,8 @@ class UserService extends AppAdminService
     }
 
     /**
-     * Créer un nouvel user et génère un mot de passe
-     * Si le champ login est null, la valeur avant le @ de l'email sera prise.
+     * Crée un nouvel user avec un mot de passe aléatoire et ses options par défaut, en une seule écriture
+     * Si le champ login est vide, la valeur avant le @ de l'email sera prise.
      * @param User $user
      * @return User
      * @throws ContainerExceptionInterface
@@ -391,10 +451,11 @@ class UserService extends AppAdminService
     public function addUser(User $user): User
     {
         $password = ByteString::fromRandom(20)->toString();
-        if ($user->getLogin() === null) {
+        if ($user->getLogin() === null || $user->getLogin() === '') {
             $user->setLogin(explode('@', $user->getEmail())[0]);
         }
-        $this->updatePassword($user, $password);
+        $user->setPassword($this->getUserPasswordHasher()->hashPassword($user, $password));
+        $this->optionUserService->createOptionsUser($user);
         $this->save($user);
         return $user;
     }

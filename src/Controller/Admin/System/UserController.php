@@ -20,18 +20,15 @@ use App\Form\Admin\User\MyAccountType;
 use App\Form\Admin\User\UserAddType;
 use App\Form\Admin\User\UserType;
 use App\Service\Admin\NotificationService;
-use App\Service\Admin\System\MailService;
 use App\Service\Admin\System\OptionSystemService;
-use App\Service\Admin\System\OptionUserService;
 use App\Service\Admin\System\User\UserDataService;
+use App\Service\Admin\System\User\UserMailService;
 use App\Service\Admin\System\User\UserService;
-use App\Service\Admin\System\Mail\KeyWord;
 use App\Enum\Admin\System\User\Role;
 use App\Enum\Admin\System\User\UserCsrfToken;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Translation\Admin\System\UserTranslate;
 use Exception;
-use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -44,14 +41,12 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use App\Enum\Admin\Global\FlashKey;
-use App\Enum\Admin\System\Mail\MailKey;
 
 #[Route('/admin/{_locale}/user', name: 'admin_user_', requirements: ['_locale' => '%app.supported_locales%'])]
 class UserController extends AppAdminController
@@ -200,7 +195,6 @@ class UserController extends AppAdminController
         UserService $userService,
         TranslatorInterface $translator,
         OptionSystemService $optionSystemService,
-        #[Autowire('%app.folder.upload.avatar%')] string $avatarDirectory,
     ): JsonResponse {
         if (!$userService->canManage($user)) {
             return $this->json([
@@ -218,11 +212,6 @@ class UserController extends AppAdminController
                 $userService->anonymizer($user);
                 $msg = $translator->trans('user.success.anonymous', domain: 'user');
             } else {
-                if ($user->getAvatar() !== null) {
-                    $fileSystem = new Filesystem();
-                    $fileSystem->remove($avatarDirectory . DIRECTORY_SEPARATOR . $user->getAvatar());
-                }
-
                 $userService->removeUser($user);
                 $msg = $translator->trans('user.success.remove', domain: 'user');
             }
@@ -361,10 +350,7 @@ class UserController extends AppAdminController
             }
 
             $userService->save($user);
-            $this->addFlash(
-                FlashKey::SUCCESS->value,
-                $translator->trans('user.my_account.success', domain: 'user'),
-            );
+            $this->addFlash(FlashKey::SUCCESS->value, $translator->trans('user.my_account.success', domain: 'user'));
         }
 
         $canDelete = $optionSystemService->getValueByKey(OptionSystem::OS_ALLOW_DELETE_DATA->value);
@@ -488,7 +474,7 @@ class UserController extends AppAdminController
      * @param Request $request
      * @param TranslatorInterface $translator
      * @param UserService $userService
-     * @param MailService $mailService
+     * @param UserMailService $userMailService
      * @param OptionSystemService $optionSystemService
      * @param NotificationService $notificationService
      * @return JsonResponse
@@ -501,7 +487,7 @@ class UserController extends AppAdminController
         Request $request,
         TranslatorInterface $translator,
         UserService $userService,
-        MailService $mailService,
+        UserMailService $userMailService,
         OptionSystemService $optionSystemService,
         NotificationService $notificationService,
     ): JsonResponse {
@@ -523,21 +509,8 @@ class UserController extends AppAdminController
             $url = $this->generateUrl('auth_logout');
         }
 
-        if ($optionSystemService->canSendMailNotification() && !$isSuperAdmin) {
-            $mail = $mailService->getByKey(MailKey::SELF_DISABLED_ACCOUNT->value);
-            $keyWord = new KeyWord($mail->getKey());
-            $tabKeyWord = $keyWord->getTabMailSelfDisabled($user, $optionSystemService);
-            $params = $mailService->getDefaultParams($mail, $tabKeyWord);
-            $tabTo = $userService->getTabMailByListeUser($userService->getByRole(Role::SUPER_ADMIN->value));
-
-            try {
-                foreach ($tabTo as $to) {
-                    $params[MailService::TO] = $to;
-                    $mailService->sendMail($params);
-                }
-            } catch (CommonMarkException | TransportExceptionInterface $e) {
-                $this->logger->error($e->getMessage());
-            }
+        if (!$isSuperAdmin) {
+            $userMailService->sendSelfDisabled($user);
         }
 
         // Notifications
@@ -563,14 +536,12 @@ class UserController extends AppAdminController
      * @param Request $request
      * @param TranslatorInterface $translator
      * @param UserService $userService
-     * @param MailService $mailService
+     * @param UserMailService $userMailService
      * @param OptionSystemService $optionSystemService
      * @param NotificationService $notificationService
      * @return JsonResponse
-     * @throws CommonMarkException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
-     * @throws TransportExceptionInterface
      * @throws Exception
      */
     #[Route('/ajax/self-delete', name: 'self_delete', methods: ['POST'])]
@@ -579,10 +550,9 @@ class UserController extends AppAdminController
         Request $request,
         TranslatorInterface $translator,
         UserService $userService,
-        MailService $mailService,
+        UserMailService $userMailService,
         OptionSystemService $optionSystemService,
         NotificationService $notificationService,
-        #[Autowire('%app.folder.upload.avatar%')] string $avatarDirectory,
     ): JsonResponse {
         $csrfError = $this->checkCsrf(UserCsrfToken::SELF_DELETE->value, $request);
         if ($csrfError !== null) {
@@ -607,12 +577,6 @@ class UserController extends AppAdminController
                     $url = $this->generateUrl('auth_logout');
                 } else {
                     $status = 2;
-
-                    if ($user->getAvatar() !== null) {
-                        $fileSystem = new Filesystem();
-                        $fileSystem->remove($avatarDirectory . DIRECTORY_SEPARATOR . $user->getAvatar());
-                    }
-
                     $userService->removeUser($user);
                     $msg = $translator->trans('user.danger_zone.success_remove', domain: 'user');
                     $url = $this->generateUrl('front_no_local');
@@ -622,30 +586,8 @@ class UserController extends AppAdminController
             }
         }
 
-        // Envoi emails
-        if (
-            $optionSystemService->canSendMailNotification() &&
-            !$isSuperAdmin &&
-            $optionSystemService->canDelete()
-        ) {
-            if ($status === 1) {
-                // anonymisation
-                $mail = $mailService->getByKey(MailKey::SELF_ANONYMOUS_ACCOUNT->value);
-                $keyWord = new KeyWord($mail->getKey());
-                $tabKeyWord = $keyWord->getTabMailSelfAnonymous($user2, $optionSystemService);
-            } else {
-                // delete
-                $mail = $mailService->getByKey(MailKey::SELF_DELETE_ACCOUNT->value);
-                $keyWord = new KeyWord($mail->getKey());
-                $tabKeyWord = $keyWord->getTabMailSelfDelete($user2, $optionSystemService);
-            }
-            $params = $mailService->getDefaultParams($mail, $tabKeyWord);
-            $tabTo = $userService->getTabMailByListeUser($userService->getByRole(Role::SUPER_ADMIN->value));
-
-            foreach ($tabTo as $to) {
-                $params[MailService::TO] = $to;
-                $mailService->sendMail($params);
-            }
+        if (!$isSuperAdmin && $optionSystemService->canDelete()) {
+            $userMailService->sendSelfRemoved($user2, $status === 1);
         }
 
         // Notifications
@@ -673,29 +615,23 @@ class UserController extends AppAdminController
      * Permet de créer un nouvel user
      * @param Request $request
      * @param UserService $userService
-     * @param OptionUserService $optionUserService
      * @param OptionSystemService $optionSystemService
      * @param TranslatorInterface $translator
-     * @param UserDataService $userDataService
      * @param NotificationService $notificationService
-     * @param MailService $mailService
+     * @param UserMailService $userMailService
      * @return Response
-     * @throws CommonMarkException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
-     * @throws TransportExceptionInterface
      */
     #[Route('/add', name: 'add', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_SUPER_ADMIN')]
     public function add(
         Request $request,
         UserService $userService,
-        OptionUserService $optionUserService,
         OptionSystemService $optionSystemService,
         TranslatorInterface $translator,
-        UserDataService $userDataService,
         NotificationService $notificationService,
-        MailService $mailService,
+        UserMailService $userMailService,
     ): Response {
         $breadcrumb = [
             Breadcrumb::DOMAIN->value => 'user',
@@ -713,23 +649,7 @@ class UserController extends AppAdminController
             /** @var User $user */
             $user = $form->getData();
             $user = $userService->addUser($user);
-
-            $optionUserService->createOptionsUser($user);
-
-            $key = $userDataService->generateResetPasswordKey($user);
-
-            $mail = $mailService->getByKey(MailKey::CREATE_ACCOUNT_ADM->value);
-            $keyWord = new KeyWord($mail->getKey());
-            $tabKeyWord = $keyWord->getTabMailCreateAccountAdm(
-                $user,
-                $this->getUser(),
-                $this->generateUrl('auth_change_new_password_user', ['key' => $key]),
-                $optionSystemService,
-            );
-            $params = $mailService->getDefaultParams($mail, $tabKeyWord);
-            $params[MailService::TO] = $user->getEmail();
-
-            $mailService->sendMail($params);
+            $userMailService->sendAccountCreated($user, $this->getUser());
 
             $this->addFlash(
                 FlashKey::SUCCESS->value,
@@ -770,24 +690,18 @@ class UserController extends AppAdminController
     /**
      * Envoi un email pour reset le password de l'utilisateur
      * @param User $user
-     * @param MailService $mailService
-     * @param OptionSystemService $optionSystemService
-     * @param UserDataService $userDataService
+     * @param UserMailService $userMailService
      * @param TranslatorInterface $translator
      * @param UserService $userService
      * @return RedirectResponse
-     * @throws CommonMarkException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
-     * @throws TransportExceptionInterface
      */
     #[Route('/reset-password/{id}', name: 'reset_password', methods: ['GET'])]
     #[IsGranted('ROLE_SUPER_ADMIN')]
     public function sendResetPassword(
         #[MapEntity(id: 'id')] User $user,
-        MailService $mailService,
-        OptionSystemService $optionSystemService,
-        UserDataService $userDataService,
+        UserMailService $userMailService,
         TranslatorInterface $translator,
         UserService $userService,
     ): RedirectResponse {
@@ -795,20 +709,7 @@ class UserController extends AppAdminController
             return $this->redirectToRoute('admin_user_index');
         }
 
-        $key = $userDataService->generateResetPasswordKey($user);
-
-        $mail = $mailService->getByKey(MailKey::RESET_PASSWORD->value);
-        $keyWord = new KeyWord($mail->getKey());
-        $tabKeyWord = $keyWord->getTabMailResetPassword(
-            $user,
-            $this->getUser(),
-            $this->generateUrl('auth_change_password_user', ['key' => $key]),
-            $optionSystemService,
-        );
-        $params = $mailService->getDefaultParams($mail, $tabKeyWord);
-        $params[MailService::TO] = $user->getEmail();
-
-        $mailService->sendMail($params);
+        $userMailService->sendPasswordReset($user, $this->getUser());
 
         $this->addFlash(
             FlashKey::SUCCESS->value,

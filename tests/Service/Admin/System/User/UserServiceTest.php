@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Test du UserService
  */
 
@@ -15,6 +15,8 @@ use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageRevision;
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\System\Options\OptionUser;
+use App\Enum\Admin\System\User\UserDataKey;
 use App\Entity\Admin\Tools\SqlManager;
 use App\Service\Admin\System\User\UserService;
 use App\Tests\AppWebTestCase;
@@ -22,6 +24,7 @@ use App\Service\Admin\System\User\Anonymous;
 use App\Enum\Admin\System\User\Role;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
 
 class UserServiceTest extends AppWebTestCase
@@ -106,7 +109,9 @@ class UserServiceTest extends AppWebTestCase
      */
     public function testAnonymizer(): void
     {
-        $user = $this->createUser();
+        $user = $this->createUser(['description' => 'Présentation', 'avatar' => $this->createAvatarFile()]);
+        $avatarPath = $this->avatarPath($user->getAvatar());
+        $this->createUserData($user, ['key' => UserDataKey::LAST_CONNEXION->value, 'value' => '2026-12-01']);
 
         $email = $user->getEmail();
         $password = $user->getPassword();
@@ -124,6 +129,10 @@ class UserServiceTest extends AppWebTestCase
         $this->assertTrue($user->isAnonymous());
         $this->assertFalse($user->isFounder());
         $this->assertCount(0, $user->getOptionsUser()->toArray());
+        $this->assertNull($user->getAvatar());
+        $this->assertNull($user->getDescription());
+        $this->assertCount(0, $user->getUserData()->toArray());
+        $this->assertFileDoesNotExist($avatarPath);
     }
 
     /**
@@ -143,7 +152,7 @@ class UserServiceTest extends AppWebTestCase
         $this->assertEquals($founder->getId(), $result[0]->getId());
         $this->assertEquals($superAdmin->getId(), $result[1]->getId());
 
-        $result = $this->userService->getByRole(Role::CONTRIBUTEUR->value);
+        $result = $this->userService->getByRole(Role::CONTRIBUTOR->value);
         $this->assertCount(1, $result);
         $this->assertEquals($contributeur->getId(), $result[0]->getId());
     }
@@ -176,14 +185,27 @@ class UserServiceTest extends AppWebTestCase
     public function testAddUser(): void
     {
         $user = $this->createUser([], false);
+        $user->removeAllOptionsUser($user->getOptionsUser());
 
         $user->setLogin(null);
         $user = $this->userService->addUser($user);
 
-        $this->assertNotNull($user->getLogin());
+        $this->assertSame(explode('@', $user->getEmail())[0], $user->getLogin());
 
+        $this->container->get('doctrine')->getManager()->clear();
+        /** @var User $result */
         $result = $this->userService->findOneById(User::class, $user->getId());
         $this->assertNotNull($result);
+        $keys = array_map(fn($option) => $option->getKey(), $result->getOptionsUser()->toArray());
+        $this->assertEqualsCanonicalizing(
+            [
+                OptionUser::OU_DEFAULT_LANGUAGE->value,
+                OptionUser::OU_NB_ELEMENT->value,
+                OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value,
+                OptionUser::OU_ADMIN_THEME->value,
+            ],
+            $keys,
+        );
     }
 
     /**
@@ -232,6 +254,28 @@ class UserServiceTest extends AppWebTestCase
 
         $this->assertTrue($this->userService->canManage($superAdmin, $founder));
         $this->assertFalse($this->userService->canManage($founder, $founder));
+
+        $anonymous = $this->createUserContributeur(['anonymous' => true, 'disabled' => true]);
+        $this->assertFalse($this->userService->canManage($anonymous, $founder));
+        $this->assertFalse($this->userService->canManage($anonymous, $superAdmin));
+    }
+
+    /**
+     * Seul le fondateur donne le rôle super admin
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testCanGiveRole(): void
+    {
+        $founder = $this->createUserFounder();
+        $superAdmin = $this->createUserSuperAdmin();
+
+        $this->assertTrue($this->userService->canGiveRole(Role::SUPER_ADMIN, $founder));
+        $this->assertFalse($this->userService->canGiveRole(Role::SUPER_ADMIN, $superAdmin));
+        foreach ([Role::USER, Role::CONTRIBUTOR, Role::ADMIN] as $role) {
+            $this->assertTrue($this->userService->canGiveRole($role, $superAdmin));
+        }
     }
 
     /**
@@ -256,7 +300,8 @@ class UserServiceTest extends AppWebTestCase
      */
     public function testRemoveUser(): void
     {
-        $user = $this->createUserContributeur();
+        $user = $this->createUserContributeur(['avatar' => $this->createAvatarFile()]);
+        $avatarPath = $this->avatarPath($user->getAvatar());
         $landing = $this->createPage($user, ['landingPage' => true]);
         $other = $this->createPage();
         $faq = $this->createFaq($user);
@@ -286,6 +331,28 @@ class UserServiceTest extends AppWebTestCase
         $this->assertNotNull($em->find(PageRevision::class, $ids[1]));
         $this->assertNull($em->find(PageRevision::class, $ids[1])->getUser());
         $this->assertNull($em->find(PageRevision::class, $ids[2]));
+        $this->assertFileDoesNotExist($avatarPath);
+    }
+
+    /**
+     * Crée un fichier d'avatar dans le dossier des avatars
+     * @return string nom du fichier
+     */
+    private function createAvatarFile(): string
+    {
+        $name = 'test-avatar-' . uniqid() . '.png';
+        (new Filesystem())->dumpFile($this->avatarPath($name), 'png');
+        return $name;
+    }
+
+    /**
+     * Chemin du fichier d'un avatar
+     * @param string $name
+     * @return string
+     */
+    private function avatarPath(string $name): string
+    {
+        return $this->container->getParameter('app.folder.upload.avatar') . DIRECTORY_SEPARATOR . $name;
     }
 
     /**
