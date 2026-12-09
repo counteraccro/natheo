@@ -8,6 +8,7 @@
 import { computed, onScopeDispose, ref } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type Router } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
+import { screenMessageParams } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
 import { useAdminResource, type AdminResource } from '@/vue/Composables/Admin/useAdminResource';
@@ -50,6 +51,8 @@ export interface FormScreenDeps<T> {
   apiPrefix?: string;
   /** Adresse de la liste, reçue d'elle et rendue au retour */
   listQuery?: () => LocationQuery;
+  /** Paramètres ajoutés à label dans les textes du module (screenMessageParams) */
+  messageParams?: Record<string, string>;
 }
 
 /**
@@ -122,7 +125,7 @@ export function createFormScreen<T extends ScreenItem>(
   const label = (): string => (resource.data.value ? descriptor.rowLabel(resource.data.value) : '');
   // created, confirmDelete et deleted sont exigés par defineFormScreen avec leur opération
   const message = (key: keyof FormScreenDescriptor['messages'], value: string): string =>
-    t(descriptor.messages[key] ?? '', { label: value });
+    t(descriptor.messages[key] ?? '', { ...deps.messageParams, label: value });
 
   const canEdit = computed(() => isNew.value || can.can('edit', descriptor.update.operation, resource.data.value));
   const mode = computed(() => (isNew.value ? 'create' : canEdit.value ? 'edit' : 'view'));
@@ -237,6 +240,7 @@ export function useFormScreen<T extends ScreenItem>(
     currentLocale: bootstrap.locale,
     apiPrefix: bootstrap.api.prefix,
     listQuery: () => route.query,
+    messageParams: screenMessageParams(bootstrap.options),
   });
   // Une action de la liste affichée à côté a modifié ou supprimé l'élément
   onScopeDispose(onResourceChange(descriptor.resource, (change) => void screen.externalChange(change)));

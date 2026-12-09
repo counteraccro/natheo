@@ -11,7 +11,7 @@ import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
-import { formatDateTime } from '@/vue/Composables/Admin/Screen/screenFormat';
+import { formatDateTime, screenMessageParams } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { toComponent } from '@/vue/Composables/Admin/Screen/adminTheme';
 import { notifyResourceChange, onResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
 import {
@@ -57,6 +57,8 @@ export interface CollectionScreenDeps<T> {
   term?: Ref<string>;
   /** Adresse de la liste, reprise par les liens vers ses éléments pour la retrouver au retour */
   listQuery?: () => LocationQuery;
+  /** Paramètres ajoutés à label dans les textes du module (screenMessageParams) */
+  messageParams?: Record<string, string>;
 }
 
 /**
@@ -295,7 +297,7 @@ export function createCollectionScreen<T extends ScreenItem>(
   const disableable = (row: T): boolean => descriptor.disableable?.(row) ?? true;
   // Textes exigés par defineCollectionScreen quand leur action est déclarée
   const message = (key: keyof CollectionMessages, row: T): string =>
-    t(descriptor.messages[key] ?? '', { label: label(row) });
+    t(descriptor.messages[key] ?? '', { ...deps.messageParams, label: label(row) });
   const patchActions = (descriptor.bulkActions ?? []).filter(
     (action): action is CollectionPatchAction<T> => action.type === 'patch'
   );
@@ -687,5 +689,6 @@ export function useCollectionScreen<T extends ScreenItem>(
     locale: bootstrap.locale,
     term,
     listQuery: () => route.query,
+    messageParams: screenMessageParams(bootstrap.options),
   });
 }
