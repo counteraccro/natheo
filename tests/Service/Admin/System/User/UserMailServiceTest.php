@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Admin\System\User;
 
+use App\Enum\Admin\System\Mail\MailKey;
 use App\Enum\Admin\System\Options\OptionSystem;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Service\Admin\System\MailService;
@@ -118,5 +119,23 @@ class UserMailServiceTest extends AppWebTestCase
         $service = new UserMailService($handlers, $mailService);
 
         $this->assertFalse($service->sendPasswordReset($this->createUser(), $this->createUserSuperAdmin()));
+    }
+
+    /**
+     * Un modèle d'email absent est journalisé et renvoie false sans exception
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testMissingTemplate(): void
+    {
+        $em = $this->container->get('doctrine')->getManager();
+        $em->remove($this->container->get(MailService::class)->getByKey(MailKey::RESET_PASSWORD->value));
+        $em->flush();
+
+        $this->assertFalse(
+            $this->userMailService->sendPasswordReset($this->createUser(), $this->createUserSuperAdmin()),
+        );
+        $this->assertCount(0, $this->getMailerMessages());
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Emails du module des utilisateurs : une erreur d'envoi est journalisée et ne fait pas échouer l'action
+ * Emails du module des utilisateurs : une erreur est journalisée et ne fait pas échouer l'action
  */
 
 namespace App\Service\Admin\System\User;
@@ -17,12 +17,10 @@ use App\Service\Admin\AppAdminHandlerService;
 use App\Service\Admin\AppAdminService;
 use App\Service\Admin\System\Mail\KeyWord;
 use App\Service\Admin\System\MailService;
-use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class UserMailService extends AppAdminService
 {
@@ -47,15 +45,20 @@ class UserMailService extends AppAdminService
      */
     public function sendAccountCreated(User $user, User $creator): bool
     {
-        $key = $this->getUserData()->generateResetPasswordKey($user);
-        $mail = $this->mailService->getByKey(MailKey::CREATE_ACCOUNT_ADM->value);
-        $tabKeyWord = (new KeyWord($mail->getKey()))->getTabMailCreateAccountAdm(
-            $user,
-            $creator,
-            $this->getRouter()->generate('auth_change_new_password_user', ['key' => $key]),
-            $this->getOptionSystemService(),
+        return $this->send(
+            function () use ($user, $creator): array {
+                $key = $this->getUserData()->generateResetPasswordKey($user);
+                $mail = $this->mailService->getByKey(MailKey::CREATE_ACCOUNT_ADM->value);
+                $tabKeyWord = (new KeyWord($mail->getKey()))->getTabMailCreateAccountAdm(
+                    $user,
+                    $creator,
+                    $this->getRouter()->generate('auth_change_new_password_user', ['key' => $key]),
+                    $this->getOptionSystemService(),
+                );
+                return $this->mailService->getDefaultParams($mail, $tabKeyWord);
+            },
+            [(string) $user->getEmail()],
         );
-        return $this->send($this->mailService->getDefaultParams($mail, $tabKeyWord), [$user->getEmail()]);
     }
 
     /**
@@ -68,15 +71,20 @@ class UserMailService extends AppAdminService
      */
     public function sendPasswordReset(User $user, User $sender): bool
     {
-        $key = $this->getUserData()->generateResetPasswordKey($user);
-        $mail = $this->mailService->getByKey(MailKey::RESET_PASSWORD->value);
-        $tabKeyWord = (new KeyWord($mail->getKey()))->getTabMailResetPassword(
-            $user,
-            $sender,
-            $this->getRouter()->generate('auth_change_password_user', ['key' => $key]),
-            $this->getOptionSystemService(),
+        return $this->send(
+            function () use ($user, $sender): array {
+                $key = $this->getUserData()->generateResetPasswordKey($user);
+                $mail = $this->mailService->getByKey(MailKey::RESET_PASSWORD->value);
+                $tabKeyWord = (new KeyWord($mail->getKey()))->getTabMailResetPassword(
+                    $user,
+                    $sender,
+                    $this->getRouter()->generate('auth_change_password_user', ['key' => $key]),
+                    $this->getOptionSystemService(),
+                );
+                return $this->mailService->getDefaultParams($mail, $tabKeyWord);
+            },
+            [(string) $user->getEmail()],
         );
-        return $this->send($this->mailService->getDefaultParams($mail, $tabKeyWord), [$user->getEmail()]);
     }
 
     /**
@@ -123,31 +131,37 @@ class UserMailService extends AppAdminService
             return true;
         }
 
-        $mail = $this->mailService->getByKey($mailKey->value);
-        $tabKeyWord = (new KeyWord($mail->getKey()))->getTabMailSelfDisabled($user, $optionSystemService);
-
         /** @var UserRepository $repository */
         $repository = $this->getRepository(User::class);
-        $to = array_map(fn(User $admin) => $admin->getEmail(), $repository->findByRole(Role::SUPER_ADMIN->value));
-        return $this->send($this->mailService->getDefaultParams($mail, $tabKeyWord), $to);
+        $to = array_map(
+            fn(User $admin) => (string) $admin->getEmail(),
+            $repository->findByRole(Role::SUPER_ADMIN->value),
+        );
+        return $this->send(function () use ($mailKey, $user, $optionSystemService): array {
+            $mail = $this->mailService->getByKey($mailKey->value);
+            $tabKeyWord = (new KeyWord($mail->getKey()))->getTabMailSelfDisabled($user, $optionSystemService);
+            return $this->mailService->getDefaultParams($mail, $tabKeyWord);
+        }, $to);
     }
 
     /**
-     * Envoie un email à chaque destinataire ; la première erreur arrête l'envoi et est journalisée
-     * @param array $params paramètres de MailService::getDefaultParams()
+     * Construit l'email puis l'envoie à chaque destinataire ; une erreur (modèle absent, envoi) arrête l'envoi et est
+     * journalisée
+     * @param callable(): array $buildParams paramètres de MailService::getDefaultParams()
      * @param string[] $to
      * @return bool
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function send(array $params, array $to): bool
+    private function send(callable $buildParams, array $to): bool
     {
         try {
+            $params = $buildParams();
             foreach ($to as $email) {
                 $params[MailService::TO] = $email;
                 $this->mailService->sendMail($params);
             }
-        } catch (CommonMarkException | TransportExceptionInterface $exception) {
+        } catch (\Exception $exception) {
             $this->getLogger()->error($exception->getMessage());
             return false;
         }

@@ -70,15 +70,16 @@ class AdminUserGetCollectionTest extends AdminUserTestCase
     public function testFilters(): void
     {
         $headers = $this->superAdminHeaders($me);
-        $alice = $this->createUserContributeur(['login' => 'alice', 'email' => 'alice@exemple.fr']);
-        $bob = $this->createUserAdmin(['login' => 'bob', 'firstname' => 'Robert', 'disabled' => true]);
-        $chloe = $this->createUser(['login' => 'chloe', 'lastname' => 'Martin']);
+        $names = ['firstname' => 'Prénom', 'lastname' => 'Nom'];
+        $alice = $this->createUserContributeur(['login' => 'alice', 'email' => 'alice@exemple.fr', ...$names]);
+        $bob = $this->createUserAdmin(['login' => 'bob', ...$names, 'firstname' => 'Robert', 'disabled' => true]);
+        $chloe = $this->createUser(['login' => 'chloe', ...$names, 'lastname' => 'Quillon']);
         $this->createUserData($alice, ['key' => UserDataKey::LAST_CONNEXION->value, 'value' => '1765000000']);
         $this->createUserData($chloe, ['key' => UserDataKey::LAST_CONNEXION->value, 'value' => '1765100000']);
 
         $this->assertSame([$alice->getId()], $this->ids('/admin/users?search=ALICE@', $headers));
-        $this->assertSame([$bob->getId()], $this->ids('/admin/users?search=rober', $headers));
-        $this->assertSame([$chloe->getId()], $this->ids('/admin/users?search=martin', $headers));
+        $this->assertSame([$bob->getId()], $this->ids('/admin/users?search=robert', $headers));
+        $this->assertSame([$chloe->getId()], $this->ids('/admin/users?search=quillo', $headers));
         $this->assertSame([$bob->getId()], $this->ids('/admin/users?status=disabled', $headers));
         $this->assertSame([$alice->getId()], $this->ids('/admin/users?role=contributor', $headers));
         $this->assertSame([$bob->getId()], $this->ids('/admin/users?role=admin', $headers));

@@ -29,13 +29,20 @@ abstract class AdminUserTestCase extends AppApiV2TestCase
     }
 
     /**
-     * En-têtes d'une session back-office d'un super administrateur non fondateur
+     * En-têtes d'une session back-office d'un super administrateur non fondateur, aux noms fixes pour les recherches
      * @param User|null $user
      * @return array<string, string>
      */
     protected function superAdminHeaders(?User &$user = null): array
     {
-        $user = $this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]);
+        $user = $this->createUserSuperAdmin([
+            'disabled' => false,
+            'anonymous' => false,
+            'login' => 'session-' . uniqid(),
+            'email' => 'session-' . uniqid() . '@exemple.fr',
+            'firstname' => 'Super',
+            'lastname' => 'Admin',
+        ]);
         return $this->adminSessionHeaders($user);
     }
 
