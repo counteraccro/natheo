@@ -21,6 +21,7 @@ use App\Service\Admin\AppAdminService;
 use App\Service\Admin\Dev\DevInfoService;
 use App\Service\Admin\Module\AdminMenuBuilder;
 use App\Service\Admin\System\OptionUserService;
+use App\Service\Api\Admin\System\User\ApiAdminUserService;
 use App\Service\Api\Admin\Global\Notification\ApiAdminNotificationService;
 use App\Service\Api\System\TranslationCatalogueService;
 use App\Service\Api\System\User\UserSessionAccessToken;
@@ -62,6 +63,7 @@ class AdminAppBootstrapService extends AppAdminService
         private readonly MediaUploadPolicy $mediaUploadPolicy,
         private readonly AdminMenuBuilder $menuBuilder,
         private readonly ApiAdminNotificationService $notificationService,
+        private readonly ApiAdminUserService $adminUserService,
     ) {
         parent::__construct($handlers);
     }
@@ -103,6 +105,7 @@ class AdminAppBootstrapService extends AppAdminService
                 'roles' => $this->roleHierarchy->getReachableRoleNames($user->getRoles()),
                 'role' => $this->getRoleLabel($user->getRoles()),
                 'impersonating' => $impersonator === null ? null : $this->getDisplayName($impersonator),
+                'founder' => (bool) $user->isFounder(),
             ],
             'site' => [
                 'name' => $optionSystem->getValueByKey(OptionSystem::OS_SITE_NAME->value),
@@ -127,6 +130,9 @@ class AdminAppBootstrapService extends AppAdminService
                 'userEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::USER->value)
                     ? $router->generate('admin_user_update', [...$parameters, 'id' => 0])
                     : null,
+                'impersonate' => $this->menuBuilder->isModuleVisible(CoreModuleId::USER->value)
+                    ? $router->generate('admin_user_switch', [...$parameters, 'id' => 0])
+                    : null,
             ],
             'options' => [
                 'notifications' => $optionSystem->getValueByKey(OptionSystem::OS_NOTIFICATION->value) === '1',
@@ -137,6 +143,7 @@ class AdminAppBootstrapService extends AppAdminService
                     $optionSystem->getValueByKey(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value) === '1',
                 'pageValidation' => $optionSystem->isPageValidationActive(),
                 'media' => $this->getMediaUpload(),
+                'userDeletion' => $this->adminUserService->getDeletionMode(),
             ],
             'notifications' => [
                 'unread' => $this->notificationService->countUnread($user),

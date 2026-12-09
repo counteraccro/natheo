@@ -742,14 +742,11 @@ class UserControllerTest extends AppWebTestCase
      */
     public function testSwitch(): void
     {
-        $this->checkNoAccess('admin_user_switch', ['user' => self::getFaker()->email()]);
         $userToSwitch = $this->createUser();
+        $this->checkNoAccess('admin_user_switch', ['id' => $userToSwitch->getId()]);
         $userSuperAdm = $this->createUserSuperAdmin();
         $this->client->loginUser($userSuperAdm, 'admin');
-        $this->client->request(
-            'GET',
-            $this->router->generate('admin_user_switch', ['user' => $userToSwitch->getEmail()]),
-        );
+        $this->client->request('GET', $this->router->generate('admin_user_switch', ['id' => $userToSwitch->getId()]));
         $this->assertResponseRedirects(
             $this->router->generate('admin_app', ['path' => 'dashboard', '_switch_user' => $userToSwitch->getEmail()]),
         );

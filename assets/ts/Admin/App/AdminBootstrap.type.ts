@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Données de démarrage de l'application du back-office, lues dans la page (AdminAppBootstrapService)
  */
 
@@ -30,6 +30,8 @@ export interface AdminBootstrapUser {
   role: string;
   /** Nom de l'utilisateur d'origine pendant une usurpation */
   impersonating: string | null;
+  /** Compte fondateur, seul à donner le rôle super administrateur */
+  founder: boolean;
 }
 
 export interface AdminBootstrapUrls {
@@ -42,6 +44,8 @@ export interface AdminBootstrapUrls {
   pageEdit: string | null;
   /** Édition d'un utilisateur, identifiant 0 à remplacer ; null quand le module Utilisateurs est masqué */
   userEdit: string | null;
+  /** Connexion en tant qu'un utilisateur, identifiant 0 à remplacer ; null quand le module Utilisateurs est masqué */
+  impersonate: string | null;
 }
 
 export interface AdminBootstrapOptions {
@@ -56,6 +60,8 @@ export interface AdminBootstrapOptions {
   /** Pages soumises à validation avant publication (OS_PAGE_VALIDATION) */
   pageValidation: boolean;
   media: AdminBootstrapMediaUpload;
+  /** Suppression d'un compte selon les options du site : anonymisation, suppression, ou fermée (null) */
+  userDeletion: 'anonymize' | 'delete' | null;
 }
 
 /** Notifications de l'utilisateur au chargement de la page */

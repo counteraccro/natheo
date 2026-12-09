@@ -249,7 +249,7 @@ class UserService extends AppAdminService
                     ],
                     'color' => 'success',
                     'id' => $user->getId(),
-                    'url' => $router->generate('admin_user_switch', ['user' => $user->getEmail()]),
+                    'url' => $router->generate('admin_user_switch', ['id' => $user->getId()]),
                     'ajax' => false,
                 ];
             }

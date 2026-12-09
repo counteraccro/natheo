@@ -676,15 +676,14 @@ class UserController extends AppAdminController
     /**
      * Permet de prendre le contrôle du compte d'un utilisateur
      * Le contrôle des droits et le log sont faits dans SwitchUserSubscriber
-     * @param Request $request
+     * @param User $user
      * @return RedirectResponse
      */
-    #[Route('/switch', name: 'switch', methods: ['GET'])]
+    #[Route('/switch/{id}', name: 'switch', requirements: ['id' => '\d+'], methods: ['GET'])]
     #[IsGranted('ROLE_SUPER_ADMIN')]
-    public function switch(Request $request): RedirectResponse
+    public function switch(#[MapEntity(id: 'id')] User $user): RedirectResponse
     {
-        $email = $request->query->get('user');
-        return $this->redirectToRoute('admin_app', ['path' => 'dashboard', '_switch_user' => $email]);
+        return $this->redirectToRoute('admin_app', ['path' => 'dashboard', '_switch_user' => $user->getEmail()]);
     }
 
     /**
