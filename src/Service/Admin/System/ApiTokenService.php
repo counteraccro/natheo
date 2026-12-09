@@ -189,7 +189,7 @@ class ApiTokenService extends AppAdminService
                 ],
                 'color' => 'danger',
                 'type' => 'delete',
-                'url' => $router->generate('admin_api_token_delete', ['id' => $apiToken->getId()]),
+                'url' => $router->generate('admin_api_token_ajax_delete', ['id' => $apiToken->getId()]),
                 'ajax' => true,
                 'confirm' => true,
                 'msgConfirm' => $translator->trans(

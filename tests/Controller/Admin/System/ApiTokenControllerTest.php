@@ -133,20 +133,20 @@ class ApiTokenControllerTest extends AppWebTestCase
     {
         $apiToken = $this->createApiToken();
 
-        $this->checkNoAccess('admin_api_token_delete', ['id' => $apiToken->getId()], 'DELETE');
+        $this->checkNoAccess('admin_api_token_ajax_delete', ['id' => $apiToken->getId()], 'DELETE');
         $userSuperAdm = $this->createUserSuperAdmin();
         $this->client->loginUser($userSuperAdm, 'admin');
 
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_api_token_delete', ['id' => $apiToken->getId()]),
+            $this->router->generate('admin_api_token_ajax_delete', ['id' => $apiToken->getId()]),
             server: ['HTTP_X-CSRF-TOKEN' => 'jeton-invalide'],
         );
         $this->assertResponseStatusCodeSame(403);
 
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_api_token_delete', ['id' => $apiToken->getId()]),
+            $this->router->generate('admin_api_token_ajax_delete', ['id' => $apiToken->getId()]),
             server: ['HTTP_X-CSRF-TOKEN' => $this->getGridCsrfToken('delete')],
         );
         $this->assertResponseIsSuccessful();
@@ -401,7 +401,7 @@ class ApiTokenControllerTest extends AppWebTestCase
         foreach (
             [
                 ['PUT', 'admin_api_token_update_disabled'],
-                ['DELETE', 'admin_api_token_delete'],
+                ['DELETE', 'admin_api_token_ajax_delete'],
                 ['PUT', 'admin_api_token_regenerate'],
             ]
             as [$method, $route]

@@ -124,7 +124,7 @@ class ApiTokenController extends AppAdminController
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    #[Route('/ajax/delete/{id}', name: 'delete', methods: ['DELETE'])]
+    #[Route('/ajax/delete/{id}', name: 'ajax_delete', methods: ['DELETE'])]
     public function delete(
         #[MapEntity(id: 'id')] ApiToken $apiToken,
         ApiTokenService $apiTokenService,
@@ -197,7 +197,7 @@ class ApiTokenController extends AppAdminController
                 'regenerate_token' => $this->generateUrl('admin_api_token_regenerate', ['id' => $apiToken['id'] ?? 0]),
                 'save_api_token' => $this->generateUrl('admin_api_token_save'),
                 'index_api_token' => $this->generateUrl('admin_api_token_index', $indexParameters),
-                'delete_api_token' => $this->generateUrl('admin_api_token_delete', ['id' => $apiToken['id'] ?? 0]),
+                'delete_api_token' => $this->generateUrl('admin_api_token_ajax_delete', ['id' => $apiToken['id'] ?? 0]),
             ],
             'datas' => [
                 'roles' => $apiTokenService->getRolesApi(),

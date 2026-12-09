@@ -88,3 +88,10 @@ api_token.card.help.scope_public: 'A public token is used by the public site and
 api_token.card.help.scope_back_office: 'A back-office token is used to log a user in. Administration operations then run with that user''s rights.'
 api_token.doc.title: 'API documentation'
 api_token.doc.description: 'This page describes every operation of the API v2. Administration operations are not shown in the public documentation and may still change before version 2.2.'
+api_token.error.not_found: "This token does not exist or has been deleted."
+api_token.error.name_blank: "The token name is required."
+api_token.error.name_length: "The name cannot be longer than {max} characters."
+api_token.error.scope_invalid: "This token type does not exist."
+api_token.error.role_invalid: "Choose the token role among read, write and administration."
+api_token.error.role_back_office: "A back-office token has no role: it has the rights of the signed-in user."
+api_token.error.expires_at: "The expiry date must use the YYYY-MM-DD format, today or later."

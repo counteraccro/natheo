@@ -88,3 +88,10 @@ api_token.card.help.scope_public: 'Un token público sirve para el sitio públic
 api_token.card.help.scope_back_office: 'Un token de back-office sirve para conectar a un usuario. Las operaciones de administración se ejecutan después con los derechos de ese usuario.'
 api_token.doc.title: 'Documentación de la API'
 api_token.doc.description: 'Esta página describe todas las operaciones de la API v2. Las operaciones de administración no aparecen en la documentación pública y todavía pueden cambiar antes de la versión 2.2.'
+api_token.error.not_found: "Este token no existe o ha sido eliminado."
+api_token.error.name_blank: "El nombre del token es obligatorio."
+api_token.error.name_length: "El nombre no puede superar los {max} caracteres."
+api_token.error.scope_invalid: "Este tipo de token no existe."
+api_token.error.role_invalid: "Elija el rol del token entre lectura, escritura y administración."
+api_token.error.role_back_office: "Un token del back-office no tiene rol: tiene los permisos del usuario conectado."
+api_token.error.expires_at: "La fecha de caducidad debe tener el formato AAAA-MM-DD, hoy o más tarde."
