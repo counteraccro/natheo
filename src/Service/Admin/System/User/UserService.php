@@ -32,9 +32,15 @@ use Symfony\Component\String\ByteString;
 class UserService extends AppAdminService
 {
     /**
-     * Politique de mot de passe, identique aux règles du composant Vue ChangePassword
+     * Politique de mot de passe : une expression par règle, toutes obligatoires
      */
-    public const PASSWORD_PATTERN = '/^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[#?!@$%^&*-]).{8,}$/';
+    public const array PASSWORD_RULES = [
+        'length' => '/^.{8,}$/su',
+        'uppercase' => '/[A-Z]/',
+        'lowercase' => '/[a-z]/',
+        'digit' => '/[0-9]/',
+        'special' => '/[#?!@$%^&*-]/',
+    ];
 
     /**
      * @param ContainerInterface $handlers
@@ -346,7 +352,32 @@ class UserService extends AppAdminService
      */
     public function isValidPassword(string $password): bool
     {
-        return preg_match(self::PASSWORD_PATTERN, $password) === 1;
+        return $this->getMissingPasswordRules($password) === [];
+    }
+
+    /**
+     * Vrai si le mot de passe est celui du compte
+     * @param User $user
+     * @param string $password
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function isCurrentPassword(User $user, string $password): bool
+    {
+        return $this->getUserPasswordHasher()->isPasswordValid($user, $password);
+    }
+
+    /**
+     * Règles de PASSWORD_RULES que le mot de passe ne respecte pas
+     * @param string $password
+     * @return string[] clés de PASSWORD_RULES
+     */
+    public function getMissingPasswordRules(string $password): array
+    {
+        return array_keys(
+            array_filter(self::PASSWORD_RULES, fn(string $pattern) => preg_match($pattern, $password) !== 1),
+        );
     }
 
     /**
@@ -419,7 +450,7 @@ class UserService extends AppAdminService
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function removeAvatarFile(?string $avatar): void
+    public function removeAvatarFile(?string $avatar): void
     {
         if ($avatar === null || $avatar === '') {
             return;
