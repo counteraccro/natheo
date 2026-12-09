@@ -211,3 +211,12 @@ user.change_password.error.rule: 'The password does not meet the security rules'
 user.update.title: 'Account editing'
 user.option.error.not_found: "This option does not exist."
 user.option.error.value: "This value is not offered by the option, or the option cannot be changed."
+user.error.not_found: "This user does not exist or has been deleted."
+user.error.forbidden: "You do not have the rights to do this on this account."
+user.error.email_blank: "The email address is required."
+user.error.email_invalid: "This email address is not valid."
+user.error.email_used: "This email address already belongs to another account."
+user.error.length: "This field cannot be longer than {max} characters."
+user.error.role_invalid: "This role does not exist."
+user.error.role_founder_only: "Only the founder can give the super administrator role."
+user.error.delete_closed: "Account deletion is turned off in the site options."

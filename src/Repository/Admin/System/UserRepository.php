@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Repository\Admin\System;
 
+use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\System\User;
+use App\Entity\Admin\System\UserData;
+use App\Enum\Admin\System\User\Role;
+use App\Enum\Admin\System\User\UserDataKey;
+use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\OrderedQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
@@ -27,6 +32,7 @@ use App\Repository\Trait\AdminSearchQueryTrait;
 class UserRepository extends ServiceEntityRepository implements UserLoaderInterface, PasswordUpgraderInterface
 {
     use OrderedQueryTrait;
+    use AdminCollectionQueryTrait;
     use AdminSearchQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
@@ -160,5 +166,76 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
                 ),
         );
         return $this->paginateSearch($qb, $term, 'user.updateAt', 'user.id', $page, $limit);
+    }
+
+    /**
+     * Page de la collection d'administration : champs du résumé en scalaires (ni mot de passe ni données liées),
+     * dernière connexion en sous-requête
+     * @param AdminCollectionQuery $query
+     * @param Role|null $role
+     * @return Paginator
+     */
+    public function getAdminCollection(AdminCollectionQuery $query, ?Role $role): Paginator
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->select(
+                'u.id',
+                'u.email',
+                'u.login',
+                'u.firstname',
+                'u.lastname',
+                'u.roles',
+                'u.disabled',
+                'u.founder',
+                'u.anonymous',
+                'u.avatar',
+                'u.createdAt',
+                'u.updateAt',
+            )
+            ->addSelect(
+                '(SELECT lastLogin.value FROM ' .
+                    UserData::class .
+                    ' lastLogin WHERE lastLogin.user = u AND lastLogin.key = :last_login_key) AS lastLoginAt',
+            )
+            ->setParameter('last_login_key', UserDataKey::LAST_CONNEXION->value);
+
+        if ($role !== null) {
+            $qb->andWhere('JSON_TEXT(u.roles) LIKE :role')->setParameter('role', '%"' . $role->value . '"%');
+        }
+
+        return $this->paginateAdminCollection(
+            $qb,
+            $query,
+            [
+                'id' => 'u.id',
+                'email' => 'u.email',
+                'login' => 'u.login',
+                'firstname' => 'u.firstname',
+                'lastname' => 'u.lastname',
+                'createdAt' => 'u.createdAt',
+                'updatedAt' => 'u.updateAt',
+            ],
+            'u.disabled',
+            'u.id',
+            orderFields: ['lastLoginAt' => 'lastLoginAt'],
+        );
+    }
+
+    /**
+     * Vrai si l'adresse est déjà celle d'un autre compte, sans tenir compte de la casse
+     * @param string $email
+     * @param int|null $excludedId
+     * @return bool
+     */
+    public function isEmailUsed(string $email, ?int $excludedId = null): bool
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->where('LOWER(u.email) = :email')
+            ->setParameter('email', mb_strtolower($email));
+        if ($excludedId !== null) {
+            $qb->andWhere('u.id <> :id')->setParameter('id', $excludedId);
+        }
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 }

@@ -211,3 +211,12 @@ user.change_password.error.rule: 'La contraseña no cumple las reglas de segurid
 user.update.title: 'Edición de la cuenta'
 user.option.error.not_found: "Esta opción no existe."
 user.option.error.value: "Este valor no lo ofrece la opción, o la opción no se puede modificar."
+user.error.not_found: "Este usuario no existe o ha sido eliminado."
+user.error.forbidden: "No tiene permisos para realizar esta acción en esta cuenta."
+user.error.email_blank: "La dirección de correo es obligatoria."
+user.error.email_invalid: "Esta dirección de correo no es válida."
+user.error.email_used: "Esta dirección de correo ya pertenece a otra cuenta."
+user.error.length: "Este campo no puede superar los {max} caracteres."
+user.error.role_invalid: "Este rol no existe."
+user.error.role_founder_only: "Solo el fundador puede dar el rol de superadministrador."
+user.error.delete_closed: "La eliminación de cuentas está desactivada en las opciones del sitio."

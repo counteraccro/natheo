@@ -356,14 +356,14 @@ class UserControllerTest extends AppWebTestCase
         $userToDelete = $this->createUserContributeur();
         $userSuperAdminToDelete = $this->createUserSuperAdmin();
 
-        $this->checkNoAccess('admin_user_delete', ['id' => $userToDelete->getId()], 'DELETE');
+        $this->checkNoAccess('admin_user_ajax_delete', ['id' => $userToDelete->getId()], 'DELETE');
 
         // Tentative delete superadmin
         $userSuperAdmin = $this->createUserSuperAdmin();
         $this->client->loginUser($userSuperAdmin, 'admin');
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_user_delete', ['id' => $userSuperAdminToDelete->getId()]),
+            $this->router->generate('admin_user_ajax_delete', ['id' => $userSuperAdminToDelete->getId()]),
         );
         $this->assertResponseIsSuccessful();
         $response = $this->client->getResponse();
@@ -378,7 +378,7 @@ class UserControllerTest extends AppWebTestCase
 
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_user_delete', ['id' => $userToDelete->getId()]),
+            $this->router->generate('admin_user_ajax_delete', ['id' => $userToDelete->getId()]),
         );
         $this->assertResponseIsSuccessful();
         $response = $this->client->getResponse();
@@ -391,7 +391,7 @@ class UserControllerTest extends AppWebTestCase
         $optionSystemService->saveValueByKee(OptionSystem::OS_REPLACE_DELETE_USER->value, '1');
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_user_delete', ['id' => $userToDelete->getId()]),
+            $this->router->generate('admin_user_ajax_delete', ['id' => $userToDelete->getId()]),
         );
         $this->assertResponseIsSuccessful();
         $response = $this->client->getResponse();
@@ -410,7 +410,7 @@ class UserControllerTest extends AppWebTestCase
         $optionSystemService->saveValueByKee(OptionSystem::OS_REPLACE_DELETE_USER->value, '0');
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_user_delete', ['id' => $userToDelete->getId()]),
+            $this->router->generate('admin_user_ajax_delete', ['id' => $userToDelete->getId()]),
         );
         $content = json_decode($this->client->getResponse()->getContent(), true);
         $this->assertEquals('false', $content['success']);
@@ -420,7 +420,7 @@ class UserControllerTest extends AppWebTestCase
         $userToDelete = $this->createUserContributeur();
         $this->client->request(
             'DELETE',
-            $this->router->generate('admin_user_delete', ['id' => $userToDelete->getId()]),
+            $this->router->generate('admin_user_ajax_delete', ['id' => $userToDelete->getId()]),
         );
         $this->assertResponseIsSuccessful();
         $response = $this->client->getResponse();

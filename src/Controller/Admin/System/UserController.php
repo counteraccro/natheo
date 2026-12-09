@@ -188,7 +188,7 @@ class UserController extends AppAdminController
         return $this->json($userService->getResponseAjax($msg));
     }
 
-    #[Route('/ajax/delete/{id}', name: 'delete', methods: ['DELETE', 'PUT'])]
+    #[Route('/ajax/delete/{id}', name: 'ajax_delete', methods: ['DELETE', 'PUT'])]
     #[IsGranted('ROLE_SUPER_ADMIN')]
     public function delete(
         #[MapEntity(id: 'id')] User $user,

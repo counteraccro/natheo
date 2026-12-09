@@ -225,7 +225,7 @@ class UserService extends AppAdminService
                     'label' => $label,
                     'type' => $type,
                     'color' => 'danger',
-                    'url' => $router->generate('admin_user_delete', ['id' => $user->getId()]),
+                    'url' => $router->generate('admin_user_ajax_delete', ['id' => $user->getId()]),
                     'ajax' => true,
                     'confirm' => true,
                     'msgConfirm' => $msgConfirm,
@@ -278,17 +278,33 @@ class UserService extends AppAdminService
     public function canManage(User $user, ?User $currentUser = null): bool
     {
         $currentUser ??= $this->getSecurity()->getUser();
-        if (
-            !($currentUser instanceof User) ||
-            $user->isFounder() ||
-            $user->isAnonymous() ||
-            $currentUser->getId() === $user->getId()
-        ) {
+        if (!($currentUser instanceof User)) {
             return false;
         }
+        return $this->canManageAccount(
+            $currentUser,
+            (int) $user->getId(),
+            (bool) $user->isFounder(),
+            (bool) $user->isAnonymous(),
+            Role::SUPER_ADMIN->isGrantedTo($user),
+        );
+    }
 
-        $isSuperAdmin = Role::SUPER_ADMIN->isGrantedTo($user);
-        return !$isSuperAdmin || $currentUser->isFounder();
+    /**
+     * Règle de canManage() sur les champs d'un compte, pour une liste lue sans charger les entités
+     * @param User $currentUser utilisateur qui agit
+     * @param int $id
+     * @param bool $founder
+     * @param bool $anonymous
+     * @param bool $superAdmin
+     * @return bool
+     */
+    public function canManageAccount(User $currentUser, int $id, bool $founder, bool $anonymous, bool $superAdmin): bool
+    {
+        if ($founder || $anonymous || $currentUser->getId() === $id) {
+            return false;
+        }
+        return !$superAdmin || $currentUser->isFounder();
     }
 
     /**
