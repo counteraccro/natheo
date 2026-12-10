@@ -38,7 +38,7 @@ const initials = computed(() =>
     <span class="min-w-0">
       <span class="block truncate font-[650] text-fg">{{ row.login }}</span>
       <span class="block truncate text-[12.5px] text-fg-subtle">
-        {{ name || t(row.anonymous ? 'user.collection.anonymous_name' : 'user.collection.no_name') }}
+        {{ name || (row.anonymous ? t('user.collection.anonymous_name') : t('user.collection.no_name')) }}
       </span>
     </span>
   </span>

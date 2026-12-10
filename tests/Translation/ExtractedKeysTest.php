@@ -27,6 +27,7 @@ class ExtractedKeysTest extends KernelTestCase
         'admin_ui',
         'admin_module',
         'admin_app',
+        'api_token',
         'comment',
         'dashboard',
         'demo_overwrite',
@@ -37,6 +38,7 @@ class ExtractedKeysTest extends KernelTestCase
         'module_activation',
         'page',
         'tag',
+        'user',
     ];
 
     private static ?MessageCatalogue $extracted = null;
