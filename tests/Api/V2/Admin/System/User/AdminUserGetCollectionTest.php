@@ -72,8 +72,19 @@ class AdminUserGetCollectionTest extends AdminUserTestCase
         $headers = $this->superAdminHeaders($me);
         $names = ['firstname' => 'Prénom', 'lastname' => 'Nom'];
         $alice = $this->createUserContributeur(['login' => 'alice', 'email' => 'alice@exemple.fr', ...$names]);
-        $bob = $this->createUserAdmin(['login' => 'bob', ...$names, 'firstname' => 'Robert', 'disabled' => true]);
-        $chloe = $this->createUser(['login' => 'chloe', ...$names, 'lastname' => 'Quillon']);
+        $bob = $this->createUserAdmin([
+            'login' => 'bob',
+            'email' => 'bob@exemple.fr',
+            ...$names,
+            'firstname' => 'Robert',
+            'disabled' => true,
+        ]);
+        $chloe = $this->createUser([
+            'login' => 'chloe',
+            'email' => 'chloe@exemple.fr',
+            ...$names,
+            'lastname' => 'Quillon',
+        ]);
         $this->createUserData($alice, ['key' => UserDataKey::LAST_CONNEXION->value, 'value' => '1765000000']);
         $this->createUserData($chloe, ['key' => UserDataKey::LAST_CONNEXION->value, 'value' => '1765100000']);
 
