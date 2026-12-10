@@ -10,7 +10,6 @@ use App\Entity\Admin\System\UserData;
 use App\Enum\Admin\System\User\Role;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Repository\Trait\AdminCollectionQueryTrait;
-use App\Repository\Trait\OrderedQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -31,7 +30,6 @@ use App\Repository\Trait\AdminSearchQueryTrait;
  */
 class UserRepository extends ServiceEntityRepository implements UserLoaderInterface, PasswordUpgraderInterface
 {
-    use OrderedQueryTrait;
     use AdminCollectionQueryTrait;
     use AdminSearchQueryTrait;
 
@@ -73,34 +71,6 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
             ->andWhere('u.anonymous = false');
 
         return $query->getQuery()->getOneOrNullResult();
-    }
-
-    /**
-     * Retourne une liste de user Paginé
-     * @param int $page
-     * @param int $limit
-     * @param string|null $search
-     * @return Paginator
-     */
-    public function getAllPaginate(int $page, int $limit, array $queryParams): Paginator
-    {
-        $query = $this->createQueryBuilder(User::DEFAULT_ALIAS);
-        $this->applyOrdering($query, User::class, $queryParams);
-
-        if (isset($queryParams['search']) && $queryParams['search'] !== '') {
-            $query->where(User::DEFAULT_ALIAS . '.email like :search');
-            $query->orWhere(User::DEFAULT_ALIAS . '.login like :search');
-            $query->orWhere(User::DEFAULT_ALIAS . '.firstname like :search');
-            $query->orWhere(User::DEFAULT_ALIAS . '.lastname like :search');
-            $query->setParameter('search', '%' . $queryParams['search'] . '%');
-        }
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
     }
 
     /**

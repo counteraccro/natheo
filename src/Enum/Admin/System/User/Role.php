@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Rôles des utilisateurs du back-office
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  */
 
 namespace App\Enum\Admin\System\User;
@@ -47,19 +47,5 @@ enum Role: string
             }
         }
         return null;
-    }
-
-    /**
-     * Retourne la liste des rôles pour les formulaires [clé de traduction => rôle]
-     * @return array<string, string>
-     */
-    public static function choices(): array
-    {
-        return [
-            'user.form_update.role.user' => self::USER->value,
-            'user.form_update.role.contributor' => self::CONTRIBUTOR->value,
-            'user.form_update.role.admin' => self::ADMIN->value,
-            'user.form_update.role.super_admin' => self::SUPER_ADMIN->value,
-        ];
     }
 }

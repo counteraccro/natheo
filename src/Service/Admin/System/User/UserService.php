@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Service lier à l'objet user
  */
 
@@ -15,12 +15,9 @@ use App\Entity\Admin\System\User;
 use App\Repository\Admin\Content\Page\PageRevisionRepository;
 use App\Service\Admin\AppAdminHandlerService;
 use App\Service\Admin\AppAdminService;
-use App\Service\Admin\GridService;
 use App\Service\Admin\System\OptionUserService;
 use App\Service\Admin\System\User\Anonymous;
-use App\Service\Global\User\AvatarUrl;
 use App\Enum\Admin\System\User\Role;
-use Doctrine\ORM\Tools\Pagination\Paginator;
 use Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -51,224 +48,6 @@ class UserService extends AppAdminService
         private readonly OptionUserService $optionUserService,
     ) {
         parent::__construct($handlers);
-    }
-
-    /**
-     * Retourne une liste de user paginé
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams
-     * @return Paginator
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getAllPaginate(int $page, int $limit, array $queryParams): Paginator
-    {
-        $repo = $this->getRepository(User::class);
-        return $repo->getAllPaginate($page, $limit, $queryParams);
-    }
-
-    /**
-     * Construit le tableau de donnée à envoyer au tableau GRID
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams
-     * @return array
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getAllFormatToGrid(int $page, int $limit, array $queryParams): array
-    {
-        $translator = $this->getTranslator();
-        $gridService = $this->getGridService();
-
-        $column = [
-            $translator->trans('user.grid.id', domain: 'user'),
-            $translator->trans('user.grid.login', domain: 'user'),
-            $translator->trans('user.grid.email', domain: 'user'),
-            $translator->trans('user.grid.name', domain: 'user'),
-            $translator->trans('user.grid.role', domain: 'user'),
-            $translator->trans('user.grid.created_at', domain: 'user'),
-            $translator->trans('user.grid.update_at', domain: 'user'),
-            GridService::KEY_ACTION,
-        ];
-
-        $dataPaginate = $this->getAllPaginate($page, $limit, $queryParams);
-
-        $nb = $dataPaginate->count();
-        $data = [];
-        foreach ($dataPaginate as $user) {
-            /* @var User $user */
-
-            $email = htmlspecialchars($user->getEmail());
-            if ($user->isAnonymous()) {
-                $email = '--@anonyme.com';
-            }
-
-            if ($user->isFounder()) {
-                $roles = $translator->trans('user.form_update.role.founder', domain: 'user');
-            } else {
-                $roles = '';
-                foreach ($user->getRoles() as $role) {
-                    $roles .= $gridService->renderRole($role) . ', ';
-                }
-                $roles = substr($roles, 0, -2);
-            }
-
-            $paramBag = $this->getParameterBag();
-
-            $avatar = '';
-            $avatarUrl = AvatarUrl::file($user->getAvatar(), $paramBag->get('app.path.avatar'));
-            if ($avatarUrl !== null) {
-                $avatar =
-                    '<span class="flex flex-col items-center"><img src="' .
-                    $avatarUrl .
-                    '" style="width: 40px; height: 40px; border-radius: 50%;" class="me-2" />';
-            }
-
-            $actions = $this->generateTabAction($user);
-            $data[] = [
-                $translator->trans('user.grid.id', domain: 'user') => $user->getId(),
-                $translator->trans('user.grid.login', domain: 'user') =>
-                    $avatar . htmlspecialchars((string) $user->getLogin()) . '</span>',
-                $translator->trans('user.grid.email', domain: 'user') => $email,
-                $translator->trans('user.grid.name', domain: 'user') => htmlspecialchars(
-                    $user->getFirstname() . ' ' . $user->getLastname(),
-                ),
-                $translator->trans('user.grid.role', domain: 'user') => $roles,
-                $translator->trans('user.grid.created_at', domain: 'user') => $user
-                    ->getCreatedAt()
-                    ->format('d/m/y H:i'),
-                $translator->trans('user.grid.update_at', domain: 'user') => $user->getUpdateAt()->format('d/m/y H:i'),
-                GridService::KEY_ACTION => $actions,
-                'isDisabled' => $user->isDisabled(),
-            ];
-        }
-
-        $tabReturn = [
-            GridService::KEY_NB => $nb,
-            GridService::KEY_DATA => $data,
-            GridService::KEY_COLUMN => $column,
-            GridService::KEY_RAW_SQL => $gridService->getFormatedSQLQuery($dataPaginate),
-            GridService::KEY_LIST_ORDER_FIELD => [
-                'id' => $translator->trans('user.grid.id', domain: 'user'),
-                'login' => $translator->trans('user.grid.login', domain: 'user'),
-                'email' => $translator->trans('user.grid.email', domain: 'user'),
-                'firstname' => $translator->trans('user.grid.name', domain: 'user'),
-                'createdAt' => $translator->trans('user.grid.created_at', domain: 'user'),
-                'updateAt' => $translator->trans('user.grid.update_at', domain: 'user'),
-            ],
-        ];
-        return $gridService->addAllDataRequiredGrid($tabReturn);
-    }
-
-    /**
-     * Génère le tableau d'action pour le Grid des users
-     * @param User $user
-     * @return array[]|string[]
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    private function generateTabAction(User $user): array
-    {
-        $translator = $this->getTranslator();
-        $router = $this->getRouter();
-        $optionSystemService = $this->getOptionSystemService();
-
-        $actions = [];
-
-        if ($user->isAnonymous()) {
-            return $actions;
-        }
-
-        $canManage = $this->canManage($user);
-        $login = htmlspecialchars((string) $user->getLogin());
-        if ($canManage) {
-            // Bouton disabled
-            $actionDisabled = [
-                'label' => [
-                    'M3.933 13.909A4.357 4.357 0 0 1 3 12c0-1 4-6 9-6m7.6 3.8A5.068 5.068 0 0 1 21 12c0 1-3 6-9 6-.314 0-.62-.014-.918-.04M5 19 19 5m-4 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
-                ],
-                'type' => 'put',
-                'color' => 'primary',
-                'url' => $router->generate('admin_user_update_disabled', ['id' => $user->getId()]),
-                'ajax' => true,
-                'confirm' => true,
-                'msgConfirm' => $translator->trans('user.confirm.disabled.message', ['{login}' => $login], 'user'),
-            ];
-            if ($user->isDisabled()) {
-                $actionDisabled = [
-                    'label' => [
-                        'M21 12c0 1.2-4.03 6-9 6s-9-4.8-9-6c0-1.2 4.03-6 9-6s9 4.8 9 6Z',
-                        'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
-                    ],
-                    'color' => 'primary',
-                    'type' => 'put',
-                    'url' => $router->generate('admin_user_update_disabled', ['id' => $user->getId()]),
-                    'ajax' => true,
-                ];
-            }
-
-            $actions[] = $actionDisabled;
-
-            // Bouton Delete
-            $actionDelete = '';
-            if ($optionSystemService->canDelete()) {
-                $msgConfirm = $translator->trans('user.confirm.delete.message', ['{login}' => $login], 'user');
-                $label = [
-                    'M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z',
-                ];
-                $type = 'delete';
-                if ($optionSystemService->canReplace()) {
-                    $msgConfirm = $translator->trans('user.confirm.replace.message', ['{login}' => $login], 'user');
-                    $label = [
-                        'M16 12h4M4 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
-                    ];
-                    $type = 'put';
-                }
-
-                $actionDelete = [
-                    'label' => $label,
-                    'type' => $type,
-                    'color' => 'danger',
-                    'url' => $router->generate('admin_user_ajax_delete', ['id' => $user->getId()]),
-                    'ajax' => true,
-                    'confirm' => true,
-                    'msgConfirm' => $msgConfirm,
-                ];
-            }
-
-            if ($actionDelete != '') {
-                $actions[] = $actionDelete;
-            }
-
-            if (!$user->isDisabled()) {
-                $actions[] = [
-                    'label' => [
-                        'M16 19h4a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2m-2.236-4a3 3 0 1 0 0-4M3 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
-                    ],
-                    'color' => 'success',
-                    'id' => $user->getId(),
-                    'url' => $router->generate('admin_user_switch', ['id' => $user->getId()]),
-                    'ajax' => false,
-                ];
-            }
-        }
-
-        if ($canManage || $this->isCurrentUser($user)) {
-            // Bouton edit
-            $actions[] = [
-                'label' => [
-                    'M10.779 17.779 4.36 19.918 6.5 13.5m4.279 4.279 8.364-8.643a3.027 3.027 0 0 0-2.14-5.165 3.03 3.03 0 0 0-2.14.886L6.5 13.5m4.279 4.279L6.499 13.5m2.14 2.14 6.213-6.504M12.75 7.04 17 11.28',
-                ],
-                'color' => 'primary',
-                'id' => $user->getId(),
-                'url' => $router->generate('admin_user_update', ['id' => $user->getId()]),
-                'ajax' => false,
-            ];
-        }
-
-        return $actions;
     }
 
     /**
@@ -328,20 +107,6 @@ class UserService extends AppAdminService
             return false;
         }
         return $role !== Role::SUPER_ADMIN || $currentUser->isFounder();
-    }
-
-    /**
-     * Détermine si le user est l'utilisateur courant
-     * @param User $user
-     * @return bool
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function isCurrentUser(User $user): bool
-    {
-        /** @var User|null $currentUser */
-        $currentUser = $this->getSecurity()->getUser();
-        return $currentUser !== null && $currentUser->getId() === $user->getId();
     }
 
     /**
@@ -457,19 +222,6 @@ class UserService extends AppAdminService
         }
         $directory = (string) $this->getParameterBag()->get('app.folder.upload.avatar');
         (new Filesystem())->remove($directory . DIRECTORY_SEPARATOR . basename($avatar));
-    }
-
-    /**
-     * Retourne la liste des utilisateurs actifs ayant le rôle
-     * @param string $role
-     * @return User[]
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getByRole(string $role): array
-    {
-        $repo = $this->getRepository(User::class);
-        return $repo->findByRole($role);
     }
 
     /**

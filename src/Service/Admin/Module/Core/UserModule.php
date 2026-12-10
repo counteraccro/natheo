@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Module des utilisateurs du back-office, sans les pages personnelles de chacun
  */
 
@@ -39,7 +39,6 @@ final class UserModule implements AdminModuleInterface
             description: t('admin_module.module.user.description', domain: 'admin_module'),
             locked: true,
             routePrefixes: ['admin_user_'],
-            routeExceptions: MyAccountModule::ROUTES,
         );
     }
 

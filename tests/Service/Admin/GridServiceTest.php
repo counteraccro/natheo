@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Service\Admin;
 
 use App\Service\Admin\GridService;
-use App\Service\Admin\System\User\UserService;
+use App\Service\Admin\System\MailService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -54,13 +54,9 @@ class GridServiceTest extends AppWebTestCase
      */
     public function testGetFormatedSQLQuery(): void
     {
-        for ($i = 0; $i < 10; $i++) {
-            $this->createUser();
-        }
-
-        /** @var UserService $userService */
-        $userService = $this->container->get(UserService::class);
-        $paginate = $userService->getAllPaginate(1, 5, []);
+        /** @var MailService $mailService */
+        $mailService = $this->container->get(MailService::class);
+        $paginate = $mailService->getAllPaginate(1, 5, []);
 
         $result = $this->gridService->getFormatedSQLQuery($paginate);
         $this->assertIsString($result);

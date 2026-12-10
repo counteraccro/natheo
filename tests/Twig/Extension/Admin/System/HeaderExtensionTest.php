@@ -26,19 +26,19 @@ class HeaderExtensionTest extends AppWebTestCase
         /** @var OptionSystemService $optionSystemService */
         $optionSystemService = $this->container->get(OptionSystemService::class);
         $optionSystemService->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '1');
-        $quiet = $this->createUserContributeur();
+        $quiet = $this->createUserAdmin();
         $this->createNotification($quiet, ['read' => true]);
-        $busy = $this->createUserContributeur();
+        $busy = $this->createUserAdmin();
         $this->createNotification($busy, ['read' => false]);
 
         $this->client->loginUser($quiet, 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
+        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists(self::BELL);
         $this->assertSelectorNotExists(self::BELL . ' span');
 
         $this->client->loginUser($busy, 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
+        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
         $this->assertSelectorExists(self::BELL . ' span');
     }
 
@@ -51,9 +51,9 @@ class HeaderExtensionTest extends AppWebTestCase
         /** @var OptionSystemService $optionSystemService */
         $optionSystemService = $this->container->get(OptionSystemService::class);
         $optionSystemService->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '0');
-        $this->client->loginUser($this->createUserContributeur(), 'admin');
+        $this->client->loginUser($this->createUserAdmin(), 'admin');
 
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
+        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorNotExists(self::BELL);
     }
