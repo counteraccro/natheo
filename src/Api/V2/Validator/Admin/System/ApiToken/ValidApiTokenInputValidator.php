@@ -72,6 +72,7 @@ final class ValidApiTokenInputValidator extends AbstractTranslatedInputValidator
         if (
             $value->expiresAt !== null &&
             $value->expiresAt !== '' &&
+            !$this->isStoredExpiresAt($value) &&
             $this->apiTokenService->parseExpiresAt($value->expiresAt) === null
         ) {
             $this->addViolation(t('api_token.error.expires_at', domain: 'api_token'), 'expiresAt');
@@ -94,6 +95,20 @@ final class ValidApiTokenInputValidator extends AbstractTranslatedInputValidator
                 $this->addViolation(t('api_token.error.role_invalid', domain: 'api_token'), 'role');
             }
         }
+    }
+
+    /**
+     * Date déjà enregistrée sur le token modifié, acceptée même passée
+     * @param CreateApiTokenInput|UpdateApiTokenInput $value
+     * @return bool
+     */
+    private function isStoredExpiresAt(CreateApiTokenInput|UpdateApiTokenInput $value): bool
+    {
+        if (!($value instanceof UpdateApiTokenInput)) {
+            return false;
+        }
+        $stored = $this->getEditedToken()?->expiresAt;
+        return $stored !== null && substr($stored, 0, 10) === $value->expiresAt;
     }
 
     /**

@@ -103,7 +103,7 @@ class ApiAdminApiTokenService extends AppApiService
      * @param string|null $name
      * @param string|null $comment vide, le commentaire est effacé
      * @param ApiTokenRole|null $role ignoré pour un token du back-office
-     * @param string|null $expiresAt vide, l'expiration est retirée
+     * @param string|null $expiresAt vide, l'expiration est retirée ; la date enregistrée reste inchangée
      * @param bool|null $disabled
      * @return ApiToken
      * @throws ContainerExceptionInterface
@@ -126,7 +126,7 @@ class ApiAdminApiTokenService extends AppApiService
         if ($role !== null && $apiToken->getScope() === ApiTokenScope::PUBLIC) {
             $apiToken->setRoles([$role->value]);
         }
-        if ($expiresAt !== null) {
+        if ($expiresAt !== null && $expiresAt !== $apiToken->getExpiresAt()?->format('Y-m-d')) {
             $apiToken->setExpiresAt($this->toExpiresAt($expiresAt));
         }
         if ($disabled !== null) {

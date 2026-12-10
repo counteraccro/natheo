@@ -193,8 +193,47 @@ class AdminApiTokenTest extends AppApiV2TestCase
             422,
         );
         $this->assertSame('role', $problem['violations'][0]['propertyPath']);
+
+        $expiresAt = new \DateTimeImmutable('-3 days 23:59:59');
+        $expired = $this->createApiToken([
+            'name' => 'Ancien',
+            'roles' => ['ROLE_READ_API'],
+            'scope' => ApiTokenScope::PUBLIC,
+            'disabled' => false,
+            'expiresAt' => $expiresAt,
+        ]);
+        $expiredPath = '/admin/api_tokens/' . $expired->getId();
+        $content = $this->decode(
+            $this->requestV2(
+                'PATCH',
+                $expiredPath,
+                body: ['name' => 'Ancien script', 'expiresAt' => $expiresAt->format('Y-m-d')],
+                headers: $headers,
+            ),
+        );
+        $this->assertSame(
+            ['Ancien script', $expiresAt->format(\DateTimeInterface::ATOM), true],
+            [$content['name'], $content['expiresAt'], $content['expired']],
+        );
+        $problem = $this->assertProblem(
+            $this->requestV2(
+                'PATCH',
+                $expiredPath,
+                body: ['expiresAt' => $expiresAt->modify('-1 day')->format('Y-m-d')],
+                headers: $headers,
+            ),
+            422,
+        );
+        $this->assertSame('expiresAt', $problem['violations'][0]['propertyPath']);
         $id = (string) $apiToken->getId();
-        $this->assertSame([['update', $id, 'Mobile'], ['disable', $id, 'Mobile']], $this->logs());
+        $this->assertSame(
+            [
+                ['update', $id, 'Mobile'],
+                ['disable', $id, 'Mobile'],
+                ['update', (string) $expired->getId(), 'Ancien script'],
+            ],
+            $this->logs(),
+        );
     }
 
     /**
