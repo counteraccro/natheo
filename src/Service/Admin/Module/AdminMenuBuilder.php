@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Construit le menu du back-office visible par l'utilisateur courant, pour la sidebar, le header et l'API
  */
 
@@ -273,10 +273,22 @@ final class AdminMenuBuilder implements ResetInterface
     private function generateUrl(AdminMenuItem $item): ?string
     {
         return match (true) {
-            $item->isAppRoute() => $this->urlGenerator->generate('admin_app', ['path' => $item->path]),
+            $item->isAppRoute() => $this->generateAppUrl((string) $item->path),
             $item->isFolder() => null,
             default => $this->urlGenerator->generate($item->legacyRoute, $item->routeParameters),
         };
+    }
+
+    /**
+     * Adresse d'un écran de l'application, la requête du chemin gardée telle quelle
+     * @param string $path chemin de l'écran, avec sa requête éventuelle
+     * @return string
+     */
+    private function generateAppUrl(string $path): string
+    {
+        [$route, $query] = array_pad(explode('?', $path, 2), 2, null);
+        $url = $this->urlGenerator->generate('admin_app', ['path' => $route]);
+        return $query === null ? $url : $url . '?' . $query;
     }
 
     /**

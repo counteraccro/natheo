@@ -146,19 +146,19 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testActiveByParameters(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $builder->markActive($builder->getTree(), 'admin_api_token_index', ['scope' => 'public']);
+        $builder->markActive($builder->getTree(), 'admin_mail_index', ['scope' => 'public']);
         $this->assertSame(['token_public'], $this->activeIds($builder));
 
         $builder->reset();
-        $builder->markActive($builder->getTree(), 'admin_api_token_index', []);
+        $builder->markActive($builder->getTree(), 'admin_mail_index', []);
         $this->assertSame([], $this->activeIds($builder));
 
         $builder->reset();
         $builder->markActive(
             $builder->getTree(),
-            'admin_api_token_update',
+            'admin_mail_edit',
             ['id' => 3],
-            [['admin_api_token_index', ['scope' => 'back_office']]],
+            [['admin_mail_index', ['scope' => 'back_office']]],
         );
         $this->assertSame(['token_back'], $this->activeIds($builder));
     }
@@ -187,9 +187,9 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testHiddenItem(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $html = $this->renderSidebar($builder, 'admin_api_token_add');
+        $html = $this->renderSidebar($builder, 'admin_translation_index');
 
-        $this->assertCount(0, $html->filter('a[href="' . $this->router->generate('admin_api_token_add') . '"]'));
+        $this->assertCount(0, $html->filter('a[href="' . $this->router->generate('admin_translation_index') . '"]'));
         $this->assertCount(1, $html->filter('#submenu-token.open'));
         $this->assertCount(1, $html->filter('#submenu-system.open'));
         $this->assertCount(0, $html->filter('a.active'));
@@ -207,7 +207,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
                 'archive',
                 items: [
                     $this->createTestMenuItem('archive', 'content', 30, options: ['hidden' => true]),
-                    $this->createTestMenuItem('archive_new', 'archive', 10, 'admin_user_add', ['shortcut' => true]),
+                    $this->createTestMenuItem('archive_new', 'archive', 10, 'admin_info_index', ['shortcut' => true]),
                 ],
             ),
         ]);
@@ -243,27 +243,27 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testRender(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $html = $this->renderSidebar($builder, 'admin_user_index');
+        $html = $this->renderSidebar($builder, 'admin_log_index');
 
         $this->assertCount(1, $html->filter('#submenu-content.open'));
         $this->assertCount(0, $html->filter('#submenu-system.open'));
         $this->assertCount(
             1,
             $html->filter(
-                '.active > a[aria-current="page"][href="' . $this->router->generate('admin_user_index') . '"]',
+                '.active > a[aria-current="page"][href="' . $this->router->generate('admin_log_index') . '"]',
             ),
         );
         $this->assertCount(
             1,
-            $html->filter('#submenu-tag a[href="' . $this->router->generate('admin_user_add') . '"]'),
+            $html->filter('#submenu-tag a[href="' . $this->router->generate('admin_info_index') . '"]'),
         );
         $this->assertSame('4', trim($html->filter('#submenu-content span.rounded-full')->text()));
         $this->assertCount(1, $html->filter('span.rounded-full'));
     }
 
     /**
-     * Une entrée de l'application mène à son écran sous /admin/<langue>/, dans l'arbre, le bouton « Nouveau » et la
-     * sidebar des pages Twig
+     * Une entrée de l'application mène à son écran sous /admin/<langue>/, requête comprise, dans l'arbre, le bouton
+     * « Nouveau » et la sidebar des pages Twig
      * @return void
      */
     public function testAppRouteItem(): void
@@ -288,6 +288,12 @@ class AdminMenuBuilderTest extends AppWebTestCase
                             'shortcut' => true,
                         ],
                     ),
+                    $this->createTestMenuItem(
+                        'faq_disabled',
+                        'faq',
+                        20,
+                        options: ['route' => 'faq_index', 'path' => 'faqs?status=disabled'],
+                    ),
                 ],
             ),
         ]);
@@ -301,8 +307,9 @@ class AdminMenuBuilderTest extends AppWebTestCase
             array_map(fn(AdminMenuNode $node) => $node->url, $builder->getShortcuts()),
         );
 
-        $html = $this->renderSidebar($builder, 'admin_user_index');
+        $html = $this->renderSidebar($builder, 'admin_log_index');
         $this->assertCount(1, $html->filter('a[href="/admin/fr/faqs/new"]'));
+        $this->assertCount(1, $html->filter('a[href="/admin/fr/faqs?status=disabled"]'));
     }
 
     /**
@@ -348,20 +355,20 @@ class AdminMenuBuilderTest extends AppWebTestCase
             $this->createTestModule(
                 'tag',
                 items: [
-                    $this->createTestMenuItem('tag', 'content', 10, 'admin_user_index'),
-                    $this->createTestMenuItem('tag_stats', 'tag', 10, 'admin_user_add'),
+                    $this->createTestMenuItem('tag', 'content', 10, 'admin_log_index'),
+                    $this->createTestMenuItem('tag_stats', 'tag', 10, 'admin_info_index'),
                 ],
                 badges: ['tag' => 4, 'page' => 2, 'tag_stats' => 0],
             ),
             $this->createTestModule('token', 'ROLE_SUPER_ADMIN', [
                 $this->createTestMenuItem('token', 'system', 10),
-                $this->createTestMenuItem('token_public', 'token', 10, 'admin_api_token_index', [
+                $this->createTestMenuItem('token_public', 'token', 10, 'admin_mail_index', [
                     'routeParameters' => ['scope' => 'public'],
                 ]),
-                $this->createTestMenuItem('token_back', 'token', 10, 'admin_api_token_index', [
+                $this->createTestMenuItem('token_back', 'token', 10, 'admin_mail_index', [
                     'routeParameters' => ['scope' => 'back_office'],
                 ]),
-                $this->createTestMenuItem('token_new', 'token', 30, 'admin_api_token_add', [
+                $this->createTestMenuItem('token_new', 'token', 30, 'admin_translation_index', [
                     'hidden' => true,
                     'shortcut' => true,
                 ]),
