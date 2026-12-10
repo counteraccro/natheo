@@ -89,22 +89,6 @@ class SidebarExtensionTest extends AppWebTestCase
     }
 
     /**
-     * Le super administrateur voit le sous-menu des tokens sur trois niveaux, l'entrée active suit le type demandé
-     * @return void
-     */
-    public function testApiTokenScope(): void
-    {
-        $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
-        $url = $this->router->generate('admin_api_token_index', ['scope' => 'back_office']);
-        $this->client->request('GET', $url);
-
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('#submenu-system.open #submenu-api_token.open a.active[href="' . $url . '"]');
-        $this->assertCount(1, $this->client->getCrawler()->filter('#sidebar a.active'));
-        $this->assertSelectorExists('#submenu-tools');
-    }
-
-    /**
      * Le nombre de commentaires en attente s'affiche sur le dossier et sur la modération
      * @return void
      */

@@ -209,7 +209,6 @@ class ApiTokenControllerTest extends AppWebTestCase
         $this->client->request('GET', $this->router->generate('admin_api_token_update', ['id' => $apiToken->getId()]));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('nav[aria-label="Breadcrumb"] a[href="' . $backOfficeList . '"]');
-        $this->assertSelectorExists('#sidebar a.active[href="' . $backOfficeList . '"]');
     }
 
     /**

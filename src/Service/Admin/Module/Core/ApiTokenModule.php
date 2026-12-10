@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Module des tokens de l'API, listés par type
  */
 
@@ -61,8 +61,9 @@ final class ApiTokenModule implements AdminModuleInterface
                 icon: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-9c-2.5 3-2.5 15 0 18m0-18c2.5 3 2.5 15 0 18M3.5 9h17m-17 6h17',
                 parent: self::ID,
                 position: 10,
-                legacyRoute: 'admin_api_token_index',
-                routeParameters: ['scope' => ApiTokenScope::PUBLIC->value],
+                route: 'api_token_index',
+                path: 'api-tokens?scope=' . ApiTokenScope::PUBLIC->getSlug(),
+                operation: 'admin_api_token_get_collection',
             ),
             new AdminMenuItem(
                 id: 'api_token_back_office',
@@ -70,8 +71,9 @@ final class ApiTokenModule implements AdminModuleInterface
                 icon: 'M9 16H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-4m-6 0v3m0-3h6m0 0v3M7 19h10',
                 parent: self::ID,
                 position: 20,
-                legacyRoute: 'admin_api_token_index',
-                routeParameters: ['scope' => ApiTokenScope::BACK_OFFICE->value],
+                route: 'api_token_index',
+                path: 'api-tokens?scope=' . ApiTokenScope::BACK_OFFICE->getSlug(),
+                operation: 'admin_api_token_get_collection',
             ),
             new AdminMenuItem(
                 id: 'api_token_new',
@@ -79,7 +81,9 @@ final class ApiTokenModule implements AdminModuleInterface
                 icon: SvgIcon::PLUS->value,
                 parent: self::ID,
                 position: 30,
-                legacyRoute: 'admin_api_token_add',
+                route: 'api_token_new',
+                path: 'api-tokens/new',
+                operation: 'admin_api_token_post',
             ),
         ];
     }

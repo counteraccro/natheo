@@ -103,7 +103,7 @@ class AdminMenuItemTest extends AppApiV2TestCase
     }
 
     /**
-     * Les entrées des tokens mènent à la grille avec le type, une entrée invisible n'est pas lisible
+     * Les entrées des tokens mènent à la liste de l'application avec le type, une entrée invisible n'est pas lisible
      * @return void
      */
     public function testItem(): void
@@ -115,9 +115,10 @@ class AdminMenuItemTest extends AppApiV2TestCase
         $response = $this->requestV2('GET', '/admin/menu_items/api_token_public', headers: $admin);
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertMatchesResourceItemJsonSchema(AdminMenuItem::class);
+        $item = $this->decode($response);
         $this->assertSame(
-            $this->router->generate('admin_api_token_index', ['scope' => 'public']),
-            $this->decode($response)['legacyUrl'],
+            ['api_token_index', 'api-tokens?scope=public', null],
+            [$item['route'], $item['path'], $item['legacyUrl']],
         );
         $this->assertProblem($this->requestV2('GET', '/admin/menu_items/user', headers: $admin), 404);
         $this->assertProblem($this->requestV2('GET', '/admin/menu_items/api_token_public', headers: $contributor), 404);
