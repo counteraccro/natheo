@@ -4,7 +4,7 @@
  * Parcours du module Utilisateurs dans l'application d'administration, joué dans chaque thème du back-office
  */
 import { expect, test, type Page } from '@playwright/test';
-import { storageState } from './accounts';
+import { accounts, storageState } from './accounts';
 import { currentTheme, labelFor } from './themes';
 import { USER_LIST } from './themes/theme';
 
@@ -61,6 +61,31 @@ test.describe('super administrateur', () => {
     await theme.rowAction(page, login, 'Anonymiser', USER_LIST);
     await confirmDialog(page).getByRole('button', { name: 'Anonymiser' }).click();
     await expect(toasts(page)).toContainText(`Compte de ${login} anonymisé.`);
+  });
+});
+
+test.describe('super administrateur connecté pour le test', () => {
+  // Session propre : la prise de contrôle change la session côté serveur, partagée par le fichier de session
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('prise de contrôle puis retour à son compte', async ({ page }) => {
+    await page.goto('/fr/admin/login');
+    await page.getByLabel('Adresse email').fill(accounts.superAdmin.email);
+    await page.locator('input[name="password"]').fill(accounts.superAdmin.password);
+    await page.getByRole('button', { name: 'Connexion' }).click();
+    await expect(page).toHaveURL(/\/admin\/fr\/dashboard/);
+
+    const login = loginFor('e2e-controle');
+    await createUser(page, login);
+    await page.getByRole('link', { name: 'Se connecter', exact: true }).click();
+    const exit = page.getByRole('link', { name: 'Revenir à mon compte' });
+    await expect(exit).toBeVisible();
+
+    await exit.click();
+    await expect(exit).toHaveCount(0);
+    await expect(page).not.toHaveURL(/_switch_user/);
+    await page.goto('/admin/fr/users');
+    await expect(row(page, login)).toBeVisible();
   });
 });
 
