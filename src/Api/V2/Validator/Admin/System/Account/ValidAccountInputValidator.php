@@ -13,20 +13,14 @@ use App\Api\V2\Input\Admin\System\Account\CreateAccountAvatarInput;
 use App\Api\V2\Input\Admin\System\Account\UpdateAccountInput;
 use App\Api\V2\Input\Admin\System\Account\UpdateAccountPasswordInput;
 use App\Api\V2\Security\CurrentUserResolver;
-use App\Api\V2\Validator\AbstractTranslatedInputValidator;
+use App\Api\V2\Validator\Admin\System\User\AbstractUserInputValidator;
 use App\Service\Api\Admin\System\User\ApiAdminAccountService;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 use function Symfony\Component\Translation\t;
 
-final class ValidAccountInputValidator extends AbstractTranslatedInputValidator
+final class ValidAccountInputValidator extends AbstractUserInputValidator
 {
-    /**
-     * Longueur maximale du login, du prénom et du nom
-     * @var int
-     */
-    private const int NAME_MAX_LENGTH = 100;
-
     /**
      * Longueur maximale de la présentation
      * @var int
@@ -62,11 +56,7 @@ final class ValidAccountInputValidator extends AbstractTranslatedInputValidator
      */
     private function validateProfile(UpdateAccountInput $input): void
     {
-        foreach (['login', 'firstname', 'lastname'] as $field) {
-            if (mb_strlen(trim((string) $input->$field)) > self::NAME_MAX_LENGTH) {
-                $this->addViolation(t('user.error.length', ['{max}' => self::NAME_MAX_LENGTH], 'user'), $field);
-            }
-        }
+        $this->validateNameLengths($input);
         if (mb_strlen(trim((string) $input->description)) > self::DESCRIPTION_MAX_LENGTH) {
             $this->addViolation(
                 t('user.error.length', ['{max}' => self::DESCRIPTION_MAX_LENGTH], 'user'),

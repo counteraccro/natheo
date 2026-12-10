@@ -13,7 +13,6 @@ use App\Api\V2\Input\Admin\System\User\CreateUserInput;
 use App\Api\V2\Input\Admin\System\User\UpdateUserInput;
 use App\Api\V2\Resource\Admin\System\User\AdminUser;
 use App\Api\V2\Security\CurrentUserResolver;
-use App\Api\V2\Validator\AbstractTranslatedInputValidator;
 use App\Enum\Admin\System\User\Role;
 use App\Service\Api\Admin\System\User\ApiAdminUserService;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -21,19 +20,13 @@ use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 use function Symfony\Component\Translation\t;
 
-final class ValidUserInputValidator extends AbstractTranslatedInputValidator
+final class ValidUserInputValidator extends AbstractUserInputValidator
 {
     /**
      * Longueur maximale de l'adresse email
      * @var int
      */
     private const int EMAIL_MAX_LENGTH = 180;
-
-    /**
-     * Longueur maximale du login, du prénom et du nom
-     * @var int
-     */
-    private const int NAME_MAX_LENGTH = 100;
 
     public function __construct(
         private readonly ApiAdminUserService $userService,
@@ -58,11 +51,7 @@ final class ValidUserInputValidator extends AbstractTranslatedInputValidator
         if ($value->email !== null) {
             $this->validateEmail(trim($value->email));
         }
-        foreach (['login', 'firstname', 'lastname'] as $field) {
-            if (mb_strlen(trim((string) $value->$field)) > self::NAME_MAX_LENGTH) {
-                $this->addViolation(t('user.error.length', ['{max}' => self::NAME_MAX_LENGTH], 'user'), $field);
-            }
-        }
+        $this->validateNameLengths($value);
         if ($value->role !== null) {
             $this->validateRole($value->role);
         }
