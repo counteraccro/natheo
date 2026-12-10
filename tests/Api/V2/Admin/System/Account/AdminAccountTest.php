@@ -89,6 +89,18 @@ class AdminAccountTest extends AppApiV2TestCase
             $this->requestV2('PATCH', '/admin/account', body: ['disabled' => false], headers: $headers),
             422,
         );
+        $content = $this->assertProblem(
+            $this->requestV2(
+                'PATCH',
+                '/admin/account',
+                body: ['disabled' => true, 'login' => 'autre'],
+                headers: $headers,
+            ),
+            422,
+        );
+        $this->assertSame('disabled', $content['violations'][0]['propertyPath']);
+        $this->em->clear();
+        $this->assertFalse($this->em->find(User::class, $user->getId())->isDisabled());
         $this->assertSame([], $this->em->getRepository(ActionLog::class)->findBy(['module' => 'my_account']));
     }
 

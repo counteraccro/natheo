@@ -63,7 +63,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 openapi: new OpenApiOperation(
                     summary: 'Modifie le compte de l\'utilisateur',
                     description: 'Un champ absent reste inchangé. { "disabled": true } désactive le compte et ferme ' .
-                        'ses sessions, refusé en 409 à un super administrateur.',
+                        'ses sessions, refusé en 409 à un super administrateur et en 422 avec un autre champ.',
                 ),
                 input: UpdateAccountInput::class,
                 processor: UpdateAdminAccountProcessor::class,

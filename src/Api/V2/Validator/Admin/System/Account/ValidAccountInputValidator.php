@@ -65,6 +65,11 @@ final class ValidAccountInputValidator extends AbstractUserInputValidator
         }
         if ($input->disabled === false) {
             $this->addViolation(t('user.error.disabled_value', domain: 'user'), 'disabled');
+        } elseif (
+            $input->disabled === true &&
+            [$input->login, $input->firstname, $input->lastname, $input->description] !== [null, null, null, null]
+        ) {
+            $this->addViolation(t('user.error.disabled_alone', domain: 'user'), 'disabled');
         }
     }
 
