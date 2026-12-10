@@ -69,7 +69,7 @@ final readonly class AdminApiTokenProvider implements ProviderInterface
         return (new AdminApiTokenMapper())->map(
             $apiToken,
             $this->apiTokenService->getRole($apiToken->getScope(), $apiToken->getRoles()),
-            $this->permissionResolver->forUnowned(),
+            $this->permissionResolver->forModuleItem(),
         );
     }
 }

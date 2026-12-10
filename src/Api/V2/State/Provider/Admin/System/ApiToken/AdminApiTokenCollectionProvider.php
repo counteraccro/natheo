@@ -40,7 +40,7 @@ final readonly class AdminApiTokenCollectionProvider implements ProviderInterfac
     {
         $query = $this->queryReader->read($operation, $context);
         $mapper = new AdminApiTokenMapper();
-        $permissions = $this->permissionResolver->forUnowned();
+        $permissions = $this->permissionResolver->forModuleItem();
         return $this->paginator->paginate(
             $operation,
             $query,

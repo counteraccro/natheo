@@ -99,6 +99,10 @@ class AdminApiTokenTest extends AppApiV2TestCase
         $this->assertSame(['Intranet', 'public', 'write'], [$content['name'], $content['scope'], $content['role']]);
         $this->assertStringStartsWith($tomorrow . 'T23:59:59', (string) $content['expiresAt']);
         $this->assertNotEmpty($content['token']);
+        $this->assertSame(
+            ['edit' => true, 'disable' => true, 'delete' => true],
+            array_intersect_key($content['permissions'], ['edit' => 1, 'disable' => 1, 'delete' => 1]),
+        );
         $apiToken = $this->em->getRepository(ApiToken::class)->find($content['id']);
         $this->assertSame(TokenHasher::hash($content['token']), $apiToken->getToken());
         $this->assertContains('ROLE_WRITE_API', $apiToken->getRoles());

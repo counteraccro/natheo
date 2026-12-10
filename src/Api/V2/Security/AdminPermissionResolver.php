@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Droits de l'utilisateur de la requête sur un élément d'administration
  */
 
@@ -39,5 +39,15 @@ final readonly class AdminPermissionResolver
     public function forUnowned(): Permissions
     {
         return new Permissions(edit: true, disable: false, delete: false);
+    }
+
+    /**
+     * Droits d'un élément sans propriétaire que le rôle du module, vérifié par l'opération, suffit à modifier,
+     * désactiver et supprimer
+     * @return Permissions
+     */
+    public function forModuleItem(): Permissions
+    {
+        return new Permissions(edit: true, disable: true, delete: true);
     }
 }
