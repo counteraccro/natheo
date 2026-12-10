@@ -94,25 +94,6 @@ class UserServiceTest extends AppWebTestCase
     }
 
     /**
-     * Retourne une liste d'email en fonction d'un user
-     * @return void
-     */
-    public function testGetTabMailByListeUser(): void
-    {
-        $array = [
-            ($user = $this->createUser()),
-            ($user2 = $this->createUserFounder()),
-            ($user3 = $this->createUserContributeur()),
-        ];
-
-        $result = $this->userService->getTabMailByListeUser($array);
-        $this->assertCount(3, $result);
-        $this->assertEquals($user->getEmail(), $result[0]);
-        $this->assertEquals($user2->getEmail(), $result[1]);
-        $this->assertEquals($user3->getEmail(), $result[2]);
-    }
-
-    /**
      * Créer un nouvel user
      * @return void
      * @throws ContainerExceptionInterface

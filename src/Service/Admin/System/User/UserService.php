@@ -225,21 +225,6 @@ class UserService extends AppAdminService
     }
 
     /**
-     * Retourne une liste de mail sous la forme d'un tableau d'une liste de user
-     * @param array $liste
-     * @return array
-     */
-    public function getTabMailByListeUser(array $liste): array
-    {
-        $return = [];
-        /** @var User $user */
-        foreach ($liste as $user) {
-            $return[] = $user->getEmail();
-        }
-        return $return;
-    }
-
-    /**
      * Crée un nouvel user avec un mot de passe aléatoire et ses options par défaut, en une seule écriture
      * Si le champ login est vide, la valeur avant le @ de l'email sera prise.
      * @param User $user

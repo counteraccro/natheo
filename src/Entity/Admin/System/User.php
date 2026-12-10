@@ -35,8 +35,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
 {
     public const string DEFAULT_ALIAS = 'user';
 
-    public const array ALLOWED_ORDER_FIELDS = ['id', 'login', 'email', 'createdAt', 'updateAt', 'firstname'];
-
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]
