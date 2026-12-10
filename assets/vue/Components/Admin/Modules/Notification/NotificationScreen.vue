@@ -5,25 +5,22 @@
  * Écran des notifications : fil classé par jour, filtre des non lues, sélection et actions groupées, actions de ligne
  * au survol, durée de conservation en pied
  */
-import { computed, onBeforeUnmount, watchEffect } from 'vue';
+import { computed } from 'vue';
 import { UiButton, UiIcon } from '@ui';
 import NotificationMark from '@admin/Modules/Notification/NotificationMark.vue';
 import NotificationToolbar from '@admin/Modules/Notification/NotificationToolbar.vue';
 import NotificationEmpty from '@admin/Modules/Notification/NotificationEmpty.vue';
 import { notificationLink } from '@admin/Modules/Notification/notificationView';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import { useNotificationFeed } from '@/vue/Composables/Admin/Notification/useNotificationFeed';
 import { NOTIFICATION_DAYS, notificationTime } from '@/vue/Composables/Admin/Notification/notificationDays';
 import { formatDateTime } from '@/vue/Composables/Admin/Screen/screenFormat';
 
-const { t, page, bootstrap } = useAdminContext();
+const { t, bootstrap } = useAdminContext();
 const feed = useNotificationFeed();
 
-const current = { title: t('notification.screen.title'), icon: 'bell' as const };
-watchEffect(() => (page.value = current));
-onBeforeUnmount(() => {
-  if (page.value === current) page.value = null;
-});
+usePageTitle(() => ({ title: t('notification.screen.title'), icon: 'bell' }));
 
 const selecting = computed(() => feed.selected.value.length > 0);
 const locale = bootstrap.locale;

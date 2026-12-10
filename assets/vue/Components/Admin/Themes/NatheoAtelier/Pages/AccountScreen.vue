@@ -5,7 +5,6 @@
  * Rendu Natheo-Atelier de Mon compte : écrans du compte dans la liste de l'établi, profil, mot de passe, aide masquée
  * et fermeture du compte dans le volet
  */
-import { onBeforeUnmount, watchEffect } from 'vue';
 import { UiSkeleton } from '@ui';
 import AtelierAccountList from '@admin/Themes/NatheoAtelier/AtelierAccountList.vue';
 import AtelierAccountSection from '@admin/Themes/NatheoAtelier/AtelierAccountSection.vue';
@@ -15,16 +14,13 @@ import AccountGuideList from '@admin/Modules/MyAccount/AccountGuideList.vue';
 import AccountClosureList from '@admin/Modules/MyAccount/AccountClosureList.vue';
 import { useAccount } from '@/vue/Composables/Admin/Account/useAccount';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 
-const { t, page } = useAdminContext();
+const { t } = useAdminContext();
 const account = useAccount();
 const { data } = account.resource;
 
-const current = { title: t('user.account.title'), icon: 'user' as const };
-watchEffect(() => (page.value = current));
-onBeforeUnmount(() => {
-  if (page.value === current) page.value = null;
-});
+usePageTitle(() => ({ title: t('user.account.title'), icon: 'user' }));
 </script>
 
 <template>

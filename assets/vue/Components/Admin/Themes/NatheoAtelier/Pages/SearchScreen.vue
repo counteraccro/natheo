@@ -5,7 +5,7 @@
  * Rendu Natheo-Atelier de la recherche globale : résultats dans la liste de l'établi, aperçu du résultat choisi dans
  * le volet ; sur écran étroit, la liste et le volet s'affichent l'un après l'autre
  */
-import { computed, onBeforeUnmount, ref, shallowRef, watchEffect } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import { UiButton, UiHighlight, UiIcon } from '@ui';
 import SearchField from '@admin/Modules/GlobalSearch/SearchField.vue';
 import SearchTypeChips from '@admin/Modules/GlobalSearch/SearchTypeChips.vue';
@@ -13,18 +13,15 @@ import SearchResultLink from '@admin/Modules/GlobalSearch/SearchResultLink.vue';
 import SearchEmpty from '@admin/Modules/GlobalSearch/SearchEmpty.vue';
 import SearchPager from '@admin/Modules/GlobalSearch/SearchPager.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import { useGlobalSearch } from '@/vue/Composables/Admin/Search/useGlobalSearch';
 import { formatRelative } from '@/vue/Composables/Admin/Screen/screenFormat';
 import type { AdminSearchResult } from '@/ts/Admin/Api/AdminSearchResult.type';
 
-const { t, page, bootstrap } = useAdminContext();
+const { t, bootstrap } = useAdminContext();
 const search = useGlobalSearch();
 
-const current = { title: t('global_search.screen.title'), icon: 'search' as const };
-watchEffect(() => (page.value = current));
-onBeforeUnmount(() => {
-  if (page.value === current) page.value = null;
-});
+usePageTitle(() => ({ title: t('global_search.screen.title'), icon: 'search' }));
 
 const keyOf = (result: AdminSearchResult): string => `${result.type}:${result.id}`;
 const picked = ref<string | null>(null);

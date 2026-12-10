@@ -5,7 +5,6 @@
  * Écran Mon compte : profil, mot de passe, aide masquée et fermeture du compte, carte d'identité et lien vers les
  * options dans la colonne de droite
  */
-import { onBeforeUnmount, watchEffect } from 'vue';
 import { AdminPageHeader, UiButton, UiSkeleton } from '@ui';
 import AccountPanel from '@admin/Modules/MyAccount/AccountPanel.vue';
 import AccountProfileFields from '@admin/Modules/MyAccount/AccountProfileFields.vue';
@@ -16,16 +15,13 @@ import AccountIdentityCard from '@admin/Modules/MyAccount/AccountIdentityCard.vu
 import AccountActionRow from '@admin/Modules/MyAccount/AccountActionRow.vue';
 import { useAccount } from '@/vue/Composables/Admin/Account/useAccount';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 
-const { t, page, bootstrap } = useAdminContext();
+const { t, bootstrap } = useAdminContext();
 const account = useAccount();
 const { data } = account.resource;
 
-const current = { title: t('user.account.title'), icon: 'user' as const };
-watchEffect(() => (page.value = current));
-onBeforeUnmount(() => {
-  if (page.value === current) page.value = null;
-});
+usePageTitle(() => ({ title: t('user.account.title'), icon: 'user' }));
 </script>
 
 <template>

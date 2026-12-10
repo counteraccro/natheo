@@ -5,22 +5,18 @@
  * Rendu Natheo-Atelier de Mes options : écrans du compte dans la liste de l'établi, une partie par catégorie dans le
  * volet
  */
-import { onBeforeUnmount, watchEffect } from 'vue';
 import { UiSkeleton } from '@ui';
 import AtelierAccountList from '@admin/Themes/NatheoAtelier/AtelierAccountList.vue';
 import AtelierAccountSection from '@admin/Themes/NatheoAtelier/AtelierAccountSection.vue';
 import UserOptionRow from '@admin/Modules/MyAccount/UserOptionRow.vue';
 import { useUserOptions } from '@/vue/Composables/Admin/Account/useUserOptions';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 
-const { t, page } = useAdminContext();
+const { t } = useAdminContext();
 const options = useUserOptions();
 
-const current = { title: t('user.account_options.title'), icon: 'sliders' as const };
-watchEffect(() => (page.value = current));
-onBeforeUnmount(() => {
-  if (page.value === current) page.value = null;
-});
+usePageTitle(() => ({ title: t('user.account_options.title'), icon: 'sliders' }));
 </script>
 
 <template>

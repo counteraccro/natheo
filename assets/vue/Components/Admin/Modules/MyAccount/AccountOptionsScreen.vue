@@ -5,7 +5,7 @@
  * Écran Mes options : une partie par catégorie d'options, chaque choix enregistré aussitôt ; carte d'identité du
  * compte dans la colonne de droite
  */
-import { onBeforeUnmount, onMounted, shallowRef, watchEffect } from 'vue';
+import { onMounted, shallowRef } from 'vue';
 import { AdminPageHeader, UiSkeleton } from '@ui';
 import AccountPanel from '@admin/Modules/MyAccount/AccountPanel.vue';
 import UserOptionRow from '@admin/Modules/MyAccount/UserOptionRow.vue';
@@ -13,9 +13,10 @@ import AccountIdentityCard from '@admin/Modules/MyAccount/AccountIdentityCard.vu
 import { ACCOUNT_RESOURCE } from '@/vue/Composables/Admin/Account/useAccount';
 import { useUserOptions } from '@/vue/Composables/Admin/Account/useUserOptions';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import type { AdminAccount } from '@/ts/Admin/Api/AdminAccount.type';
 
-const { t, page, api } = useAdminContext();
+const { t, api } = useAdminContext();
 const options = useUserOptions();
 const account = shallowRef<AdminAccount | null>(null);
 
@@ -27,11 +28,7 @@ onMounted(async () => {
   }
 });
 
-const current = { title: t('user.account_options.title'), icon: 'sliders' as const };
-watchEffect(() => (page.value = current));
-onBeforeUnmount(() => {
-  if (page.value === current) page.value = null;
-});
+usePageTitle(() => ({ title: t('user.account_options.title'), icon: 'sliders' }));
 </script>
 
 <template>
