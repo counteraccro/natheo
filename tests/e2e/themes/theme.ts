@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.5
+ * @version 1.6
  * Gestes d'un écran de liste et de l'éditeur de texte qui diffèrent d'un thème du back-office à l'autre
  */
 import type { Locator, Page } from '@playwright/test';
@@ -16,6 +16,8 @@ export const FAQ_LIST: ListScreen = { path: '/admin/fr/faqs', title: 'Gestion de
 export const COMMENT_LIST: ListScreen = { path: '/admin/fr/comments', title: 'Commentaires' };
 export const MENU_LIST: ListScreen = { path: '/admin/fr/menus', title: 'Gestion des menus' };
 export const PAGE_LIST: ListScreen = { path: '/admin/fr/pages', title: 'Gestion des pages' };
+export const USER_LIST: ListScreen = { path: '/admin/fr/users', title: 'Utilisateurs' };
+export const API_TOKEN_LIST: ListScreen = { path: '/admin/fr/api-tokens?scope=public', title: "Tokens d'API" };
 
 export interface ThemeScreens {
   /** Ouvre une liste (les tags par défaut) et attend ses lignes */
