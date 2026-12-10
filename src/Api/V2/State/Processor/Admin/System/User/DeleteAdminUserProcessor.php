@@ -31,6 +31,7 @@ final class DeleteAdminUserProcessor extends AbstractAdminUserProcessor
     protected function write(mixed $data, Operation $operation, array $uriVariables, array $context): null
     {
         $user = $this->userProvider->find((int) ($uriVariables['id'] ?? 0));
+        // Suppression fermée : 409 rendu par delete(), plus précis qu'un 403 sur permissions.delete
         if (!$this->getPermissions($user)->edit) {
             throw $this->forbidden();
         }
