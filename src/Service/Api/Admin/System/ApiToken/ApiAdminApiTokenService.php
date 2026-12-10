@@ -189,16 +189,6 @@ class ApiAdminApiTokenService extends AppApiService
     }
 
     /**
-     * @param string|null $value
-     * @return string|null
-     */
-    private function clean(?string $value): ?string
-    {
-        $value = trim((string) $value);
-        return $value === '' ? null : $value;
-    }
-
-    /**
      * @return ApiTokenRepository
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

@@ -133,6 +133,21 @@ class AppApiService extends AppApiHandlerService
     }
 
     /**
+     * Texte sans espaces autour, null s'il est vide
+     * @param string|null $value
+     * @param int|null $maxLength longueur au-delà de laquelle le texte est coupé
+     * @return string|null
+     */
+    protected function clean(?string $value, ?int $maxLength = null): ?string
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return null;
+        }
+        return $maxLength === null ? $value : mb_substr($value, 0, $maxLength);
+    }
+
+    /**
      * Retourne les status de page visibles via l'API, les brouillons sont réservés aux contributeurs
      * @param User|null $user
      * @return array

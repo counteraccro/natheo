@@ -329,17 +329,6 @@ class ApiAdminUserService extends AppApiService
     }
 
     /**
-     * Valeur sans espaces autour, null si vide
-     * @param string|null $value
-     * @return string|null
-     */
-    private function clean(?string $value): ?string
-    {
-        $value = trim((string) $value);
-        return $value === '' ? null : $value;
-    }
-
-    /**
      * @return UserRepository
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
