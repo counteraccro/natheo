@@ -9,6 +9,7 @@ import {
   translationKey as t,
 } from '@/vue/Composables/Admin/Screen/defineScreen';
 import { USER_ROLES } from '@admin/Modules/User/userRoles';
+import { urlWithId } from '@/vue/Composables/Admin/urlWithId';
 import type { AdminUser } from '@/ts/Admin/Api/AdminUser.type';
 
 const RESOURCE = '/admin/users';
@@ -65,7 +66,7 @@ export const userCollection = defineCollectionScreen<AdminUser>({
       id: 'impersonate',
       label: t('user.collection.action_impersonate'),
       icon: 'login',
-      href: (user, urls) => urls.impersonate?.replace(/\/0$/, `/${user.id}`) ?? null,
+      href: (user, urls) => urlWithId(urls.impersonate, user.id),
       eligible: (user) => user.permissions.impersonate,
     },
     { type: 'toggle', operation: 'admin_user_patch' },

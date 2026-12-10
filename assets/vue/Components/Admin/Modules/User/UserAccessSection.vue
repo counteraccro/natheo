@@ -10,6 +10,7 @@ import { UiButton, UiIcon } from '@ui';
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { urlWithId } from '@/vue/Composables/Admin/urlWithId';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
 import type { AdminUser } from '@/ts/Admin/Api/AdminUser.type';
 
@@ -19,9 +20,7 @@ const { t, api, bootstrap } = useAdminContext();
 const sending = ref(false);
 const sent = ref(false);
 const permissions = computed(() => props.data.permissions);
-const impersonateUrl = computed(() =>
-  bootstrap.urls.impersonate && props.data.id ? bootstrap.urls.impersonate.replace(/\/0$/, `/${props.data.id}`) : null
-);
+const impersonateUrl = computed(() => urlWithId(bootstrap.urls.impersonate, props.data.id));
 
 const resetPassword = async (): Promise<void> => {
   sending.value = true;
