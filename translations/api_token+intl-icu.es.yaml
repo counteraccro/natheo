@@ -53,7 +53,7 @@ api_token.editor.section_status_description: 'Uso del token por las aplicaciones
 api_token.editor.disabled: 'Token desactivado'
 api_token.editor.disabled_help: 'Las llamadas hechas con este token se rechazan.'
 api_token.editor.section_value: 'Valor del token'
-api_token.editor.section_value_description: 'Se muestra en un diálogo al crear el token y en cada regeneración.'
+api_token.editor.section_value_description: 'Se muestra en una ventana modal al crear el token y en cada regeneración.'
 api_token.editor.regenerate_title: 'Regenerar el valor'
 api_token.editor.regenerate_help: 'El valor anterior deja de funcionar en cuanto se regenera.'
 api_token.editor.regenerate_button: 'Regenerar'
