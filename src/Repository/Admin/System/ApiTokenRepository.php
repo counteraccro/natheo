@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Repository\Admin\System;
 
+use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\System\ApiToken;
 use App\Enum\Admin\System\ApiToken\ApiTokenScope;
-use App\Repository\Trait\OrderedQueryTrait;
+use App\Repository\Trait\AdminCollectionQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
@@ -16,7 +17,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class ApiTokenRepository extends ServiceEntityRepository
 {
-    use OrderedQueryTrait;
+    use AdminCollectionQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -52,36 +53,43 @@ class ApiTokenRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne la liste paginée des tokens, sans les tokens internes
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams search, orderField, order et scope (ApiTokenScope ou null pour tous les types)
+     * Page de la collection d'administration, sans les tokens internes ni le hash des valeurs
+     * @param AdminCollectionQuery $query
+     * @param ApiTokenScope|null $scope
      * @return Paginator
      */
-    public function getAllPaginate(int $page, int $limit, array $queryParams): Paginator
+    public function getAdminCollection(AdminCollectionQuery $query, ?ApiTokenScope $scope): Paginator
     {
-        $query = $this->createQueryBuilder(ApiToken::DEFAULT_ALIAS)->where(
-            ApiToken::DEFAULT_ALIAS . '.internal = false',
+        $qb = $this->createQueryBuilder('t')
+            ->select(
+                't.id',
+                't.name',
+                't.comment',
+                't.scope',
+                't.roles',
+                't.expiresAt',
+                't.disabled',
+                't.lastUsedAt',
+                't.createdAt',
+                't.updateAt',
+            )
+            ->where('t.internal = false');
+        if ($scope !== null) {
+            $qb->andWhere('t.scope = :scope')->setParameter('scope', $scope->value);
+        }
+
+        return $this->paginateAdminCollection(
+            $qb,
+            $query,
+            [
+                'id' => 't.id',
+                'name' => 't.name',
+                'createdAt' => 't.createdAt',
+                'lastUsedAt' => 't.lastUsedAt',
+                'expiresAt' => 't.expiresAt',
+            ],
+            't.disabled',
+            't.id',
         );
-        $this->applyOrdering($query, ApiToken::class, $queryParams);
-
-        if (isset($queryParams['search']) && $queryParams['search'] !== '') {
-            $query
-                ->andWhere(ApiToken::DEFAULT_ALIAS . '.name like :search')
-                ->setParameter('search', '%' . $queryParams['search'] . '%');
-        }
-
-        if (($queryParams['scope'] ?? null) instanceof ApiTokenScope) {
-            $query
-                ->andWhere(ApiToken::DEFAULT_ALIAS . '.scope = :scope')
-                ->setParameter('scope', $queryParams['scope']->value);
-        }
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
     }
 }

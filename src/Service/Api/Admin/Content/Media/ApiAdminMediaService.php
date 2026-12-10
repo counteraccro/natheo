@@ -173,7 +173,7 @@ class ApiAdminMediaService extends AppApiService
                 $media->addMediaTranslation($translation);
             }
             $translation
-                ->setTitle($this->clean($values['title']))
+                ->setTitle($this->clean($values['title'], 255))
                 ->setAlt($values['alt'] === null ? null : trim($values['alt']));
         }
         $media->setUpdateAt(new \DateTimeImmutable());
@@ -513,17 +513,6 @@ class ApiAdminMediaService extends AppApiService
     {
         $ids = MediaFolder::idsOf($treePath);
         return $ids[count($ids) - 2] ?? 0;
-    }
-
-    /**
-     * Texte sans espaces autour, null s'il est vide
-     * @param string|null $value
-     * @return string|null
-     */
-    private function clean(?string $value): ?string
-    {
-        $value = trim((string) $value);
-        return $value === '' ? null : mb_substr($value, 0, 255);
     }
 
     /**

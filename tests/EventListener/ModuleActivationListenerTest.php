@@ -71,7 +71,7 @@ class ModuleActivationListenerTest extends AppApiV2TestCase
         $this->client->request('GET', $url);
         $this->assertResponseStatusCodeSame(404);
 
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
+        $this->client->request('GET', $this->router->generate('admin_menu_preview', ['locale' => 'fr']));
         $this->assertResponseIsSuccessful();
     }
 

@@ -1,22 +1,4 @@
-user.success.enabled: The account of the user <strong>{login}</strong> has been enabled
-user.success.disabled: The account of the user <strong>{login}</strong> has been disabled
-user.grid.id: ID
-user.grid.login: Login
-user.grid.email: Email
-user.grid.name: Name
-user.grid.role: Role
-user.grid.created_at: Created
-user.grid.update_at: Updated
-user.confirm.disabled.message: The account of the user <strong>{login}</strong> will be disabled and they will no longer be able to log in to the administration. <br /> Do you confirm this action?
-user.confirm.delete.message: The account of the user <strong>{login}</strong> will be deleted, this action is permanent. <br /> Do you confirm this action?
-user.confirm.replace.message: The account of the user <strong>{login}</strong> will be replaced by a John Doe account, this action is permanent. <br /> Do you confirm this action?
 user.login.title: Login
-user.index.title: User management
-user.index.description: Manage the users who can log in to the CMS and manage its content
-user.index.info: '[John Doe] users are anonymized and locked | users shown greyed out are disabled'
-user.my_options.title: My options
-user.my_options.description: Customize the interface, the language and other details of the administration
-user.update.title_login: Editing the account {login}
 user.login_user.title: Login
 user.login.always_log: 'You are already logged in as {login}, do you want to '
 user.login.logout: log out?
@@ -24,26 +6,6 @@ user.login_user.email: Email address
 user.login_user.forgot_password: Forgot your password?
 user.login_user.remember_me: Remember me
 user.login_user.button_login: Log in
-user.my_account.title: My account
-user.my_account.description: Manage your personal data and your password, and view your statistics
-user.form.adresse_email.label: Email address
-user.form.adresse_email.help: Identifier used to log in. Ask an administrator to change it
-user.form.login.label: Login
-user.form.login.help: Identifier shown at the end of your articles
-user.form.login.placeholder: Your login
-user.form.firstname.label: First name
-user.form.firstname.help: Identifier shown at the end of your articles if you want to display your real identity
-user.form.firstname.placeholder: Your first name
-user.form.lastname.label: Last name
-user.form.lastname.help: Identifier shown at the end of your articles if you want to display your real identity
-user.form.lastname.placeholder: Your last name
-user.form.submit: Update my profile
-user.form.back: Back
-user.my_account.personal_data: My personal data
-user.my_account.personal_data_description: This data is optional. If you leave all the fields empty, your content will not be identified as yours. It is recommended to enter at least a login
-user.my_account.danger: Danger zone
-user.my_account.statistics: My statistics
-user.my_account.password_change: Security
 user.change_password.input.password_1: New password
 user.change_password.input.password_2: Confirm the new password
 user.change_password.force: 'Password strength, your password must have:'
@@ -53,161 +15,167 @@ user.change_password.force_lowercase: At least one lowercase letter
 user.change_password.force_digit: At least one digit
 user.change_password.force_character_special: At least one special character
 user.error.password_2: The confirmation password is different from the password
-user.update_password.success: The new password has been updated successfully
-user.error.not_disabled: You cannot disable this user
-user.success.self_disabled: Your account is now disabled, you will be logged out in a few seconds...
-user.danger_zone.loading: Action in progress...
-user.danger_zone.button_disabled: Disable
-user.danger_zone.button_delete: Delete
-user.danger_zone.button_replace: Anonymize
-user.danger_zone.title_disabled: Disable my account
-user.danger_zone.content_disabled_1: 'You are about to disable your account: after this action, you will no longer be able to log in to the site'
-user.danger_zone.content_disabled_2: An administrator will have to step in to cancel this action
-user.danger_zone.button_cancel_disabled: Cancel
-user.danger_zone.button_confirm_disabled: I confirm my choice
-user.danger_zone.button_cancel_delete: Cancel
-user.danger_zone.button_confirm_delete: I confirm my choice
-user.danger_zone.title_delete: Delete my account
-user.danger_zone.content_delete_1: 'You are about to delete your account: you will lose all the content you created on this site and you will no longer be able to log in'
-user.danger_zone.content_delete_2: This action is permanent and cannot be undone
-user.danger_zone.button_cancel_replace: Cancel
-user.danger_zone.button_confirm_replace: I confirm my choice
-user.danger_zone.title_replace: Anonymize my account
-user.danger_zone.content_replace_1: 'You are about to anonymize your account: you will lose all the content you created on this site and you will no longer be able to log in'
-user.danger_zone.content_replace_2: This action is permanent and cannot be undone
-user.success.anonymous: The account has been anonymized successfully
-user.success.remove: The account has been deleted successfully
-user.error.not_allowed: This action is not allowed
-user.danger_zone.success_anonymous: Your account has been anonymized successfully, logging out in 3 seconds...
-user.danger_zone.success_remove: Your account has been deleted successfully, logging out in 3 seconds...
-user.add.title: New user
-user.add.description: Create a new user who will be able to contribute to the content of your site
-user.button.new: New user
-user.index.modal.help.title: Help
-user.index.modal.help.disabled_user: Disables a user
-user.index.modal.help.enable_user: Enables a user
-user.index.modal.help.delete: Deletes a user
-user.index.modal.help.anonymous: Anonymizes a user
-user.index.modal.help.edit: Edit a user
-user.index.modal.help.switch: Log in as
-user.update.success: User {email} updated successfully
-user.form_update.adresse_email.label: Email address
-user.form_update.adresse_email.help: Warning, only change it at the user's request or when necessary
-user.form_update.login.label: Login
-user.form_update.login.help: Identifier shown at the end of their articles
-user.form_update.login.placeholder: Their login
-user.form_update.firstname.label: First name
-user.form_update.firstname.help: Identifier shown at the end of their articles if they want to display their real identity
-user.form_update.firstname.placeholder: Their first name
-user.form_update.lastname.label: Last name
-user.form_update.lastname.help: Identifier shown at the end of their articles if they want to display their real identity
-user.form_update.lastname.placeholder: Their last name
-user.form_update.disabled.label: Disable the user
-user.form_update.disabled.help: Allows or prevents the user from logging in to the admin area of the site
-user.form_update.submit: Update
-user.update.description: Edit a user's account and/or view some statistics
-user.update.last_update: Last update
-user.update.information: Information
-user.my_account.success: Your personal data has been updated successfully
-user.update.created: Creation date
-user.update.info.user_disabled: This user is disabled, so some actions are not available.
-user.update.info.warning: Warning
-user.update.reset_password: Password reset
-user.update.action: Available actions
-user.update.reset_password_description: You can start resetting the user's password. An email will be sent to help them reset their password
-user.update.connected_to: Log in as
-user.update.connected_to_description: You can take control of the account of {login} to log in with their account
-user.update.connected_to_button: Log in as {login}
-user.form_update.role.user: User
-user.form_update.role.contributor: Contributor
-user.form_update.role.admin: Administrator
-user.form_update.role.super_admin: Super administrator
-user.form_update.role.label: Role in the application
-user.form_update.role.help: The role determines the rights the user has in the administration of the site
-user.update.info_role_super_admin: 'This account has the <b>SUPER_ADMIN</b> role and is the <b>founder</b>: for security reasons, some data cannot be changed and some actions are not allowed.'
-user.form_update.role.founder: Founder
-user.update.last_connexion: Last login
-user.update.reset_password_button: Reset the password
 user.reset_password.title: Password change
-user.my_account.reset_password_success: An email with the password change instructions has been sent to the user successfully
 user.change_password.error_404: Ah ah ah, you didn't say the magic word!
 user.change_password.success: Your password has been changed successfully, you can now log in with your new password
 user.change_password.title: Change my password
 user.change_password.link_login: Log in
 user.change_password.link_home: Site home
-user.add.success: User {email} added successfully
-user.form_add.adresse_email.label: Email address
-user.form_add.adresse_email.help: Identifier used to log in, the new user will receive an email at this address to complete the creation of their account
-user.form_add.role.label: Role in the application
-user.form_add.role.help: The role determines the rights the user has in the administration of the site
-user.form_add.login.label: Login
-user.form_add.login.help: Identifier shown at the end of their articles
-user.form_add.login.placeholder: Login
-user.form_add.firstname.label: First name
-user.form_add.firstname.help: Identifier shown at the end of their articles if they want to display their real identity
-user.form_add.firstname.placeholder: Their first name
-user.form_add.lastname.label: Last name
-user.form_add.lastname.help: Identifier shown at the end of their articles if they want to display their real identity
-user.form_add.lastname.placeholder: Their last name
-user.form_add.submit: Create the new user
-user.add.profile: Their profile
-user.add.personal_data: Their personal data
-user.add.personal_data_description: The user can change their data directly from their account, this data is optional
-user.add.information: Information
 user.change_password.new_title: Create your password
-user.add.information_role_info: Roles are listed from the weakest to the most powerful. Each role inherits the rights of the role below
-user.add.information_list_role: Available roles
-user.add.information_role_user: User role
-user.add.information_role_user_info: Gives the right to log in to the application (default role)
-user.add.information_role_contributor: Contributor role
-user.add.information_role_contributor_info: Gives the right to add content to the site
-user.add.information_role_admin: Administrator role
-user.add.information_role_admin_info: Gives the right to manage the content of the site (comments, members, etc.)
-user.add.information_role_super_admin: Super administrator role
-user.add.information_role_super_admin_info: Allows managing the whole CMS
 user.reset_password.success: An email has been sent to the address entered
 user.reset_password.submit: Change my password
-user.more_options.loading: Processing...
-user.more_options.button.show_help: Show the configuration help
-user.more_options.button.hide_help: Hide the configuration help
-user.my_account.options.misc: Other options
-user.form.avatar.label: Your avatar
-user.form.avatar.help: No image selected
-user.form.avatar.placeholder: Select an avatar
-user.form.avatar.error.upload: Please upload a valid image in JPG, GIF or PNG format
-user.form.description.label: Personal description
-user.form.description.help: A short description of yourself that will appear at the bottom of your articles
-user.form.description.placeholder: A short description of yourself
-user.my_account.upload.avatar.error: An error occurred while uploading your avatar
 user.login.always_log_title: Important information
-user.my_account.avatar: My avatar
-user.my_account.avatar_subtitle: Avatar shown at the bottom of your articles
-user.my_account.avatar_recommendation: Recommendations
-user.my_account.avatar_format: JPG, PNG or GIF format
-user.my_account.avatar_weight: Maximum size 2 MB
-user.my_account.avatar_size: Square image recommended (500x500px minimum)
-user.my_account.avatar_delete: Delete
-user.my_account.statistics_description: Find the statistics of your account
-user.my_account.password_change_description: Manage the password of your account
-user.danger_zone.description_disabled: Your account will be disabled
-user.danger_zone.description_delete: Your account will be deleted
-user.danger_zone.description_replace: Your account will be anonymized
-user.my_account.danger_description: Irreversible actions on your account
 user.change_password.button.submit: Change my password
-user.my_account.options.misc_description: Other configuration options
-user.delete_avatar.success: Avatar deleted successfully
-user.my_account.email.placeholder: My email
-user.my_account.login.placeholder: My login
-user.my_account.firstname.placeholder: My first name
-user.my_account.lastname.placeholder: My last name
-user.my_account.avatar_no_field: No image selected
-user.add.profile_description: Data used to log in
-user.add.information_description: About roles
-user.update.action_description: Available actions on the account
-user.update.information_description: Account statistics
 user.change_password.input.password_current: 'Current password'
-user.change_password.error.current_password: 'The current password is incorrect'
 user.change_password.error.rule: 'The password does not meet the security rules'
-user.update.title: 'Account editing'
 user.option.error.not_found: "This option does not exist."
 user.option.error.value: "This value is not offered by the option, or the option cannot be changed."
+user.error.not_found: "This user does not exist or has been deleted."
+user.error.forbidden: "You do not have the rights to do this on this account."
+user.error.email_blank: "The email address is required."
+user.error.email_invalid: "This email address is not valid."
+user.error.email_used: "This email address already belongs to another account."
+user.error.length: "This field cannot be longer than {max} characters."
+user.error.role_invalid: "This role does not exist."
+user.error.role_founder_only: "Only the founder can give the super administrator role."
+user.error.delete_closed: "Account deletion is turned off in the site options."
+user.error.close_super_admin: "A super administrator cannot disable or delete their own account."
+user.error.disabled_alone: 'Disabling the account is sent with no other field.'
+user.error.disabled_value: 'A super administrator reactivates the account.'
+user.error.avatar_type: "Send a GIF, JPG or PNG image."
+user.error.avatar_size: "The image must not exceed 1 MB."
+user.error.password_current: "The current password is incorrect."
+user.error.password_rule.length: "The password must contain at least 8 characters."
+user.error.password_rule.uppercase: "Add an uppercase letter."
+user.error.password_rule.lowercase: "Add a lowercase letter."
+user.error.password_rule.digit: "Add a digit."
+user.error.password_rule.special: "Add a special character among # ? ! @ $ % ^ & * -"
+user.collection.title: 'Users'
+user.collection.description: 'The accounts that sign in to the back office and their rights.'
+user.collection.button_new: 'New user'
+user.collection.column_user: 'User'
+user.collection.column_email: 'Email'
+user.collection.column_role: 'Role'
+user.collection.column_status: 'Status'
+user.collection.column_last_login: 'Last sign-in'
+user.collection.column_created_at: 'Created'
+user.collection.filter_role: 'Role'
+user.collection.filter_role_all: 'All roles'
+user.collection.action_impersonate: 'Sign in as'
+user.collection.founder: 'Founder'
+user.collection.status_enabled: 'Active'
+user.collection.status_disabled: 'Disabled'
+user.collection.status_anonymous: 'Anonymized'
+user.collection.anonymous_name: 'Anonymized account'
+user.collection.no_name: 'No name given'
+user.dialog.confirm_disable: 'Disable the account of {label}?'
+user.notify.created: 'User {label} created and invited by email to choose a password.'
+user.notify.saved: 'User {label} saved.'
+user.notify.disabled: 'Account of {label} disabled.'
+user.notify.enabled: 'Account of {label} enabled.'
+user.notify.deleted: '{userDeletion, select, anonymize {Account of {label} anonymized.} other {Account of {label} deleted.}}'
+user.notify.reset_sent: 'Reset link sent to {email}.'
+user.notify.reset_failed: 'The reset email could not be sent.'
+user.editor.title_new: 'New user'
+user.editor.title_edit: 'Editing user #{id}'
+user.editor.title_view: 'User #{id}'
+user.editor.description_new: 'The account receives an email with a link to choose its password.'
+user.editor.description_edit: 'Change the identity, role or status of the account.'
+user.editor.section_identity: 'Identity'
+user.editor.section_identity_description: 'Sign-in address and name shown in the back office.'
+user.editor.email: 'Email address'
+user.editor.login: 'Login'
+user.editor.login_help: 'Left empty, it takes the start of the email address.'
+user.editor.firstname: 'First name'
+user.editor.lastname: 'Last name'
+user.editor.section_rights: 'Rights'
+user.editor.section_rights_description: 'What the account can do in the back office.'
+user.editor.role: 'Role'
+user.editor.role_founder_help: 'Only the founder grants the super administrator role.'
+user.editor.section_status: 'Status'
+user.editor.section_status_description: 'Access to the back office.'
+user.editor.disabled: 'Account disabled'
+user.editor.disabled_help: 'The account can no longer sign in and its content stays online.'
+user.editor.section_access: 'Account access'
+user.editor.section_access_description: 'These actions apply as soon as you click.'
+user.editor.reset_title: 'Reset the password'
+user.editor.reset_help: 'Sends {email} a link to choose a new password.'
+user.editor.reset_button: 'Send the link'
+user.editor.reset_sent: 'Email sent'
+user.editor.access_disabled: 'Enable the account first.'
+user.editor.impersonate_title: 'Sign in as {login}'
+user.editor.impersonate_help: 'Opens the back office with this account''s rights, until you click “Back to my account”.'
+user.editor.impersonate_button: 'Sign in'
+user.editor.meta_last_login: 'Last sign-in'
+user.role.user: 'User'
+user.role.user_help: 'Signs in to the back office, manages their account and options.'
+user.role.contributor: 'Contributor'
+user.role.contributor_help: 'Writes the site content, submitted for approval when the option is on.'
+user.role.admin: 'Administrator'
+user.role.admin_help: 'Manages all content, comments, system options and API tokens.'
+user.role.super_admin: 'Super administrator'
+user.role.super_admin_help: 'Has every right, including user management.'
+user.editor.meta_never: 'Never'
+user.dialog.confirm_delete: '{userDeletion, select, anonymize {Anonymize the account of {label}?} other {Delete the account of {label}?}}'
+user.dialog.delete_detail: '{userDeletion, select, anonymize {Their personal data is erased and their pages and comments stay online without their name.} other {The account is deleted permanently and its pages and comments stay online.}}'
+user.dialog.delete_button: '{userDeletion, select, anonymize {Anonymize} other {Delete}}'
+user.account.title: 'My account'
+user.account.description: 'The settings of your personal account.'
+user.account.list_help: 'Avatar, name, bio, password'
+user.account.section_profile: 'Profile'
+user.account.section_profile_description: 'What other users see about you.'
+user.account.section_password: 'Password'
+user.account.section_password_description: 'Used to sign in to the back office.'
+user.account.section_guide: 'Help'
+user.account.section_guide_description: 'Back-office help you have hidden.'
+user.account.section_closure: 'Close my account'
+user.account.section_closure_description: 'These actions sign you out right away.'
+user.account.avatar_add: 'Add an avatar'
+user.account.avatar_change: 'Change avatar'
+user.account.avatar_remove: 'Remove'
+user.account.avatar_help: 'GIF, JPG or PNG image, 1 MB at most.'
+user.account.email: 'Email address'
+user.account.email_help: 'Can be changed by a super administrator.'
+user.account.login: 'Login'
+user.account.login_help: 'Left empty, it takes the start of your email address.'
+user.account.firstname: 'First name'
+user.account.lastname: 'Last name'
+user.account.presentation_help: 'Shown on the site with your pages, depending on the theme.'
+user.account.profile_save: 'Save profile'
+user.account.password_current: 'Current password'
+user.account.password_new: 'New password'
+user.account.password_help: 'At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a special character among # ? ! @ $ % ^ & * -'
+user.account.password_show: 'Show password'
+user.account.password_hide: 'Hide password'
+user.account.password_sessions: 'Your sessions open in other browsers will be closed.'
+user.account.password_save: 'Change password'
+user.account.guide_title: 'Site setup help'
+user.account.guide_help: 'Lists on the dashboard the settings still at their installation value.'
+user.account.guide_button: 'Show again'
+user.account.guide_shown: 'Shown on the dashboard'
+user.account.closure_founder: 'The founder account can be neither disabled nor deleted.'
+user.account.closure_super_admin: 'To close your account, ask the founder to change your role.'
+user.account.disable_title: 'Disable my account'
+user.account.disable_help: 'You are signed out and only a super administrator can reactivate the account.'
+user.account.disable_button: 'Disable'
+user.account.delete_title: '{userDeletion, select, anonymize {Anonymize my account} other {Delete my account}}'
+user.account.delete_help: '{userDeletion, select, anonymize {Your personal data is erased and your pages and comments stay online without your name.} delete {The account is deleted permanently and your pages and comments stay online.} other {Account deletion is closed in the site options.}}'
+user.account.delete_button: '{userDeletion, select, anonymize {Anonymize} other {Delete}}'
+user.account.confirm_disable: 'Disable your account?'
+user.account.confirm_disable_detail: 'Only a super administrator will be able to reactivate it.'
+user.account.confirm_delete: '{userDeletion, select, anonymize {Anonymize your account?} other {Delete your account?}}'
+user.account.member_since: 'Member since'
+user.account.logged_in_at: 'Signed in since'
+user.account.options_open: 'Open'
+user.account.notify_profile_saved: 'Profile saved.'
+user.account.notify_avatar_saved: 'Avatar saved.'
+user.account.notify_avatar_removed: 'Avatar removed.'
+user.account.notify_password_saved: 'Password changed, your other sessions are closed.'
+user.account.notify_guide_shown: 'The help is shown on the dashboard again.'
+user.account.notify_disabled: 'Account disabled.'
+user.account.notify_deleted: '{userDeletion, select, anonymize {Account anonymized.} other {Account deleted.}}'
+user.account_options.title: 'My options'
+user.account_options.description: 'Each choice is saved as soon as you make it.'
+user.account_options.summary: 'Language, layout and name shown on the site.'
+user.account_options.saved: 'Saved'
+user.account.presentation: 'Bio'

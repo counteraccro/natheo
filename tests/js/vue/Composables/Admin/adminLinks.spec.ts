@@ -58,4 +58,10 @@ describe('createAdminLinks', () => {
     expect(click(onClick, 'https://example.org/admin/fr/tags')).toBe(false);
     expect(click(onClick, '/admin/fr/tags', { metaKey: true })).toBe(false);
   });
+
+  it('laisse le pare-feu traiter la prise de contrôle et le retour à son compte', () => {
+    const { onClick } = setup();
+    expect(click(onClick, '/admin/fr/tags?_switch_user=_exit')).toBe(false);
+    expect(click(onClick, '/admin/fr/tags?_switch_user=hugo%40natheo.fr')).toBe(false);
+  });
 });

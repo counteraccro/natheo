@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Tests de /admin/notifications et /admin/notification_readings
  */
 
@@ -98,6 +98,44 @@ class AdminNotificationTest extends AppApiV2TestCase
             ),
         );
         $this->assertSame('New comment', $english['title']);
+    }
+
+    /**
+     * Bienvenue : rôle enregistré en slug et traduit, texte générique pour une ancienne valeur brute
+     * @return void
+     */
+    public function testWelcomeRole(): void
+    {
+        $headers = $this->contributorHeaders($user);
+        $slug = $this->createCatalogueNotification($user, NotificationEnum::WELCOME, [
+            'login' => 'ada',
+            'role' => 'contributor',
+        ]);
+        $raw = $this->createCatalogueNotification($user, NotificationEnum::WELCOME, [
+            'login' => 'ada',
+            'role' => 'ROLE_CONTRIBUTEUR',
+        ]);
+
+        $text = $this->decode($this->requestV2('GET', '/admin/notifications/' . $slug->getId(), headers: $headers))[
+            'text'
+        ];
+        $this->assertStringContainsString('Votre compte a les droits de contributeur.', $text);
+        $this->assertStringNotContainsString('contributor', $text);
+
+        $english = $this->decode(
+            $this->requestV2(
+                'GET',
+                '/admin/notifications/' . $slug->getId(),
+                headers: [...$headers, 'HTTP_ACCEPT_LANGUAGE' => 'en'],
+            ),
+        )['text'];
+        $this->assertStringContainsString('Your account has contributor rights.', $english);
+
+        $text = $this->decode($this->requestV2('GET', '/admin/notifications/' . $raw->getId(), headers: $headers))[
+            'text'
+        ];
+        $this->assertStringContainsString('Votre compte est prêt.', $text);
+        $this->assertStringNotContainsString('ROLE_', $text);
     }
 
     /**

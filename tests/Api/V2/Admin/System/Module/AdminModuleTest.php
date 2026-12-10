@@ -46,20 +46,20 @@ class AdminModuleTest extends AppApiV2TestCase
     {
         $adminModules = ['option_system', 'api_token', 'api_doc', 'mail', 'translation'];
         $cases = [
-            'createUser' => ['dashboard', 'notification', 'global_search', 'my_account'],
+            'createUser' => ['dashboard', 'notification', 'my_account', 'global_search'],
             'createUserContributeur' => [
                 ...self::CONTENT_MODULES,
                 'notification',
-                'global_search',
                 'my_account',
+                'global_search',
                 ProbeModule::ID,
             ],
             'createUserAdmin' => [
                 ...self::CONTENT_MODULES,
                 'notification',
+                'my_account',
                 ...$adminModules,
                 'global_search',
-                'my_account',
                 ProbeModule::ID,
             ],
         ];

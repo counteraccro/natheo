@@ -1,9 +1,9 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.6
+ * @version 1.7
  * État et actions d'un écran de liste décrit par des données : colonnes, filtres, recherche, page et tri gardés dans
  * l'adresse et repris par les liens vers ses éléments, actions visibles selon les droits (dont les modifications de
- * ligne du module), confirmations, requêtes, notifications et actions groupées (une requête par élément, quatre à la fois, dialogue du module)
+ * ligne et liens du module), confirmations, requêtes, notifications et actions groupées (une requête par élément, quatre à la fois, dialogue du module)
  */
 import { computed, nextTick, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type RouteLocationNormalizedLoaded, type Router } from 'vue-router';
@@ -11,7 +11,7 @@ import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
-import { formatDateTime } from '@/vue/Composables/Admin/Screen/screenFormat';
+import { formatDateTime, screenMessageParams } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { toComponent } from '@/vue/Composables/Admin/Screen/adminTheme';
 import { notifyResourceChange, onResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
 import {
@@ -23,6 +23,7 @@ import {
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminCan } from '@/vue/Composables/Admin/useCan';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
+import type { AdminBootstrapUrls } from '@/ts/Admin/App/AdminBootstrap.type';
 import type { DataTableAction, DataTableSort } from '@/ts/Admin/Ui/Data/UiDataTable.type';
 import type {
   BulkDialogRequest,
@@ -31,6 +32,7 @@ import type {
   CollectionMessages,
   CollectionPatchAction,
   CollectionRowAction,
+  CollectionRowLinkAction,
   CollectionRowPatchAction,
   CollectionScreenDescriptor,
   CollectionScreenState,
@@ -56,6 +58,10 @@ export interface CollectionScreenDeps<T> {
   term?: Ref<string>;
   /** Adresse de la liste, reprise par les liens vers ses éléments pour la retrouver au retour */
   listQuery?: () => LocationQuery;
+  /** Paramètres ajoutés à label dans les textes du module (screenMessageParams) */
+  messageParams?: Record<string, string>;
+  /** Adresses du démarrage, données aux actions de ligne link */
+  urls?: Partial<AdminBootstrapUrls>;
 }
 
 /**
@@ -277,19 +283,26 @@ export function createCollectionScreen<T extends ScreenItem>(
   const term = deps.term ?? ref(collection.search.value);
   const listQuery = deps.listQuery ?? (() => ({}));
   const itemPath = (row: T): string => `${descriptor.resource}/${row.id}`;
-  const actionOf = <K extends Exclude<CollectionRowAction['type'], 'patch'>>(type: K) =>
+  const actionOf = <K extends Exclude<CollectionRowAction['type'], 'patch' | 'link'>>(type: K) =>
     descriptor.actions?.find((action) => action.type === type) as
       Extract<CollectionRowAction<T>, { type: K }> | undefined;
   const rowPatches = (descriptor.actions ?? []).filter(
     (action): action is CollectionRowPatchAction<T> => action.type === 'patch'
   );
+  const rowLinks = (descriptor.actions ?? []).filter(
+    (action): action is CollectionRowLinkAction<T> => action.type === 'link'
+  );
+  const linkOf = (action: CollectionRowLinkAction<T>, row: T): string | null =>
+    (action.eligible?.(row) ?? true) ? action.href(row, deps.urls ?? {}) : null;
   const canPatch = (action: CollectionRowPatchAction<T>, row: T): boolean =>
     can.can('edit', action.operation, row) && (action.eligible?.(row) ?? true);
   const label = (row: T): string => descriptor.rowLabel(row);
   const disableable = (row: T): boolean => descriptor.disableable?.(row) ?? true;
   // Textes exigés par defineCollectionScreen quand leur action est déclarée
   const message = (key: keyof CollectionMessages, row: T): string =>
-    t(descriptor.messages[key] ?? '', { label: label(row) });
+    t(descriptor.messages[key] ?? '', { ...deps.messageParams, label: label(row) });
+  const deleteLabel = (row: T): string =>
+    descriptor.messages.deleteLabel ? message('deleteLabel', row) : t('admin_app.screen.action_delete');
   const patchActions = (descriptor.bulkActions ?? []).filter(
     (action): action is CollectionPatchAction<T> => action.type === 'patch'
   );
@@ -331,6 +344,9 @@ export function createCollectionScreen<T extends ScreenItem>(
     rowPatches
       .filter((action) => canPatch(action, row))
       .forEach((action) => actions.push({ id: action.id, label: t(action.label), icon: action.icon }));
+    rowLinks
+      .filter((action) => linkOf(action, row) !== null)
+      .forEach((action) => actions.push({ id: action.id, label: t(action.label), icon: action.icon }));
     const toggle = actionOf('toggle');
     if (toggle && can.can('disable', toggle.operation, row)) {
       if (row.disabled) {
@@ -341,7 +357,7 @@ export function createCollectionScreen<T extends ScreenItem>(
     }
     const remove = actionOf('delete');
     if (remove && can.can('delete', remove.operation, row)) {
-      actions.push({ id: 'delete', label: t('admin_app.screen.action_delete'), icon: 'trash', danger: true });
+      actions.push({ id: 'delete', label: deleteLabel(row), icon: 'trash', danger: true });
     }
     return actions;
   };
@@ -395,10 +411,12 @@ export function createCollectionScreen<T extends ScreenItem>(
   const remove = async (row: T): Promise<void> => {
     const confirmed = await confirm({
       title: message('confirmDelete', row),
-      message: t('admin_app.screen.confirm_irreversible'),
+      message: descriptor.messages.deleteDetail
+        ? message('deleteDetail', row)
+        : t('admin_app.screen.confirm_irreversible'),
       tone: 'danger',
       icon: 'trash',
-      confirmLabel: t('admin_app.screen.action_delete'),
+      confirmLabel: deleteLabel(row),
       confirmIcon: 'trash',
     });
     if (!confirmed) return;
@@ -589,6 +607,12 @@ export function createCollectionScreen<T extends ScreenItem>(
       } else if (id === 'delete') {
         await remove(row);
       } else {
+        const link = rowLinks.find((candidate) => candidate.id === id);
+        const href = link ? linkOf(link, row) : null;
+        if (href !== null) {
+          window.location.assign(href);
+          return;
+        }
         const action = rowPatches.find((candidate) => candidate.id === id);
         if (action && canPatch(action, row)) await patchRow(action, row);
       }
@@ -672,5 +696,7 @@ export function useCollectionScreen<T extends ScreenItem>(
     locale: bootstrap.locale,
     term,
     listQuery: () => route.query,
+    messageParams: screenMessageParams(bootstrap.options),
+    urls: bootstrap.urls,
   });
 }

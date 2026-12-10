@@ -31,7 +31,7 @@ class OptionUserService extends AppAdminService
     const KEY_SESSION_TAB_OPTIONS = 'users_options';
 
     /**
-     * Permet de créer les options avec les valeurs par défaut pour le nouveau user
+     * Ajoute au nouveau user ses options avec les valeurs par défaut, enregistrées avec lui (cascade persist)
      * @param User $user
      * @return User
      * @throws ContainerExceptionInterface
@@ -44,7 +44,6 @@ class OptionUserService extends AppAdminService
         $options = [
             OptionSystemEnum::OS_DEFAULT_LANGUAGE->value => OptionUserEnum::OU_DEFAULT_LANGUAGE->value,
             OptionSystemEnum::OS_NB_ELEMENT->value => OptionUserEnum::OU_NB_ELEMENT->value,
-            OptionSystemEnum::OS_THEME_SITE->value => OptionUserEnum::OU_THEME_SITE->value,
         ];
 
         foreach ($options as $optionSystemKey => $optionUserKey) {

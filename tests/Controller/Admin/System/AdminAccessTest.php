@@ -22,8 +22,6 @@ class AdminAccessTest extends AppWebTestCase
     {
         return [
             'options système' => ['admin_option-system_change'],
-            'tokens API' => ['admin_api_token_index'],
-            'nouveau token' => ['admin_api_token_add'],
             'documentation de l\'API' => ['admin_api_doc_index'],
             'emails' => ['admin_mail_index'],
             'traductions' => ['admin_translation_index'],

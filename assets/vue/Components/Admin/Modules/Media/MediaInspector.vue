@@ -18,6 +18,7 @@ import { changeConcerns, notifyResourceChange, onResourceChange } from '@/vue/Co
 import { formatDateTime, localeName } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { formatDuration, formatSize, mediaKey, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
 import { videoFrame } from '@/vue/Composables/Admin/Media/videoFrame';
+import { urlWithId } from '@/vue/Composables/Admin/urlWithId';
 import type { AdminMedia, AdminMediaUsage } from '@/ts/Admin/Api/AdminMedia.type';
 import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 
@@ -75,7 +76,7 @@ const usageLink = (usage: AdminMediaUsage): string | null => {
       ? router.resolve({ name: 'faq_edit', params: { id: usage.id } }).href
       : null;
   }
-  return bootstrap.urls.pageEdit?.replace(/\/0$/, `/${usage.id}`) ?? null;
+  return urlWithId(bootstrap.urls.pageEdit, usage.id);
 };
 const USAGE_LABELS: Record<string, string> = {
   page_header: t('media.detail.usage_page_header'),

@@ -96,11 +96,11 @@ describe('useGlobalSearch', () => {
     expect(getCollection).not.toHaveBeenCalledWith('/admin/search_results', expect.anything());
   });
 
-  it('ouvre un résultat dans son écran, un utilisateur sur sa page Twig', async () => {
+  it('ouvre un résultat dans son écran', async () => {
     const { search } = await setup('/search?q=api');
     expect(search.linkOf(resultOf('page', 4))).toEqual({ name: 'page_edit', params: { id: 4 } });
     expect(search.linkOf(resultOf('media', 7))).toEqual({ name: 'media', query: { media: '7' } });
-    expect(search.linkOf(resultOf('user', 2))).toBe('/admin/fr/user/update/2');
+    expect(search.linkOf(resultOf('user', 2))).toEqual({ name: 'user_edit', params: { id: 2 } });
     expect(search.iconOf('page')).toBe('M1');
   });
 });

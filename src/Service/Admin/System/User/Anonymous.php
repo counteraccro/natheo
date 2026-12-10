@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Permet d'anonymiser un utilisateur
  */
 
@@ -44,7 +44,7 @@ class Anonymous
     }
 
     /**
-     * Anonymise l'utilisateur courant
+     * Anonymise l'utilisateur : identité, avatar, description, options et données utilisateur effacés
      * @return User
      * @throws Exception
      */
@@ -60,7 +60,12 @@ class Anonymous
         $this->user->setDisabled(true);
         $this->user->setAnonymous(true);
         $this->user->setFounder(false);
+        $this->user->setAvatar(null);
+        $this->user->setDescription(null);
         $this->user->removeAllOptionsUser($this->user->getOptionsUser());
+        foreach ($this->user->getUserData()->toArray() as $userData) {
+            $this->user->removeUserData($userData);
+        }
         return $this->user;
     }
 

@@ -74,6 +74,15 @@ class AdminUserOptionTest extends AppApiV2TestCase
             ),
         );
         $this->assertTrue($theme['permissions']['edit']);
+        $this->assertSame(
+            [
+                'id' => 'interface',
+                'title' => $this->translator->trans('options_user.category.interface.title'),
+                'description' => $this->translator->trans('options_user.category.interface.description'),
+            ],
+            array_intersect_key($theme['category'], ['id' => 1, 'title' => 1, 'description' => 1]),
+        );
+        $this->assertSame('personal_data', $members['ou_default_personal_data_render']['category']['id']);
     }
 
     /**

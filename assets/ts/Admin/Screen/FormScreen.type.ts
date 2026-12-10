@@ -1,9 +1,10 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.5
+ * @version 1.7
  * Description d'un écran de formulaire, état calculé par useFormScreen() et affiché par le thème
  */
 import type { Ref } from 'vue';
+import type { LocationQuery } from 'vue-router';
 import type { AdminResource } from '@/vue/Composables/Admin/useAdminResource';
 import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 import type { ScreenComponent, ScreenItem } from '@/ts/Admin/Screen/Screen.type';
@@ -37,6 +38,8 @@ export type FormField =
   | (BaseField & { type: 'switch' })
   | (BaseField & { type: 'select'; options: { value: string; label: string }[] })
   | (BaseField & { type: 'color'; suggestions?: number })
+  /** Date AAAA-MM-JJ, envoyée vide quand le champ est vidé ; min au même format */
+  | (BaseField & { type: 'date'; min?: () => string })
   /** Texte mis en forme, enregistré en Markdown */
   | (BaseField & TextEditorOptions & { type: 'textEditor' })
   /** Un champ par langue du site dans la liste translations ({ locale, <field> }), éditeur de texte avec textEditor */
@@ -97,6 +100,8 @@ export interface FormMetaField<T extends ScreenItem = ScreenItem> {
   href?: (item: T) => string | null;
   /** Valeur en date ISO 8601, affichée en date relative */
   date?: boolean;
+  /** Clé de traduction affichée à la place d'une valeur vide (« — » par défaut) */
+  empty?: string;
 }
 
 /** Informations affichées à côté du formulaire : communes par leur nom, propres au module par leur description */
@@ -116,7 +121,8 @@ export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
   /** Route d'édition, ouverte après une création (exigée avec create) */
   editRoute?: string;
   leaveKey: string;
-  initial: () => Partial<T>;
+  /** Données d'une création, d'après la requête de l'adresse */
+  initial: (query: LocationQuery) => Partial<T>;
   sections: FormSection[];
   meta?: FormMeta<T>[];
   /** Opération de lecture : page d'édition introuvable sans elle */
@@ -127,8 +133,19 @@ export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
   update: { operation: string };
   delete?: { operation: string };
   /** Clés de traduction des notifications et de la suppression, {label} ; created avec create, les autres avec delete */
-  messages: { saved: string; created?: string; confirmDelete?: string; deleted?: string };
+  messages: {
+    saved: string;
+    created?: string;
+    confirmDelete?: string;
+    /** Texte du dialogue de suppression ; « action définitive » sans lui */
+    deleteDetail?: string;
+    /** Bouton du dialogue de suppression ; « Supprimer » sans lui */
+    deleteLabel?: string;
+    deleted?: string;
+  };
   rowLabel: (item: T) => string;
+  /** Appelé avec l'élément créé, avant l'ouverture de sa page d'édition (valeur rendue une seule fois…) */
+  afterCreate?: (item: T) => void | Promise<void>;
 }
 
 export interface FormScreenState<T extends ScreenItem = ScreenItem> {
@@ -151,6 +168,8 @@ export interface FormScreenState<T extends ScreenItem = ScreenItem> {
   /** Modifications non enregistrées */
   dirty: Ref<boolean>;
   canDelete: Ref<boolean>;
+  /** Libellé des boutons de suppression */
+  deleteLabel: Ref<string>;
   canEdit: Ref<boolean>;
   /** Valeur d'un champ translations dans une langue */
   translation(field: TranslationsField, locale: string): string;

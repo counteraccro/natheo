@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Admin;
 
+use App\Service\Admin\System\OptionSystemService;
 use App\Entity\Admin\System\OptionSystem as OptionSystemEntity;
 use App\Entity\Admin\System\OptionUser as OptionUserEntity;
 use App\Entity\Admin\System\User;
@@ -99,7 +100,9 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertIsBool($bootstrap['options']['pageValidation']);
         $this->assertIsBool($bootstrap['options']['commentWaitValidation']);
         $this->assertSame('/admin/fr/pages/0', $bootstrap['urls']['pageEdit']);
-        $this->assertNull($bootstrap['urls']['userEdit']);
+        $this->assertNull($bootstrap['urls']['impersonate']);
+        $this->assertFalse($bootstrap['user']['founder']);
+        $this->assertContains($bootstrap['options']['userDeletion'], ['anonymize', 'delete', null]);
         $this->assertContains('png', $bootstrap['options']['media']['extensions']);
         $this->assertSame(['mp4', 'webm'], $bootstrap['options']['media']['videoExtensions']);
         $this->assertLessThanOrEqual(20 * 1024 * 1024, $bootstrap['options']['media']['maxSize']);
@@ -122,6 +125,25 @@ class AdminAppControllerTest extends AppWebTestCase
     }
 
     /**
+     * Fondateur : adresse d'usurpation par identifiant, mode de suppression des comptes selon les options
+     * @return void
+     */
+    public function testIndexFounder(): void
+    {
+        $founder = $this->createUserFounder(['disabled' => false, 'anonymous' => false]);
+        $options = $this->container->get(OptionSystemService::class);
+        $options->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, '1');
+        $options->saveValueByKee(OptionSystem::OS_REPLACE_DELETE_USER->value, '1');
+        $this->client->loginUser($founder, 'admin');
+        $this->client->request('GET', '/admin/fr/dashboard', server: self::HTML);
+
+        $bootstrap = $this->getBootstrap();
+        $this->assertTrue($bootstrap['user']['founder']);
+        $this->assertSame('anonymize', $bootstrap['options']['userDeletion']);
+        $this->assertSame($this->router->generate('admin_user_switch', ['id' => 0]), $bootstrap['urls']['impersonate']);
+    }
+
+    /**
      * Appel AJAX ou autre méthode : réponse de Symfony, pas la page de l'application
      * @return void
      */
@@ -132,7 +154,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertResponseStatusCodeSame(404);
         $this->client->request('POST', '/admin/fr/inconnu', server: self::HTML);
         $this->assertResponseStatusCodeSame(404);
-        $this->client->request('GET', $this->router->generate('admin_user_ajax_update_my_option'));
+        $this->client->request('GET', $this->router->generate('admin_option-system_ajax_update'));
         $this->assertResponseStatusCodeSame(405);
     }
 
@@ -142,8 +164,8 @@ class AdminAppControllerTest extends AppWebTestCase
      */
     public function testTwigRoutesTakePriority(): void
     {
-        $this->loginContributeur();
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'), server: self::HTML);
+        $this->client->loginUser($this->createUserAdmin(), 'admin');
+        $this->client->request('GET', $this->router->generate('admin_option-system_change'), server: self::HTML);
         $this->assertResponseIsSuccessful();
         $this->assertCount(0, $this->client->getCrawler()->filter('#admin-bootstrap'));
     }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Module des utilisateurs du back-office, sans les pages personnelles de chacun
  */
 
@@ -39,7 +39,6 @@ final class UserModule implements AdminModuleInterface
             description: t('admin_module.module.user.description', domain: 'admin_module'),
             locked: true,
             routePrefixes: ['admin_user_'],
-            routeExceptions: MyAccountModule::ROUTES,
         );
     }
 
@@ -62,7 +61,9 @@ final class UserModule implements AdminModuleInterface
                 icon: SvgIcon::LIST->value,
                 parent: self::ID,
                 position: 10,
-                legacyRoute: 'admin_user_index',
+                route: 'user_index',
+                path: 'users',
+                operation: 'admin_user_get_collection',
             ),
             new AdminMenuItem(
                 id: 'user_new',
@@ -70,7 +71,10 @@ final class UserModule implements AdminModuleInterface
                 icon: SvgIcon::PLUS->value,
                 parent: self::ID,
                 position: 20,
-                legacyRoute: 'admin_user_add',
+                route: 'user_new',
+                path: 'users/new',
+                shortcut: true,
+                operation: 'admin_user_post',
             ),
         ];
     }

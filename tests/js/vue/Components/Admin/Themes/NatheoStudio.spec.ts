@@ -53,20 +53,7 @@ describe('NatheoStudioLayout', () => {
 
   it('masque la cloche sans notifications et montre l’usurpation', () => {
     const data = bootstrap({
-      options: {
-        notifications: false,
-        confirmLeave: true,
-        itemsPerPage: 20,
-        openComment: true,
-        commentWaitValidation: true,
-        pageValidation: false,
-        media: {
-          extensions: ['png', 'jpg', 'pdf', 'mp4'],
-          videoExtensions: ['mp4'],
-          maxSize: 20971520,
-          videoMaxSize: 209715200,
-        },
-      },
+      options: { ...bootstrap().options, notifications: false },
       user: { ...bootstrap().user, impersonating: 'Grace' },
       urls: { ...bootstrap().urls, impersonationExit: '/admin/fr/dashboard/index?_switch_user=_exit' },
     });

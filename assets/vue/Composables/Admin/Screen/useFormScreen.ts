@@ -1,13 +1,14 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.6
+ * @version 1.7
  * État et actions d'un écran de formulaire décrit par des données : lecture, champs par langue (recopie de la
  * langue de l'interface, cochée par défaut à la création), enregistrement, suppression, retour à la liste avec sa
- * recherche et ses filtres, suivi des écritures faites ailleurs
+ * recherche et ses filtres, rappel du module après une création, suivi des écritures faites ailleurs
  */
 import { computed, onScopeDispose, ref } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type Router } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
+import { screenMessageParams } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
 import { useAdminResource, type AdminResource } from '@/vue/Composables/Admin/useAdminResource';
@@ -50,6 +51,8 @@ export interface FormScreenDeps<T> {
   apiPrefix?: string;
   /** Adresse de la liste, reçue d'elle et rendue au retour */
   listQuery?: () => LocationQuery;
+  /** Paramètres ajoutés à label dans les textes du module (screenMessageParams) */
+  messageParams?: Record<string, string>;
 }
 
 /**
@@ -107,6 +110,10 @@ export function createFormScreen<T extends ScreenItem>(
           else submittedNames(field).forEach((name) => (body[name] = data()[name]));
           return;
         }
+        if (field.type === 'date') {
+          body[field.name] = String(data()[field.name] ?? '').slice(0, 10);
+          return;
+        }
         body[field.name] =
           field.type === 'translations'
             ? locales.map((locale) => ({ locale, [field.field]: translation(field, locale) }))
@@ -118,15 +125,20 @@ export function createFormScreen<T extends ScreenItem>(
   const label = (): string => (resource.data.value ? descriptor.rowLabel(resource.data.value) : '');
   // created, confirmDelete et deleted sont exigés par defineFormScreen avec leur opération
   const message = (key: keyof FormScreenDescriptor['messages'], value: string): string =>
-    t(descriptor.messages[key] ?? '', { label: value });
+    t(descriptor.messages[key] ?? '', { ...deps.messageParams, label: value });
 
   const canEdit = computed(() => isNew.value || can.can('edit', descriptor.update.operation, resource.data.value));
   const mode = computed(() => (isNew.value ? 'create' : canEdit.value ? 'edit' : 'view'));
+
+  const deleteLabel = computed(() =>
+    descriptor.messages.deleteLabel ? message('deleteLabel', label()) : t('admin_app.screen.action_delete')
+  );
 
   return {
     descriptor,
     resource,
     isNew,
+    deleteLabel,
     title: computed(() =>
       isNew.value ? t(descriptor.title.create) : t(descriptor.title[mode.value], { id: String(resource.id.value) })
     ),
@@ -168,6 +180,7 @@ export function createFormScreen<T extends ScreenItem>(
       if (saved === null) return;
       notifyResourceChange(descriptor.resource, { ids: [saved.id], source: resource });
       notify('success', message(created ? 'created' : 'saved', label()));
+      if (created) await descriptor.afterCreate?.(saved);
       if (created && descriptor.editRoute) {
         await router.replace({ name: descriptor.editRoute, params: { id: String(saved.id) }, query: listQuery() });
       }
@@ -175,10 +188,12 @@ export function createFormScreen<T extends ScreenItem>(
     async remove(): Promise<void> {
       const confirmed = await confirm({
         title: message('confirmDelete', label()),
-        message: t('admin_app.screen.confirm_irreversible'),
+        message: descriptor.messages.deleteDetail
+          ? message('deleteDetail', label())
+          : t('admin_app.screen.confirm_irreversible'),
         tone: 'danger',
         icon: 'trash',
-        confirmLabel: t('admin_app.screen.action_delete'),
+        confirmLabel: deleteLabel.value,
         confirmIcon: 'trash',
       });
       const deleted = label();
@@ -219,7 +234,7 @@ export function useFormScreen<T extends ScreenItem>(
   const { t, can, bootstrap } = useAdminContext();
   const route = useRoute();
   const resource = useAdminResource<T>(descriptor.resource, id, {
-    initial: () => descriptor.initial() as T,
+    initial: () => descriptor.initial(route.query) as T,
     leaveKey: descriptor.leaveKey,
   });
   const screen = createFormScreen(descriptor, {
@@ -232,6 +247,7 @@ export function useFormScreen<T extends ScreenItem>(
     currentLocale: bootstrap.locale,
     apiPrefix: bootstrap.api.prefix,
     listQuery: () => route.query,
+    messageParams: screenMessageParams(bootstrap.options),
   });
   // Une action de la liste affichée à côté a modifié ou supprimé l'élément
   onScopeDispose(onResourceChange(descriptor.resource, (change) => void screen.externalChange(change)));

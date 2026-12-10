@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Entrées du menu utilisateur des thèmes : mon compte, mes options, déconnexion
  */
 import UiDropdownItem from '@admin/Ui/Overlay/UiDropdownItem.vue';
@@ -12,10 +12,10 @@ const { t, bootstrap } = useAdminContext();
 </script>
 
 <template>
-  <UiDropdownItem icon="user" :href="bootstrap.urls.myAccount">{{
+  <UiDropdownItem icon="user" :href="`${bootstrap.basePath}account`">{{
     t('admin_app.user_menu.my_account')
   }}</UiDropdownItem>
-  <UiDropdownItem icon="sliders" :href="bootstrap.urls.myOptions">{{
+  <UiDropdownItem icon="sliders" :href="`${bootstrap.basePath}account/options`">{{
     t('admin_app.user_menu.my_options')
   }}</UiDropdownItem>
   <UiDropdownSeparator />

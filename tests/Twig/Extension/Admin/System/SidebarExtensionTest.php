@@ -14,31 +14,13 @@ use App\Tests\AppWebTestCase;
 class SidebarExtensionTest extends AppWebTestCase
 {
     /**
-     * Un contributeur voit le tableau de bord et les contenus, pas le système ni les outils
-     * @return void
-     */
-    public function testContributeur(): void
-    {
-        $this->client->loginUser($this->createUserContributeur(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
-
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists(
-            '#sidebar a[href="' . $this->router->generate('admin_app', ['path' => 'dashboard']) . '"]',
-        );
-        $this->assertSelectorExists('#submenu-content #submenu-page');
-        $this->assertSelectorNotExists('#submenu-system');
-        $this->assertSelectorNotExists('#submenu-tools');
-    }
-
-    /**
      * Un administrateur voit dans « Système » les entrées ouvertes aux administrateurs seulement
      * @return void
      */
     public function testAdmin(): void
     {
         $this->client->loginUser($this->createUserAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
+        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
 
         $this->assertResponseIsSuccessful();
         foreach (
@@ -60,11 +42,13 @@ class SidebarExtensionTest extends AppWebTestCase
     public function testCreatePage(): void
     {
         $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_add'));
+        $this->client->request('GET', $this->router->generate('admin_sql_manager_add'));
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('#submenu-system.open #submenu-user.open');
-        $this->assertSelectorExists('#sidebar a.active[href="' . $this->router->generate('admin_user_add') . '"]');
+        $this->assertSelectorExists('#submenu-tools.open #submenu-sql_manager.open');
+        $this->assertSelectorExists(
+            '#sidebar a.active[href="' . $this->router->generate('admin_sql_manager_add') . '"]',
+        );
         $this->assertCount(1, $this->client->getCrawler()->filter('#sidebar a.active'));
     }
 
@@ -74,30 +58,17 @@ class SidebarExtensionTest extends AppWebTestCase
      */
     public function testEditPage(): void
     {
-        $user = $this->createUserContributeur();
-        $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_update', ['id' => $user->getId()]));
-
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists(
-            '#submenu-user.open a.active[href="' . $this->router->generate('admin_user_index') . '"]',
-        );
-    }
-
-    /**
-     * Le super administrateur voit le sous-menu des tokens sur trois niveaux, l'entrée active suit le type demandé
-     * @return void
-     */
-    public function testApiTokenScope(): void
-    {
-        $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
-        $url = $this->router->generate('admin_api_token_index', ['scope' => 'back_office']);
+        $superAdmin = $this->createUserSuperAdmin();
+        // L'édition d'une requête désactivée renvoie à la liste
+        $sqlManager = $this->createSqlManager($superAdmin, ['disabled' => false]);
+        $this->client->loginUser($superAdmin, 'admin');
+        $url = $this->router->generate('admin_sql_manager_update', ['id' => $sqlManager->getId()]);
         $this->client->request('GET', $url);
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('#submenu-system.open #submenu-api_token.open a.active[href="' . $url . '"]');
-        $this->assertCount(1, $this->client->getCrawler()->filter('#sidebar a.active'));
-        $this->assertSelectorExists('#submenu-tools');
+        $this->assertSelectorExists(
+            '#submenu-sql_manager.open a.active[href="' . $this->router->generate('admin_sql_manager_index') . '"]',
+        );
     }
 
     /**
@@ -108,8 +79,8 @@ class SidebarExtensionTest extends AppWebTestCase
     {
         $this->createComment(customData: ['status' => CommentStatus::WAIT_VALIDATION->value]);
         $this->createComment(customData: ['status' => CommentStatus::WAIT_VALIDATION->value]);
-        $this->client->loginUser($this->createUserContributeur(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
+        $this->client->loginUser($this->createUserAdmin(), 'admin');
+        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
 
         $this->assertResponseIsSuccessful();
         $badges = $this->client->getCrawler()->filter('#submenu-content span.rounded-full');
@@ -122,8 +93,8 @@ class SidebarExtensionTest extends AppWebTestCase
      */
     public function testNoActiveItem(): void
     {
-        $this->client->loginUser($this->createUserContributeur(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
+        $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
+        $this->client->request('GET', $this->router->generate('admin_info_phpinfo'));
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorNotExists('#sidebar a.active');
@@ -136,8 +107,8 @@ class SidebarExtensionTest extends AppWebTestCase
      */
     public function testShortcuts(): void
     {
-        $this->client->loginUser($this->createUserContributeur(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
+        $this->client->loginUser($this->createUserAdmin(), 'admin');
+        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
         $this->assertResponseIsSuccessful();
         $links = $this->client->getCrawler()->filter('#newContentDropdown a')->each(fn($link) => $link->attr('href'));
         $expected = [
@@ -147,11 +118,5 @@ class SidebarExtensionTest extends AppWebTestCase
             $this->router->generate('admin_app', ['path' => 'faqs/new']),
         ];
         $this->assertSame($expected, $links);
-
-        $user = $this->createUser();
-        $this->client->loginUser($user, 'admin');
-        $this->client->request('GET', $this->router->generate('admin_user_my_account'));
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorNotExists('#newContentButton');
     }
 }

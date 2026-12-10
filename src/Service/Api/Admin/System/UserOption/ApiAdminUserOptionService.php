@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Options de l'utilisateur lues et modifiées par l'API d'administration, d'après la configuration options_user.yaml
  */
 
@@ -29,10 +29,11 @@ class ApiAdminUserOptionService extends AppApiService
     }
 
     /**
-     * Libellés traduits d'une option : libellé, aide et valeurs d'une liste (« valeur:clé de traduction|… »)
+     * Libellés traduits d'une option : libellé, aide, valeurs d'une liste (« valeur:clé de traduction|… ») et catégorie
      * @param string $key
      * @param array $config
-     * @return array{label: string, help: string|null, choices: array<string, string>}
+     * @return array{label: string, help: string|null, choices: array<string, string>,
+     *     category: array{id: string, title: string, description: string|null}|null}
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -50,7 +51,36 @@ class ApiAdminUserOptionService extends AppApiService
             'label' => $translator->trans((string) ($config['label'] ?? $key)),
             'help' => isset($config['help']) ? $translator->trans((string) $config['help']) : null,
             'choices' => $choices,
+            'category' => $this->getCategory($key),
         ];
+    }
+
+    /**
+     * Catégorie traduite d'une option, son identifiant venant de sa clé (options_user.category.interface.label)
+     * @param string $key
+     * @return array{id: string, title: string, description: string|null}|null
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function getCategory(string $key): ?array
+    {
+        $config = $this->getOptionUserService()->getOptionsUserConfig();
+        foreach (reset($config) ?: [] as $categoryKey => $category) {
+            if (!isset($category['options'][$key])) {
+                continue;
+            }
+            $translator = $this->getTranslator();
+            return [
+                'id' => preg_match('/\.category\.([a-z_]+)\./', (string) $categoryKey, $matches)
+                    ? $matches[1]
+                    : (string) $categoryKey,
+                'title' => $translator->trans((string) ($category['title'] ?? $categoryKey)),
+                'description' => isset($category['description'])
+                    ? $translator->trans((string) $category['description'])
+                    : null,
+            ];
+        }
+        return null;
     }
 
     /**

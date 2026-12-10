@@ -4,8 +4,9 @@
  * @version 1.0
  * Écran décrit par des données : calcule son état et le donne au rendu du thème actif
  */
-import { computed, onBeforeUnmount, watchEffect } from 'vue';
+import { computed } from 'vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import { useAdminTheme, toComponent } from '@/vue/Composables/Admin/Screen/adminTheme';
 import { useCollectionScreen } from '@/vue/Composables/Admin/Screen/useCollectionScreen';
 import { useFormScreen } from '@/vue/Composables/Admin/Screen/useFormScreen';
@@ -26,18 +27,13 @@ const screen =
     : useFormScreen(props.descriptor as FormScreenDescriptor, props.id ?? null);
 const component = toComponent(props.kind === 'collection' ? theme.screens.collection : theme.screens.form);
 
-const { t, page } = useAdminContext();
+const { t } = useAdminContext();
 const title = computed(() =>
   props.kind === 'collection'
     ? t((props.descriptor as CollectionScreenDescriptor).title)
     : (screen as FormScreenState).title.value
 );
-const current = computed(() => ({ title: title.value, icon: props.descriptor.icon }));
-watchEffect(() => (page.value = current.value));
-// L'écran suivant a pu se déclarer avant ce démontage
-onBeforeUnmount(() => {
-  if (page.value === current.value) page.value = null;
-});
+usePageTitle(() => ({ title: title.value, icon: props.descriptor.icon }));
 </script>
 
 <template>

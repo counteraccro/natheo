@@ -5,8 +5,9 @@
  * Tableau de bord : blocs visibles des modules, donnés au rendu du thème actif une fois les textes de leurs modules
  * chargés
  */
-import { computed, onBeforeUnmount, ref, watch, watchEffect } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import { useAdminTheme, toComponent } from '@/vue/Composables/Admin/Screen/adminTheme';
 import { useDashboardBlocks } from '@/vue/Composables/Admin/Dashboard/dashboardBlocks';
 import type { DashboardScreenState } from '@/ts/Admin/Dashboard/DashboardBlock.type';
@@ -14,7 +15,7 @@ import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 
 const props = defineProps<{ title: string; description: string; icon: IconName }>();
 
-const { page, translator } = useAdminContext();
+const { translator } = useAdminContext();
 const component = toComponent(useAdminTheme().screens.dashboard);
 const blocks = useDashboardBlocks();
 const ready = ref<DashboardScreenState['blocks']>([]);
@@ -34,11 +35,7 @@ const screen = computed<DashboardScreenState>(() => ({
   blocks: ready.value,
 }));
 
-const current = computed(() => ({ title: props.title, icon: props.icon }));
-watchEffect(() => (page.value = current.value));
-onBeforeUnmount(() => {
-  if (page.value === current.value) page.value = null;
-});
+usePageTitle(() => ({ title: props.title, icon: props.icon }));
 </script>
 
 <template>

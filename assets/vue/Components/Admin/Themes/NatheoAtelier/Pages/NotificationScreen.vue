@@ -5,7 +5,7 @@
  * Rendu Natheo-Atelier des notifications : fil classé par jour dans la liste de l'établi, notification ouverte dans
  * le volet ; l'ouvrir la marque lue ; sur écran étroit, la liste et le volet s'affichent l'un après l'autre
  */
-import { computed, onBeforeUnmount, shallowRef, watch, watchEffect } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import { UiButton, UiIcon } from '@ui';
 import NotificationMark from '@admin/Modules/Notification/NotificationMark.vue';
 import NotificationToolbar from '@admin/Modules/Notification/NotificationToolbar.vue';
@@ -16,19 +16,16 @@ import {
   notificationLink,
 } from '@admin/Modules/Notification/notificationView';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import { useNotificationFeed } from '@/vue/Composables/Admin/Notification/useNotificationFeed';
 import { NOTIFICATION_DAYS, notificationTime } from '@/vue/Composables/Admin/Notification/notificationDays';
 import { formatDateTime } from '@/vue/Composables/Admin/Screen/screenFormat';
 import type { AdminNotification } from '@/ts/Admin/Api/AdminNotification.type';
 
-const { t, page, bootstrap } = useAdminContext();
+const { t, bootstrap } = useAdminContext();
 const feed = useNotificationFeed();
 
-const current = { title: t('notification.screen.title'), icon: 'bell' as const };
-watchEffect(() => (page.value = current));
-onBeforeUnmount(() => {
-  if (page.value === current) page.value = null;
-});
+usePageTitle(() => ({ title: t('notification.screen.title'), icon: 'bell' }));
 
 const locale = bootstrap.locale;
 const selecting = computed(() => feed.selected.value.length > 0);

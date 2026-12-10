@@ -23,6 +23,7 @@ use App\Api\V2\Exception\PreconditionFailedException;
 use App\Api\V2\Input\Admin\System\UserOption\UpdateUserOptionInput;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
 use App\Api\V2\Output\Admin\Global\Permissions;
+use App\Api\V2\Output\Admin\System\UserOption\AdminOptionCategory;
 use App\Api\V2\Output\Admin\System\UserOption\AdminOptionChoice;
 use App\Api\V2\State\Processor\Admin\System\UserOption\UpdateAdminUserOptionProcessor;
 use App\Api\V2\State\Provider\Admin\System\UserOption\AdminUserOptionCollectionProvider;
@@ -38,7 +39,12 @@ use Symfony\Component\Serializer\Attribute\Groups;
             OperationSecurityMetadataFactory::LOCKED => true,
         ],
         normalizationContext: [
-            'groups' => ['admin_user_option:read', Permissions::GROUP, AdminOptionChoice::GROUP],
+            'groups' => [
+                'admin_user_option:read',
+                Permissions::GROUP,
+                AdminOptionChoice::GROUP,
+                AdminOptionCategory::GROUP,
+            ],
         ],
         operations: [
             new GetCollection(
@@ -52,7 +58,12 @@ use Symfony\Component\Serializer\Attribute\Groups;
                         'une option jamais modifiée a sa valeur par défaut.',
                 ),
                 normalizationContext: [
-                    'groups' => ['admin_user_option:list', Permissions::GROUP, AdminOptionChoice::GROUP],
+                    'groups' => [
+                        'admin_user_option:list',
+                        Permissions::GROUP,
+                        AdminOptionChoice::GROUP,
+                        AdminOptionCategory::GROUP,
+                    ],
                 ],
                 provider: AdminUserOptionCollectionProvider::class,
             ),
@@ -114,6 +125,13 @@ final class AdminUserOption implements VersionedResourceInterface
     #[ApiProperty(required: true, genId: false)]
     #[Groups(['admin_user_option:read', 'admin_user_option:list'])]
     public array $choices = [];
+
+    /**
+     * Catégorie de l'option, dans l'ordre de la configuration
+     */
+    #[ApiProperty(required: true, genId: false)]
+    #[Groups(['admin_user_option:read', 'admin_user_option:list'])]
+    public ?AdminOptionCategory $category = null;
 
     #[ApiProperty(required: true, genId: false)]
     #[Groups(['admin_user_option:read', 'admin_user_option:list'])]

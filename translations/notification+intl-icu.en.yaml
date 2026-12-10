@@ -1,5 +1,5 @@
 notification.msg.welcome.title: Welcome to the site
-notification.msg.welcome.content: 'Welcome {login}, you can now contribute to the site. Your account has the {role} rights. If you have any questions, read the site help.'
+notification.msg.welcome.content: 'Welcome {login}, you can now contribute to the site. {role, select, super_admin {Your account has super administrator rights.} admin {Your account has administrator rights.} contributor {Your account has contributor rights.} user {Your account has user rights.} other {Your account is ready.}} If you have any questions, read the site help.'
 notification.msg.self_disabled.title: Account deactivation
 notification.msg.self_disabled.content: '{login} has decided to deactivate their account'
 notification.msg.self_delete.title: Account deletion

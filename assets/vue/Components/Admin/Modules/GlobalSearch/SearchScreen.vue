@@ -5,7 +5,6 @@
  * Écran des résultats de la recherche globale : champ, pastilles des types, trois résultats par type ou résultats
  * paginés du type choisi
  */
-import { onBeforeUnmount, watchEffect } from 'vue';
 import { UiHighlight, UiIcon } from '@ui';
 import SearchField from '@admin/Modules/GlobalSearch/SearchField.vue';
 import SearchTypeChips from '@admin/Modules/GlobalSearch/SearchTypeChips.vue';
@@ -14,17 +13,14 @@ import SearchResultLink from '@admin/Modules/GlobalSearch/SearchResultLink.vue';
 import SearchEmpty from '@admin/Modules/GlobalSearch/SearchEmpty.vue';
 import SearchPager from '@admin/Modules/GlobalSearch/SearchPager.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import { useGlobalSearch } from '@/vue/Composables/Admin/Search/useGlobalSearch';
 import { formatRelative } from '@/vue/Composables/Admin/Screen/screenFormat';
 
-const { t, page, bootstrap } = useAdminContext();
+const { t, bootstrap } = useAdminContext();
 const search = useGlobalSearch();
 
-const current = { title: t('global_search.screen.title'), icon: 'search' as const };
-watchEffect(() => (page.value = current));
-onBeforeUnmount(() => {
-  if (page.value === current) page.value = null;
-});
+usePageTitle(() => ({ title: t('global_search.screen.title'), icon: 'search' }));
 
 const when = (iso: string | null) => formatRelative(iso, bootstrap.locale);
 </script>

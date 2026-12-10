@@ -12,6 +12,7 @@ namespace App\DataFixtures\Admin\System;
 use App\DataFixtures\AppFixtures;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Global\Notification\Notification;
+use App\Enum\Admin\System\User\Role;
 use App\Enum\Admin\System\Options\OptionUser;
 use App\Service\Admin\NotificationService;
 use App\Service\Admin\System\OptionUserService;
@@ -116,7 +117,7 @@ class UserFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
             }
             $user = $this->notificationService->addForFixture($user, Notification::WELCOME->value, [
                 'login' => $user->getLogin(),
-                'role' => $user->getRoles()[0],
+                'role' => Role::highest($user->getRoles())?->getSlug(),
             ]);
             $manager->persist($user);
             $this->addReference($ref, $user);

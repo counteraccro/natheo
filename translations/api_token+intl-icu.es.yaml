@@ -1,90 +1,78 @@
-api_token.index.modal.help.title: Ayuda
-api_token.index.modal.help.delete: Eliminar
-api_token.index.modal.help.edit: Modificar
-api_token.index.title: Gestión de los tokens API
-api_token.index.description: Gestione los tokens de acceso a las API de su sitio web y los permisos asociados
-api_token.success.enabled: El token <strong>{label}</strong> ahora está activo
-api_token.success.disabled: El token <strong>{label}</strong> ahora está desactivado
-api_token.remove.success: El token <strong>{label}</strong> se ha eliminado correctamente
-api_token.grid.id: ID
-api_token.grid.name: Etiqueta
-api_token.grid.comment: Comentario
-api_token.grid.token: Token
-api_token.grid.roles: Roles
-api_token.grid.created_at: Creación
-api_token.grid.update_at: Actualización
-api_token.confirm.disabled.message: La desactivación del token <strong>{label}</strong> denegará el acceso a todos los clientes que utilicen este token
-api_token.confirm.delete.message: La eliminación del token <strong>{label}</strong> es definitiva e irreversible
-api_token.add.title: Nuevo token API
-api_token.add.description: Cree un nuevo token para gestionar los accesos a las API de su sitio
-api_token.update.title_id: 'Edición del token API #{id}'
-api_token.update.title: Edición del token API
-api_token.update.description: Modificar los datos de mi token
-api_token.index.button.new: Nuevo token
-api_token.index.modal.help.enable: Activar el token
-api_token.index.modal.help.disabled: Desactivar el token
-api_token.card.title.add: Nuevo token
-api_token.card.title.edit: Mi token
-api_token.card.button.copy_past: Copiar
-api_token.role.read: Lectura
-api_token.role.write: Lectura + Escritura
-api_token.role.admin: Admin
-api_token.card.select.label.role: Rol asociado al token
-api_token.card.title.label: Nombre
-api_token.card.title.help: Nombre de su token
-api_token.card.title.placeholder: Etiqueta
-api_token.card.comment.label: Comentario
-api_token.card.comment.help: Comentario asociado al token para anotar cualquier información útil
-api_token.card.comment.placeholder: Comentario
-api_token.card.copy.success: Token copiado correctamente
-api_token.card.help.role: Lista de los roles disponibles para el token
-api_token.card.help.role_read: 'Lectura: solo da acceso a las API de lectura'
-api_token.card.help.role_write: 'Lectura + Escritura: da acceso a las API de lectura y de escritura'
-api_token.card.help.role_admin: 'Admin: da acceso a todas las API'
-api_token.card.button.edit: Modificar
-api_token.modal.confirm.edit.title: ¿Confirma la modificación?
-api_token.modal.confirm.edit.text: Atención, la modificación de este token o de su rol afectará a las aplicaciones que lo utilizan. <br /> ¿Confirma esta acción?
-api_token.modal.confirm.edit.button_ok: Sí
-api_token.modal.confirm.edit.button_ko: 'No'
-api_token.card.button.save: Crear el token
-api_token.card.title.error: ✗ Debe introducir un nombre para su token
-api_token.save.success: Token guardado correctamente
-api_token.save.new_success: Token creado correctamente
-api_token.card.loading: Cargando...
-api_token.card.description.add: Cree una nueva clave de acceso a sus datos
-api_token.card.description.edit: Modifique la clave de acceso a sus datos
-api_token.card.token.label: Token
-api_token.card.input.token.help.add: El token se generará al crearlo y se mostrará una sola vez
-api_token.card.button.cancel: Volver
-api_token.card.button.delete: Eliminar
-api_token.modal.confirm.delete.title: Confirmar la eliminación del token
-api_token.modal.confirm.delete.text: La eliminación del token es definitiva e irreversible. <br /> Todas las aplicaciones que lo utilizan perderán su acceso al instante.
-api_token.update.not_found_title: No se ha encontrado ningún token
-api_token.update.not_found_text: Este token no existe o ha sido eliminado. Puede volver a la lista o crear uno nuevo
-api_token.update.not_found_back: Volver
-api_token.update.not_found_new: Nuevo token
-api_token.grid.expires_at: Caducidad
-api_token.grid.last_used_at: Último uso
-api_token.grid.never: Nunca
-api_token.grid.no_expiration: Ninguna
-api_token.grid.expired: Caducado el {date}
-api_token.regenerate.success: Nuevo token generado correctamente
-api_token.card.expires_at.label: Fecha de caducidad
-api_token.card.expires_at.help: Opcional. Pasada esta fecha, el token será rechazado. Déjelo vacío para que no caduque
-api_token.card.last_used_at.label: Último uso
-api_token.card.last_used_at.never: Nunca utilizado
-api_token.card.token.once.warning: 'Copie este token ahora: por motivos de seguridad, no se volverá a mostrar.'
-api_token.card.token.hidden: El token no se muestra por motivos de seguridad. Puede generar uno nuevo; el anterior quedará invalidado de inmediato.
-api_token.card.button.regenerate: Regenerar
-api_token.card.button.back_list: Volver a la lista
-api_token.modal.confirm.regenerate.title: ¿Regenerar el token?
-api_token.modal.confirm.regenerate.text: El token anterior quedará invalidado de inmediato, todas las aplicaciones que lo utilizan deberán actualizarse. <br /> ¿Confirma esta acción?
-api_token.grid.scope: 'Tipo'
-api_token.scope.public: 'Público'
-api_token.scope.back_office: 'Back-office'
-api_token.card.select.label.scope: 'Tipo del token'
-api_token.card.help.scope: 'El tipo determina las operaciones de la API accesibles con este token.'
-api_token.card.help.scope_public: 'Un token público sirve para el sitio público y las integraciones. Da acceso a las operaciones públicas de la API v2 y a la API v1.'
-api_token.card.help.scope_back_office: 'Un token de back-office sirve para conectar a un usuario. Las operaciones de administración se ejecutan después con los derechos de ese usuario.'
 api_token.doc.title: 'Documentación de la API'
 api_token.doc.description: 'Esta página describe todas las operaciones de la API v2. Las operaciones de administración no aparecen en la documentación pública y todavía pueden cambiar antes de la versión 2.2.'
+api_token.error.not_found: "Este token no existe o ha sido eliminado."
+api_token.error.name_blank: "El nombre del token es obligatorio."
+api_token.error.name_length: "El nombre no puede superar los {max} caracteres."
+api_token.error.scope_invalid: "Este tipo de token no existe."
+api_token.error.role_invalid: "Elija el rol del token entre lectura, escritura y administración."
+api_token.error.role_back_office: 'Un token del back-office toma los derechos del usuario conectado y no admite rol.'
+api_token.error.expires_at: "La fecha de caducidad debe tener el formato AAAA-MM-DD, hoy o más tarde."
+api_token.collection.title: 'Tokens de API'
+api_token.collection.description: 'Las claves que permiten a una aplicación llamar a la API de Nathéo.'
+api_token.collection.scope_label: 'Tipo de token'
+api_token.collection.button_new: 'Nuevo token'
+api_token.collection.column_name: 'Nombre'
+api_token.collection.column_comment: 'Comentario'
+api_token.collection.column_role: 'Rol'
+api_token.collection.column_status: 'Estado'
+api_token.collection.column_expires_at: 'Caducidad'
+api_token.collection.column_last_used_at: 'Último uso'
+api_token.collection.column_created_at: 'Creación'
+api_token.collection.role_user: 'Derechos del usuario'
+api_token.collection.status_enabled: 'Activo'
+api_token.collection.status_disabled: 'Desactivado'
+api_token.collection.status_expired: 'Caducado'
+api_token.scopes.public: 'Públicos'
+api_token.scopes.public_help: 'API pública del sitio, con el rol elegido.'
+api_token.scopes.public_description: 'Dan acceso a la API pública del sitio, con el rol elegido para cada uno.'
+api_token.scopes.back_office: 'Back-office'
+api_token.scopes.back_office_help: 'Sesión de un usuario, con sus derechos.'
+api_token.scopes.back_office_description: 'Abren la sesión de un usuario desde otra aplicación de administración, con sus derechos.'
+api_token.roles.read: 'Lectura'
+api_token.roles.read_help: 'Lee los contenidos publicados del sitio.'
+api_token.roles.write: 'Escritura'
+api_token.roles.write_help: 'Lee los contenidos y envía otros, como los comentarios de los visitantes.'
+api_token.roles.admin: 'Administración'
+api_token.roles.admin_help: 'Todas las operaciones públicas de la API, sin límite de frecuencia.'
+api_token.editor.title_new: 'Nuevo token'
+api_token.editor.title_edit: 'Edición del token #{id}'
+api_token.editor.description_new: 'Nathéo genera el valor y lo muestra tras guardar.'
+api_token.editor.description_edit: 'Modifique el nombre, el rol, la caducidad o el estado del token.'
+api_token.editor.section_token: 'Token'
+api_token.editor.section_token_description: 'Derechos y periodo de validez del token.'
+api_token.editor.name: 'Nombre'
+api_token.editor.name_help: 'Para reconocer la aplicación que lo usa.'
+api_token.editor.comment: 'Comentario'
+api_token.editor.scope: 'Tipo'
+api_token.editor.scope_help: 'Se fija al crear el token.'
+api_token.editor.role: 'Rol'
+api_token.editor.expires_at: 'Fecha de caducidad'
+api_token.editor.expires_at_help: 'Vacío, el token sigue válido sin fecha límite.'
+api_token.editor.section_status: 'Estado'
+api_token.editor.section_status_description: 'Uso del token por las aplicaciones.'
+api_token.editor.disabled: 'Token desactivado'
+api_token.editor.disabled_help: 'Las llamadas hechas con este token se rechazan.'
+api_token.editor.section_value: 'Valor del token'
+api_token.editor.section_value_description: 'Se muestra en una ventana modal al crear el token y en cada regeneración.'
+api_token.editor.regenerate_title: 'Regenerar el valor'
+api_token.editor.regenerate_help: 'El valor anterior deja de funcionar en cuanto se regenera.'
+api_token.editor.regenerate_button: 'Regenerar'
+api_token.editor.regenerate_confirm: '¿Regenerar el valor de {label}?'
+api_token.editor.meta_last_used_at: 'Último uso'
+api_token.editor.meta_never: 'Nunca'
+api_token.secret.title: 'Valor del token'
+api_token.secret.text: 'Copie este valor en la aplicación que llama a la API.'
+api_token.secret.warning: 'Este valor desaparece al cerrar la ventana modal.'
+api_token.secret.copy: 'Copiar'
+api_token.secret.copied: 'Copiado'
+api_token.secret.copy_failed: 'No se pudo copiar, seleccione el valor a mano.'
+api_token.secret.done: 'He copiado el valor'
+api_token.dialog.confirm_disable: '¿Desactivar el token {label}?'
+api_token.dialog.confirm_delete: '¿Eliminar el token {label}?'
+api_token.dialog.delete_detail: 'Las aplicaciones que lo usan pierden el acceso a la API y sus sesiones abiertas se cierran.'
+api_token.notify.created: 'Token {label} creado.'
+api_token.notify.saved: 'Token {label} guardado.'
+api_token.notify.disabled: 'Token {label} desactivado.'
+api_token.notify.enabled: 'Token {label} activado.'
+api_token.notify.deleted: 'Token {label} eliminado.'
+api_token.editor.title_view: 'Token #{id}'

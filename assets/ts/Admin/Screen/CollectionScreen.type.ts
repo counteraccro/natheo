@@ -9,6 +9,7 @@ import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 import type { DataTableAction, DataTableColumn } from '@/ts/Admin/Ui/Data/UiDataTable.type';
 import type { AdminCollection } from '@/vue/Composables/Admin/useAdminCollection';
 import type { ScreenComponent, ScreenItem } from '@/ts/Admin/Screen/Screen.type';
+import type { AdminBootstrapUrls } from '@/ts/Admin/App/AdminBootstrap.type';
 
 /** Rendu d'une colonne : texte, nombre, date relative, pastille colorée, auteur */
 export type CollectionColumnType = 'text' | 'number' | 'date' | 'badge' | 'author';
@@ -74,11 +75,26 @@ export interface CollectionRowPatchAction<T extends ScreenItem = ScreenItem> ext
   related?: (row: T, rows: T[]) => (string | number)[];
 }
 
+/** Lien d'une ligne vers une adresse hors de l'application (page Twig, usurpation…), ouverte dans l'onglet */
+export interface CollectionRowLinkAction<T extends ScreenItem = ScreenItem> {
+  type: 'link';
+  /** Identifiant de l'action, unique dans la liste */
+  id: string;
+  /** Clé de traduction */
+  label: string;
+  icon: IconName;
+  /** Adresse de la ligne, null quand le lien n'a pas lieu d'être ; urls = adresses du démarrage */
+  href: (row: T, urls: Partial<AdminBootstrapUrls>) => string | null;
+  /** Élément concerné par le lien (droit lu dans permissions…) */
+  eligible?: (row: T) => boolean;
+}
+
 export type CollectionRowAction<T extends ScreenItem = ScreenItem> =
   | { type: 'edit'; route: string; operation: string }
   | { type: 'toggle'; operation: string }
   | { type: 'delete'; operation: string }
-  | CollectionRowPatchAction<T>;
+  | CollectionRowPatchAction<T>
+  | CollectionRowLinkAction<T>;
 
 /** Modification groupée propre au module : un PATCH par élément modifiable, corps complété par celui du dialogue */
 export interface CollectionPatchAction<T extends ScreenItem = ScreenItem> extends PatchActionBase<T> {
@@ -103,6 +119,10 @@ export interface CollectionMessages {
   confirmDisable?: string;
   /** Suppression d'un élément, {label} */
   confirmDelete?: string;
+  /** Texte du dialogue de suppression, {label} ; « action définitive » sans lui */
+  deleteDetail?: string;
+  /** Bouton du dialogue de suppression ; « Supprimer » sans lui */
+  deleteLabel?: string;
   /** Notification après désactivation, {label} */
   disabled?: string;
   /** Notification après activation, {label} */

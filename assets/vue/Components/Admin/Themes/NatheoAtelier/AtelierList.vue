@@ -308,16 +308,18 @@ onMounted(() => void screen.collection.load());
             <span class="truncate">{{ descriptor.rowLabel(row) }}</span>
           </a>
           <div v-if="metaColumns.length" class="mt-0.5 flex flex-wrap gap-x-3.5 pl-[17px] text-[12.5px] text-fg-subtle">
-            <span v-for="column in metaColumns" :key="column.key">
-              {{ t(column.label) }}
-              <component
-                :is="components.get(column.key)"
-                v-if="components.has(column.key)"
-                :row="row"
-                :value="fieldOf(row, column.key)"
-              />
-              <b v-else class="font-semibold text-fg-muted">{{ screen.cellText(column, row) }}</b>
-            </span>
+            <template v-for="column in metaColumns" :key="column.key">
+              <span v-if="components.has(column.key) || screen.cellText(column, row) !== ''">
+                {{ t(column.label) }}
+                <component
+                  :is="components.get(column.key)"
+                  v-if="components.has(column.key)"
+                  :row="row"
+                  :value="fieldOf(row, column.key)"
+                />
+                <b v-else class="font-semibold text-fg-muted">{{ screen.cellText(column, row) }}</b>
+              </span>
+            </template>
           </div>
         </div>
         <div class="relative z-10 flex items-center gap-1">

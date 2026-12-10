@@ -9,8 +9,12 @@ declare(strict_types=1);
 
 namespace App\Enum\Admin\System\ApiToken;
 
+use App\Enum\Trait\EnumSlugTrait;
+
 enum ApiTokenScope: string
 {
+    use EnumSlugTrait;
+
     /**
      * Token du site public et des intégrations, limité aux opérations publiques de l'API
      */

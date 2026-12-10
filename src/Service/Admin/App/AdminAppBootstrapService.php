@@ -21,6 +21,7 @@ use App\Service\Admin\AppAdminService;
 use App\Service\Admin\Dev\DevInfoService;
 use App\Service\Admin\Module\AdminMenuBuilder;
 use App\Service\Admin\System\OptionUserService;
+use App\Service\Api\Admin\System\User\ApiAdminUserService;
 use App\Service\Api\Admin\Global\Notification\ApiAdminNotificationService;
 use App\Service\Api\System\TranslationCatalogueService;
 use App\Service\Api\System\User\UserSessionAccessToken;
@@ -62,6 +63,7 @@ class AdminAppBootstrapService extends AppAdminService
         private readonly MediaUploadPolicy $mediaUploadPolicy,
         private readonly AdminMenuBuilder $menuBuilder,
         private readonly ApiAdminNotificationService $notificationService,
+        private readonly ApiAdminUserService $adminUserService,
     ) {
         parent::__construct($handlers);
     }
@@ -103,6 +105,7 @@ class AdminAppBootstrapService extends AppAdminService
                 'roles' => $this->roleHierarchy->getReachableRoleNames($user->getRoles()),
                 'role' => $this->getRoleLabel($user->getRoles()),
                 'impersonating' => $impersonator === null ? null : $this->getDisplayName($impersonator),
+                'founder' => (bool) $user->isFounder(),
             ],
             'site' => [
                 'name' => $optionSystem->getValueByKey(OptionSystem::OS_SITE_NAME->value),
@@ -119,13 +122,11 @@ class AdminAppBootstrapService extends AppAdminService
                         : $this->impersonateUrlGenerator->generateExitPath(
                             $router->generate('admin_app', [...$parameters, 'path' => 'dashboard']),
                         ),
-                'myAccount' => $router->generate('admin_user_my_account', $parameters),
-                'myOptions' => $router->generate('admin_user_my_option', $parameters),
                 'pageEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::PAGE->value)
                     ? $router->generate('admin_app', [...$parameters, 'path' => 'pages/0'])
                     : null,
-                'userEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::USER->value)
-                    ? $router->generate('admin_user_update', [...$parameters, 'id' => 0])
+                'impersonate' => $this->menuBuilder->isModuleVisible(CoreModuleId::USER->value)
+                    ? $router->generate('admin_user_switch', [...$parameters, 'id' => 0])
                     : null,
             ],
             'options' => [
@@ -137,6 +138,7 @@ class AdminAppBootstrapService extends AppAdminService
                     $optionSystem->getValueByKey(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value) === '1',
                 'pageValidation' => $optionSystem->isPageValidationActive(),
                 'media' => $this->getMediaUpload(),
+                'userDeletion' => $this->adminUserService->getDeletionMode(),
             ],
             'notifications' => [
                 'unread' => $this->notificationService->countUnread($user),
@@ -354,7 +356,7 @@ class AdminAppBootstrapService extends AppAdminService
         return match (Role::highest($roles)) {
             Role::SUPER_ADMIN => $translator->trans('admin_app.role.super_admin', domain: 'admin_app'),
             Role::ADMIN => $translator->trans('admin_app.role.admin', domain: 'admin_app'),
-            Role::CONTRIBUTEUR => $translator->trans('admin_app.role.contributor', domain: 'admin_app'),
+            Role::CONTRIBUTOR => $translator->trans('admin_app.role.contributor', domain: 'admin_app'),
             Role::USER => $translator->trans('admin_app.role.user', domain: 'admin_app'),
             null => $roles[0] ?? '',
         };
