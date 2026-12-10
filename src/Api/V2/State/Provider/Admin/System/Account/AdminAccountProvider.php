@@ -21,6 +21,7 @@ use App\Service\Api\Admin\System\User\ApiAdminAccountService;
 use App\Service\Api\Admin\System\User\ApiAdminUserService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class AdminAccountProvider implements ProviderInterface
 {
@@ -29,6 +30,7 @@ final readonly class AdminAccountProvider implements ProviderInterface
         private ApiAdminUserService $userService,
         private CurrentUserResolver $currentUserResolver,
         private RequestStack $requestStack,
+        private TranslatorInterface $translator,
         #[Autowire(param: 'app.path.avatar')] private string $avatarPath,
     ) {}
 
@@ -51,7 +53,8 @@ final readonly class AdminAccountProvider implements ProviderInterface
      */
     public function requireUser(): User
     {
-        return $this->currentUserResolver->getUser() ?? throw new ForbiddenException();
+        return $this->currentUserResolver->getUser() ??
+            throw new ForbiddenException($this->translator->trans('user.error.forbidden', domain: 'user'));
     }
 
     /**
