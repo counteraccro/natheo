@@ -59,7 +59,8 @@ class SidebarExtensionTest extends AppWebTestCase
     public function testEditPage(): void
     {
         $superAdmin = $this->createUserSuperAdmin();
-        $sqlManager = $this->createSqlManager($superAdmin);
+        // L'édition d'une requête désactivée renvoie à la liste
+        $sqlManager = $this->createSqlManager($superAdmin, ['disabled' => false]);
         $this->client->loginUser($superAdmin, 'admin');
         $url = $this->router->generate('admin_sql_manager_update', ['id' => $sqlManager->getId()]);
         $this->client->request('GET', $url);
