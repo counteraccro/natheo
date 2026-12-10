@@ -12,14 +12,13 @@ namespace App\Api\V2\State\Provider\Admin\System\Account;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Exception\ForbiddenException;
+use App\Api\V2\Mapper\Admin\System\Account\AdminAccountMapper;
 use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Resource\Admin\System\Account\AdminAccount;
 use App\Api\V2\Security\CurrentUserResolver;
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\System\User\Role;
 use App\Service\Api\Admin\System\User\ApiAdminAccountService;
 use App\Service\Api\Admin\System\User\ApiAdminUserService;
-use App\Service\Global\User\AvatarUrl;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -63,28 +62,14 @@ final readonly class AdminAccountProvider implements ProviderInterface
     public function map(User $user): AdminAccount
     {
         $canClose = $this->accountService->canClose($user);
-        $resource = new AdminAccount();
-        $resource->id = (int) $user->getId();
-        $resource->email = (string) $user->getEmail();
-        $resource->login = (string) $user->getLogin();
-        $resource->firstname = $user->getFirstname();
-        $resource->lastname = $user->getLastname();
-        $resource->description = $user->getDescription();
-        $resource->role = (Role::highest($user->getRoles()) ?? Role::USER)->getSlug();
-        $resource->founder = (bool) $user->isFounder();
-        $resource->avatar = AvatarUrl::file(
-            $user->getAvatar(),
+        $mapper = new AdminAccountMapper(
             $this->avatarPath,
             (string) $this->requestStack->getCurrentRequest()?->getBasePath(),
         );
-        $resource->lastLoginAt = $this->userService->getLastLoginAt($user)?->format(\DateTimeInterface::ATOM);
-        $resource->createdAt = $user->getCreatedAt()?->format(\DateTimeInterface::ATOM);
-        $resource->updatedAt = $user->getUpdateAt()?->format(\DateTimeInterface::ATOM);
-        $resource->permissions = new Permissions(
-            true,
-            $canClose,
-            $canClose && $this->userService->getDeletionMode() !== null,
+        return $mapper->map(
+            $user,
+            $this->userService->getLastLoginAt($user),
+            new Permissions(true, $canClose, $canClose && $this->userService->getDeletionMode() !== null),
         );
-        return $resource;
     }
 }
