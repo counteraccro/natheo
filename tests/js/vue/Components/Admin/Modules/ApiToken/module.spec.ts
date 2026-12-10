@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import apiTokenModule from '@admin/Modules/ApiToken/module';
 import { apiTokenCollection, apiTokenForm } from '@admin/Modules/ApiToken/screens';
 import { API_TOKEN_ROLES, API_TOKEN_SCOPES, scopeOf } from '@admin/Modules/ApiToken/apiTokenTypes';
-import { pendingSecret, takeSecret } from '@admin/Modules/ApiToken/apiTokenSecret';
+import { pendingSecret, secretOf } from '@admin/Modules/ApiToken/apiTokenSecret';
 import type { AdminApiToken } from '@/ts/Admin/Api/AdminApiToken.type';
 
 const catalogues = import.meta.glob<string>('/translations/api_token+intl-icu.*.yaml', {
@@ -72,6 +72,11 @@ describe('module Tokens d’API', () => {
     expect(scopeOf(undefined)).toBeNull();
   });
 
+  it('reprend le type de la liste d’où vient la création', () => {
+    expect(apiTokenForm.initial({ scope: 'back_office' }).scope).toBe('back_office');
+    expect(apiTokenForm.initial({}).scope).toBe('public');
+  });
+
   it('montre le type à la création seulement et le rôle aux tokens publics', () => {
     const fields = apiTokenForm.sections[0].fields;
     const scope = fields.find((field) => field.name === 'scope')!;
@@ -82,13 +87,14 @@ describe('module Tokens d’API', () => {
     expect(role.visibleWhen!({ scope: 'back_office' })).toBe(false);
   });
 
-  it('garde la valeur du token créé pour sa fiche, une seule fois', async () => {
+  it('garde la valeur du token créé pour sa fiche jusqu’à la fermeture du dialogue', async () => {
     await apiTokenForm.afterCreate!({ id: 7, token: 'secret' } as AdminApiToken);
-    expect(takeSecret(8)).toBeNull();
-    expect(takeSecret(7)).toBe('secret');
-    expect(takeSecret(7)).toBeNull();
+    expect(secretOf(8)).toBeNull();
+    expect(secretOf(7)).toBe('secret');
+    expect(secretOf(7)).toBe('secret');
 
+    pendingSecret.value = null;
     await apiTokenForm.afterCreate!({ id: 9, token: null } as AdminApiToken);
-    expect(pendingSecret.value).toBeNull();
+    expect(secretOf(9)).toBeNull();
   });
 });

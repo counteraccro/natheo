@@ -9,6 +9,7 @@ import {
   translationKey as t,
 } from '@/vue/Composables/Admin/Screen/defineScreen';
 import { pendingSecret } from '@admin/Modules/ApiToken/apiTokenSecret';
+import { scopeOf } from '@admin/Modules/ApiToken/apiTokenTypes';
 import type { AdminApiToken } from '@/ts/Admin/Api/AdminApiToken.type';
 
 const RESOURCE = '/admin/api_tokens';
@@ -95,7 +96,14 @@ export const apiTokenForm = defineFormScreen<AdminApiToken>({
   back: 'api_token_index',
   editRoute: 'api_token_edit',
   leaveKey: 'api_token',
-  initial: () => ({ name: '', comment: '', scope: 'public', role: 'read', expiresAt: '' }),
+  // Le type est celui de la liste d'où vient la création
+  initial: (query) => ({
+    name: '',
+    comment: '',
+    scope: scopeOf(query.scope) ?? 'public',
+    role: 'read',
+    expiresAt: '',
+  }),
   sections: [
     {
       title: t('api_token.editor.section_token'),

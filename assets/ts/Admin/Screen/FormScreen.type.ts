@@ -1,9 +1,10 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.6
+ * @version 1.7
  * Description d'un écran de formulaire, état calculé par useFormScreen() et affiché par le thème
  */
 import type { Ref } from 'vue';
+import type { LocationQuery } from 'vue-router';
 import type { AdminResource } from '@/vue/Composables/Admin/useAdminResource';
 import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 import type { ScreenComponent, ScreenItem } from '@/ts/Admin/Screen/Screen.type';
@@ -120,7 +121,8 @@ export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
   /** Route d'édition, ouverte après une création (exigée avec create) */
   editRoute?: string;
   leaveKey: string;
-  initial: () => Partial<T>;
+  /** Données d'une création, d'après la requête de l'adresse */
+  initial: (query: LocationQuery) => Partial<T>;
   sections: FormSection[];
   meta?: FormMeta<T>[];
   /** Opération de lecture : page d'édition introuvable sans elle */

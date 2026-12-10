@@ -2,13 +2,11 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Type d'un nouveau token, repris de la liste d'où vient la création ; il ne change plus ensuite
+ * Type d'un nouveau token ; il ne change plus ensuite
  */
-import { onMounted } from 'vue';
-import { useRoute } from 'vue-router';
 import { UiField } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import { API_TOKEN_SCOPES, scopeOf } from '@admin/Modules/ApiToken/apiTokenTypes';
+import { API_TOKEN_SCOPES } from '@admin/Modules/ApiToken/apiTokenTypes';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
 import type { AdminApiToken } from '@/ts/Admin/Api/AdminApiToken.type';
 
@@ -16,12 +14,6 @@ defineProps<{ data: Partial<AdminApiToken>; screen: FormScreenState<AdminApiToke
 const emit = defineEmits<{ 'update:scope': [value: string] }>();
 
 const { t } = useAdminContext();
-const route = useRoute();
-
-onMounted(() => {
-  const fromList = scopeOf(route.query.scope);
-  if (fromList) emit('update:scope', fromList);
-});
 </script>
 
 <template>

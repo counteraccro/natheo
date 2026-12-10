@@ -106,6 +106,6 @@ describe('module Menus', () => {
   it('envoie la position et le type choisis dans les vignettes', () => {
     const layout = menuForm.sections[0].fields.find((field) => field.name === 'layout');
     expect(layout).toMatchObject({ type: 'component', submit: true, names: ['position', 'type'] });
-    expect(menuForm.initial()).toMatchObject({ position: 'header', type: 'header_menu_deroulant' });
+    expect(menuForm.initial({})).toMatchObject({ position: 'header', type: 'header_menu_deroulant' });
   });
 });

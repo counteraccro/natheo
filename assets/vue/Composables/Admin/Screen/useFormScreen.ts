@@ -234,7 +234,7 @@ export function useFormScreen<T extends ScreenItem>(
   const { t, can, bootstrap } = useAdminContext();
   const route = useRoute();
   const resource = useAdminResource<T>(descriptor.resource, id, {
-    initial: () => descriptor.initial() as T,
+    initial: () => descriptor.initial(route.query) as T,
     leaveKey: descriptor.leaveKey,
   });
   const screen = createFormScreen(descriptor, {

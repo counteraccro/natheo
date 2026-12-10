@@ -5,10 +5,10 @@
  * Valeur d'un token enregistré : régénération après confirmation, et affichage unique de la valeur créée ou
  * régénérée
  */
-import { onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { UiButton } from '@ui';
 import ApiTokenSecretDialog from '@admin/Modules/ApiToken/ApiTokenSecretDialog.vue';
-import { takeSecret } from '@admin/Modules/ApiToken/apiTokenSecret';
+import { pendingSecret, secretOf } from '@admin/Modules/ApiToken/apiTokenSecret';
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
@@ -20,12 +20,10 @@ const props = defineProps<{ data: Partial<AdminApiToken>; screen: FormScreenStat
 
 const { t, api, bootstrap } = useAdminContext();
 const { confirm } = useConfirm();
-const secret = ref<string | null>(null);
 const regenerating = ref(false);
 
-onMounted(() => {
-  if (props.data.id) secret.value = takeSecret(props.data.id);
-});
+// Gardée hors du composant : la fiche est remontée entre la création et l'édition
+const secret = computed(() => secretOf(props.data.id));
 
 const regenerate = async (): Promise<void> => {
   const confirmed = await confirm({
@@ -42,7 +40,7 @@ const regenerate = async (): Promise<void> => {
     const result = await api.post<{ token: string }>('/admin/api_token_regenerations', {
       apiToken: `${bootstrap.api.prefix}${path}`,
     });
-    secret.value = result.token;
+    pendingSecret.value = { id: props.data.id!, token: result.token };
     // La régénération change la date du token, donc sa version
     props.screen.resource.etag.value = (await api.getResource<AdminApiToken>(path)).etag;
   } catch (caught) {
@@ -66,5 +64,5 @@ const regenerate = async (): Promise<void> => {
       </UiButton>
     </li>
   </ul>
-  <ApiTokenSecretDialog :token="secret" @close="secret = null" />
+  <ApiTokenSecretDialog :token="secret" @close="pendingSecret = null" />
 </template>

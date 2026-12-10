@@ -69,7 +69,7 @@ const LIST_QUERY = { search: 'été', page: '2' };
 
 function screenWith(id: number | null, api: object = {}, screenDescriptor = descriptor) {
   const resource = createAdminResource<Tag>(api as unknown as ApiClient, t, '/admin/tags', id, {
-    initial: () => descriptor.initial() as Tag,
+    initial: () => descriptor.initial({}) as Tag,
     leaveKey: 'tag',
   });
   const router = { push: vi.fn(), replace: vi.fn() };
