@@ -1,15 +1,15 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Rôle d'un utilisateur, colonne de la liste : « Fondateur » à la place du rôle pour ce compte
+ * @version 1.1
+ * Rôle d'un utilisateur, colonne de la liste et compte de l'utilisateur : « Fondateur » à la place du rôle pour ce compte
  */
 import { UiBadge, UiIcon } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { userRoleLabel } from '@admin/Modules/User/userRoles';
 import type { AdminUser } from '@/ts/Admin/Api/AdminUser.type';
 
-defineProps<{ row: AdminUser }>();
+defineProps<{ row: Pick<AdminUser, 'role' | 'founder'> }>();
 
 const { t } = useAdminContext();
 </script>

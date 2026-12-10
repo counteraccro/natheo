@@ -122,8 +122,6 @@ class AdminAppBootstrapService extends AppAdminService
                         : $this->impersonateUrlGenerator->generateExitPath(
                             $router->generate('admin_app', [...$parameters, 'path' => 'dashboard']),
                         ),
-                'myAccount' => $router->generate('admin_user_my_account', $parameters),
-                'myOptions' => $router->generate('admin_user_my_option', $parameters),
                 'pageEdit' => $this->menuBuilder->isModuleVisible(CoreModuleId::PAGE->value)
                     ? $router->generate('admin_app', [...$parameters, 'path' => 'pages/0'])
                     : null,

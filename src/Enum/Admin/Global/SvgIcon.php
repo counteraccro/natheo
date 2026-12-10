@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Icônes SVG (outline 24x24) de l'administration, la valeur correspond au tracé (attribut d)
  */
 
@@ -65,6 +65,11 @@ enum SvgIcon: string
      * Plus
      */
     case PLUS = 'M5 12h14m-7 7V5';
+
+    /**
+     * Curseurs de réglage
+     */
+    case SLIDERS = 'M6 4v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2m6-16v2m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v10m6-16v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2';
 
     /**
      * Génère le SVG de l'icône

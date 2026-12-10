@@ -80,8 +80,6 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
       dashboard: '/admin/fr/dashboard',
       logout: '/admin/fr/logout',
       impersonationExit: null,
-      myAccount: '/admin/fr/user/my-account',
-      myOptions: '/admin/fr/user/my-options',
       pageEdit: '/admin/fr/pages/0',
       impersonate: null,
     },

@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Données de démarrage de l'application du back-office, lues dans la page (AdminAppBootstrapService)
  */
 
@@ -38,8 +38,6 @@ export interface AdminBootstrapUrls {
   dashboard: string;
   logout: string;
   impersonationExit: string | null;
-  myAccount: string;
-  myOptions: string;
   /** Édition d'une page, identifiant 0 à remplacer ; null quand le module Pages est masqué */
   pageEdit: string | null;
   /** Connexion en tant qu'un utilisateur, identifiant 0 à remplacer ; null quand le module Utilisateurs est masqué */

@@ -1,3 +1,5 @@
+admin_module.menu.account_index.label: 'My account'
+admin_module.menu.account_options.label: 'My options'
 admin_module.menu.advanced_option.label: 'Advanced options'
 admin_module.menu.api_doc.label: 'API documentation'
 admin_module.menu.api_token.label: 'API tokens'
