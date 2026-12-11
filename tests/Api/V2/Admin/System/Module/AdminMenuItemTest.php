@@ -12,8 +12,7 @@ namespace App\Tests\Api\V2\Admin\System\Module;
 use App\Api\V2\Resource\Admin\System\Module\AdminMenuItem;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
 class AdminMenuItemTest extends AppApiV2TestCase
@@ -76,7 +75,7 @@ class AdminMenuItemTest extends AppApiV2TestCase
      */
     public function testPagePending(): void
     {
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_PAGE_VALIDATION->value, '1');
+        $this->setSystemOption(SystemOption::PAGE_VALIDATION, true);
         $this->createPage(customData: ['validationStatus' => PageValidationStatus::PENDING->value]);
         $admin = $this->adminSessionHeaders($this->createUserAdmin(['disabled' => false, 'anonymous' => false]));
         $contributor = $this->adminSessionHeaders(

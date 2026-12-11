@@ -5,7 +5,7 @@
     {% include "/admin/includes/theme_init.html.twig" %}
     {# Le bloc title est déjà échappé par la page : |raw évite un double échappement après |trim #}
     {% set pageTitle = block('title') is defined ? block('title')|trim : '' %}
-    <title>{{ pageTitle|raw }}{{ pageTitle is not empty ? ' – ' }}{{ get_option_system_value_by_key(os_site_name) }}</title>
+    <title>{{ pageTitle|raw }}{{ pageTitle is not empty ? ' – ' }}{{ system_option('site_name') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets/natheo/favico/favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/natheo/favico/favicon.ico') }}" sizes="any">
     {# Run `composer require symfony/webpack-encore-bundle` to start using Symfony UX #}
@@ -36,7 +36,7 @@
 </div>
     <div {{ vue_component('Admin/Global/ToastContainer') }}></div>
     <div {{ vue_component('Admin/Global/LeaveGuard', {
-        'option': get_option_system_value_by_key(os_confirm_leave_form),
+        'enabled': system_option('confirm_leave_form'),
         'translate': {
             'title': 'global.leave_form.title' | trans,
             'body': 'global.leave_form.body' | trans,

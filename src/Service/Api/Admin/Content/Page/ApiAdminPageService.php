@@ -17,7 +17,7 @@ use App\Entity\Admin\System\User;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageRender;
 use App\Enum\Admin\Content\Page\PageStatistics;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Admin\System\User\PersonalData;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Comment\Comment;
@@ -209,7 +209,7 @@ class ApiAdminPageService extends AppApiService
      */
     public function getPublicationRights(Page $page, bool $canEdit): array
     {
-        $validation = $this->getOptionSystemService()->isPageValidationActive();
+        $validation = $this->getSystemOptions()->bool(SystemOption::PAGE_VALIDATION);
         $admin = $this->getSecurity()->isGranted(Role::ADMIN->value);
         $archived = $page->getStatus() === PageStatus::ARCHIVED->value;
         $pending = $page->getValidationStatus() === PageValidationStatus::PENDING->value;
@@ -299,7 +299,7 @@ class ApiAdminPageService extends AppApiService
         $writer->fillDefaultMetas(
             $page,
             PersonalData::nameOf($user),
-            $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_SITE_NAME->value) . ' ' . date('Y'),
+            $this->getSystemOptions()->string(SystemOption::SITE_NAME) . ' ' . date('Y'),
         );
         $this->save($page);
 

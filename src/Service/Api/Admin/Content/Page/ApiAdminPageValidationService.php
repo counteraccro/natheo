@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\Admin\Content\Page;
 
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Api\V2\Exception\ConflictException;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\System\User;
@@ -49,7 +50,7 @@ class ApiAdminPageValidationService extends AppApiService
      */
     public function isActive(): bool
     {
-        return $this->getOptionSystemService()->isPageValidationActive();
+        return $this->getSystemOptions()->bool(SystemOption::PAGE_VALIDATION);
     }
 
     /**
@@ -310,7 +311,7 @@ class ApiAdminPageValidationService extends AppApiService
      */
     private function notify(User $user, Notification $notification, array $params): void
     {
-        if (!$this->getOptionSystemService()->canNotification()) {
+        if (!$this->getSystemOptions()->bool(SystemOption::NOTIFICATIONS_ENABLED)) {
             return;
         }
         $this->save((new NotificationFactory($user))->addNotification($notification->value, $params)->getUser());

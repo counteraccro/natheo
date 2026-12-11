@@ -15,7 +15,6 @@ use App\Entity\Admin\System\User;
 use App\Repository\Admin\Content\Page\PageRevisionRepository;
 use App\Service\Admin\AppAdminHandlerService;
 use App\Service\Admin\AppAdminService;
-use App\Service\Admin\System\OptionUserService;
 use App\Service\Admin\System\User\Anonymous;
 use App\Enum\Admin\System\User\Role;
 use Exception;
@@ -41,12 +40,9 @@ class UserService extends AppAdminService
 
     /**
      * @param ContainerInterface $handlers
-     * @param OptionUserService $optionUserService
      */
-    public function __construct(
-        #[AutowireLocator(AppAdminHandlerService::HANDLERS)] ContainerInterface $handlers,
-        private readonly OptionUserService $optionUserService,
-    ) {
+    public function __construct(#[AutowireLocator(AppAdminHandlerService::HANDLERS)] ContainerInterface $handlers)
+    {
         parent::__construct($handlers);
     }
 
@@ -225,7 +221,7 @@ class UserService extends AppAdminService
     }
 
     /**
-     * Crée un nouvel user avec un mot de passe aléatoire et ses options par défaut, en une seule écriture
+     * Crée un nouvel user avec un mot de passe aléatoire, en une seule écriture
      * Si le champ login est vide, la valeur avant le @ de l'email sera prise.
      * @param User $user
      * @return User
@@ -239,7 +235,6 @@ class UserService extends AppAdminService
             $user->setLogin(explode('@', $user->getEmail())[0]);
         }
         $user->setPassword($this->getUserPasswordHasher()->hashPassword($user, $password));
-        $this->optionUserService->createOptionsUser($user);
         $this->save($user);
         return $user;
     }

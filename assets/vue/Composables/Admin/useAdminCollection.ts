@@ -14,7 +14,7 @@ import type { DataTableSort } from '@/ts/Admin/Ui/Data/UiDataTable.type';
 export type CollectionFilterValue = string | number | boolean | null | undefined;
 
 export interface AdminCollectionOptions {
-  /** Option utilisateur OU_NB_ELEMENT par défaut */
+  /** Option utilisateur items_per_page par défaut */
   itemsPerPage?: number;
   sort?: DataTableSort | null;
   /** Recherche en base et page de départ (état de la liste lu dans l'adresse) */

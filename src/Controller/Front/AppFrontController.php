@@ -57,7 +57,7 @@ class AppFrontController extends AbstractController
     }
 
     /**
-     * Retourne le template en fonction de l'option system OS_THEME_FRONT_SITE
+     * Retourne le template en fonction de l'option system site_theme
      * @return string
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

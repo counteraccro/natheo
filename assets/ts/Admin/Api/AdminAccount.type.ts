@@ -26,20 +26,3 @@ export interface AdminAccount {
 
 /** Champs du profil modifiés par PATCH /admin/account */
 export type AdminAccountProfile = Pick<AdminAccount, 'login' | 'firstname' | 'lastname' | 'description'>;
-
-export interface AdminUserOptionCategory {
-  id: string;
-  title: string;
-  description: string | null;
-}
-
-export interface AdminUserOption {
-  /** Clé de l'option en minuscules (ou_admin_theme) */
-  id: string;
-  label: string;
-  help: string | null;
-  value: string;
-  choices: { value: string; label: string }[];
-  category: AdminUserOptionCategory | null;
-  permissions: { edit: boolean; disable: boolean; delete: boolean };
-}

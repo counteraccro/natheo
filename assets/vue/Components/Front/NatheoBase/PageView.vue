@@ -32,7 +32,7 @@ const SIZES: Record<BlockSize, string> = {
   third: 'md:col-span-2',
 };
 
-const showComments = computed(() => options.value?.open_comment === true && props.page.openComment);
+const showComments = computed(() => options.value?.comments_open === true && props.page.openComment);
 const format = useFormat();
 const author = computed(() => props.page.author?.name ?? translate.main.listing.authorDeletedInline);
 const updatedAt = computed(() => format.date(props.page.updatedAt, 'short'));

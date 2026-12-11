@@ -15,7 +15,6 @@ use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageRevision;
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Entity\Admin\Tools\SqlManager;
 use App\Service\Admin\System\User\UserService;
@@ -113,16 +112,8 @@ class UserServiceTest extends AppWebTestCase
         /** @var User $result */
         $result = $this->userService->findOneById(User::class, $user->getId());
         $this->assertNotNull($result);
-        $keys = array_map(fn($option) => $option->getKey(), $result->getOptionsUser()->toArray());
-        $this->assertEqualsCanonicalizing(
-            [
-                OptionUser::OU_DEFAULT_LANGUAGE->value,
-                OptionUser::OU_NB_ELEMENT->value,
-                OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value,
-                OptionUser::OU_ADMIN_THEME->value,
-            ],
-            $keys,
-        );
+        // Options aux valeurs par défaut tant que l'utilisateur ne les a pas changées
+        $this->assertCount(0, $result->getOptionsUser());
     }
 
     /**

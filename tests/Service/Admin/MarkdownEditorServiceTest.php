@@ -13,10 +13,10 @@ use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageTranslation;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\Content\Page\PageService;
 use App\Service\Admin\MarkdownEditorService;
-use App\Service\Admin\System\OptionSystemService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -71,9 +71,7 @@ class MarkdownEditorServiceTest extends AppWebTestCase
      */
     private function getExpectedUrl(Page $page, string $locale): string
     {
-        $siteUrl = $this->container
-            ->get(OptionSystemService::class)
-            ->getValueByKey(OptionSystem::OS_ADRESSE_SITE->value);
+        $siteUrl = $this->container->get(SystemOptions::class)->string(SystemOption::SITE_ADDRESS);
         $category = strtolower($this->container->get(PageService::class)->getAllCategories()[$page->getCategory()]);
         /** @var PageTranslation $translation */
         $translation = $page
@@ -156,12 +154,7 @@ class MarkdownEditorServiceTest extends AppWebTestCase
      */
     public function testParseMarkdownAbsoluteUrls(): void
     {
-        $siteUrl = rtrim(
-            (string) $this->container
-                ->get(OptionSystemService::class)
-                ->getValueByKey(OptionSystem::OS_ADRESSE_SITE->value),
-            '/',
-        );
+        $siteUrl = rtrim((string) $this->container->get(SystemOptions::class)->string(SystemOption::SITE_ADDRESS), '/');
         $markdown =
             '![img](/assets/a.png) [doc](</assets/my file.pdf>) [ext](https://x.fr/a) [cdn](//cdn.fr/b) texte /brut';
 

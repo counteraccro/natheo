@@ -21,7 +21,7 @@ use App\Enum\Admin\Global\Dashboard\SetupCheck;
 use App\Enum\Admin\Global\Dashboard\SiteStatistic;
 use App\Enum\Admin\Module\CoreModuleId;
 use App\Enum\Admin\System\ApiToken\ApiTokenDefault;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Repository\Admin\Content\Comment\CommentRepository;
 use App\Repository\Admin\Content\Page\PageStatistiqueRepository;
@@ -98,16 +98,16 @@ class ApiAdminDashboardService extends AppApiService
      */
     public function getSetupChecks(): array
     {
-        $optionSystem = $this->getOptionSystemService();
-        $isChanged = fn(OptionSystem $option) => $optionSystem->getValueByKey($option->value) !== $option->getDefault();
+        $systemOptions = $this->getSystemOptions();
+        $isChanged = fn(SystemOption $option) => !$systemOptions->isDefault($option);
 
         $checks = [];
         foreach (SetupCheck::cases() as $check) {
             $tokens = [];
             $ok = match ($check) {
-                SetupCheck::SITE_NAME => $isChanged(OptionSystem::OS_SITE_NAME),
-                SetupCheck::SITE_ADDRESS => $isChanged(OptionSystem::OS_ADRESSE_SITE),
-                SetupCheck::SITE_OPEN => $isChanged(OptionSystem::OS_OPEN_SITE),
+                SetupCheck::SITE_NAME => $isChanged(SystemOption::SITE_NAME),
+                SetupCheck::SITE_ADDRESS => $isChanged(SystemOption::SITE_ADDRESS),
+                SetupCheck::SITE_OPEN => $isChanged(SystemOption::SITE_OPEN),
                 SetupCheck::API_TOKEN => ($tokens = $this->getDefaultTokenNames()) === [] &&
                     $this->getRepository(ApiToken::class)->count(['internal' => false]) > 0,
             };

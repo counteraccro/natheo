@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Admin\System\User;
 
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\System\Mail\MailKey;
 use App\Enum\Admin\System\User\Role;
@@ -53,7 +54,7 @@ class UserMailService extends AppAdminService
                     $user,
                     $creator,
                     $this->getRouter()->generate('auth_change_new_password_user', ['key' => $key]),
-                    $this->getOptionSystemService(),
+                    $this->getSystemOptions(),
                 );
                 return $this->mailService->getDefaultParams($mail, $tabKeyWord);
             },
@@ -79,7 +80,7 @@ class UserMailService extends AppAdminService
                     $user,
                     $sender,
                     $this->getRouter()->generate('auth_change_password_user', ['key' => $key]),
-                    $this->getOptionSystemService(),
+                    $this->getSystemOptions(),
                 );
                 return $this->mailService->getDefaultParams($mail, $tabKeyWord);
             },
@@ -126,8 +127,8 @@ class UserMailService extends AppAdminService
      */
     private function sendToSuperAdmins(MailKey $mailKey, User $user): bool
     {
-        $optionSystemService = $this->getOptionSystemService();
-        if (!$optionSystemService->canSendMailNotification()) {
+        $systemOptions = $this->getSystemOptions();
+        if (!$systemOptions->bool(SystemOption::MAIL_ENABLED)) {
             return true;
         }
 
@@ -137,9 +138,9 @@ class UserMailService extends AppAdminService
             fn(User $admin) => (string) $admin->getEmail(),
             $repository->findByRole(Role::SUPER_ADMIN->value),
         );
-        return $this->send(function () use ($mailKey, $user, $optionSystemService): array {
+        return $this->send(function () use ($mailKey, $user, $systemOptions): array {
             $mail = $this->mailService->getByKey($mailKey->value);
-            $tabKeyWord = (new KeyWord($mail->getKey()))->getTabMailSelfDisabled($user, $optionSystemService);
+            $tabKeyWord = (new KeyWord($mail->getKey()))->getTabMailSelfDisabled($user, $systemOptions);
             return $this->mailService->getDefaultParams($mail, $tabKeyWord);
         }, $to);
     }

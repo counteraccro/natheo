@@ -20,6 +20,18 @@ enum AdminTemplate: string
     case NATHEO_ATELIER = 'natheo_atelier';
 
     /**
+     * Nom du thème
+     * @return string
+     */
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::NATHEO_STUDIO => 'Natheo-Studio',
+            self::NATHEO_ATELIER => 'Natheo-Atelier',
+        };
+    }
+
+    /**
      * Thème utilisé quand l'utilisateur n'en a pas choisi ou que sa valeur est inconnue
      * @return self
      */

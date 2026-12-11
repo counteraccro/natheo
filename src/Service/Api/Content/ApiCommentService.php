@@ -18,7 +18,7 @@ use App\Entity\Admin\System\User;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Global\Notification\Notification;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Repository\Admin\Content\Comment\CommentRepository;
 use App\Repository\Admin\Content\Page\PageRepository;
 use App\Service\Api\AppApiService;
@@ -148,8 +148,7 @@ class ApiCommentService extends AppApiService
      */
     public function isOpenForComments(Page $page): bool
     {
-        return $page->isOpenComment() &&
-            boolval($this->getOptionSystemService()->getValueByKey(OptionSystem::OS_OPEN_COMMENT->value));
+        return $page->isOpenComment() && $this->getSystemOptions()->bool(SystemOption::COMMENTS_OPEN);
     }
 
     /**
@@ -176,9 +175,7 @@ class ApiCommentService extends AppApiService
     ): Comment {
         $translator = $this->getTranslator();
 
-        $isMustValidate = boolval(
-            $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value),
-        );
+        $isMustValidate = $this->getSystemOptions()->bool(SystemOption::COMMENT_MODERATION);
         if (
             $page->getRuleComment() === CommentStatus::WAIT_VALIDATION->value ||
             $page->getRuleComment() === CommentStatus::MODERATE->value

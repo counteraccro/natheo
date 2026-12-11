@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Front;
 
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Front\Template;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class AppFrontService extends AppFrontHandlerService
 {
     /**
-     * Retourne le path du template en fonction de l'option system OS_THEME_FRONT_SITE
+     * Retourne le path du template en fonction de l'option system site_theme
      * @return string
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -65,7 +65,7 @@ class AppFrontService extends AppFrontHandlerService
     }
 
     /**
-     * Thème de l'option system OS_THEME_FRONT_SITE, erreur 500 traduite par $errorKey s'il est inconnu
+     * Thème de l'option system site_theme, erreur 500 traduite par $errorKey s'il est inconnu
      * @param string $errorKey
      * @return Template
      * @throws ContainerExceptionInterface
@@ -73,7 +73,7 @@ class AppFrontService extends AppFrontHandlerService
      */
     private function resolveTemplate(string $errorKey): Template
     {
-        $value = (string) $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_THEME_FRONT_SITE->value);
+        $value = $this->getSystemOptions()->string(SystemOption::SITE_THEME);
         $template = Template::tryFrom($value);
         if ($template === null) {
             throw new HttpException(

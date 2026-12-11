@@ -196,6 +196,6 @@ class IndexController extends AppFrontController
     private function getMetaSeo(string $locale, ?string $slug): array
     {
         $seoPage = $this->getRepository(PageMeta::class)->getMetasByPageAndLocale($locale, $slug);
-        return array_merge($seoPage, $this->optionSystemFrontService->getMetaRobots(true));
+        return array_merge($seoPage, $this->optionSystemFrontService->getMetaRobots());
     }
 }

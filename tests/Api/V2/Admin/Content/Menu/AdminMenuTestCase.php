@@ -19,8 +19,7 @@ use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
 abstract class AdminMenuTestCase extends AppApiV2TestCase
@@ -157,9 +156,7 @@ abstract class AdminMenuTestCase extends AppApiV2TestCase
      */
     protected function setAllowDelete(bool $allow): void
     {
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, $allow ? '1' : '0');
+        $this->setSystemOption(SystemOption::DATA_DELETION, $allow);
     }
 
     /**

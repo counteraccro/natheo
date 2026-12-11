@@ -16,10 +16,10 @@ use App\Entity\Admin\System\User;
 use App\Entity\Admin\System\UserData;
 use App\Enum\Admin\Module\CoreModuleId;
 use App\Enum\Admin\System\ApiToken\ApiTokenDefault;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Service\Admin\Module\ModuleActivationService;
-use App\Service\Admin\System\OptionSystemService;
 use App\Service\Global\Token\TokenHasher;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
@@ -33,8 +33,8 @@ class AdminSetupGuideTest extends AppApiV2TestCase
     public function testChecksToDo(): void
     {
         $headers = $this->adminHeaders();
-        foreach ([OptionSystem::OS_SITE_NAME, OptionSystem::OS_ADRESSE_SITE, OptionSystem::OS_OPEN_SITE] as $option) {
-            $this->setOption($option, (string) $option->getDefault());
+        foreach ([SystemOption::SITE_NAME, SystemOption::SITE_ADDRESS, SystemOption::SITE_OPEN] as $option) {
+            $this->setSystemOption($option, $this->container->get(SystemOptions::class)->definition($option)->default);
         }
         $this->removeDefaultTokens();
         $this->createApiToken([
@@ -65,9 +65,9 @@ class AdminSetupGuideTest extends AppApiV2TestCase
     public function testChecksComplete(): void
     {
         $headers = $this->adminHeaders();
-        $this->setOption(OptionSystem::OS_SITE_NAME, 'Mon site');
-        $this->setOption(OptionSystem::OS_ADRESSE_SITE, 'https://example.org');
-        $this->setOption(OptionSystem::OS_OPEN_SITE, '1');
+        $this->setSystemOption(SystemOption::SITE_NAME, 'Mon site');
+        $this->setSystemOption(SystemOption::SITE_ADDRESS, 'https://example.org');
+        $this->setSystemOption(SystemOption::SITE_OPEN, true);
         $this->removeDefaultTokens();
 
         $content = $this->decode($this->requestV2('GET', '/admin/setup_guide', headers: $headers));
@@ -148,16 +148,6 @@ class AdminSetupGuideTest extends AppApiV2TestCase
     {
         $user = $this->createUserAdmin(['disabled' => false, 'anonymous' => false]);
         return $this->adminSessionHeaders($user);
-    }
-
-    /**
-     * @param OptionSystem $option
-     * @param string $value
-     * @return void
-     */
-    private function setOption(OptionSystem $option, string $value): void
-    {
-        $this->container->get(OptionSystemService::class)->saveValueByKee($option->value, $value);
     }
 
     /**

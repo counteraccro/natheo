@@ -11,8 +11,7 @@ namespace App\Tests\Api\V2;
 
 use ApiPlatform\Metadata\ErrorResource;
 use ApiPlatform\Metadata\NotExposed;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Global\Token\TokenHasher;
 use App\Tests\Api\V2\Resource\Probe;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -68,7 +67,7 @@ class ApiPlatformTest extends AppApiV2TestCase
         $this->assertProblem($response, 401);
         $this->assertEquals('Bearer error="invalid_token"', $response->headers->get('WWW-Authenticate'));
 
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_OPEN_API->value, '0');
+        $this->setSystemOption(SystemOption::API_OPEN, false);
         $this->assertProblem($this->requestV2('GET', '/probes', headers: $read), 403);
     }
 
@@ -142,7 +141,7 @@ class ApiPlatformTest extends AppApiV2TestCase
      */
     public function testClosedApi(): void
     {
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_OPEN_API->value, '0');
+        $this->setSystemOption(SystemOption::API_OPEN, false);
 
         $translator = $this->container->get(TranslatorInterface::class);
         $content = $this->assertProblem($this->requestV2('GET', '/probes', self::HEADER_READ), 403);

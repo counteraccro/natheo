@@ -290,7 +290,7 @@ class AppAdminService extends AppAdminHandlerService
         if ($request !== null) {
             return $request->getLocale();
         }
-        return $this->getOptionSystemService()->getDefaultLanguage();
+        return $this->getSystemOptions()->defaultLanguage();
     }
 
     /**

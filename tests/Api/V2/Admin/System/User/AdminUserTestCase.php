@@ -11,8 +11,7 @@ namespace App\Tests\Api\V2\Admin\System\User;
 
 use App\Entity\Admin\System\ActionLog;
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
 abstract class AdminUserTestCase extends AppApiV2TestCase
@@ -53,9 +52,8 @@ abstract class AdminUserTestCase extends AppApiV2TestCase
      */
     protected function setDeletion(?string $mode): void
     {
-        $options = $this->container->get(OptionSystemService::class);
-        $options->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, $mode === null ? '0' : '1');
-        $options->saveValueByKee(OptionSystem::OS_REPLACE_DELETE_USER->value, $mode === 'anonymize' ? '1' : '0');
+        $this->setSystemOption(SystemOption::DATA_DELETION, $mode !== null);
+        $this->setSystemOption(SystemOption::USER_DELETION_ANONYMIZE, $mode === 'anonymize');
     }
 
     /**

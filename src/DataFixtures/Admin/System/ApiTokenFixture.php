@@ -8,7 +8,7 @@ use App\DataFixtures\AppFixtures;
 use App\Entity\Admin\System\ApiToken;
 use App\Entity\Admin\System\OptionSystem;
 use App\Enum\Admin\System\ApiToken\ApiTokenScope;
-use App\Enum\Admin\System\Options\OptionSystem as OptionSystemEnum;
+use App\Enum\Admin\System\Option\SystemOption;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -45,7 +45,7 @@ class ApiTokenFixture extends AppFixtures implements FixtureGroupInterface, Orde
     }
 
     /**
-     * Crée le token du front avec une valeur aléatoire et l'enregistre dans l'option système OS_FRONT_API_TOKEN
+     * Crée le token du front avec une valeur aléatoire et l'enregistre dans l'option système front_api_token
      * @param array $dataApiToken
      * @param ObjectManager $manager
      * @return void
@@ -55,10 +55,11 @@ class ApiTokenFixture extends AppFixtures implements FixtureGroupInterface, Orde
         $token = TokenGenerator::generate();
         $manager->persist($this->createApiToken($dataApiToken, $token));
 
-        $optionKey = OptionSystemEnum::OS_FRONT_API_TOKEN->value;
-        if ($this->hasReference($optionKey, OptionSystem::class)) {
-            $this->getReference($optionKey, OptionSystem::class)->setValue($token);
-        }
+        $key = SystemOption::FRONT_API_TOKEN->value;
+        $option =
+            $manager->getRepository(OptionSystem::class)->findOneBy(['key' => $key]) ??
+            (new OptionSystem())->setKey($key);
+        $manager->persist($option->setValue($token));
     }
 
     /**

@@ -38,8 +38,8 @@ const socials = useSocialLinks();
             <BrandLogo class="size-10" />
             {{ options?.site_name }}
           </a>
-          <p v-if="options?.front_footer_texte" class="mt-4 max-w-[36ch] whitespace-pre-line text-on-night-muted">
-            {{ options.front_footer_texte }}
+          <p v-if="options?.footer_text" class="mt-4 max-w-[36ch] whitespace-pre-line text-on-night-muted">
+            {{ options.footer_text }}
           </p>
           <ul v-if="socials.length" class="mt-5 flex flex-wrap gap-1.5" :aria-label="translate.footer.socialLabel">
             <li v-for="social in socials" :key="social.network">

@@ -40,7 +40,7 @@ Read the matching file of `.claude/docs/` before working on its subject:
 |---|---|
 | `api-v2.md` | API Platform: layout, resources, mappers, providers/processors, parameters and filters, errors, security, admin operations, tests, database queries |
 | `admin-app.md` | Vue back-office: page, session, entry, modules, texts, rights, screens, back-office themes; design system `@ui` |
-| `admin-modules.md` | Module classes and menu entries (rights, activation, badges); conventions of a migrated module (API, collections, screens described by data, preview, tests) |
+| `admin-modules.md` | Module classes and menu entries (rights, activation, badges); system and user options; conventions of a migrated module (API, collections, screens described by data, preview, tests) |
 | `text-editor.md` | `UiTextEditor`, Natheo-Editor modules, Markdown fidelity, videos, renderings |
 | `media.md` | Media library: storage, upload, rights, usages, picker, screen |
 | `pages.md` | Pages module: content, writes, editor, blocks, validation |

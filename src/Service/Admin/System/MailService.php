@@ -11,7 +11,7 @@ namespace App\Service\Admin\System;
 
 use App\Entity\Admin\System\Mail;
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Admin\AppAdminService;
 use App\Service\Admin\GridService;
 use App\Service\Global\MarkdownService;
@@ -248,11 +248,11 @@ class MailService extends AppAdminService
      *  body => array - optionnel - Contenu à ajouter en plus de content directement dans le body du mail
      * (doit être présent dans le template) <br />
      *  content => string - Contenu de l'email <br />
-     *  from => string || array  - optionnel - Si non défini alors la valeur de OS_MAIL_FROM sera utilisée<br/>
+     *  from => string || array  - optionnel - Si non défini alors la valeur de mail_from sera utilisée<br/>
      *  to => string || array <br/>
      *  cc =>  string || array  - optionnel<br/>
      *  bcc => string || array - optionnel <br/>
-     *  reply_to => string || array - optionnel - Si non défini alors la valeur de OS_MAIL_REPLY_TO sera utilisée<br/>
+     *  reply_to => string || array - optionnel - Si non défini alors la valeur de mail_reply_to sera utilisée<br/>
      *  template => string <br />
      *  locale => string - optionnel - langue des liens internes, langue courante si non défini <br />
      * @return void
@@ -264,7 +264,7 @@ class MailService extends AppAdminService
     public function sendMail(array $params): void
     {
         $mailer = $this->getMailer();
-        $optionSystemService = $this->getOptionSystemService();
+        $systemOptions = $this->getSystemOptions();
 
         $to = $this->getParamsValue($params, self::TO);
         $from = $this->getParamsValue($params, self::FROM);
@@ -273,7 +273,7 @@ class MailService extends AppAdminService
         $content = $this->getParamsValue($params, self::CONTENT);
         $title = $this->getParamsValue($params, self::TITLE);
         $body = $this->getParamsValue($params, self::BODY);
-        $signature = $optionSystemService->getValueByKey(OptionSystem::OS_MAIL_SIGNATURE->value);
+        $signature = $systemOptions->string(SystemOption::MAIL_SIGNATURE);
 
         // Liens internes résolus et urls absolues : un email est lu hors du site
         $content = $this->getMarkdownEditorService()->parseMarkdown(
@@ -334,10 +334,10 @@ class MailService extends AppAdminService
             return $value;
         }
 
-        $optionSystemService = $this->getOptionSystemService();
+        $systemOptions = $this->getSystemOptions();
         return match ($key) {
-            self::FROM => $optionSystemService->getValueByKey(OptionSystem::OS_MAIL_FROM->value),
-            self::REPLY_TO => $optionSystemService->getValueByKey(OptionSystem::OS_MAIL_REPLY_TO->value),
+            self::FROM => $systemOptions->string(SystemOption::MAIL_FROM),
+            self::REPLY_TO => $systemOptions->string(SystemOption::MAIL_REPLY_TO),
             default => null,
         };
     }
@@ -373,7 +373,7 @@ class MailService extends AppAdminService
      */
     public function getDefaultParams(Mail $mail, array $tabKeyWord, ?string $locale = null): array
     {
-        $locale ??= $this->getOptionSystemService()->getDefaultLanguage();
+        $locale ??= $this->getSystemOptions()->defaultLanguage();
 
         $mailTranslation = $mail->getMailTranslationByLocale($locale) ?? $mail->getMailTranslations()->first();
         if ($mailTranslation === false) {
@@ -410,32 +410,24 @@ class MailService extends AppAdminService
      */
     public function getDemoKeyWords(Mail $mail, User $user): array
     {
-        $optionSystemService = $this->getOptionSystemService();
+        $systemOptions = $this->getSystemOptions();
         $url = $this->getRouter()->generate('front_no_local');
         $keyWord = new KeyWord($mail->getKey());
 
         return match ($mail->getKey()) {
-            MailKey::CHANGE_PASSWORD->value => $keyWord->getMailChangePassword($user, $url, $optionSystemService),
-            MailKey::ACCOUNT_ADM_DISABLE->value => $keyWord->getTabMailAccountAdmDisabled(
-                $user,
-                $user,
-                $optionSystemService,
-            ),
-            MailKey::ACCOUNT_ADM_ENABLE->value => $keyWord->getTabMailAccountAdmEnabled(
-                $user,
-                $user,
-                $optionSystemService,
-            ),
+            MailKey::CHANGE_PASSWORD->value => $keyWord->getMailChangePassword($user, $url, $systemOptions),
+            MailKey::ACCOUNT_ADM_DISABLE->value => $keyWord->getTabMailAccountAdmDisabled($user, $user, $systemOptions),
+            MailKey::ACCOUNT_ADM_ENABLE->value => $keyWord->getTabMailAccountAdmEnabled($user, $user, $systemOptions),
             MailKey::CREATE_ACCOUNT_ADM->value => $keyWord->getTabMailCreateAccountAdm(
                 $user,
                 $user,
                 $url,
-                $optionSystemService,
+                $systemOptions,
             ),
-            MailKey::SELF_DISABLED_ACCOUNT->value => $keyWord->getTabMailSelfDisabled($user, $optionSystemService),
-            MailKey::SELF_DELETE_ACCOUNT->value => $keyWord->getTabMailSelfDelete($user, $optionSystemService),
-            MailKey::SELF_ANONYMOUS_ACCOUNT->value => $keyWord->getTabMailSelfAnonymous($user, $optionSystemService),
-            MailKey::RESET_PASSWORD->value => $keyWord->getTabMailResetPassword($user, $user, $url, $optionSystemService),
+            MailKey::SELF_DISABLED_ACCOUNT->value => $keyWord->getTabMailSelfDisabled($user, $systemOptions),
+            MailKey::SELF_DELETE_ACCOUNT->value => $keyWord->getTabMailSelfDelete($user, $systemOptions),
+            MailKey::SELF_ANONYMOUS_ACCOUNT->value => $keyWord->getTabMailSelfAnonymous($user, $systemOptions),
+            MailKey::RESET_PASSWORD->value => $keyWord->getTabMailResetPassword($user, $user, $url, $systemOptions),
             default => [
                 KeyWord::KEY_SEARCH => [],
                 KeyWord::KEY_REPLACE => [],

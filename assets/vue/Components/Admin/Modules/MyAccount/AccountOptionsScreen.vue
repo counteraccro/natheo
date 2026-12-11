@@ -15,6 +15,7 @@ import { useUserOptions } from '@/vue/Composables/Admin/Account/useUserOptions';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import type { AdminAccount } from '@/ts/Admin/Api/AdminAccount.type';
+import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 
 const { t, api } = useAdminContext();
 const options = useUserOptions();
@@ -47,10 +48,10 @@ usePageTitle(() => ({ title: t('user.account_options.title'), icon: 'sliders' })
       <AccountPanel
         v-for="group in options.groups.value"
         v-else
-        :key="group.category?.id ?? ''"
-        :title="group.category?.title ?? t('user.account_options.title')"
-        :description="group.category?.description ?? undefined"
-        :icon="group.category?.id === 'personal_data' ? 'user' : 'sliders'"
+        :key="group.category.id"
+        :title="group.category.title"
+        :description="group.category.description"
+        :icon="group.category.icon as IconName"
       >
         <div class="flex flex-col gap-[22px]">
           <UserOptionRow v-for="option in group.options" :key="option.id" :option="option" :options="options" />

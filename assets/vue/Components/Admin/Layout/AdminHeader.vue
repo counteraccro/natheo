@@ -25,7 +25,7 @@ withDefaults(
     /** Nom de l'utilisateur usurpé, et lien pour revenir à son compte */
     impersonating?: { name: string; exitHref: string };
     searchable?: boolean;
-    /** Cloche des notifications (option OS_NOTIFICATION) */
+    /** Cloche des notifications (option notifications_enabled) */
     notifiable?: boolean;
     /** Dispositions du menu Apparence et celle de l'utilisateur */
     layouts?: LayoutChoice[];

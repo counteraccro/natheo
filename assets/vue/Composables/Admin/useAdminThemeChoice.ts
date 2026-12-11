@@ -10,7 +10,7 @@ import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminLeave } from '@/vue/Composables/Admin/adminLeave';
 
 /** Option de l'utilisateur qui porte son thème */
-export const ADMIN_THEME_OPTION = '/admin/user_options/ou_admin_theme';
+export const ADMIN_THEME_OPTION = '/admin/user_options/admin_theme';
 
 export interface AdminThemeChoice {
   /** Thème de l'utilisateur */

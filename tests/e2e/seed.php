@@ -13,7 +13,6 @@ use App\Entity\Admin\Content\Media\Media;
 use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Tag\Tag;
-use App\Entity\Admin\System\OptionSystem;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Menu\MenuPosition;
@@ -21,7 +20,7 @@ use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Global\Notification\Notification as NotificationKey;
 use App\Enum\Admin\Global\Notification\NotificationKeyConfig;
-use App\Enum\Admin\System\Options\OptionSystem as OptionSystemEnum;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Kernel;
 use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
@@ -182,11 +181,7 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
     private function createMedias(User $admin, User $contributor): void
     {
         // Adresses sans hôte : les fichiers sont servis par le serveur des tests
-        $this->em
-            ->getRepository(OptionSystem::class)
-            ->findOneBy(['key' => OptionSystemEnum::OS_MEDIA_URL->value])
-            ?->setValue('');
-        $this->em->flush();
+        $this->setSystemOption(SystemOption::MEDIA_URL, '');
         $this->clearMediaStorage();
         $folder = $this->createMediaFolder(null, $admin, ['name' => 'Photos']);
         $this->createTitledMedia($folder, $admin, 'Photo partagée', [10, 120, 200]);

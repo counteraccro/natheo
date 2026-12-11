@@ -37,9 +37,9 @@ usePageTitle(() => ({ title: t('user.account_options.title'), icon: 'sliders' })
       <AtelierAccountSection
         v-for="group in options.groups.value"
         v-else
-        :key="group.category?.id ?? ''"
-        :title="group.category?.title ?? t('user.account_options.title')"
-        :description="group.category?.description ?? undefined"
+        :key="group.category.id"
+        :title="group.category.title"
+        :description="group.category.description"
       >
         <UserOptionRow v-for="option in group.options" :key="option.id" :option="option" :options="options" />
       </AtelierAccountSection>

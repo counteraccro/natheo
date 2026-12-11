@@ -10,8 +10,8 @@ declare(strict_types=1);
 
 namespace App\EventListener;
 
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use App\Service\LoggerService;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Events;
@@ -24,13 +24,13 @@ use Psr\Container\NotFoundExceptionInterface;
 #[AsDoctrineListener('postUpdate')]
 class DatabaseActivityListener
 {
-    private OptionSystemService $optionSystemService;
+    private SystemOptions $systemOptions;
 
     private LoggerService $loggerService;
 
-    public function __construct(OptionSystemService $optionSystemService, LoggerService $loggerService)
+    public function __construct(SystemOptions $systemOptions, LoggerService $loggerService)
     {
-        $this->optionSystemService = $optionSystemService;
+        $this->systemOptions = $systemOptions;
         $this->loggerService = $loggerService;
     }
 
@@ -88,9 +88,7 @@ class DatabaseActivityListener
     private function logActivity(string $action, LifecycleEventArgs $args): void
     {
         $entity = $args->getObject();
-        $value = $this->optionSystemService->getValueByKey(OptionSystem::OS_LOG_DOCTRINE->value);
-
-        if ($value !== '1') {
+        if (!$this->systemOptions->bool(SystemOption::LOG_DATABASE_CHANGES)) {
             return;
         }
 

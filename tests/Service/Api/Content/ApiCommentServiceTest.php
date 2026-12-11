@@ -16,8 +16,7 @@ use App\Entity\Admin\Content\Comment\Comment;
 use App\Entity\Admin\Notification;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Api\Content\ApiCommentService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
@@ -309,7 +308,7 @@ class ApiCommentServiceTest extends AppWebTestCase
         $this->assertTrue($this->apiCommentService->isOpenForComments($page));
         $this->assertFalse($this->apiCommentService->isOpenForComments($closed));
 
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_OPEN_COMMENT->value, '0');
+        $this->setSystemOption(SystemOption::COMMENTS_OPEN, false);
         $this->assertFalse($this->apiCommentService->isOpenForComments($page));
     }
 
@@ -321,8 +320,7 @@ class ApiCommentServiceTest extends AppWebTestCase
      */
     public function testCreateComment(): void
     {
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value, '0');
+        $this->setSystemOption(SystemOption::COMMENT_MODERATION, false);
 
         $page = $this->createPageAllDataDefault();
         $page->setRuleComment(CommentStatus::VALIDATE->value);
@@ -354,7 +352,7 @@ class ApiCommentServiceTest extends AppWebTestCase
 
         $page->setRuleComment(CommentStatus::VALIDATE->value);
         $this->persistAndFlush($page);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value, '1');
+        $this->setSystemOption(SystemOption::COMMENT_MODERATION, true);
         $comment = $this->apiCommentService->createComment($page, 'fr', 'Jean', null, 'Texte', '', '');
         $this->assertEquals(CommentStatus::WAIT_VALIDATION->value, $comment->getStatus());
     }

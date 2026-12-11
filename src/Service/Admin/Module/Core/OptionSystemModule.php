@@ -37,7 +37,6 @@ final class OptionSystemModule implements AdminModuleInterface
             label: t('admin_module.module.option_system.label', domain: 'admin_module'),
             description: t('admin_module.module.option_system.description', domain: 'admin_module'),
             locked: true,
-            routePrefixes: ['admin_option-system_'],
         );
     }
 
@@ -53,7 +52,9 @@ final class OptionSystemModule implements AdminModuleInterface
                 icon: 'M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5Zm16 14a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2ZM4 13a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6Zm16-2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6Z',
                 parent: CoreMenu::SYSTEM,
                 position: 20,
-                legacyRoute: 'admin_option-system_change',
+                route: 'system_options',
+                path: 'system-options',
+                operation: 'admin_system_option_get_collection',
             ),
         ];
     }

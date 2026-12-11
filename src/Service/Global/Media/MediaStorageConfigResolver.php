@@ -11,8 +11,8 @@ namespace App\Service\Global\Media;
 
 use App\Dto\Media\MediaStorageConfig;
 use App\Enum\Admin\Content\Media\MediaFolderPath;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class MediaStorageConfigResolver
@@ -20,7 +20,7 @@ class MediaStorageConfigResolver
     private ?MediaStorageConfig $config = null;
 
     public function __construct(
-        private readonly OptionSystemService $optionSystemService,
+        private readonly SystemOptions $systemOptions,
         #[Autowire('%kernel.project_dir%')] private readonly string $projectDir,
         #[Autowire('%kernel.environment%')] private readonly string $environment,
     ) {}
@@ -35,12 +35,7 @@ class MediaStorageConfigResolver
             return $this->config;
         }
 
-        $folder = implode(
-            '/',
-            MediaStorageConfig::segments(
-                (string) $this->optionSystemService->getValueByKey(OptionSystem::OS_MEDIA_PATH->value),
-            ),
-        );
+        $folder = implode('/', MediaStorageConfig::segments($this->systemOptions->string(SystemOption::MEDIA_PATH)));
         if ($folder === '') {
             $folder = MediaFolderPath::NAME_DEFAULT_FOLDER_MEDIATHEQUE->value;
         }
@@ -54,7 +49,7 @@ class MediaStorageConfigResolver
             $this->projectDir . '/' . MediaFolderPath::STORAGE_PUBLIC_ROOT->value . '/' . $folder,
             $this->projectDir . '/' . $trash,
             MediaFolderPath::STORAGE_WEB_ROOT->value . '/' . $folder,
-            (string) $this->optionSystemService->getValueByKey(OptionSystem::OS_MEDIA_URL->value),
+            $this->systemOptions->string(SystemOption::MEDIA_URL),
         );
     }
 }

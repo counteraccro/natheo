@@ -1,31 +1,32 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Option de l'utilisateur : libellé, aide, liste de valeurs ou vignettes de la disposition, mention de
- * l'enregistrement
+ * @version 2.0
+ * Option de l'utilisateur : vignettes pour la disposition, champ partagé avec les options système pour les autres,
+ * mention de l'enregistrement
  */
 import { computed } from 'vue';
-import { UiChoiceCards, UiField, UiIcon, UiSelect } from '@ui';
+import { UiChoiceCards, UiField, UiIcon } from '@ui';
+import OptionField from '@admin/Option/OptionField.vue';
 import { THEME_OPTION, type UserOptions } from '@/vue/Composables/Admin/Account/useUserOptions';
 import { themeThumbnail } from '@/vue/Composables/Admin/loadAdminTheme';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import type { AdminUserOption } from '@/ts/Admin/Api/AdminAccount.type';
+import type { AdminOption, AdminOptionValue } from '@/ts/Admin/Api/AdminOption.type';
 
-const props = defineProps<{ option: AdminUserOption; options: UserOptions }>();
+const props = defineProps<{ option: AdminOption; options: UserOptions }>();
 
 const { t } = useAdminContext();
+const saved = computed(() => props.options.saved.value === props.option.id);
 const disabled = computed(() => !props.option.permissions.edit || props.options.saving.value !== null);
-const choose = (value: string | number | null | undefined): void =>
-  void props.options.save(props.option, String(value ?? ''));
+const choose = (value: AdminOptionValue | string | number | null | undefined): void =>
+  void props.options.save(props.option, typeof value === 'boolean' ? value : String(value ?? ''));
 </script>
 
 <template>
-  <div class="flex flex-col gap-1.5">
+  <div v-if="option.id === THEME_OPTION" class="flex flex-col gap-1.5">
     <UiField :label="option.label" :help="option.help ?? undefined">
       <UiChoiceCards
-        v-if="option.id === THEME_OPTION"
-        :model-value="option.value"
+        :model-value="String(option.value ?? '')"
         :options="option.choices"
         :disabled="disabled"
         class="grid max-w-[480px] grid-cols-2 gap-3"
@@ -40,22 +41,18 @@ const choose = (value: string | number | null | undefined): void =>
           </span>
         </template>
       </UiChoiceCards>
-      <div v-else class="max-w-[320px]">
-        <UiSelect
-          :model-value="option.value"
-          :options="option.choices"
-          :disabled="disabled"
-          @update:model-value="choose"
-        />
-      </div>
     </UiField>
-    <span
-      v-if="options.saved.value === option.id"
-      class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-success"
-      role="status"
-    >
+    <span v-if="saved" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-success" role="status">
       <UiIcon name="check" class="size-4" />
-      {{ t('user.account_options.saved') }}
+      {{ t('admin_app.option.saved') }}
     </span>
   </div>
+  <OptionField
+    v-else
+    :option="option"
+    :model-value="option.value ?? ''"
+    :disabled="disabled"
+    :saved="saved"
+    @update:model-value="choose"
+  />
 </template>

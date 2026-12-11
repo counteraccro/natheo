@@ -17,7 +17,7 @@ final readonly class MediaStorageConfig
      * @param string $storageRoot dossier absolu des fichiers servis
      * @param string $trashRoot dossier absolu de la corbeille
      * @param string $webPath chemin web du stockage, sans hôte (/assets/natheotheque)
-     * @param string $baseUrl préfixe des URL (option OS_MEDIA_URL), vide pour des URL sans hôte
+     * @param string $baseUrl préfixe des URL (option media_url), vide pour des URL sans hôte
      */
     public function __construct(
         public string $storageRoot,

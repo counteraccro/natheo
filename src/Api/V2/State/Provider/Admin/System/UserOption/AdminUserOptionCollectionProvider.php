@@ -3,8 +3,8 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
- * Provider des options de l'utilisateur de la session, dans l'ordre de options_user.yaml
+ * @version 2.0
+ * Provider des options de l'utilisateur de la session, dans l'ordre des catégories
  */
 
 namespace App\Api\V2\State\Provider\Admin\System\UserOption;
@@ -12,10 +12,11 @@ namespace App\Api\V2\State\Provider\Admin\System\UserOption;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Exception\ForbiddenException;
-use App\Api\V2\Mapper\Admin\System\UserOption\AdminUserOptionMapper;
 use App\Api\V2\Resource\Admin\System\UserOption\AdminUserOption;
 use App\Api\V2\Security\CurrentUserResolver;
 use App\Service\Api\Admin\System\UserOption\ApiAdminUserOptionService;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\NotFoundExceptionInterface;
 
 /**
  * @implements ProviderInterface<AdminUserOption>
@@ -33,20 +34,11 @@ final readonly class AdminUserOptionCollectionProvider implements ProviderInterf
      * @param array $context
      * @return AdminUserOption[]
      * @throws ForbiddenException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $values = $this->userOptionService->getValues($this->currentUserResolver->requireSession()->getUser());
-        $mapper = new AdminUserOptionMapper();
-        $options = [];
-        foreach ($this->userOptionService->getConfigs() as $key => $config) {
-            $options[] = $mapper->map(
-                $key,
-                $config,
-                $this->userOptionService->getValue($values, $key, $config),
-                $this->userOptionService->getLabels($key, $config),
-            );
-        }
-        return $options;
+        return $this->userOptionService->getOptions($this->currentUserResolver->requireSession()->getUser());
     }
 }

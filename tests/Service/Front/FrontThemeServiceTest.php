@@ -9,9 +9,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Front;
 
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Front\Template;
-use App\Service\Admin\System\OptionSystemService;
 use App\Service\Front\FrontThemeService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
@@ -70,10 +69,8 @@ class FrontThemeServiceTest extends AppWebTestCase
      */
     public function testGetPreviewTemplate(): void
     {
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-
         foreach (Template::cases() as $template) {
-            $optionSystemService->saveValueByKee(OptionSystem::OS_THEME_FRONT_SITE->value, $template->value);
+            $this->setSystemOption(SystemOption::SITE_THEME, $template->value);
             foreach ([FrontThemeService::MENU_PREVIEW, FrontThemeService::TAG_PREVIEW] as $preview) {
                 $this->assertSame(
                     [
@@ -95,10 +92,8 @@ class FrontThemeServiceTest extends AppWebTestCase
      */
     public function testGetTemplateVersion(): void
     {
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-
         foreach (Template::cases() as $template) {
-            $optionSystemService->saveValueByKee(OptionSystem::OS_THEME_FRONT_SITE->value, $template->value);
+            $this->setSystemOption(SystemOption::SITE_THEME, $template->value);
             $this->assertSame(
                 $this->container->getParameter('app.' . $template->value . '.version'),
                 $this->frontThemeService->getTemplateVersion(),

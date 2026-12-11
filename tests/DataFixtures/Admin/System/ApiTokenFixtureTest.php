@@ -11,7 +11,7 @@ namespace App\Tests\DataFixtures\Admin\System;
 use App\DataFixtures\Admin\System\ApiTokenFixture;
 use App\Entity\Admin\System\ApiToken;
 use App\Entity\Admin\System\OptionSystem;
-use App\Enum\Admin\System\Options\OptionSystem as OptionSystemEnum;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Tests\AppWebTestCase;
 use Doctrine\Common\DataFixtures\ReferenceRepository;
 use App\Service\Global\Token\TokenHasher;
@@ -23,24 +23,19 @@ use App\Service\Global\Token\TokenGenerator;
 class ApiTokenFixtureTest extends AppWebTestCase
 {
     /**
-     * Le token du front est généré aléatoirement, en écriture, et enregistré dans l'option OS_FRONT_API_TOKEN
+     * Le token du front est généré aléatoirement, en écriture, et enregistré dans l'option front_api_token
      * @return void
      */
     public function testLoadFrontToken(): void
     {
-        $optionKey = OptionSystemEnum::OS_FRONT_API_TOKEN->value;
-        $option = $this->em->getRepository(OptionSystem::class)->findOneBy(['key' => $optionKey]);
-        $option->setValue('');
-        $this->em->flush();
-
-        $referenceRepository = new ReferenceRepository($this->em);
-        $referenceRepository->addReference($optionKey, $option);
-
         /** @var ApiTokenFixture $fixture */
         $fixture = $this->container->get(ApiTokenFixture::class);
-        $fixture->setReferenceRepository($referenceRepository);
+        $fixture->setReferenceRepository(new ReferenceRepository($this->em));
         $fixture->load($this->em);
 
+        $option = $this->em
+            ->getRepository(OptionSystem::class)
+            ->findOneBy(['key' => SystemOption::FRONT_API_TOKEN->value]);
         $token = $option->getValue();
         $this->assertMatchesRegularExpression(
             sprintf(

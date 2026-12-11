@@ -29,7 +29,8 @@ user.change_password.button.submit: 'Modifier mon mot de passe'
 user.change_password.input.password_current: 'Mot de passe actuel'
 user.change_password.error.rule: 'Le mot de passe ne respecte pas les règles de sécurité'
 user.option.error.not_found: "Cette option n'existe pas."
-user.option.error.value: "Cette valeur n'est pas proposée par l'option, ou l'option n'est pas modifiable."
+user.option.error.read_only: 'Cette option est en lecture seule.'
+user.option.error.value: 'Cette valeur n''est pas acceptée.'
 user.error.not_found: "Cet utilisateur n'existe pas ou a été supprimé."
 user.error.forbidden: "Vous n'avez pas les droits pour effectuer cette action sur ce compte."
 user.error.email_blank: "L'adresse email est obligatoire."
@@ -177,5 +178,20 @@ user.account.notify_deleted: '{userDeletion, select, anonymize {Compte anonymis�
 user.account_options.title: 'Mes options'
 user.account_options.description: 'Chaque choix est enregistré dès qu''il est fait.'
 user.account_options.summary: 'Langue, disposition et nom affiché sur le site.'
-user.account_options.saved: 'Enregistré'
 user.account.presentation: 'Présentation'
+user.option_category.interface.title: 'Personnalisation de l''administration'
+user.option_category.interface.description: 'Apparence des écrans du back-office pour votre compte.'
+user.option_category.personal_data.title: 'Mes données personnelles'
+user.option_category.personal_data.description: 'Nom affiché à côté de vos pages et commentaires sur le site public.'
+user.option.language.label: 'Langue de l''administration'
+user.option.language.help: 'Les écrans se rechargent dans la langue choisie.'
+user.option.items_per_page.label: 'Éléments par page'
+user.option.items_per_page.help: 'Nombre de lignes affichées dans les listes avant de passer à la page suivante.'
+user.option.admin_theme.label: 'Disposition de l''administration'
+user.option.admin_theme.help: 'Menu sur le côté (Natheo-Studio) ou en haut avec la liste et l''élément côte à côte (Natheo-Atelier).'
+user.option.name_display.label: 'Nom affiché sur le site'
+user.option.name_display.help: 'Si la donnée choisie n''est pas renseignée, le site affiche la suivante dans la liste.'
+user.option.name_display.name: 'Nom et prénom'
+user.option.name_display.login: 'Pseudonyme'
+user.option.name_display.email: 'Adresse email'
+user.option.name_display.anonymous: 'Anonyme'

@@ -29,7 +29,8 @@ user.change_password.button.submit: Modificar mi contraseña
 user.change_password.input.password_current: 'Contraseña actual'
 user.change_password.error.rule: 'La contraseña no cumple las reglas de seguridad'
 user.option.error.not_found: "Esta opción no existe."
-user.option.error.value: "Este valor no lo ofrece la opción, o la opción no se puede modificar."
+user.option.error.read_only: 'Esta opción es de solo lectura.'
+user.option.error.value: 'Este valor no se acepta.'
 user.error.not_found: "Este usuario no existe o ha sido eliminado."
 user.error.forbidden: "No tiene permisos para realizar esta acción en esta cuenta."
 user.error.email_blank: "La dirección de correo es obligatoria."
@@ -177,5 +178,20 @@ user.account.notify_deleted: '{userDeletion, select, anonymize {Cuenta anonimiza
 user.account_options.title: 'Mis opciones'
 user.account_options.description: 'Cada elección se guarda en cuanto se hace.'
 user.account_options.summary: 'Idioma, disposición y nombre que se muestra en el sitio.'
-user.account_options.saved: 'Guardado'
 user.account.presentation: 'Presentación'
+user.option_category.interface.title: 'Personalización de la administración'
+user.option_category.interface.description: 'Aspecto de las pantallas del back-office para tu cuenta.'
+user.option_category.personal_data.title: 'Mis datos personales'
+user.option_category.personal_data.description: 'Nombre mostrado junto a tus páginas y comentarios en el sitio público.'
+user.option.language.label: 'Idioma de la administración'
+user.option.language.help: 'Las pantallas se recargan en el idioma elegido.'
+user.option.items_per_page.label: 'Elementos por página'
+user.option.items_per_page.help: 'Número de filas mostradas en las listas antes de pasar a la página siguiente.'
+user.option.admin_theme.label: 'Disposición de la administración'
+user.option.admin_theme.help: 'Menú en el lateral (Natheo-Studio) o arriba con la lista y el elemento uno al lado del otro (Natheo-Atelier).'
+user.option.name_display.label: 'Nombre mostrado en el sitio'
+user.option.name_display.help: 'Si el dato elegido está vacío, el sitio muestra el siguiente de la lista.'
+user.option.name_display.name: 'Nombre y apellidos'
+user.option.name_display.login: 'Seudónimo'
+user.option.name_display.email: 'Dirección de correo'
+user.option.name_display.anonymous: 'Anónimo'

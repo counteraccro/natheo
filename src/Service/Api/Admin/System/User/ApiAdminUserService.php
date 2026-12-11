@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\Admin\System\User;
 
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Api\V2\Exception\ConflictException;
 use App\Api\V2\Output\Admin\System\User\AdminUserPermissions;
 use App\Dto\Api\Admin\AdminCollectionQuery;
@@ -194,15 +195,15 @@ class ApiAdminUserService extends AppApiService
      */
     public function getDeletionMode(): ?string
     {
-        $options = $this->getOptionSystemService();
-        if (!$options->canDelete()) {
+        $options = $this->getSystemOptions();
+        if (!$options->bool(SystemOption::DATA_DELETION)) {
             return null;
         }
-        return $options->canReplace() ? self::DELETION_ANONYMIZE : self::DELETION_DELETE;
+        return $options->bool(SystemOption::USER_DELETION_ANONYMIZE) ? self::DELETION_ANONYMIZE : self::DELETION_DELETE;
     }
 
     /**
-     * Crée un compte avec ses options par défaut, lui envoie le lien pour choisir son mot de passe et la notification
+     * Crée un compte, lui envoie le lien pour choisir son mot de passe et la notification
      * de bienvenue ; une erreur d'envoi de l'email est journalisée sans faire échouer la création
      * @param User $creator
      * @param string $email

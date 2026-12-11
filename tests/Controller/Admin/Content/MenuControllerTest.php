@@ -9,9 +9,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Admin\Content;
 
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Front\Template;
-use App\Service\Admin\System\OptionSystemService;
 use App\Tests\AppWebTestCase;
 
 class MenuControllerTest extends AppWebTestCase
@@ -23,9 +22,7 @@ class MenuControllerTest extends AppWebTestCase
     public function testPreview(): void
     {
         $this->checkNoAccess('admin_menu_preview', ['locale' => 'fr']);
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_FRONT_SCRIPT_TOP->value, '<script>window.scriptSite = true;</script>');
+        $this->setSystemOption(SystemOption::SCRIPT_HEAD, '<script>window.scriptSite = true;</script>');
 
         $this->client->loginUser($this->createUserContributeur(), 'admin');
         foreach ($this->locales as $locale) {
@@ -57,9 +54,7 @@ class MenuControllerTest extends AppWebTestCase
         $this->client->request('GET', '/admin/fr/menu/preview/de');
         $this->assertResponseStatusCodeSame(404);
 
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_THEME_FRONT_SITE->value, Template::NATHEO_STORM->value);
+        $this->setSystemOption(SystemOption::SITE_THEME, Template::NATHEO_STORM->value);
         $this->client->request('GET', $this->router->generate('admin_menu_preview', ['locale' => 'fr']));
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString(

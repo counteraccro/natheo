@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Supprime les notifications lues depuis plus de jours que l'option OS_PURGE_NOTIFICATION, pour tous les utilisateurs
+ * Supprime les notifications lues depuis plus de jours que l'option notification_purge_days, pour tous les utilisateurs
  */
 
 namespace App\Command;
@@ -32,7 +32,7 @@ class PurgeNotificationCommand extends Command
     {
         $days = $this->notificationService->getPurgeDays();
         if ($days === 0) {
-            $output->writeln('Purge des notifications arrêtée (OS_PURGE_NOTIFICATION = 0).');
+            $output->writeln('Purge des notifications arrêtée (notification_purge_days = 0).');
             return Command::SUCCESS;
         }
         $count = $this->notificationService->purge();
