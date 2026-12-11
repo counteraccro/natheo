@@ -29,6 +29,7 @@ user.change_password.button.submit: 'Modifier mon mot de passe'
 user.change_password.input.password_current: 'Mot de passe actuel'
 user.change_password.error.rule: 'Le mot de passe ne respecte pas les règles de sécurité'
 user.option.error.not_found: "Cette option n'existe pas."
+user.option.error.read_only: 'Cette option est en lecture seule.'
 user.option.error.value: 'Cette valeur n''est pas acceptée.'
 user.error.not_found: "Cet utilisateur n'existe pas ou a été supprimé."
 user.error.forbidden: "Vous n'avez pas les droits pour effectuer cette action sur ce compte."

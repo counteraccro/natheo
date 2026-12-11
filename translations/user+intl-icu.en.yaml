@@ -29,6 +29,7 @@ user.change_password.button.submit: Change my password
 user.change_password.input.password_current: 'Current password'
 user.change_password.error.rule: 'The password does not meet the security rules'
 user.option.error.not_found: "This option does not exist."
+user.option.error.read_only: 'This option is read-only.'
 user.option.error.value: 'This value is not accepted.'
 user.error.not_found: "This user does not exist or has been deleted."
 user.error.forbidden: "You do not have the rights to do this on this account."

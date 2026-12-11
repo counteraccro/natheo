@@ -29,6 +29,7 @@ user.change_password.button.submit: Modificar mi contraseña
 user.change_password.input.password_current: 'Contraseña actual'
 user.change_password.error.rule: 'La contraseña no cumple las reglas de seguridad'
 user.option.error.not_found: "Esta opción no existe."
+user.option.error.read_only: 'Esta opción es de solo lectura.'
 user.option.error.value: 'Este valor no se acepta.'
 user.error.not_found: "Este usuario no existe o ha sido eliminado."
 user.error.forbidden: "No tiene permisos para realizar esta acción en esta cuenta."

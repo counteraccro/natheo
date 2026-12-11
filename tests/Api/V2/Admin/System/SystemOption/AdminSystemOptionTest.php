@@ -103,7 +103,8 @@ class AdminSystemOptionTest extends AppApiV2TestCase
     }
 
     /**
-     * Modification enregistrée et tracée sans la valeur, 422 pour une valeur refusée par la définition
+     * Modification enregistrée et tracée sans la valeur, 422 pour une valeur refusée par la définition, 403 pour une
+     * option en lecture seule
      * @return void
      */
     public function testPatch(): void
@@ -146,7 +147,6 @@ class AdminSystemOptionTest extends AppApiV2TestCase
             ['mail_from', ['value' => 'pas un e-mail'], 'option_system.error.email'],
             ['site_theme', ['value' => 'inconnu'], 'option_system.error.choice'],
             ['page_validation', ['value' => '1'], 'option_system.error.value'],
-            ['media_path', ['value' => 'ailleurs'], 'option_system.error.value'],
             ['site_name', [], 'option_system.error.value'],
         ];
         foreach ($cases as [$id, $body, $message]) {
@@ -166,6 +166,19 @@ class AdminSystemOptionTest extends AppApiV2TestCase
         $this->assertProblem(
             $this->requestV2('PATCH', '/admin/system_options/script_head', body: ['value' => ''], headers: $headers),
             403,
+        );
+        $content = $this->assertProblem(
+            $this->requestV2(
+                'PATCH',
+                '/admin/system_options/media_path',
+                body: ['value' => 'ailleurs'],
+                headers: $headers,
+            ),
+            403,
+        );
+        $this->assertSame(
+            $this->translator->trans('option_system.error.read_only', domain: 'option_system'),
+            $content['detail'],
         );
         $this->assertProblem(
             $this->requestV2('PATCH', '/admin/system_options/inconnue', body: ['value' => 'x'], headers: $headers),

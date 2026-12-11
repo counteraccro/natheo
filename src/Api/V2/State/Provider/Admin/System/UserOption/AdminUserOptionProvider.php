@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Api\V2\State\Provider\Admin\System\UserOption;
 
 use ApiPlatform\Metadata\Operation;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
@@ -43,9 +44,14 @@ final readonly class AdminUserOptionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AdminUserOption
     {
-        return $this->userOptionService->getOption(
-            $this->currentUserResolver->requireSession()->getUser(),
-            (string) ($uriVariables['id'] ?? ''),
-        ) ?? throw new NotFoundException($this->translator->trans('user.option.error.not_found', domain: 'user'));
+        $option =
+            $this->userOptionService->getOption(
+                $this->currentUserResolver->requireSession()->getUser(),
+                (string) ($uriVariables['id'] ?? ''),
+            ) ?? throw new NotFoundException($this->translator->trans('user.option.error.not_found', domain: 'user'));
+        if ($operation instanceof Patch && !$option->permissions->edit) {
+            throw new ForbiddenException($this->translator->trans('user.option.error.read_only', domain: 'user'));
+        }
+        return $option;
     }
 }

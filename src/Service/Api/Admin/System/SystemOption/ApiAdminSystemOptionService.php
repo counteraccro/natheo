@@ -10,12 +10,14 @@ declare(strict_types=1);
 namespace App\Service\Api\Admin\System\SystemOption;
 
 use App\Api\V2\Input\Admin\System\SystemOption\UpdateSystemOptionInput;
+use App\Api\V2\Exception\PreconditionFailedException;
 use App\Api\V2\Mapper\Admin\Global\Option\AdminOptionMapper;
 use App\Api\V2\Resource\Admin\System\SystemOption\AdminSystemOption;
 use App\Enum\Admin\System\Option\OptionScope;
 use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Admin\Option\OptionDefinition;
 use App\Service\Api\AppApiService;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 
@@ -98,9 +100,6 @@ class ApiAdminSystemOptionService extends AppApiService
      */
     public function validate(OptionDefinition $definition, UpdateSystemOptionInput $input): ?string
     {
-        if ($definition->readOnly) {
-            return OptionDefinition::ERROR_TYPE;
-        }
         return $this->getSystemOptions()->validate($definition->key, $this->getValue($definition, $input));
     }
 
@@ -111,10 +110,15 @@ class ApiAdminSystemOptionService extends AppApiService
      * @return AdminSystemOption
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
+     * @throws PreconditionFailedException si la première écriture de l'option est simultanée
      */
     public function update(OptionDefinition $definition, UpdateSystemOptionInput $input): AdminSystemOption
     {
-        $this->getSystemOptions()->set($definition->key, $this->getValue($definition, $input));
+        try {
+            $this->getSystemOptions()->set($definition->key, $this->getValue($definition, $input));
+        } catch (UniqueConstraintViolationException) {
+            throw $this->concurrentWrite();
+        }
         return $this->map($definition);
     }
 
@@ -153,5 +157,18 @@ class ApiAdminSystemOptionService extends AppApiService
             $translations[$translation['locale']] = $translation['value'] ?? null;
         }
         return $translations;
+    }
+
+    /**
+     * Première écriture de l'option faite au même moment par un autre appel
+     * @return PreconditionFailedException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function concurrentWrite(): PreconditionFailedException
+    {
+        return new PreconditionFailedException(
+            $this->getTranslator()->trans('api_errors.precondition.failed', domain: 'api_errors'),
+        );
     }
 }

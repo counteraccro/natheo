@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Api\V2\State\Provider\Admin\System\SystemOption;
 
 use ApiPlatform\Metadata\Operation;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
@@ -49,6 +50,11 @@ final readonly class AdminSystemOptionProvider implements ProviderInterface
         if (!$this->systemOptionService->isVisible($definition)) {
             throw new ForbiddenException(
                 $this->translator->trans('option_system.error.forbidden', domain: 'option_system'),
+            );
+        }
+        if ($operation instanceof Patch && $definition->readOnly) {
+            throw new ForbiddenException(
+                $this->translator->trans('option_system.error.read_only', domain: 'option_system'),
             );
         }
         return $this->systemOptionService->map($definition);

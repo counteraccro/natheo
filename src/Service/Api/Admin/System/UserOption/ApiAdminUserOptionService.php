@@ -9,12 +9,14 @@ declare(strict_types=1);
 
 namespace App\Service\Api\Admin\System\UserOption;
 
+use App\Api\V2\Exception\PreconditionFailedException;
 use App\Api\V2\Mapper\Admin\Global\Option\AdminOptionMapper;
 use App\Api\V2\Resource\Admin\System\UserOption\AdminUserOption;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\System\Option\OptionScope;
 use App\Service\Admin\Option\OptionDefinition;
 use App\Service\Api\AppApiService;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 
@@ -62,7 +64,7 @@ class ApiAdminUserOptionService extends AppApiService
     public function validate(string $id, mixed $value): ?string
     {
         $definition = $this->getOptionRegistry()->find(OptionScope::USER, $id);
-        if ($definition === null || $definition->readOnly) {
+        if ($definition === null) {
             return OptionDefinition::ERROR_TYPE;
         }
         return $this->getUserOptions()->validate($definition->key, $value);
@@ -77,13 +79,18 @@ class ApiAdminUserOptionService extends AppApiService
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      * @throws \InvalidArgumentException pour une option inconnue ou une valeur invalide
+     * @throws PreconditionFailedException si la première écriture de l'option est simultanée
      */
     public function update(User $user, string $id, bool|string $value): AdminUserOption
     {
         $definition =
             $this->getOptionRegistry()->find(OptionScope::USER, $id) ??
             throw new \InvalidArgumentException(sprintf('Option « %s » inconnue', $id));
-        $this->getUserOptions()->set($user, $definition->key, $value);
+        try {
+            $this->getUserOptions()->set($user, $definition->key, $value);
+        } catch (UniqueConstraintViolationException) {
+            throw $this->concurrentWrite();
+        }
         return $this->map($user, $definition);
     }
 
@@ -103,6 +110,19 @@ class ApiAdminUserOptionService extends AppApiService
             $this->getUserOptions()->get($user, $definition->key),
             [],
             [],
+        );
+    }
+
+    /**
+     * Première écriture de l'option faite au même moment par un autre appel
+     * @return PreconditionFailedException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function concurrentWrite(): PreconditionFailedException
+    {
+        return new PreconditionFailedException(
+            $this->getTranslator()->trans('api_errors.precondition.failed', domain: 'api_errors'),
         );
     }
 }
