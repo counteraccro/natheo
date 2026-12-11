@@ -49,11 +49,11 @@ export interface AdminBootstrapOptions {
   /** Confirmation avant de quitter un formulaire modifié */
   confirmLeave: boolean;
   itemsPerPage: number;
-  /** Commentaires ouverts sur le site (OS_OPEN_COMMENT) */
+  /** Commentaires ouverts sur le site (comments_open) */
   openComment: boolean;
-  /** Nouveaux commentaires en attente de validation (OS_NEW_COMMENT_WAIT_VALIDATION) */
+  /** Nouveaux commentaires en attente de validation (comment_moderation) */
   commentWaitValidation: boolean;
-  /** Pages soumises à validation avant publication (OS_PAGE_VALIDATION) */
+  /** Pages soumises à validation avant publication (page_validation) */
   pageValidation: boolean;
   media: AdminBootstrapMediaUpload;
   /** Suppression d'un compte selon les options du site : anonymisation, suppression, ou fermée (null) */

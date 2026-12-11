@@ -41,7 +41,7 @@ class ApiService extends AppApiService
     }
 
     /**
-     * Indique si l'API est ouverte (option OS_OPEN_API)
+     * Indique si l'API est ouverte (option api_open)
      * @return bool
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

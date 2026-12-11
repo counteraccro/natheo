@@ -248,11 +248,11 @@ class MailService extends AppAdminService
      *  body => array - optionnel - Contenu à ajouter en plus de content directement dans le body du mail
      * (doit être présent dans le template) <br />
      *  content => string - Contenu de l'email <br />
-     *  from => string || array  - optionnel - Si non défini alors la valeur de OS_MAIL_FROM sera utilisée<br/>
+     *  from => string || array  - optionnel - Si non défini alors la valeur de mail_from sera utilisée<br/>
      *  to => string || array <br/>
      *  cc =>  string || array  - optionnel<br/>
      *  bcc => string || array - optionnel <br/>
-     *  reply_to => string || array - optionnel - Si non défini alors la valeur de OS_MAIL_REPLY_TO sera utilisée<br/>
+     *  reply_to => string || array - optionnel - Si non défini alors la valeur de mail_reply_to sera utilisée<br/>
      *  template => string <br />
      *  locale => string - optionnel - langue des liens internes, langue courante si non défini <br />
      * @return void

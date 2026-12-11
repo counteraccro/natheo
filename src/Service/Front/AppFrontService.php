@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class AppFrontService extends AppFrontHandlerService
 {
     /**
-     * Retourne le path du template en fonction de l'option system OS_THEME_FRONT_SITE
+     * Retourne le path du template en fonction de l'option system site_theme
      * @return string
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -65,7 +65,7 @@ class AppFrontService extends AppFrontHandlerService
     }
 
     /**
-     * Thème de l'option system OS_THEME_FRONT_SITE, erreur 500 traduite par $errorKey s'il est inconnu
+     * Thème de l'option system site_theme, erreur 500 traduite par $errorKey s'il est inconnu
      * @param string $errorKey
      * @return Template
      * @throws ContainerExceptionInterface

@@ -20,7 +20,7 @@ export interface NotificationCount {
  * Crée le compteur
  * @param api
  * @param initial nombre donné par le démarrage
- * @param enabled notifications actives sur le site (OS_NOTIFICATION)
+ * @param enabled notifications actives sur le site (notifications_enabled)
  */
 export function createNotificationCount(
   api: Pick<ApiClient, 'getCollection'>,

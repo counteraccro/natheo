@@ -19,7 +19,7 @@ export interface AdminLeave {
 }
 
 export interface AdminLeaveOptions {
-  /** Option OS_CONFIRM_LEAVE_FORM */
+  /** Option de confirmation avant de quitter un formulaire modifié */
   enabled: boolean;
   confirm(request: ConfirmRequest): Promise<boolean>;
   /** Texte de la confirmation */
