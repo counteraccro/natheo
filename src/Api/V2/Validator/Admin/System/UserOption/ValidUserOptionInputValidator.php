@@ -41,12 +41,7 @@ final class ValidUserOptionInputValidator extends ConstraintValidator
             return;
         }
 
-        [, $config] = $this->userOptionService->findConfig($previous->id) ?? [null, null];
-        if (
-            $value->value === null ||
-            $config === null ||
-            !$this->userOptionService->isValidValue($config, $value->value)
-        ) {
+        if ($value->value === null || $this->userOptionService->validate($previous->id, $value->value) !== null) {
             $message = t('user.option.error.value', domain: 'user');
             $this->context
                 ->buildViolation($message->getMessage(), $message->getParameters())

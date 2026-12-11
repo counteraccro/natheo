@@ -3,11 +3,11 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Valeur proposée par une option à liste, avec son libellé traduit
+ * @version 2.0
+ * Valeur proposée par une option à liste
  */
 
-namespace App\Api\V2\Output\Admin\System\UserOption;
+namespace App\Api\V2\Output\Admin\Global\Option;
 
 use ApiPlatform\Metadata\ApiProperty;
 use Symfony\Component\Serializer\Attribute\Groups;

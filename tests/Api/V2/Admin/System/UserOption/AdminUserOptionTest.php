@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 2.0
  * Tests de la ressource AdminUserOption : options de l'utilisateur de la session
  */
 
@@ -14,7 +14,7 @@ use App\Entity\Admin\System\ActionLog;
 use App\Entity\Admin\System\OptionUser;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\AdminTemplate;
-use App\Enum\Admin\System\Options\OptionUser as OptionUserKey;
+use App\Enum\Admin\System\Option\UserOption;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
 class AdminUserOptionTest extends AppApiV2TestCase
@@ -23,7 +23,7 @@ class AdminUserOptionTest extends AppApiV2TestCase
      * Adresse de l'option du thème du back-office
      * @var string
      */
-    private const string THEME_PATH = '/admin/user_options/ou_admin_theme';
+    private const string THEME_PATH = '/admin/user_options/admin_theme';
 
     /**
      * Refus sans session, avec un token seul et avec une session ouverte par un token public
@@ -47,7 +47,7 @@ class AdminUserOptionTest extends AppApiV2TestCase
     }
 
     /**
-     * Un simple membre lit ses options dans l'ordre de la configuration, valeur par défaut sans ligne en base
+     * Un simple membre lit ses options dans l'ordre des catégories, valeur par défaut sans ligne en base
      * @return void
      */
     public function testCollection(): void
@@ -57,11 +57,9 @@ class AdminUserOptionTest extends AppApiV2TestCase
         $this->assertMatchesResourceCollectionJsonSchema(AdminUserOption::class);
 
         $members = array_column($this->decode($response)['member'], null, 'id');
-        $this->assertSame(
-            ['ou_default_language', 'ou_nb_element', 'ou_admin_theme', 'ou_default_personal_data_render'],
-            array_keys($members),
-        );
-        $theme = $members['ou_admin_theme'];
+        $this->assertSame(['language', 'items_per_page', 'admin_theme', 'name_display'], array_keys($members));
+        $theme = $members['admin_theme'];
+        $this->assertSame('choice', $theme['type']);
         $this->assertSame(AdminTemplate::default()->value, $theme['value']);
         $this->assertSame(
             [
@@ -77,12 +75,12 @@ class AdminUserOptionTest extends AppApiV2TestCase
         $this->assertSame(
             [
                 'id' => 'interface',
-                'title' => $this->translator->trans('options_user.category.interface.title'),
-                'description' => $this->translator->trans('options_user.category.interface.description'),
+                'title' => $this->translator->trans('user.option_category.interface.title', domain: 'user'),
+                'description' => $this->translator->trans('user.option_category.interface.description', domain: 'user'),
             ],
             array_intersect_key($theme['category'], ['id' => 1, 'title' => 1, 'description' => 1]),
         );
-        $this->assertSame('personal_data', $members['ou_default_personal_data_render']['category']['id']);
+        $this->assertSame('personal_data', $members['name_display']['category']['id']);
     }
 
     /**
@@ -96,12 +94,12 @@ class AdminUserOptionTest extends AppApiV2TestCase
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertMatchesResourceItemJsonSchema(AdminUserOption::class);
         $this->assertSame(
-            $this->translator->trans('options_user.admin_theme.label'),
+            $this->translator->trans('user.option.admin_theme.label', domain: 'user'),
             $this->decode($response)['label'],
         );
 
         $content = $this->assertProblem(
-            $this->requestV2('GET', '/admin/user_options/ou_inconnue', headers: $headers),
+            $this->requestV2('GET', '/admin/user_options/inconnue', headers: $headers),
             404,
         );
         $this->assertSame($this->translator->trans('user.option.error.not_found', domain: 'user'), $content['detail']);
@@ -121,12 +119,12 @@ class AdminUserOptionTest extends AppApiV2TestCase
         $this->assertMatchesResourceItemJsonSchema(AdminUserOption::class);
         $this->assertSame('natheo_atelier', $this->decode($response)['value']);
         $this->assertSame('natheo_atelier', $this->storedValue($user));
-        $this->assertSame(AdminTemplate::NATHEO_STUDIO->value, $this->storedValue($other));
+        $this->assertNull($this->storedValue($other));
 
         $log = $this->em->getRepository(ActionLog::class)->findOneBy(['module' => 'my_account']);
         $this->assertInstanceOf(ActionLog::class, $log);
         $this->assertSame(
-            ['update', 'ou_admin_theme', 'natheo_atelier'],
+            ['update', 'admin_theme', 'natheo_atelier'],
             [$log->getAction(), $log->getResourceId(), $log->getLabel()],
         );
 
@@ -138,7 +136,7 @@ class AdminUserOptionTest extends AppApiV2TestCase
             $this->assertSame('value', $content['violations'][0]['propertyPath']);
         }
         $this->assertProblem(
-            $this->requestV2('PATCH', '/admin/user_options/ou_inconnue', body: ['value' => 'x'], headers: $headers),
+            $this->requestV2('PATCH', '/admin/user_options/inconnue', body: ['value' => 'x'], headers: $headers),
             404,
         );
         $this->assertSame('natheo_atelier', $this->storedValue($user));
@@ -193,7 +191,7 @@ class AdminUserOptionTest extends AppApiV2TestCase
         $this->em->clear();
         $option = $this->em
             ->getRepository(OptionUser::class)
-            ->findOneBy(['user' => $user->getId(), 'key' => OptionUserKey::OU_ADMIN_THEME->value]);
+            ->findOneBy(['user' => $user->getId(), 'key' => UserOption::ADMIN_THEME->value]);
         return $option?->getValue();
     }
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 2.0
  * Provider d'une option de l'utilisateur de la session
  */
 
@@ -13,11 +13,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
-use App\Api\V2\Mapper\Admin\System\UserOption\AdminUserOptionMapper;
 use App\Api\V2\Resource\Admin\System\UserOption\AdminUserOption;
 use App\Api\V2\Security\CurrentUserResolver;
-use App\Entity\Admin\System\User;
 use App\Service\Api\Admin\System\UserOption\ApiAdminUserOptionService;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -38,41 +38,14 @@ final readonly class AdminUserOptionProvider implements ProviderInterface
      * @return AdminUserOption
      * @throws ForbiddenException
      * @throws NotFoundException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AdminUserOption
     {
-        $user = $this->getUser();
-        [$key, $config] =
-            $this->userOptionService->findConfig((string) ($uriVariables['id'] ?? '')) ??
-            throw new NotFoundException($this->translator->trans('user.option.error.not_found', domain: 'user'));
-        return $this->map($user, $key, $config);
-    }
-
-    /**
-     * Ressource d'une option avec la valeur enregistrée de l'utilisateur, partagée avec le processor
-     * @param User $user
-     * @param string $key
-     * @param array $config
-     * @return AdminUserOption
-     */
-    public function map(User $user, string $key, array $config): AdminUserOption
-    {
-        $value = $this->userOptionService->getValue($this->userOptionService->getValues($user), $key, $config);
-        return (new AdminUserOptionMapper())->map(
-            $key,
-            $config,
-            $value,
-            $this->userOptionService->getLabels($key, $config),
-        );
-    }
-
-    /**
-     * Utilisateur de la session
-     * @return User
-     * @throws ForbiddenException pour un appel fait avec un token d'API seul
-     */
-    public function getUser(): User
-    {
-        return $this->currentUserResolver->requireSession()->getUser();
+        return $this->userOptionService->getOption(
+            $this->currentUserResolver->requireSession()->getUser(),
+            (string) ($uriVariables['id'] ?? ''),
+        ) ?? throw new NotFoundException($this->translator->trans('user.option.error.not_found', domain: 'user'));
     }
 }

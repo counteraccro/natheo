@@ -15,7 +15,7 @@ use App\Api\V2\Validator\Admin\System\UserOption\ValidUserOptionInput;
 final class UpdateUserOptionInput
 {
     /**
-     * Valeur parmi celles de l'option
+     * Valeur parmi celles de l'option, booléen pour une option oui / non
      */
-    public ?string $value = null;
+    public bool|string|null $value = null;
 }
