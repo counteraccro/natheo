@@ -6,7 +6,7 @@
  * modifiée ; une valeur changée par un autre compte pendant la saisie est signalée sur son champ
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
@@ -72,7 +72,7 @@ const same = (a: AdminOptionValue, b: AdminOptionValue): boolean => JSON.stringi
 export const isImmediate = (option: AdminOption): boolean => option.type === 'boolean' || option.type === 'choice';
 
 export function useSystemOptions(): SystemOptions {
-  const { api, t } = useAdminContext();
+  const { api, t, leave } = useAdminContext();
   const { confirm } = useConfirm();
   const route = useRoute();
   const router = useRouter();
@@ -203,6 +203,8 @@ export function useSystemOptions(): SystemOptions {
     }
   });
   onBeforeUnmount(() => leaveGuard.untrack(SYSTEM_OPTIONS_LEAVE_KEY));
+  // Le routeur ne protège pas un changement de paramètre sur le même écran
+  onBeforeRouteUpdate((to, from) => to.query.category === from.query.category || leave.confirmLeave());
   watch(() => category.value?.id, loadDraft);
 
   return {

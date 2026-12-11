@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
-import { createMemoryHistory, createRouter } from 'vue-router';
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import { ADMIN_CONTEXT, createAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import {
@@ -35,8 +35,6 @@ const optionOf = (id: string, values: Partial<AdminOption> = {}): AdminOption =>
   permissions: { edit: true, disable: false, delete: false },
   ...values,
 });
-
-const Empty = defineComponent({ render: () => null });
 
 async function setup(path = '/system-options', api: Partial<Record<keyof ApiClient, unknown>> = {}) {
   // Le serveur garde ses propres valeurs, modifiables par un autre compte
@@ -77,23 +75,24 @@ async function setup(path = '/system-options', api: Partial<Record<keyof ApiClie
   };
   const context = createAdminContext(bootstrap());
   Object.assign(context, { api: client as unknown as ApiClient });
+  let state!: SystemOptions;
+  const Screen = defineComponent({
+    setup() {
+      state = useSystemOptions();
+      return () => h('div');
+    },
+  });
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/system-options', name: 'system_options', component: Empty }],
+    routes: [{ path: '/system-options', name: 'system_options', component: Screen }],
   });
   await router.push(path);
-  let state!: SystemOptions;
-  const wrapper = mount(
-    defineComponent({
-      setup() {
-        state = useSystemOptions();
-        return () => h('div');
-      },
-    }),
-    { global: { plugins: [router], provide: { [ADMIN_CONTEXT as symbol]: context } } }
-  );
+  // Rendu par RouterView, comme dans l'application, pour les gardes de l'écran
+  const wrapper = mount(RouterView, {
+    global: { plugins: [router], provide: { [ADMIN_CONTEXT as symbol]: context } },
+  });
   await flushPromises();
-  return { state, client, server, router, wrapper };
+  return { state, client, server, router, wrapper, context };
 }
 
 afterEach(() => {
@@ -229,6 +228,17 @@ describe('useSystemOptions', () => {
     expect(router.currentRoute.value.query.category).toBe('footer');
     expect(state.options.value.map((option) => option.id)).toEqual(['footer_text']);
     expect(state.draft.value.site_name).toBeUndefined();
+  });
+
+  it('garde la catégorie et la saisie quand le départ est refusé', async () => {
+    const { state, router, context } = await setup();
+    const confirmLeave = vi.spyOn(context.leave, 'confirmLeave').mockResolvedValue(false);
+    state.update(state.options.value[0], 'Mon site');
+    state.open('footer');
+    await flushPromises();
+    expect(confirmLeave).toHaveBeenCalled();
+    expect(router.currentRoute.value.query.category).toBeUndefined();
+    expect(state.draft.value.site_name).toBe('Mon site');
   });
 
   it('cesse de suivre la saisie quand l’écran est quitté', async () => {
