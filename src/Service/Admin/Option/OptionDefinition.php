@@ -65,7 +65,7 @@ final readonly class OptionDefinition
      * @param bool $translatable une valeur par langue du site
      * @param bool $readOnly jamais modifiée par l'API
      * @param string|null $role rôle demandé en plus de celui du module pour la voir et la modifier
-     * @param bool $emptyFallback texte vide remplacé par le libellé du thème, au lieu du texte de la langue par défaut
+     * @param bool $emptyFallback toutes les langues vides : le thème affiche son propre libellé
      * @param bool $public servie par l'API publique
      * @param string|null $module option masquée quand ce module est désactivé
      * @param SystemOption|null $defaultFrom option système dont la valeur sert de valeur par défaut

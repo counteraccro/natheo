@@ -47,15 +47,17 @@ const setText = (value: string | number | null | undefined): void => emit('updat
 const setTranslation = (code: string, value: string | null | undefined): void =>
   emit('update:modelValue', { ...texts.value, [code]: value ?? '' });
 
-/** Texte affiché à la place d'une langue vide */
+const filled = (code: string): boolean => (texts.value[code] ?? '').trim() !== '';
+
+/** Texte servi à la place d'une langue vide, dans l'ordre du serveur : langue par défaut puis première remplie */
 const emptyHint = computed(() => {
-  if ((texts.value[locale.value] ?? '').trim() !== '') return undefined;
-  if (props.option.emptyFallback) return t('admin_app.option.empty_theme');
-  if (locale.value !== defaultLocale.value && (texts.value[defaultLocale.value] ?? '').trim() !== '') {
-    const language = new Intl.DisplayNames([bootstrap.locale], { type: 'language' }).of(defaultLocale.value);
-    return t('admin_app.option.empty_default', { language: language ?? defaultLocale.value });
+  if (filled(locale.value)) return undefined;
+  const served = filled(defaultLocale.value) ? defaultLocale.value : locales.value.find(filled);
+  if (served !== undefined) {
+    const language = new Intl.DisplayNames([bootstrap.locale], { type: 'language' }).of(served);
+    return t('admin_app.option.empty_default', { language: language ?? served });
   }
-  return t('admin_app.option.empty_none');
+  return props.option.emptyFallback ? t('admin_app.option.empty_theme') : t('admin_app.option.empty_none');
 });
 </script>
 
