@@ -29,7 +29,7 @@ user.change_password.button.submit: Change my password
 user.change_password.input.password_current: 'Current password'
 user.change_password.error.rule: 'The password does not meet the security rules'
 user.option.error.not_found: "This option does not exist."
-user.option.error.value: "This value is not offered by the option, or the option cannot be changed."
+user.option.error.value: 'This value is not accepted.'
 user.error.not_found: "This user does not exist or has been deleted."
 user.error.forbidden: "You do not have the rights to do this on this account."
 user.error.email_blank: "The email address is required."
@@ -179,3 +179,19 @@ user.account_options.description: 'Each choice is saved as soon as you make it.'
 user.account_options.summary: 'Language, layout and name shown on the site.'
 user.account_options.saved: 'Saved'
 user.account.presentation: 'Bio'
+user.option_category.interface.title: 'Back office preferences'
+user.option_category.interface.description: 'Look of the back office screens for your account.'
+user.option_category.personal_data.title: 'My personal data'
+user.option_category.personal_data.description: 'Name shown next to your pages and comments on the public site.'
+user.option.language.label: 'Back office language'
+user.option.language.help: 'The screens reload in the chosen language.'
+user.option.items_per_page.label: 'Items per page'
+user.option.items_per_page.help: 'Number of rows shown in the lists before the next page.'
+user.option.admin_theme.label: 'Back office layout'
+user.option.admin_theme.help: 'Menu on the side (Natheo-Studio) or at the top with the list and the item side by side (Natheo-Atelier).'
+user.option.name_display.label: 'Name shown on the site'
+user.option.name_display.help: 'If the chosen data is empty, the site shows the next one in the list.'
+user.option.name_display.name: 'Full name'
+user.option.name_display.login: 'Username'
+user.option.name_display.email: 'Email address'
+user.option.name_display.anonymous: 'Anonymous'

@@ -36,6 +36,7 @@ class ExtractedKeysTest extends KernelTestCase
         'media',
         'menu',
         'module_activation',
+        'option_system',
         'page',
         'tag',
         'user',
