@@ -11,10 +11,10 @@ namespace App\Tests\Security\Voter;
 
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\System\ApiToken\ApiTokenScope;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use App\Security\ApiUser;
 use App\Security\Voter\ContentVoter;
-use App\Service\Admin\System\OptionSystemService;
 use App\Tests\AppWebTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -25,15 +25,12 @@ class ContentVoterTest extends AppWebTestCase
 {
     private ContentVoter $voter;
 
-    private OptionSystemService $optionSystemService;
-
     public function setUp(): void
     {
         parent::setUp();
-        $this->optionSystemService = $this->container->get(OptionSystemService::class);
         $this->voter = new ContentVoter(
             $this->container->get(AccessDecisionManagerInterface::class),
-            $this->optionSystemService,
+            $this->container->get(SystemOptions::class),
         );
         $this->setAllowDelete(true);
     }
@@ -231,6 +228,6 @@ class ContentVoterTest extends AppWebTestCase
      */
     private function setAllowDelete(bool $allow): void
     {
-        $this->optionSystemService->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, $allow ? '1' : '0');
+        $this->setSystemOption(SystemOption::DATA_DELETION, $allow);
     }
 }

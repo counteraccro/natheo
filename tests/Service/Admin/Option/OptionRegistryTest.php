@@ -112,7 +112,7 @@ class OptionRegistryTest extends AppWebTestCase
      */
     private function provider(array $categories, array $options): OptionProviderInterface
     {
-        return new class ($categories, $options)readonly  implements OptionProviderInterface {
+        return new class ($categories, $options) implements OptionProviderInterface {
             public function __construct(private array $categories, private array $options) {}
 
             public function getCategories(): array

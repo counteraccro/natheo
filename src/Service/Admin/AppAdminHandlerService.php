@@ -11,8 +11,6 @@ namespace App\Service\Admin;
 
 use App\Service\Admin\Content\Page\PageService;
 use App\Service\Admin\Content\Tag\TagRender;
-use App\Service\Admin\System\OptionConfigService;
-use App\Service\Admin\System\OptionSystemService;
 use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\Option\UserOptions;
 use App\Service\Admin\System\User\UserDataService;
@@ -56,10 +54,8 @@ class AppAdminHandlerService
         'security' => Security::class,
         'requestStack' => RequestStack::class,
         'parameterBag' => ParameterBagInterface::class,
-        'optionSystemService' => OptionSystemService::class,
         'systemOptions' => SystemOptions::class,
         'userOptions' => UserOptions::class,
-        'optionConfigService' => OptionConfigService::class,
         'gridService' => GridService::class,
         'markdownEditorService' => MarkdownEditorService::class,
         'userPasswordHasher' => UserPasswordHasherInterface::class,
@@ -211,28 +207,6 @@ class AppAdminHandlerService
     protected function getGridService(): GridService
     {
         return $this->handlers->get('gridService');
-    }
-
-    /**
-     * Retourne la class OptionSystemService
-     * @return OptionSystemService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionSystemService(): OptionSystemService
-    {
-        return $this->handlers->get('optionSystemService');
-    }
-
-    /**
-     * Retourne la class OptionConfigService
-     * @return OptionConfigService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionConfigService(): OptionConfigService
-    {
-        return $this->handlers->get('optionConfigService');
     }
 
     /**

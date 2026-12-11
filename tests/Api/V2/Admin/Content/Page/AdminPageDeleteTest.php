@@ -11,8 +11,7 @@ namespace App\Tests\Api\V2\Admin\Content\Page;
 
 use App\Entity\Admin\Content\Comment\Comment;
 use App\Entity\Admin\Content\Page\Page;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 
 class AdminPageDeleteTest extends AdminPageTestCase
 {
@@ -57,9 +56,7 @@ class AdminPageDeleteTest extends AdminPageTestCase
         $this->assertProblem($this->requestV2('DELETE', '/admin/pages/' . $other->getId(), headers: $headers), 403);
         $this->assertProblem($this->requestV2('DELETE', '/admin/pages/999999', headers: $headers), 404);
 
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, '0');
+        $this->setSystemOption(SystemOption::DATA_DELETION, false);
         $this->assertProblem(
             $this->requestV2('DELETE', '/admin/pages/' . $other->getId(), headers: $this->adminHeaders()),
             403,

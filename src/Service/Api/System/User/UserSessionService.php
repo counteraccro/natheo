@@ -12,7 +12,7 @@ namespace App\Service\Api\System\User;
 use App\Entity\Admin\System\ApiToken;
 use App\Entity\Admin\System\User;
 use App\Entity\Admin\System\UserSession;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Admin\System\User\Role;
 use App\Repository\Admin\System\UserSessionRepository;
 use App\Service\Api\AppApiService;
@@ -29,18 +29,6 @@ class UserSessionService extends AppApiService
      * @var int
      */
     public const int ACCESS_TOKEN_LIFETIME = 15;
-
-    /**
-     * Durées de vie possibles du refresh token, en minutes (1, 7 et 30 jours)
-     * @var int[]
-     */
-    public const array REFRESH_TOKEN_LIFETIMES = [1440, 10080, 43200];
-
-    /**
-     * Durée de vie par défaut du refresh token, en minutes
-     * @var int
-     */
-    public const int DEFAULT_REFRESH_TOKEN_LIFETIME = 10080;
 
     /**
      * Clé de la session PHP qui garde la session API d'un utilisateur du back-office sur le site public
@@ -150,8 +138,7 @@ class UserSessionService extends AppApiService
         string $refreshToken,
         ApiToken $apiToken,
         int $accessTokenLifetime = self::ACCESS_TOKEN_LIFETIME,
-    ): ?UserSessionTokens
-    {
+    ): ?UserSessionTokens {
         $repository = $this->getUserSessionRepository();
         $hash = TokenHasher::hash($refreshToken);
 
@@ -352,19 +339,14 @@ class UserSessionService extends AppApiService
     }
 
     /**
-     * Durée de vie du refresh token en minutes, celle par défaut si l'option a une valeur inconnue
+     * Durée de vie du refresh token en minutes
      * @return int
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
     public function getRefreshTokenLifetime(): int
     {
-        $minutes = intval(
-            $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_API_TIME_VALIDATE_USER_TOKEN->value),
-        );
-        return in_array($minutes, self::REFRESH_TOKEN_LIFETIMES, true)
-            ? $minutes
-            : self::DEFAULT_REFRESH_TOKEN_LIFETIME;
+        return $this->getSystemOptions()->int(SystemOption::USER_SESSION_LIFETIME);
     }
 
     /**

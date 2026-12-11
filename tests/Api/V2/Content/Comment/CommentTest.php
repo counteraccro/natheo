@@ -15,8 +15,7 @@ use App\Entity\Admin\Content\Comment\Comment;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
 class CommentTest extends AppApiV2TestCase
@@ -190,7 +189,8 @@ class CommentTest extends AppApiV2TestCase
         $user = $this->em->getRepository(User::class)->find($page->getUser()->getId());
         $this->assertCount($notifications + 1, $user->getNotifications());
 
-        // Page sans validation préalable : commentaire publié, User-Agent du corps prioritaire
+        // Page sans validation préalable ni modération du site : commentaire publié, User-Agent du corps prioritaire
+        $this->setSystemOption(SystemOption::COMMENT_MODERATION, false);
         $open = $this->createPageAllDataDefault();
         $open->setRuleComment(CommentStatus::VALIDATE->value);
         $this->persistAndFlush($open);
@@ -249,7 +249,7 @@ class CommentTest extends AppApiV2TestCase
         $this->assertProblem($this->requestV2('POST', '/comments', self::HEADER_READ, $body($page->getId())), 403);
         $this->assertProblem($this->requestV2('POST', '/comments', self::HEADER_NONE, $body($page->getId())), 401);
 
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_OPEN_COMMENT->value, '0');
+        $this->setSystemOption(SystemOption::COMMENTS_OPEN, false);
         $this->assertProblem($this->requestV2('POST', '/comments', self::HEADER_WRITE, $body($page->getId())), 403);
     }
 

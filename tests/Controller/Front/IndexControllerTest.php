@@ -12,9 +12,8 @@ use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\System\UserSession;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Front\Template;
-use App\Service\Admin\System\OptionSystemService;
 use App\Service\Global\Token\TokenHasher;
 use App\Tests\AppWebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -89,8 +88,7 @@ class IndexControllerTest extends AppWebTestCase
     public function testIndexCloseSite(): void
     {
         $this->createUser();
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_OPEN_SITE->value, '0');
+        $this->setSystemOption(SystemOption::SITE_OPEN, false);
 
         $this->client->request(
             'GET',
@@ -110,9 +108,8 @@ class IndexControllerTest extends AppWebTestCase
     public function testIndexMetaRobots(): void
     {
         $this->createUser();
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_FRONT_ROBOT_NO_INDEX->value, '1');
-        $optionSystemService->saveValueByKee(OptionSystem::OS_FRONT_ROBOT_NO_FOLLOW->value, '1');
+        $this->setSystemOption(SystemOption::ROBOTS_NOINDEX, true);
+        $this->setSystemOption(SystemOption::ROBOTS_NOFOLLOW, true);
 
         $crawler = $this->client->request(
             'GET',
@@ -199,7 +196,7 @@ class IndexControllerTest extends AppWebTestCase
     {
         $this->createUser();
         $this->setTheme(Template::NATHEO_STORM);
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_OPEN_SITE->value, '0');
+        $this->setSystemOption(SystemOption::SITE_OPEN, false);
 
         $this->client->request('GET', $this->homeUrl());
         $this->assertResponseStatusCodeSame(503);
@@ -314,8 +311,8 @@ class IndexControllerTest extends AppWebTestCase
     public function testIndexFrontScriptsEmpty(): void
     {
         $this->createUser();
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_ENABLED, '1');
-        $this->setOption(OptionSystem::OS_FRONT_SCRIPT_START_BODY, "\n  \n");
+        $this->setSystemOption(SystemOption::CONSENT_ENABLED, true);
+        $this->setSystemOption(SystemOption::SCRIPT_BODY_START, "\n  \n");
 
         $crawler = $this->client->request('GET', $this->homeUrl());
         $this->assertResponseIsSuccessful();
@@ -332,12 +329,12 @@ class IndexControllerTest extends AppWebTestCase
     {
         $this->createUser();
         $this->setScripts();
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_ENABLED, '1');
-        $this->setOption(
-            OptionSystem::OS_FRONT_CONSENT_TEXT,
-            json_encode(['fr' => 'Texte FR', 'en' => 'See the [legal notice](/en/page/legal-notice) <b>now</b>']),
-        );
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_ACCEPT_LABEL, json_encode(['fr' => 'Oui', 'en' => 'Yes']));
+        $this->setSystemOption(SystemOption::CONSENT_ENABLED, true);
+        $this->setSystemOption(SystemOption::CONSENT_TEXT, [
+            'fr' => 'Texte FR',
+            'en' => 'See the [legal notice](/en/page/legal-notice) <b>now</b>',
+        ]);
+        $this->setSystemOption(SystemOption::CONSENT_ACCEPT_LABEL, ['fr' => 'Oui', 'en' => 'Yes']);
 
         foreach (Template::cases() as $template) {
             $this->setTheme($template);
@@ -362,7 +359,7 @@ class IndexControllerTest extends AppWebTestCase
             $this->assertNull($consent['resetAt']);
         }
 
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_RESET_AT, '2026-11-15T10:00:00+00:00');
+        $this->setSystemOption(SystemOption::CONSENT_RESET_AT, '2026-11-15T10:00:00+00:00');
         $consent = $this->getVueProps($this->client->request('GET', $this->homeUrl()))['datas']['consent'];
         $this->assertSame('2026-11-15T10:00:00+00:00', $consent['resetAt']);
     }
@@ -377,7 +374,7 @@ class IndexControllerTest extends AppWebTestCase
         $page = $this->createPageAllDataDefault($owner);
         $this->createPageDraft($page);
         $this->setScripts();
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_ENABLED, '1');
+        $this->setSystemOption(SystemOption::CONSENT_ENABLED, true);
 
         $this->client->loginUser($owner, 'admin');
         $crawler = $this->client->request('GET', $this->pageUrl($page) . '?preview=1');
@@ -396,20 +393,9 @@ class IndexControllerTest extends AppWebTestCase
      */
     private function setScripts(): void
     {
-        $this->setOption(OptionSystem::OS_FRONT_SCRIPT_TOP, '<script data-test="top">var top = 1;</script>');
-        $this->setOption(OptionSystem::OS_FRONT_SCRIPT_START_BODY, '<script data-test="start">var start = 1;</script>');
-        $this->setOption(OptionSystem::OS_FRONT_SCRIPT_END_BODY, '<script data-test="end">var end = 1;</script>');
-    }
-
-    /**
-     * Enregistre la valeur d'une option système
-     * @param OptionSystem $option
-     * @param string $value
-     * @return void
-     */
-    private function setOption(OptionSystem $option, string $value): void
-    {
-        $this->container->get(OptionSystemService::class)->saveValueByKee($option->value, $value);
+        $this->setSystemOption(SystemOption::SCRIPT_HEAD, '<script data-test="top">var top = 1;</script>');
+        $this->setSystemOption(SystemOption::SCRIPT_BODY_START, '<script data-test="start">var start = 1;</script>');
+        $this->setSystemOption(SystemOption::SCRIPT_BODY_END, '<script data-test="end">var end = 1;</script>');
     }
 
     /**
@@ -429,9 +415,7 @@ class IndexControllerTest extends AppWebTestCase
      */
     private function setTheme(Template $template): void
     {
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_THEME_FRONT_SITE->value, $template->value);
+        $this->setSystemOption(SystemOption::SITE_THEME, $template->value);
     }
 
     /**

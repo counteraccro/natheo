@@ -11,7 +11,7 @@ namespace App\Service\Api;
 use App\Entity\Admin\System\User;
 use App\Entity\Admin\Content\Page\Page;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\EventListener\ApiLocaleListener;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityRepository;
@@ -96,22 +96,6 @@ class AppApiService extends AppApiHandlerService
     ): array {
         $repo = $this->getRepository($entity);
         return $repo->findBy($criteria, $orderBy, $limit, $offset);
-    }
-
-    /**
-     * Retourne les options systems importantes pour les APIs
-     * @return array
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getOptionSystemApi(): array
-    {
-        $optionSystemService = $this->getOptionSystemService();
-        $optionAdresse = $optionSystemService->getByKey(OptionSystem::OS_ADRESSE_SITE->value);
-
-        return [
-            OptionSystem::OS_ADRESSE_SITE->value => $optionAdresse->getValue(),
-        ];
     }
 
     /**
@@ -207,7 +191,7 @@ class AppApiService extends AppApiHandlerService
      */
     public function getDefaultLocale(): string
     {
-        return $this->getOptionSystemService()->getDefaultLanguage();
+        return $this->getSystemOptions()->defaultLanguage();
     }
 
     /**

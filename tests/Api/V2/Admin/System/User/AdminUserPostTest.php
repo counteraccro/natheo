@@ -10,10 +10,8 @@ declare(strict_types=1);
 namespace App\Tests\Api\V2\Admin\System\User;
 
 use App\Api\V2\Resource\Admin\System\User\AdminUser;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Enum\Admin\System\Options\OptionUser;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Admin\System\User\UserDataKey;
-use App\Service\Admin\System\OptionSystemService;
 
 class AdminUserPostTest extends AdminUserTestCase
 {
@@ -25,7 +23,7 @@ class AdminUserPostTest extends AdminUserTestCase
     public function testPost(): void
     {
         $this->generateDefaultMails();
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '1');
+        $this->setSystemOption(SystemOption::NOTIFICATIONS_ENABLED, true);
         $headers = $this->superAdminHeaders();
 
         $response = $this->requestV2(
@@ -51,7 +49,7 @@ class AdminUserPostTest extends AdminUserTestCase
 
         $user = $this->reload($content['id']);
         $this->assertSame(['ROLE_CONTRIBUTEUR', 'ROLE_USER'], $user->getRoles());
-        $this->assertNotNull($user->getOptionUserByKey(OptionUser::OU_ADMIN_THEME->value));
+        $this->assertCount(0, $user->getOptionsUser());
         $this->assertNotNull($user->getUserDataValue(UserDataKey::RESET_PASSWORD->value));
         $notification = $user->getNotifications()->first();
         $this->assertSame('notification.msg.welcome.content', $notification->getContent());

@@ -14,8 +14,7 @@ use App\Api\V2\Resource\Admin\System\Account\AdminAccountAvatar;
 use App\Entity\Admin\System\ActionLog;
 use App\Entity\Admin\System\User;
 use App\Entity\Admin\System\UserSession;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Admin\System\User\Anonymous;
 use App\Tests\Api\V2\AppApiV2TestCase;
 use App\Tests\Helper\Media\TestImage;
@@ -111,9 +110,8 @@ class AdminAccountTest extends AppApiV2TestCase
     public function testDisable(): void
     {
         $this->generateDefaultMails();
-        $options = $this->container->get(OptionSystemService::class);
-        $options->saveValueByKee(OptionSystem::OS_MAIL_NOTIFICATION->value, '1');
-        $options->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '1');
+        $this->setSystemOption(SystemOption::MAIL_ENABLED, true);
+        $this->setSystemOption(SystemOption::NOTIFICATIONS_ENABLED, true);
         $superAdmin = $this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]);
         $user = $this->createUserContributeur(['login' => 'hugo', 'disabled' => false]);
         $superAdminHeaders = $this->adminSessionHeaders($superAdmin);
@@ -247,9 +245,8 @@ class AdminAccountTest extends AppApiV2TestCase
      */
     private function setDeletion(?string $mode): void
     {
-        $options = $this->container->get(OptionSystemService::class);
-        $options->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, $mode === null ? '0' : '1');
-        $options->saveValueByKee(OptionSystem::OS_REPLACE_DELETE_USER->value, $mode === 'anonymize' ? '1' : '0');
+        $this->setSystemOption(SystemOption::DATA_DELETION, $mode !== null);
+        $this->setSystemOption(SystemOption::USER_DELETION_ANONYMIZE, $mode === 'anonymize');
     }
 
     /**

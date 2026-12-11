@@ -12,9 +12,8 @@ namespace App\Tests\Service\Admin;
 use App\Enum\Admin\Global\Notification\NotificationKeyConfig;
 use App\Enum\Admin\Global\Notification\Notification as NotificationEnum;
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Admin\NotificationService;
-use App\Service\Admin\System\OptionSystemService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -41,9 +40,7 @@ class NotificationServiceTest extends AppWebTestCase
     public function testAdd(): void
     {
         $user = $this->createUser();
-
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '0');
+        $this->setSystemOption(SystemOption::NOTIFICATIONS_ENABLED, false);
 
         $this->notificationService->add($user, NotificationEnum::SELF_DELETE->value, [
             'login' => $user->getLogin(),
@@ -52,7 +49,7 @@ class NotificationServiceTest extends AppWebTestCase
         $user = $this->notificationService->findOneById(User::class, $user->getId());
         $this->assertCount(0, $user->getNotifications());
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '1');
+        $this->setSystemOption(SystemOption::NOTIFICATIONS_ENABLED, true);
 
         $this->notificationService->add($user, NotificationEnum::SELF_DELETE->value, [
             'login' => $user->getLogin(),
@@ -76,15 +73,13 @@ class NotificationServiceTest extends AppWebTestCase
     public function testAddForFixture(): void
     {
         $user = $this->createUser();
-
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '0');
+        $this->setSystemOption(SystemOption::NOTIFICATIONS_ENABLED, false);
         $user = $this->notificationService->addForFixture($user, NotificationEnum::SELF_DISABLED->value, [
             'login' => $user->getLogin(),
         ]);
         $this->assertCount(0, $user->getNotifications());
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '1');
+        $this->setSystemOption(SystemOption::NOTIFICATIONS_ENABLED, true);
         $user = $this->notificationService->addForFixture($user, NotificationEnum::SELF_DISABLED->value, [
             'login' => $user->getLogin(),
         ]);

@@ -10,8 +10,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller\Api\v1\System;
 
 use App\Entity\Admin\System\ApiToken;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Api\System\User\UserSessionService;
 use App\Tests\Controller\Api\AppApiTestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -277,9 +276,8 @@ class ApiAuthenticationControllerTest extends AppApiTestCase
     public function testCloseApi(): void
     {
         $translator = $this->container->get(TranslatorInterface::class);
-        $optionSystemService = $this->container->get(OptionSystemService::class);
         // Fermer le site au public ne ferme pas l'API
-        $optionSystemService->saveValueByKee(OptionSystem::OS_OPEN_SITE->value, '0');
+        $this->setSystemOption(SystemOption::SITE_OPEN, false);
         $this->client->request(
             'GET',
             $this->router->generate('api_authentication_auth', ['api_version' => self::API_VERSION]),
@@ -287,7 +285,7 @@ class ApiAuthenticationControllerTest extends AppApiTestCase
         );
         $this->assertEquals(200, $this->client->getResponse()->getStatusCode());
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_OPEN_API->value, '0');
+        $this->setSystemOption(SystemOption::API_OPEN, false);
         $this->client->request(
             'GET',
             $this->router->generate('api_authentication_auth', ['api_version' => self::API_VERSION]),

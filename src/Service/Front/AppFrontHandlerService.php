@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace App\Service\Front;
 
-use App\Service\Admin\System\OptionSystemService;
 use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\Option\UserOptions;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,7 +39,6 @@ class AppFrontHandlerService
         'security' => Security::class,
         'requestStack' => RequestStack::class,
         'parameterBag' => ParameterBagInterface::class,
-        'optionSystemService' => OptionSystemService::class,
         'systemOptions' => SystemOptions::class,
         'userOptions' => UserOptions::class,
         'kernel' => KernelInterface::class,
@@ -111,17 +109,6 @@ class AppFrontHandlerService
     protected function getRouter(): UrlGeneratorInterface
     {
         return $this->handlers->get('router');
-    }
-
-    /**
-     * Retourne la class OptionSystemService
-     * @return OptionSystemService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionSystemService(): OptionSystemService
-    {
-        return $this->handlers->get('optionSystemService');
     }
 
     /**

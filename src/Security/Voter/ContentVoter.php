@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Security\Voter;
 
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Media\Media;
 use App\Entity\Admin\Content\Media\MediaFolder;
@@ -16,7 +17,7 @@ use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Security\ApiUser;
-use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -40,11 +41,11 @@ class ContentVoter extends Voter
 
     /**
      * @param AccessDecisionManagerInterface $accessDecisionManager
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      */
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
-        private readonly OptionSystemService $optionSystemService,
+        private readonly SystemOptions $systemOptions,
     ) {}
 
     /**
@@ -87,7 +88,7 @@ class ContentVoter extends Voter
             return false;
         }
 
-        if ($attribute === self::DELETE && !$this->optionSystemService->canDelete()) {
+        if ($attribute === self::DELETE && !$this->systemOptions->bool(SystemOption::DATA_DELETION)) {
             $vote?->addReason('La suppression des données est désactivée.');
             return false;
         }

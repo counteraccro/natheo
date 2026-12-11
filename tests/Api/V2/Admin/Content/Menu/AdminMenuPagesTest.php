@@ -17,8 +17,7 @@ use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 
 class AdminMenuPagesTest extends AdminMenuTestCase
 {
@@ -204,7 +203,7 @@ class AdminMenuPagesTest extends AdminMenuTestCase
      */
     public function testPageState(): void
     {
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_PAGE_VALIDATION->value, '1');
+        $this->setSystemOption(SystemOption::PAGE_VALIDATION, true);
         $headers = $this->contributorHeaders($user);
         $menu = $this->createNamedMenu($user, 'Principal');
         $path = '/admin/menus/' . $menu->getId();

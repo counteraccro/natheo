@@ -11,8 +11,8 @@ namespace App\Tests\Api\V2\System\Info;
 
 use App\Api\V2\Resource\System\Info\Info;
 use App\Api\V2\State\Provider\System\Info\InfoProvider as BaseInfoProvider;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use App\Service\Api\System\ApiInfoService;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
@@ -33,7 +33,7 @@ class InfoTest extends AppApiV2TestCase
         $this->assertNull($response->headers->get('Content-Language'));
         $content = $this->decode($response);
 
-        $siteName = $this->container->get(OptionSystemService::class)->getValueByKey(OptionSystem::OS_SITE_NAME->value);
+        $siteName = $this->container->get(SystemOptions::class)->string(SystemOption::SITE_NAME);
         $this->assertEquals('Info', $content['@type']);
         $this->assertEquals('/api/v2/info', $content['@id']);
         $this->assertEquals($siteName, $content['siteName']);

@@ -12,9 +12,8 @@ namespace App\Tests\Api\V2\Security;
 use App\Api\V2\Security\AdminPermissionResolver;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\System\ApiToken\ApiTokenScope;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Security\ApiUser;
-use App\Service\Admin\System\OptionSystemService;
 use App\Tests\AppWebTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -31,16 +30,15 @@ class AdminPermissionResolverTest extends AppWebTestCase
         $owner = $this->createUserContributeur();
         $tag = $this->createTag($owner);
         $resolver = new AdminPermissionResolver($this->container->get(AuthorizationCheckerInterface::class));
-        $optionSystemService = $this->container->get(OptionSystemService::class);
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, '1');
+        $this->setSystemOption(SystemOption::DATA_DELETION, true);
         $this->authenticate($owner);
         $permissions = $resolver->forContent($tag);
         $this->assertTrue($permissions->edit);
         $this->assertTrue($permissions->disable);
         $this->assertTrue($permissions->delete);
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, '0');
+        $this->setSystemOption(SystemOption::DATA_DELETION, false);
         $this->assertFalse($resolver->forContent($tag)->delete);
 
         $this->authenticate($this->createUserContributeur());

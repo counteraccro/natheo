@@ -11,7 +11,7 @@ namespace App\Service\Api;
 
 use App\Entity\Admin\System\ApiToken;
 use App\Security\ApiUser;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use App\Service\Global\Token\TokenHasher;
@@ -48,11 +48,7 @@ class ApiService extends AppApiService
      */
     public function isApiOpen(): bool
     {
-        // Option absente (installation antérieure) : on applique la valeur par défaut
-        $isOpenApi =
-            $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_OPEN_API->value) ??
-            OptionSystem::OS_OPEN_API->getDefault();
-        return intval($isOpenApi) === 1;
+        return $this->getSystemOptions()->bool(SystemOption::API_OPEN);
     }
 
     /**

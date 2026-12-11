@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Admin\Module\Core;
 
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\Global\SvgIcon;
 use App\Enum\Admin\Module\CoreModuleId;
@@ -19,7 +20,7 @@ use App\Service\Admin\Module\AdminMenuItem;
 use App\Service\Admin\Module\AdminModule;
 use App\Service\Admin\Module\AdminModuleInterface;
 use App\Service\Admin\Module\AsAdminModule;
-use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 use function Symfony\Component\Translation\t;
@@ -41,7 +42,7 @@ final class PageModule implements AdminModuleInterface, AdminMenuBadgeInterface
 
     public function __construct(
         private readonly PageRepository $pageRepository,
-        private readonly OptionSystemService $optionSystemService,
+        private readonly SystemOptions $systemOptions,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
     ) {}
 
@@ -99,7 +100,7 @@ final class PageModule implements AdminModuleInterface, AdminMenuBadgeInterface
                 icon: 'M8.5 11.5 11 14l4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
                 parent: self::ID,
                 position: 30,
-                hidden: !$this->optionSystemService->isPageValidationActive(),
+                hidden: !$this->systemOptions->bool(SystemOption::PAGE_VALIDATION),
                 route: 'page_index',
                 path: 'pages?validation=' . PageValidationStatus::PENDING->getSlug(),
                 operation: 'admin_page_get_collection',
@@ -114,7 +115,7 @@ final class PageModule implements AdminModuleInterface, AdminMenuBadgeInterface
     public function getBadges(): array
     {
         if (
-            !$this->optionSystemService->isPageValidationActive() ||
+            !$this->systemOptions->bool(SystemOption::PAGE_VALIDATION) ||
             !$this->authorizationChecker->isGranted(Role::ADMIN->value)
         ) {
             return [];

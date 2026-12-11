@@ -9,13 +9,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Admin;
 
-use App\Service\Admin\System\OptionSystemService;
-use App\Entity\Admin\System\OptionSystem as OptionSystemEntity;
 use App\Entity\Admin\System\OptionUser as OptionUserEntity;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\AdminTemplate;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Enum\Admin\System\Options\OptionUser;
+use App\Enum\Front\Template;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Enum\Admin\System\Option\UserOption;
 use App\Service\Api\System\User\UserSessionService;
 use App\Tests\AppWebTestCase;
 
@@ -131,9 +130,8 @@ class AdminAppControllerTest extends AppWebTestCase
     public function testIndexFounder(): void
     {
         $founder = $this->createUserFounder(['disabled' => false, 'anonymous' => false]);
-        $options = $this->container->get(OptionSystemService::class);
-        $options->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, '1');
-        $options->saveValueByKee(OptionSystem::OS_REPLACE_DELETE_USER->value, '1');
+        $this->setSystemOption(SystemOption::DATA_DELETION, true);
+        $this->setSystemOption(SystemOption::USER_DELETION_ANONYMIZE, true);
         $this->client->loginUser($founder, 'admin');
         $this->client->request('GET', '/admin/fr/dashboard', server: self::HTML);
 
@@ -154,7 +152,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertResponseStatusCodeSame(404);
         $this->client->request('POST', '/admin/fr/inconnu', server: self::HTML);
         $this->assertResponseStatusCodeSame(404);
-        $this->client->request('GET', $this->router->generate('admin_option-system_ajax_update'));
+        $this->client->request('GET', $this->router->generate('admin_mail_save', ['id' => 1]));
         $this->assertResponseStatusCodeSame(405);
     }
 
@@ -165,7 +163,7 @@ class AdminAppControllerTest extends AppWebTestCase
     public function testTwigRoutesTakePriority(): void
     {
         $this->client->loginUser($this->createUserAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_option-system_change'), server: self::HTML);
+        $this->client->request('GET', $this->router->generate('admin_mail_index'), server: self::HTML);
         $this->assertResponseIsSuccessful();
         $this->assertCount(0, $this->client->getCrawler()->filter('#admin-bootstrap'));
     }
@@ -239,12 +237,11 @@ class AdminAppControllerTest extends AppWebTestCase
             $bootstrap['themes'],
         );
 
-        $option = $this->em->getRepository(OptionUserEntity::class)->findOneBy([
-            'user' => $user->getId(),
-            'key' => OptionUser::OU_ADMIN_THEME->value,
+        $user = $this->em->find(User::class, $user->getId());
+        $option = $this->createOptionUser($user, [
+            'key' => UserOption::ADMIN_THEME->value,
+            'value' => AdminTemplate::NATHEO_ATELIER->value,
         ]);
-        $option->setValue(AdminTemplate::NATHEO_ATELIER->value);
-        $this->persistAndFlush($option);
         $this->client->request('GET', '/admin/fr/inconnu', server: self::HTML);
         $this->assertSame(AdminTemplate::NATHEO_ATELIER->value, $this->getBootstrap()['theme']);
 
@@ -271,20 +268,16 @@ class AdminAppControllerTest extends AppWebTestCase
     }
 
     /**
-     * Thème du site inconnu de l'enum : pas de rendu du site dans l'éditeur
+     * Thème du site enregistré mais retiré : rendu du thème par défaut dans l'éditeur
      * @return void
      */
     public function testIndexSiteThemeUnknown(): void
     {
-        $option = $this->em->getRepository(OptionSystemEntity::class)->findOneBy([
-            'key' => OptionSystem::OS_THEME_FRONT_SITE->value,
-        ]);
-        $option->setValue('inconnu');
-        $this->persistAndFlush($option);
+        $this->createOptionSystem(['key' => SystemOption::SITE_THEME->value, 'value' => 'inconnu']);
 
         $this->loginContributeur();
         $this->client->request('GET', '/admin/fr/inconnu', server: self::HTML);
-        $this->assertNull($this->getBootstrap()['site']['theme']);
+        $this->assertSame(Template::NATHEO_HORIZON->value, $this->getBootstrap()['site']['theme']['id']);
     }
 
     /**

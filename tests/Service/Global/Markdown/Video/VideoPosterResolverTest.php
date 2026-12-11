@@ -64,7 +64,7 @@ class VideoPosterResolverTest extends TestCase
 
     /**
      * Résolveur sur un stockage temporaire
-     * @param string $baseUrl option OS_MEDIA_URL
+     * @param string $baseUrl option media_url
      * @return VideoPosterResolver
      */
     private function resolver(string $baseUrl): VideoPosterResolver

@@ -9,8 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Twig\Extension\Admin\System;
 
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Tests\AppWebTestCase;
 
 class HeaderExtensionTest extends AppWebTestCase
@@ -23,22 +22,20 @@ class HeaderExtensionTest extends AppWebTestCase
      */
     public function testUnreadBadge(): void
     {
-        /** @var OptionSystemService $optionSystemService */
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '1');
+        $this->setSystemOption(SystemOption::NOTIFICATIONS_ENABLED, true);
         $quiet = $this->createUserAdmin();
         $this->createNotification($quiet, ['read' => true]);
         $busy = $this->createUserAdmin();
         $this->createNotification($busy, ['read' => false]);
 
         $this->client->loginUser($quiet, 'admin');
-        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
+        $this->client->request('GET', $this->router->generate('admin_mail_index'));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists(self::BELL);
         $this->assertSelectorNotExists(self::BELL . ' span');
 
         $this->client->loginUser($busy, 'admin');
-        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
+        $this->client->request('GET', $this->router->generate('admin_mail_index'));
         $this->assertSelectorExists(self::BELL . ' span');
     }
 
@@ -48,12 +45,10 @@ class HeaderExtensionTest extends AppWebTestCase
      */
     public function testNotificationsOff(): void
     {
-        /** @var OptionSystemService $optionSystemService */
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NOTIFICATION->value, '0');
+        $this->setSystemOption(SystemOption::NOTIFICATIONS_ENABLED, false);
         $this->client->loginUser($this->createUserAdmin(), 'admin');
 
-        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
+        $this->client->request('GET', $this->router->generate('admin_mail_index'));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorNotExists(self::BELL);
     }

@@ -14,8 +14,7 @@ use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Entity\Admin\Content\Media\MediaTranslation;
 use App\Entity\Admin\System\ActionLog;
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Tests\Api\V2\AppApiV2TestCase;
 use App\Tests\Helper\Media\TestImage;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -118,9 +117,7 @@ abstract class AdminMediaTestCase extends AppApiV2TestCase
      */
     protected function setAllowDelete(bool $allow): void
     {
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, $allow ? '1' : '0');
+        $this->setSystemOption(SystemOption::DATA_DELETION, $allow);
     }
 
     /**

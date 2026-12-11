@@ -12,15 +12,14 @@ namespace App\Service\Admin\App;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\AdminTemplate;
 use App\Enum\Admin\Module\CoreModuleId;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Enum\Admin\System\Options\OptionUser;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Enum\Admin\System\Option\UserOption;
 use App\Enum\Admin\System\User\Role;
 use App\Enum\Front\Template;
 use App\Service\Admin\AppAdminHandlerService;
 use App\Service\Admin\AppAdminService;
 use App\Service\Admin\Dev\DevInfoService;
 use App\Service\Admin\Module\AdminMenuBuilder;
-use App\Service\Admin\System\OptionUserService;
 use App\Service\Api\Admin\System\User\ApiAdminUserService;
 use App\Service\Api\Admin\Global\Notification\ApiAdminNotificationService;
 use App\Service\Api\System\TranslationCatalogueService;
@@ -51,7 +50,6 @@ class AdminAppBootstrapService extends AppAdminService
     public function __construct(
         #[AutowireLocator(AppAdminHandlerService::HANDLERS)] ContainerInterface $handlers,
         private readonly UserSessionService $userSessionService,
-        private readonly OptionUserService $optionUserService,
         private readonly DevInfoService $devInfoService,
         private readonly TranslationCatalogueService $catalogueService,
         #[
@@ -82,7 +80,7 @@ class AdminAppBootstrapService extends AppAdminService
         $impersonator = $this->getImpersonator();
         $locale = $request->getLocale();
         $router = $this->getRouter();
-        $optionSystem = $this->getOptionSystemService();
+        $systemOptions = $this->getSystemOptions();
         $parameters = ['_locale' => $locale];
 
         return [
@@ -93,7 +91,7 @@ class AdminAppBootstrapService extends AppAdminService
             ],
             'locale' => $locale,
             'locales' => $this->getSupportedLocales(),
-            'defaultLocale' => $optionSystem->getDefaultLanguage(),
+            'defaultLocale' => $systemOptions->defaultLanguage(),
             'basePath' => rtrim($router->generate('admin_app', $parameters), '/') . '/',
             'user' => [
                 'id' => $user->getId(),
@@ -108,7 +106,7 @@ class AdminAppBootstrapService extends AppAdminService
                 'founder' => (bool) $user->isFounder(),
             ],
             'site' => [
-                'name' => $optionSystem->getValueByKey(OptionSystem::OS_SITE_NAME->value),
+                'name' => $systemOptions->string(SystemOption::SITE_NAME),
                 'version' => $this->getParameterBag()->get('app.version'),
                 'url' => $router->generate('front_no_local'),
                 'theme' => $this->getSiteTheme(),
@@ -130,13 +128,12 @@ class AdminAppBootstrapService extends AppAdminService
                     : null,
             ],
             'options' => [
-                'notifications' => $optionSystem->getValueByKey(OptionSystem::OS_NOTIFICATION->value) === '1',
-                'confirmLeave' => $optionSystem->getValueByKey(OptionSystem::OS_CONFIRM_LEAVE_FORM->value) === '1',
-                'itemsPerPage' => (int) $this->optionUserService->getValueByKey(OptionUser::OU_NB_ELEMENT->value),
-                'openComment' => $optionSystem->getValueByKey(OptionSystem::OS_OPEN_COMMENT->value) === '1',
-                'commentWaitValidation' =>
-                    $optionSystem->getValueByKey(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value) === '1',
-                'pageValidation' => $optionSystem->isPageValidationActive(),
+                'notifications' => $systemOptions->bool(SystemOption::NOTIFICATIONS_ENABLED),
+                'confirmLeave' => $systemOptions->bool(SystemOption::CONFIRM_LEAVE_FORM),
+                'itemsPerPage' => $this->getUserOptions()->int($user, UserOption::ITEMS_PER_PAGE),
+                'openComment' => $systemOptions->bool(SystemOption::COMMENTS_OPEN),
+                'commentWaitValidation' => $systemOptions->bool(SystemOption::COMMENT_MODERATION),
+                'pageValidation' => $systemOptions->bool(SystemOption::PAGE_VALIDATION),
                 'media' => $this->getMediaUpload(),
                 'userDeletion' => $this->adminUserService->getDeletionMode(),
             ],
@@ -202,16 +199,16 @@ class AdminAppBootstrapService extends AppAdminService
     }
 
     /**
-     * Thème du back-office de l'utilisateur, lu en base et non en session : l'API le modifie hors de la session PHP
+     * Thème du back-office de l'utilisateur
      * @return AdminTemplate
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
     private function getTheme(): AdminTemplate
     {
-        return AdminTemplate::fromValueOrDefault(
-            $this->optionUserService->getValueByKey(OptionUser::OU_ADMIN_THEME->value, false),
-        );
+        /** @var User $user */
+        $user = $this->getSecurity()->getUser();
+        return AdminTemplate::fromValueOrDefault($this->getUserOptions()->string($user, UserOption::ADMIN_THEME));
     }
 
     /**
@@ -222,18 +219,14 @@ class AdminAppBootstrapService extends AppAdminService
      */
     private function getSiteTheme(): ?array
     {
-        $optionSystem = $this->getOptionSystemService();
-        $template = Template::tryFrom((string) $optionSystem->getValueByKey(OptionSystem::OS_THEME_FRONT_SITE->value));
+        $template = Template::tryFrom($this->getSystemOptions()->string(SystemOption::SITE_THEME));
         if ($template === null) {
             return null;
         }
 
-        $config = $optionSystem->getOptionConfigByKey(OptionSystem::OS_THEME_FRONT_SITE->value) ?? [];
-        $label = $this->getOptionConfigService()->getListValues($config)[$template->value] ?? '';
-
         return [
             'id' => $template->value,
-            'label' => $label !== '' ? $label : $template->value,
+            'label' => $template->getLabel(),
             'textClass' => $template->getTextClass(),
             'stylesheet' => $this->getSiteThemeStylesheet($template),
         ];
@@ -257,19 +250,13 @@ class AdminAppBootstrapService extends AppAdminService
     }
 
     /**
-     * Thèmes du back-office proposés, avec leur nom traduit
+     * Thèmes du back-office proposés, avec leur nom
      * @return array<int, array{id: string, label: string}>
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
      */
     private function getThemes(): array
     {
-        $translator = $this->getTranslator();
         return array_map(
-            fn(AdminTemplate $theme) => [
-                'id' => $theme->value,
-                'label' => $translator->trans('options_user.admin_theme.value.' . $theme->value),
-            ],
+            fn(AdminTemplate $theme) => ['id' => $theme->value, 'label' => $theme->getLabel()],
             AdminTemplate::cases(),
         );
     }

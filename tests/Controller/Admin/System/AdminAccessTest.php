@@ -21,7 +21,6 @@ class AdminAccessTest extends AppWebTestCase
     public static function adminRoutes(): array
     {
         return [
-            'options système' => ['admin_option-system_change'],
             'documentation de l\'API' => ['admin_api_doc_index'],
             'emails' => ['admin_mail_index'],
             'traductions' => ['admin_translation_index'],

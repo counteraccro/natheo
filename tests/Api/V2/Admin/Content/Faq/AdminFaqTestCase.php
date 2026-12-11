@@ -16,8 +16,7 @@ use App\Entity\Admin\Content\Faq\FaqQuestion;
 use App\Entity\Admin\System\ActionLog;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageContentType;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
 abstract class AdminFaqTestCase extends AppApiV2TestCase
@@ -141,9 +140,7 @@ abstract class AdminFaqTestCase extends AppApiV2TestCase
      */
     protected function setAllowDelete(bool $allow): void
     {
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_ALLOW_DELETE_DATA->value, $allow ? '1' : '0');
+        $this->setSystemOption(SystemOption::DATA_DELETION, $allow);
     }
 
     /**

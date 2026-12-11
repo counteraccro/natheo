@@ -10,10 +10,9 @@ declare(strict_types=1);
 namespace App\Tests\Service\Admin\System\User;
 
 use App\Enum\Admin\System\Mail\MailKey;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Service\Admin\System\MailService;
-use App\Service\Admin\System\OptionSystemService;
 use App\Service\Admin\System\User\UserMailService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
@@ -83,13 +82,12 @@ class UserMailServiceTest extends AppWebTestCase
     {
         $superAdmin = $this->createUserSuperAdmin();
         $user = $this->createUserContributeur();
-        $optionSystemService = $this->container->get(OptionSystemService::class);
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_MAIL_NOTIFICATION->value, '0');
+        $this->setSystemOption(SystemOption::MAIL_ENABLED, false);
         $this->assertTrue($this->userMailService->sendSelfDisabled($user));
         $this->assertCount(0, $this->getMailerMessages());
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_MAIL_NOTIFICATION->value, '1');
+        $this->setSystemOption(SystemOption::MAIL_ENABLED, true);
         $this->assertTrue($this->userMailService->sendSelfDisabled($user));
         $this->assertTrue($this->userMailService->sendSelfRemoved($user, true));
         $this->assertTrue($this->userMailService->sendSelfRemoved($user, false));

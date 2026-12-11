@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\Admin\Content\Menu;
 
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Api\V2\Exception\ConflictException;
 use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Mapper\Admin\Content\Page\AdminPageMapper;
@@ -697,9 +698,9 @@ class ApiAdminMenuService extends AppApiService
     public function getPageMenuLocker(): \Closure
     {
         $admin = $this->getSecurity()->isGranted(Role::ADMIN->value);
-        $optionSystemService = $this->getOptionSystemService();
+        $systemOptions = $this->getSystemOptions();
         $validation = null;
-        return function (Page $page, bool $canEdit) use ($admin, $optionSystemService, &$validation): ?MenuPageLock {
+        return function (Page $page, bool $canEdit) use ($admin, $systemOptions, &$validation): ?MenuPageLock {
             if (!$canEdit) {
                 return MenuPageLock::FORBIDDEN;
             }
@@ -709,7 +710,7 @@ class ApiAdminMenuService extends AppApiService
             return match (true) {
                 $page->getStatus() === PageStatus::ARCHIVED->value => MenuPageLock::ARCHIVED,
                 $page->getValidationStatus() === PageValidationStatus::PENDING->value => MenuPageLock::PENDING,
-                $page->isPublished() && ($validation ??= $optionSystemService->isPageValidationActive())
+                $page->isPublished() && ($validation ??= $systemOptions->bool(SystemOption::PAGE_VALIDATION))
                     => MenuPageLock::VALIDATION,
                 default => null,
             };

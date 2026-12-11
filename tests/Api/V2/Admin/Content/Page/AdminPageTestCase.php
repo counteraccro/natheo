@@ -14,8 +14,7 @@ use App\Entity\Admin\Notification;
 use App\Entity\Admin\System\ActionLog;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageCategory;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
 abstract class AdminPageTestCase extends AppApiV2TestCase
@@ -86,9 +85,7 @@ abstract class AdminPageTestCase extends AppApiV2TestCase
      */
     protected function setPageValidation(bool $active): void
     {
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_PAGE_VALIDATION->value, $active ? '1' : '0');
+        $this->setSystemOption(SystemOption::PAGE_VALIDATION, $active);
     }
 
     /**

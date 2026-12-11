@@ -8,15 +8,14 @@ declare(strict_types=1);
  */
 namespace App\EventSubscriber;
 
-use App\Enum\Admin\System\Options\OptionUser;
+use App\Entity\Admin\System\User;
+use App\Enum\Admin\System\Option\UserOption;
 use App\Enum\Installation\OptionInstallation;
 use App\EventListener\ApiLocaleListener;
-use App\Service\Admin\System\OptionSystemService;
-use App\Service\Admin\System\OptionUserService;
+use App\Service\Admin\Option\SystemOptions;
+use App\Service\Admin\Option\UserOptions;
 use App\Service\Global\Database\DataBase;
 use Doctrine\DBAL\Exception;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
@@ -26,63 +25,23 @@ use Symfony\Component\Translation\LocaleSwitcher;
 class LocaleSubscriber implements EventSubscriberInterface
 {
     /**
-     * @var OptionUserService
-     */
-    private OptionUserService $optionUserService;
-
-    /**
-     * @var LocaleSwitcher
-     */
-    private LocaleSwitcher $localeSwitcher;
-
-    /**
-     * @var Security
-     */
-    private Security $security;
-
-    /**
-     * @var OptionSystemService
-     */
-    private OptionSystemService $optionSystemService;
-
-    /**
-     * @var DataBase
-     */
-    private DataBase $dataBase;
-
-    /**
      * Base installée, vérifiée une seule fois
      * @var bool
      */
     private bool $installed = false;
 
-    /**
-     * @param OptionUserService $optionUserService
-     * @param LocaleSwitcher $localeSwitcher
-     * @param Security $security
-     * @param OptionSystemService $optionSystemService
-     * @param DataBase $dataBase
-     */
     public function __construct(
-        OptionUserService $optionUserService,
-        LocaleSwitcher $localeSwitcher,
-        Security $security,
-        OptionSystemService $optionSystemService,
-        DataBase $dataBase,
-    ) {
-        $this->optionUserService = $optionUserService;
-        $this->localeSwitcher = $localeSwitcher;
-        $this->security = $security;
-        $this->optionSystemService = $optionSystemService;
-        $this->dataBase = $dataBase;
-    }
+        private readonly UserOptions $userOptions,
+        private readonly LocaleSwitcher $localeSwitcher,
+        private readonly Security $security,
+        private readonly SystemOptions $systemOptions,
+        private readonly DataBase $dataBase,
+    ) {}
 
     /**
      * @param ControllerEvent $event
      * @return void
      * @throws Exception
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
      */
     public function onKernelController(ControllerEvent $event): void
     {
@@ -97,15 +56,12 @@ class LocaleSubscriber implements EventSubscriberInterface
             return;
         }
 
-        // Firewall stateless (API) : pas de session pour lire les options utilisateur
-        $isStateless = $this->security->getFirewallConfig($event->getRequest())?->isStateless() ?? false;
-        $locales = null;
-        if (!$isStateless && $this->security->isGranted('ROLE_USER')) {
-            $locales = $this->optionUserService->getValueByKey(OptionUser::OU_DEFAULT_LANGUAGE->value);
-        }
-        $locales = $locales ?: $this->optionSystemService->getDefaultLanguage();
-
-        $this->localeSwitcher->setLocale($locales);
+        $user = $this->security->getUser();
+        $this->localeSwitcher->setLocale(
+            $user instanceof User
+                ? $this->userOptions->string($user, UserOption::LANGUAGE)
+                : $this->systemOptions->defaultLanguage(),
+        );
     }
 
     /**

@@ -11,8 +11,7 @@ namespace App\Tests\Service\Api\System\User;
 
 use App\Entity\Admin\System\UserSession;
 use App\Enum\Admin\System\ApiToken\ApiTokenScope;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Api\System\User\UserSessionService;
 use App\Service\Api\System\User\UserSessionTokens;
 use App\Service\Global\Token\TokenHasher;
@@ -387,22 +386,15 @@ class UserSessionServiceTest extends AppWebTestCase
     }
 
     /**
-     * Test méthode getRefreshTokenLifetime() : valeur de l'option, défaut si la valeur est inconnue
+     * Test méthode getRefreshTokenLifetime() : durée de l'option en minutes, sept jours par défaut
      * @return void
      */
     public function testGetRefreshTokenLifetime(): void
     {
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $key = OptionSystem::OS_API_TIME_VALIDATE_USER_TOKEN->value;
+        $this->assertSame(10080, $this->userSessionService->getRefreshTokenLifetime());
 
-        $optionSystemService->saveValueByKee($key, '43200');
+        $this->setSystemOption(SystemOption::USER_SESSION_LIFETIME, '43200');
         $this->assertSame(43200, $this->userSessionService->getRefreshTokenLifetime());
-
-        $optionSystemService->saveValueByKee($key, '60');
-        $this->assertSame(
-            UserSessionService::DEFAULT_REFRESH_TOKEN_LIFETIME,
-            $this->userSessionService->getRefreshTokenLifetime(),
-        );
     }
 
     /**
@@ -428,10 +420,6 @@ class UserSessionServiceTest extends AppWebTestCase
     {
         $expected = new \DateTimeImmutable('+' . UserSessionService::FRONT_ACCESS_TOKEN_LIFETIME . ' minutes');
         $this->assertNotNull($session);
-        $this->assertEqualsWithDelta(
-            $expected->getTimestamp(),
-            $session->getAccessTokenExpiresAt()->getTimestamp(),
-            5,
-        );
+        $this->assertEqualsWithDelta($expected->getTimestamp(), $session->getAccessTokenExpiresAt()->getTimestamp(), 5);
     }
 }

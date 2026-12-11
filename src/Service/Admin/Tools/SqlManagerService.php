@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 namespace App\Service\Admin\Tools;
 
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Entity\Admin\Tools\SqlManager;
 use App\Service\Admin\AppAdminService;
 use App\Service\Admin\GridService;
@@ -100,7 +101,7 @@ class SqlManagerService extends AppAdminService
     {
         $translator = $this->getTranslator();
         $router = $this->getRouter();
-        $optionSystemService = $this->getOptionSystemService();
+        $systemOptions = $this->getSystemOptions();
 
         $actionDisabled = [
             'label' => [
@@ -131,7 +132,7 @@ class SqlManagerService extends AppAdminService
         }
 
         $actionDelete = '';
-        if ($optionSystemService->canDelete() && !$sqlManager->isDisabled()) {
+        if ($systemOptions->bool(SystemOption::DATA_DELETION) && !$sqlManager->isDisabled()) {
             $actionDelete = [
                 'label' => [
                     'M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z',

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Front;
 
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Front\Template;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -73,7 +73,7 @@ class AppFrontService extends AppFrontHandlerService
      */
     private function resolveTemplate(string $errorKey): Template
     {
-        $value = (string) $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_THEME_FRONT_SITE->value);
+        $value = $this->getSystemOptions()->string(SystemOption::SITE_THEME);
         $template = Template::tryFrom($value);
         if ($template === null) {
             throw new HttpException(

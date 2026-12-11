@@ -11,7 +11,7 @@ namespace App\Controller;
 
 use App\Entity\Admin\System\User;
 use App\Service\Admin\System\MailService;
-use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\System\User\UserDataService;
 use App\Service\Admin\System\User\UserService;
 use App\Service\Installation\InstallationService;
@@ -175,7 +175,7 @@ class SecurityController extends AbstractController
      * @param Request $request
      * @param UserService $userService
      * @param MailService $mailService
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @param UserDataService $userDataService
      * @param TranslatorInterface $translator
      * @return Response
@@ -189,7 +189,7 @@ class SecurityController extends AbstractController
         Request $request,
         UserService $userService,
         MailService $mailService,
-        OptionSystemService $optionSystemService,
+        SystemOptions $systemOptions,
         UserDataService $userDataService,
         TranslatorInterface $translator,
     ): Response {
@@ -209,7 +209,7 @@ class SecurityController extends AbstractController
                 $tabKeyWord = $keyWord->getMailChangePassword(
                     $user,
                     $this->generateUrl('auth_change_password_user', ['key' => $key]),
-                    $optionSystemService,
+                    $systemOptions,
                 );
                 $params = $mailService->getDefaultParams($mail, $tabKeyWord);
                 $params[MailService::TO] = $user->getEmail();

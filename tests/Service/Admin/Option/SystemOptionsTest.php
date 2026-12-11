@@ -34,7 +34,7 @@ class SystemOptionsTest extends AppWebTestCase
     public function testDefaults(): void
     {
         $this->assertSame('Nathéo CMS', $this->options->get(SystemOption::SITE_NAME));
-        $this->assertFalse($this->options->get(SystemOption::SITE_OPEN));
+        $this->assertFalse($this->options->get(SystemOption::PAGE_VALIDATION));
         $this->assertTrue($this->options->bool(SystemOption::CONFIRM_LEAVE_FORM));
         $this->assertSame(200, $this->options->int(SystemOption::MEDIA_VIDEO_MAX_SIZE));
         $this->assertSame('fr', $this->options->defaultLanguage());
@@ -48,13 +48,13 @@ class SystemOptionsTest extends AppWebTestCase
      */
     public function testSetAndGet(): void
     {
-        $this->options->set(SystemOption::SITE_OPEN, true);
+        $this->options->set(SystemOption::PAGE_VALIDATION, true);
         $this->options->set(SystemOption::SITE_NAME, 'Mon site');
-        $this->assertTrue($this->options->get(SystemOption::SITE_OPEN));
+        $this->assertTrue($this->options->get(SystemOption::PAGE_VALIDATION));
         $this->assertSame('Mon site', $this->options->get(SystemOption::SITE_NAME));
         $this->assertFalse($this->options->isDefault(SystemOption::SITE_NAME));
 
-        $stored = $this->em->getRepository(OptionSystem::class)->findOneBy(['key' => 'site_open']);
+        $stored = $this->em->getRepository(OptionSystem::class)->findOneBy(['key' => 'page_validation']);
         $this->assertSame('1', $stored->getValue());
 
         $this->createOptionSystem(['key' => SystemOption::SITE_THEME->value, 'value' => 'theme_retire']);

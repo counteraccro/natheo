@@ -13,7 +13,7 @@ use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Notification;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Global\Notification\Notification as NotificationEnum;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Repository\Admin\NotificationRepository;
 use App\Service\Api\AppApiService;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -109,7 +109,7 @@ class ApiAdminNotificationService extends AppApiService
      */
     public function getPurgeDays(): int
     {
-        return max(0, (int) $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_PURGE_NOTIFICATION->value));
+        return $this->getSystemOptions()->int(SystemOption::NOTIFICATION_PURGE_DAYS);
     }
 
     /**

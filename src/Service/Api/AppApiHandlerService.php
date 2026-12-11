@@ -14,11 +14,9 @@ use App\Service\Admin\MarkdownEditorService;
 use App\Service\Admin\Module\AdminMenuBuilder;
 use App\Service\Admin\Module\ModuleActivationService;
 use App\Service\Admin\System\ApiTokenService;
-use App\Service\Admin\System\OptionConfigService;
-use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\OptionRegistry;
 use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\Option\UserOptions;
-use App\Service\Admin\System\OptionUserService;
 use App\Service\Admin\System\User\UserService;
 use App\Service\Api\Admin\Content\Page\PageContentWriter;
 use App\Service\Api\Content\ApiMenuService;
@@ -60,12 +58,10 @@ class AppApiHandlerService
                 'security' => Security::class,
                 'requestStack' => RequestStack::class,
                 'parameterBag' => ParameterBagInterface::class,
-                'optionSystemService' => OptionSystemService::class,
                 'systemOptions' => SystemOptions::class,
                 'userOptions' => UserOptions::class,
+                'optionRegistry' => OptionRegistry::class,
                 'supportedLocales' => SupportedLocales::class,
-                'optionConfigService' => OptionConfigService::class,
-                'optionUserService' => OptionUserService::class,
                 'pageService' => PageService::class,
                 'pageDraftService' => PageDraftService::class,
                 'pageContentWriter' => PageContentWriter::class,
@@ -169,17 +165,6 @@ class AppApiHandlerService
     }
 
     /**
-     * Retourne la class OptionSystemService
-     * @return OptionSystemService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionSystemService(): OptionSystemService
-    {
-        return $this->handlers->get('optionSystemService');
-    }
-
-    /**
      * Retourne les langues du site
      * @return string[]
      * @throws ContainerExceptionInterface
@@ -188,28 +173,6 @@ class AppApiHandlerService
     protected function getSupportedLocales(): array
     {
         return $this->handlers->get('supportedLocales')->getAll();
-    }
-
-    /**
-     * Retourne la class OptionConfigService
-     * @return OptionConfigService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionConfigService(): OptionConfigService
-    {
-        return $this->handlers->get('optionConfigService');
-    }
-
-    /**
-     * Retourne la class OptionUserService
-     * @return OptionUserService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionUserService(): OptionUserService
-    {
-        return $this->handlers->get('optionUserService');
     }
 
     /**
@@ -436,5 +399,16 @@ class AppApiHandlerService
     protected function getUserOptions(): UserOptions
     {
         return $this->handlers->get('userOptions');
+    }
+
+    /**
+     * Registre des options
+     * @return OptionRegistry
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getOptionRegistry(): OptionRegistry
+    {
+        return $this->handlers->get('optionRegistry');
     }
 }

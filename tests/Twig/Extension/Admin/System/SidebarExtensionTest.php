@@ -20,13 +20,10 @@ class SidebarExtensionTest extends AppWebTestCase
     public function testAdmin(): void
     {
         $this->client->loginUser($this->createUserAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
+        $this->client->request('GET', $this->router->generate('admin_mail_index'));
 
         $this->assertResponseIsSuccessful();
-        foreach (
-            ['admin_option-system_change', 'admin_api_doc_index', 'admin_mail_index', 'admin_translation_index']
-            as $route
-        ) {
+        foreach (['admin_api_doc_index', 'admin_mail_index', 'admin_translation_index'] as $route) {
             $this->assertSelectorExists('#submenu-system a[href="' . $this->router->generate($route) . '"]');
         }
         $this->assertSelectorExists('#submenu-system #submenu-api_token');
@@ -80,7 +77,7 @@ class SidebarExtensionTest extends AppWebTestCase
         $this->createComment(customData: ['status' => CommentStatus::WAIT_VALIDATION->value]);
         $this->createComment(customData: ['status' => CommentStatus::WAIT_VALIDATION->value]);
         $this->client->loginUser($this->createUserAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
+        $this->client->request('GET', $this->router->generate('admin_mail_index'));
 
         $this->assertResponseIsSuccessful();
         $badges = $this->client->getCrawler()->filter('#submenu-content span.rounded-full');
@@ -108,7 +105,7 @@ class SidebarExtensionTest extends AppWebTestCase
     public function testShortcuts(): void
     {
         $this->client->loginUser($this->createUserAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_option-system_change'));
+        $this->client->request('GET', $this->router->generate('admin_mail_index'));
         $this->assertResponseIsSuccessful();
         $links = $this->client->getCrawler()->filter('#newContentDropdown a')->each(fn($link) => $link->attr('href'));
         $expected = [

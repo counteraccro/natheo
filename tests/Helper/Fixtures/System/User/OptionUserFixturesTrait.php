@@ -3,15 +3,16 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Fixture option user
+ * @version 2.0
+ * Options utilisateur des tests
  */
+
 namespace App\Tests\Helper\Fixtures\System\User;
 
-use App\Enum\Admin\System\Options\OptionUser as OptionUserEnum;
 use App\Entity\Admin\System\OptionUser;
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\AdminTemplate;
+use App\Enum\Admin\System\Option\UserOption;
+use App\Service\Admin\Option\UserOptions;
 use App\Tests\Helper\FakerTrait;
 
 trait OptionUserFixturesTrait
@@ -19,7 +20,7 @@ trait OptionUserFixturesTrait
     use FakerTrait;
 
     /**
-     * Créer une option user
+     * Créer une ligne d'option utilisateur, sans contrôle de sa valeur
      * @param User|null $user
      * @param array $customData
      * @param bool $persist
@@ -45,34 +46,14 @@ trait OptionUserFixturesTrait
     }
 
     /**
-     * Génère les options par défauts
+     * Enregistre la valeur d'une option de l'utilisateur, validée par sa définition
      * @param User $user
+     * @param UserOption $key
+     * @param bool|string $value
      * @return void
      */
-    public function generateDefaultOptionUser(User $user): void
+    public function setUserOption(User $user, UserOption $key, bool|string $value): void
     {
-        $data = [
-            'key' => OptionUserEnum::OU_DEFAULT_LANGUAGE->value,
-            'value' => 'fr',
-        ];
-        $this->createOptionUser($user, $data);
-
-        $data = [
-            'key' => OptionUserEnum::OU_NB_ELEMENT->value,
-            'value' => '20',
-        ];
-        $this->createOptionUser($user, $data);
-
-        $data = [
-            'key' => OptionUserEnum::OU_DEFAULT_PERSONAL_DATA_RENDER->value,
-            'value' => 'email',
-        ];
-        $this->createOptionUser($user, $data);
-
-        $data = [
-            'key' => OptionUserEnum::OU_ADMIN_THEME->value,
-            'value' => AdminTemplate::default()->value,
-        ];
-        $this->createOptionUser($user, $data);
+        $this->container->get(UserOptions::class)->set($user, $key, $value);
     }
 }

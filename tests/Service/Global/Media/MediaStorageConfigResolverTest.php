@@ -9,25 +9,28 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Global\Media;
 
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use App\Service\Global\Media\MediaStorageConfigResolver;
 use App\Tests\AppWebTestCase;
 
 class MediaStorageConfigResolverTest extends AppWebTestCase
 {
     /**
-     * Les dossiers de test sont utilisés quel que soit OS_MEDIA_PATH, OS_MEDIA_URL préfixe les URL
+     * Les dossiers de test sont utilisés quel que soit media_path, media_url préfixe les URL
      * @return void
      */
     public function testResolveInTestEnvironment(): void
     {
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_MEDIA_PATH->value, 'medias');
-        $optionSystemService->saveValueByKee(OptionSystem::OS_MEDIA_URL->value, 'https://site.fr/');
+        $this->setSystemOption(SystemOption::MEDIA_PATH, 'medias');
+        $this->setSystemOption(SystemOption::MEDIA_URL, 'https://site.fr/');
         $projectDir = $this->container->getParameter('kernel.project_dir');
 
-        $config = (new MediaStorageConfigResolver($optionSystemService, $projectDir, 'test'))->resolve();
+        $config = (new MediaStorageConfigResolver(
+            $this->container->get(SystemOptions::class),
+            $projectDir,
+            'test',
+        ))->resolve();
 
         $this->assertSame($projectDir . '/public/assets/natheotheque-test', $config->storageRoot);
         $this->assertSame($projectDir . '/var/media-trash-test', $config->trashRoot);
@@ -35,16 +38,19 @@ class MediaStorageConfigResolverTest extends AppWebTestCase
     }
 
     /**
-     * Hors test, OS_MEDIA_PATH donne le dossier, sans remonter au-dessus du dossier public
+     * Hors test, media_path donne le dossier, sans remonter au-dessus du dossier public
      * @return void
      */
     public function testResolveFolderFromOption(): void
     {
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_MEDIA_PATH->value, '../../medias/');
-        $optionSystemService->saveValueByKee(OptionSystem::OS_MEDIA_URL->value, '');
+        $this->setSystemOption(SystemOption::MEDIA_PATH, '../../medias/');
+        $this->setSystemOption(SystemOption::MEDIA_URL, '');
 
-        $config = (new MediaStorageConfigResolver($optionSystemService, '/projet', 'prod'))->resolve();
+        $config = (new MediaStorageConfigResolver(
+            $this->container->get(SystemOptions::class),
+            '/projet',
+            'prod',
+        ))->resolve();
 
         $this->assertSame('/projet/public/assets/medias', $config->storageRoot);
         $this->assertSame('/projet/var/media-trash', $config->trashRoot);

@@ -44,7 +44,6 @@ trait UserFixturesTrait
 
         $user = $this->initEntity(User::class, array_merge($data, $customData));
         $user->setPassword($userPasswordHasher->hashPassword($user, $user->getPassword()));
-        $this->generateDefaultOptionUser($user);
 
         if ($persist) {
             $this->persistAndFlush($user);

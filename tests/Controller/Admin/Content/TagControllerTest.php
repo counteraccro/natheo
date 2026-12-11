@@ -9,9 +9,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Admin\Content;
 
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Front\Template;
-use App\Service\Admin\System\OptionSystemService;
 use App\Tests\AppWebTestCase;
 
 class TagControllerTest extends AppWebTestCase
@@ -23,11 +22,7 @@ class TagControllerTest extends AppWebTestCase
     public function testPreview(): void
     {
         $this->checkNoAccess('admin_tag_preview', ['locale' => 'fr']);
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(
-            OptionSystem::OS_FRONT_SCRIPT_TOP->value,
-            '<script>window.scriptSite = true;</script>',
-        );
+        $this->setSystemOption(SystemOption::SCRIPT_HEAD, '<script>window.scriptSite = true;</script>');
 
         $this->client->loginUser($this->createUserContributeur(), 'admin');
         foreach ($this->locales as $locale) {
@@ -40,7 +35,7 @@ class TagControllerTest extends AppWebTestCase
             $this->assertStringContainsString('Front/NatheoHorizon/TagPreview', $content);
         }
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_THEME_FRONT_SITE->value, Template::NATHEO_STORM->value);
+        $this->setSystemOption(SystemOption::SITE_THEME, Template::NATHEO_STORM->value);
         $this->client->request('GET', $this->router->generate('admin_tag_preview', ['locale' => 'fr']));
         $this->assertStringContainsString(
             'Front/StormFront/TagPreview',

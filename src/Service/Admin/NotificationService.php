@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Admin;
 
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Entity\Admin\System\User;
 use App\Factory\Admin\Global\Notification\NotificationFactory;
 use Psr\Container\ContainerExceptionInterface;
@@ -27,8 +28,8 @@ class NotificationService extends AppAdminService
      */
     public function add(User $user, string $key, array $params): void
     {
-        $optionSystemService = $this->getOptionSystemService();
-        if (!$optionSystemService->canNotification()) {
+        $systemOptions = $this->getSystemOptions();
+        if (!$systemOptions->bool(SystemOption::NOTIFICATIONS_ENABLED)) {
             return;
         }
 
@@ -48,8 +49,8 @@ class NotificationService extends AppAdminService
      */
     public function addForFixture(User $user, string $key, array $params): User
     {
-        $optionSystemService = $this->getOptionSystemService();
-        if (!$optionSystemService->canNotification()) {
+        $systemOptions = $this->getSystemOptions();
+        if (!$systemOptions->bool(SystemOption::NOTIFICATIONS_ENABLED)) {
             return $user;
         }
 

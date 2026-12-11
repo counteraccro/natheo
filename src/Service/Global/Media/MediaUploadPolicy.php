@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace App\Service\Global\Media;
 
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class MediaUploadPolicy
@@ -61,7 +61,7 @@ class MediaUploadPolicy
      */
     public const int VIDEO_MAX_DURATION = 86400;
 
-    public function __construct(private readonly OptionSystemService $optionSystemService) {}
+    public function __construct(private readonly SystemOptions $systemOptions) {}
 
     /**
      * Extension acceptée et cohérente avec le type MIME réel du fichier
@@ -92,9 +92,7 @@ class MediaUploadPolicy
     public function maxSize(bool $video): int
     {
         $max = $video
-            ? (int) $this->optionSystemService->getValueByKey(OptionSystem::OS_MEDIA_VIDEO_MAX_SIZE->value) *
-                1024 *
-                1024
+            ? $this->systemOptions->int(SystemOption::MEDIA_VIDEO_MAX_SIZE) * 1024 * 1024
             : self::FILE_MAX_SIZE;
         $limit = UploadedFile::getMaxFilesize();
         return $limit > 0 ? (int) min($max, $limit) : $max;
