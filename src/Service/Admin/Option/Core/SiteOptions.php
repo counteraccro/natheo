@@ -134,7 +134,7 @@ final readonly class SiteOptions implements OptionProviderInterface
     {
         $locales = [];
         foreach ($this->supportedLocales->getAll() as $locale) {
-            $locales[$locale] = new TranslatableMessage('global.locale.' . $locale);
+            $locales[$locale] = new TranslatableMessage('global.locale.' . $locale, domain: 'messages');
         }
         return $locales;
     }

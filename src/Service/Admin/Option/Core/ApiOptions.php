@@ -12,6 +12,7 @@ namespace App\Service\Admin\Option\Core;
 use App\Enum\Admin\System\Option\OptionScope;
 use App\Enum\Admin\System\Option\OptionType;
 use App\Enum\Admin\System\Option\SystemOption;
+use App\Enum\Admin\System\User\Role;
 use App\Service\Admin\Option\AsOptionProvider;
 use App\Service\Admin\Option\OptionCategory;
 use App\Service\Admin\Option\OptionDefinition;
@@ -28,12 +29,6 @@ final class ApiOptions implements OptionProviderInterface
      * @var string
      */
     public const string CATEGORY = 'api';
-
-    /**
-     * Rôle des options qu'un administrateur ne voit pas
-     * @var string
-     */
-    private const string SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
 
     /**
      * @return OptionCategory[]
@@ -66,7 +61,7 @@ final class ApiOptions implements OptionProviderInterface
                 label: t('option_system.option.api_open.label', domain: 'option_system'),
                 default: true,
                 help: t('option_system.option.api_open.help', domain: 'option_system'),
-                role: self::SUPER_ADMIN,
+                role: Role::SUPER_ADMIN->value,
             ),
             new OptionDefinition(
                 key: SystemOption::USER_SESSION_LIFETIME,
@@ -77,7 +72,7 @@ final class ApiOptions implements OptionProviderInterface
                 default: '10080',
                 help: t('option_system.option.user_session_lifetime.help', domain: 'option_system'),
                 choices: self::sessionLifetimes(),
-                role: self::SUPER_ADMIN,
+                role: Role::SUPER_ADMIN->value,
             ),
             new OptionDefinition(
                 key: SystemOption::FRONT_API_TOKEN,
@@ -87,7 +82,7 @@ final class ApiOptions implements OptionProviderInterface
                 label: t('option_system.option.front_api_token.label', domain: 'option_system'),
                 help: t('option_system.option.front_api_token.help', domain: 'option_system'),
                 placeholder: t('option_system.option.front_api_token.placeholder', domain: 'option_system'),
-                role: self::SUPER_ADMIN,
+                role: Role::SUPER_ADMIN->value,
             ),
         ];
     }

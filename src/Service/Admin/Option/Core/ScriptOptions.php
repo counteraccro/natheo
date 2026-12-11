@@ -12,6 +12,7 @@ namespace App\Service\Admin\Option\Core;
 use App\Enum\Admin\System\Option\OptionScope;
 use App\Enum\Admin\System\Option\OptionType;
 use App\Enum\Admin\System\Option\SystemOption;
+use App\Enum\Admin\System\User\Role;
 use App\Service\Admin\Option\AsOptionProvider;
 use App\Service\Admin\Option\OptionCategory;
 use App\Service\Admin\Option\OptionDefinition;
@@ -27,12 +28,6 @@ final class ScriptOptions implements OptionProviderInterface
      * @var string
      */
     public const string CATEGORY = 'scripts';
-
-    /**
-     * Rôle des options qu'un administrateur ne voit pas
-     * @var string
-     */
-    private const string SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
 
     /**
      * @return OptionCategory[]
@@ -65,7 +60,7 @@ final class ScriptOptions implements OptionProviderInterface
                 label: t('option_system.option.script_head.label', domain: 'option_system'),
                 help: t('option_system.option.script_head.help', domain: 'option_system'),
                 placeholder: t('option_system.option.script_head.placeholder', domain: 'option_system'),
-                role: self::SUPER_ADMIN,
+                role: Role::SUPER_ADMIN->value,
                 public: true,
             ),
             new OptionDefinition(
@@ -76,7 +71,7 @@ final class ScriptOptions implements OptionProviderInterface
                 label: t('option_system.option.script_body_start.label', domain: 'option_system'),
                 help: t('option_system.option.script_body_start.help', domain: 'option_system'),
                 placeholder: t('option_system.option.script_body_start.placeholder', domain: 'option_system'),
-                role: self::SUPER_ADMIN,
+                role: Role::SUPER_ADMIN->value,
                 public: true,
             ),
             new OptionDefinition(
@@ -87,7 +82,7 @@ final class ScriptOptions implements OptionProviderInterface
                 label: t('option_system.option.script_body_end.label', domain: 'option_system'),
                 help: t('option_system.option.script_body_end.help', domain: 'option_system'),
                 placeholder: t('option_system.option.script_body_end.placeholder', domain: 'option_system'),
-                role: self::SUPER_ADMIN,
+                role: Role::SUPER_ADMIN->value,
                 public: true,
             ),
             new OptionDefinition(

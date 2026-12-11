@@ -58,7 +58,7 @@ final readonly class UserInterfaceOptions implements OptionProviderInterface
     {
         $locales = [];
         foreach ($this->supportedLocales->getAll() as $locale) {
-            $locales[$locale] = new TranslatableMessage('global.locale.' . $locale);
+            $locales[$locale] = new TranslatableMessage('global.locale.' . $locale, domain: 'messages');
         }
         $themes = [];
         foreach (AdminTemplate::cases() as $theme) {

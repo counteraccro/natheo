@@ -51,7 +51,7 @@ use App\Enum\Admin\Module\CoreModuleId;
             new Get(
                 name: 'admin_user_option_get',
                 uriTemplate: '/admin/user_options/{id}',
-                requirements: ['id' => '[a-z_]+'],
+                requirements: ['id' => '[a-z0-9_]+'],
                 errors: [ForbiddenException::class, NotFoundException::class],
                 openapi: new OpenApiOperation(summary: 'Une option de l\'utilisateur'),
                 provider: AdminUserOptionProvider::class,
@@ -59,7 +59,7 @@ use App\Enum\Admin\Module\CoreModuleId;
             new Patch(
                 name: 'admin_user_option_patch',
                 uriTemplate: '/admin/user_options/{id}',
-                requirements: ['id' => '[a-z_]+'],
+                requirements: ['id' => '[a-z0-9_]+'],
                 errors: [
                     ForbiddenException::class,
                     NotFoundException::class,
