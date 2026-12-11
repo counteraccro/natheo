@@ -30,7 +30,7 @@ test.describe('contributeur', () => {
   test('une option est enregistrée dès son choix et relue au rechargement', async ({ page }) => {
     await page.goto('/admin/fr/account/options');
     await expect(page.getByRole('heading', { level: 1, name: 'Mes options' })).toBeVisible();
-    const display = page.getByLabel('Affichage de vos données personnelles');
+    const display = page.getByLabel('Nom affiché sur le site');
     const initial = await display.inputValue();
     const next = initial === 'login' ? 'email' : 'login';
 
