@@ -241,6 +241,17 @@ describe('useSystemOptions', () => {
     expect(state.draft.value.site_name).toBe('Mon site');
   });
 
+  it('ne demande rien en rouvrant la catégorie affichée par défaut', async () => {
+    const { state, router, context } = await setup();
+    const confirmLeave = vi.spyOn(context.leave, 'confirmLeave').mockResolvedValue(false);
+    state.update(state.options.value[0], 'Mon site');
+    state.open(state.category.value!.id);
+    await flushPromises();
+    expect(confirmLeave).not.toHaveBeenCalled();
+    expect(router.currentRoute.value.query.category).toBe(state.category.value!.id);
+    expect(state.draft.value.site_name).toBe('Mon site');
+  });
+
   it('cesse de suivre la saisie quand l’écran est quitté', async () => {
     const { state, wrapper } = await setup();
     state.update(state.options.value[0], 'Mon site');

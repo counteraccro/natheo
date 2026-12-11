@@ -204,7 +204,7 @@ export function useSystemOptions(): SystemOptions {
   });
   onBeforeUnmount(() => leaveGuard.untrack(SYSTEM_OPTIONS_LEAVE_KEY));
   // Le routeur ne protège pas un changement de paramètre sur le même écran
-  onBeforeRouteUpdate((to, from) => to.query.category === from.query.category || leave.confirmLeave());
+  onBeforeRouteUpdate((to) => to.query.category === category.value?.id || leave.confirmLeave());
   watch(() => category.value?.id, loadDraft);
 
   return {

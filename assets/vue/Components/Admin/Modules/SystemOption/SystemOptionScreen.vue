@@ -42,11 +42,10 @@ usePageTitle(() => ({ title: t('option_system.screen.title'), icon: 'sliders' })
       >
         <UiIcon :name="item.icon as IconName" class="size-4" :class="{ 'text-primary': item.id === category?.id }" />
         <span class="flex-1">{{ item.title }}</span>
-        <span
-          v-if="item.id === category?.id && changed.length > 0"
-          class="size-2 rounded-full bg-warning"
-          :aria-label="t('option_system.screen.modified')"
-        />
+        <template v-if="item.id === category?.id && changed.length > 0">
+          <span class="size-2 rounded-full bg-warning" aria-hidden="true" />
+          <span class="sr-only">{{ t('option_system.screen.modified') }}</span>
+        </template>
       </a>
     </nav>
 

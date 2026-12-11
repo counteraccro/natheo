@@ -50,11 +50,10 @@ usePageTitle(() => ({ title: t('option_system.screen.title'), icon: 'sliders' })
         >
           <span class="flex items-center gap-2 text-[13.5px] font-semibold">
             <span class="truncate">{{ item.title }}</span>
-            <span
-              v-if="item.id === category?.id && changed.length > 0"
-              class="size-2 shrink-0 rounded-full bg-warning"
-              :aria-label="t('option_system.screen.modified')"
-            />
+            <template v-if="item.id === category?.id && changed.length > 0">
+              <span class="size-2 shrink-0 rounded-full bg-warning" aria-hidden="true" />
+              <span class="sr-only">{{ t('option_system.screen.modified') }}</span>
+            </template>
           </span>
           <span class="mt-0.5 block truncate text-[12.5px] text-fg-subtle">{{ item.description }}</span>
         </a>
