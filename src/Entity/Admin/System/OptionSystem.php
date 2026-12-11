@@ -14,6 +14,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'option_system')]
+#[ORM\UniqueConstraint(name: 'UNIQ_OPTION_SYSTEM_KEY', columns: ['key'])]
 #[ORM\Entity(repositoryClass: OptionSystemRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 class OptionSystem

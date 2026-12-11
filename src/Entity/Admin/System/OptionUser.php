@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OptionUserRepository::class)]
 #[ORM\Table(name: 'option_user')]
+#[ORM\UniqueConstraint(name: 'UNIQ_OPTION_USER_USER_KEY', columns: ['user_id', 'key'])]
 #[ORM\HasLifecycleCallbacks]
 class OptionUser
 {
@@ -23,7 +24,7 @@ class OptionUser
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 
-    #[ORM\Column(name: '`key`', type: Types::TEXT)]
+    #[ORM\Column(name: '`key`', length: 100)]
     private ?string $key = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
