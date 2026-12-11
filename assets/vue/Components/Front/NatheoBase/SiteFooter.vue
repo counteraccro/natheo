@@ -29,7 +29,7 @@ const consent = useConsent();
   <footer class="border-t border-gray-200 dark:border-gray-700 text-sm">
     <div class="max-w-5xl mx-auto px-4 py-6 space-y-4">
       <FooterMenu v-if="menus.footer" :menu="menus.footer" />
-      <p v-if="options?.front_footer_texte">{{ options.front_footer_texte }}</p>
+      <p v-if="options?.footer_text">{{ options.footer_text }}</p>
       <ul v-if="socials.length" class="flex flex-wrap gap-4">
         <li v-for="social in socials" :key="social.network">
           <a :href="social.url" target="_blank" rel="noopener" class="underline">{{ social.label }}</a>
