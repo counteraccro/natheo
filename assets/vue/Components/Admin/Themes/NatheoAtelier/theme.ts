@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Thème Natheo-Atelier : navigation en haut, palette de commandes, liste et élément côte à côte
  */
 import { defineAdminTheme } from '@/vue/Composables/Admin/defineAdminTheme';
@@ -22,5 +22,6 @@ export default defineAdminTheme({
     notifications: () => import('@admin/Themes/NatheoAtelier/Pages/NotificationScreen.vue'),
     account_index: () => import('@admin/Themes/NatheoAtelier/Pages/AccountScreen.vue'),
     account_options: () => import('@admin/Themes/NatheoAtelier/Pages/AccountOptionsScreen.vue'),
+    system_options: () => import('@admin/Themes/NatheoAtelier/Pages/SystemOptionScreen.vue'),
   },
 });
