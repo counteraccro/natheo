@@ -177,7 +177,6 @@ user.account.notify_deleted: '{userDeletion, select, anonymize {Cuenta anonimiza
 user.account_options.title: 'Mis opciones'
 user.account_options.description: 'Cada elección se guarda en cuanto se hace.'
 user.account_options.summary: 'Idioma, disposición y nombre que se muestra en el sitio.'
-user.account_options.saved: 'Guardado'
 user.account.presentation: 'Presentación'
 user.option_category.interface.title: 'Personalización de la administración'
 user.option_category.interface.description: 'Aspecto de las pantallas del back-office para tu cuenta.'

@@ -83,3 +83,8 @@ admin_app.screen.author_deleted: 'Utilisateur supprimé'
 admin_app.user_menu.logout: Déconnexion
 admin_app.user_menu.my_account: 'Mon compte'
 admin_app.user_menu.my_options: 'Mes options'
+admin_app.option.saved: 'Enregistré'
+admin_app.option.languages: 'Langues de « {label} »'
+admin_app.option.empty_theme: 'Le thème affiche son propre libellé tant que ce champ est vide.'
+admin_app.option.empty_default: 'Le texte en {language} s''affiche tant que ce champ est vide.'
+admin_app.option.empty_none: 'Rien ne s''affiche tant que ce champ est vide.'

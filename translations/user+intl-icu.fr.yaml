@@ -177,7 +177,6 @@ user.account.notify_deleted: '{userDeletion, select, anonymize {Compte anonymis�
 user.account_options.title: 'Mes options'
 user.account_options.description: 'Chaque choix est enregistré dès qu''il est fait.'
 user.account_options.summary: 'Langue, disposition et nom affiché sur le site.'
-user.account_options.saved: 'Enregistré'
 user.account.presentation: 'Présentation'
 user.option_category.interface.title: 'Personnalisation de l''administration'
 user.option_category.interface.description: 'Apparence des écrans du back-office pour votre compte.'

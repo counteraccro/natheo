@@ -7,16 +7,33 @@ import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { notificationState } from '@/vue/Composables/Global/toast';
 import { bootstrap } from '@tests/vue/Composables/Admin/support';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
-import type { AdminUserOption, AdminUserOptionCategory } from '@/ts/Admin/Api/AdminAccount.type';
+import type { AdminOption, AdminOptionCategory } from '@/ts/Admin/Api/AdminOption.type';
 
-const INTERFACE: AdminUserOptionCategory = { id: 'interface', title: 'Interface', description: null };
-const PERSONAL: AdminUserOptionCategory = { id: 'personal_data', title: 'Données', description: 'Sur le site' };
+const INTERFACE: AdminOptionCategory = {
+  id: 'interface',
+  title: 'Interface',
+  description: '',
+  icon: 'sliders',
+  position: 10,
+};
+const PERSONAL: AdminOptionCategory = {
+  id: 'personal_data',
+  title: 'Données',
+  description: 'Sur le site',
+  icon: 'user-circle',
+  position: 20,
+};
 
-const optionOf = (id: string, value: string, category = INTERFACE): AdminUserOption => ({
+const optionOf = (id: string, value: string, category = INTERFACE): AdminOption => ({
   id,
+  type: 'choice',
   label: id,
   help: null,
+  placeholder: null,
+  required: false,
   value,
+  translations: [],
+  emptyFallback: false,
   choices: [],
   category,
   permissions: { edit: true, disable: false, delete: false },
@@ -24,10 +41,10 @@ const optionOf = (id: string, value: string, category = INTERFACE): AdminUserOpt
 
 async function setup(api: Partial<Record<keyof ApiClient, unknown>> = {}) {
   const members = [
-    optionOf('ou_default_language', 'fr'),
-    optionOf('ou_nb_element', '20'),
-    optionOf('ou_admin_theme', 'natheo_studio'),
-    optionOf('ou_default_personal_data_render', 'email', PERSONAL),
+    optionOf('language', 'fr'),
+    optionOf('items_per_page', '20'),
+    optionOf('admin_theme', 'natheo_studio'),
+    optionOf('name_display', 'email', PERSONAL),
   ];
   const client = {
     getCollection: vi.fn(() => Promise.resolve({ members, total: members.length, page: 1, lastPage: 1 })),
@@ -71,24 +88,22 @@ describe('useUserOptions', () => {
   it('classe les options par catégorie dans l’ordre reçu', async () => {
     const { options } = await setup();
     expect(options.loading.value).toBe(false);
-    expect(options.groups.value.map((group) => [group.category?.id, group.options.map((option) => option.id)])).toEqual(
-      [
-        ['interface', ['ou_default_language', 'ou_nb_element', 'ou_admin_theme']],
-        ['personal_data', ['ou_default_personal_data_render']],
-      ]
-    );
+    expect(options.groups.value.map((group) => [group.category.id, group.options.map((option) => option.id)])).toEqual([
+      ['interface', ['language', 'items_per_page', 'admin_theme']],
+      ['personal_data', ['name_display']],
+    ]);
   });
 
   it('enregistre un choix avec la version lue et le signale', async () => {
     const { options, client, context } = await setup();
     await options.save(options.options.value[1], '50');
     expect(client.patch).toHaveBeenCalledWith(
-      '/admin/user_options/ou_nb_element',
+      '/admin/user_options/items_per_page',
       { value: '50' },
       { ifMatch: '"v1"' }
     );
     expect(options.options.value[1].value).toBe('50');
-    expect(options.saved.value).toBe('ou_nb_element');
+    expect(options.saved.value).toBe('items_per_page');
     expect(context.bootstrap.options.itemsPerPage).toBe(50);
   });
 
