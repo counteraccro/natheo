@@ -1,5 +1,5 @@
 notification.msg.welcome.title: Bienvenido al sitio
-notification.msg.welcome.content: Bienvenido {login}, ya puede contribuir al sitio. Su cuenta tiene los permisos <strong>{role}</strong> en el sitio. <br /> Para cualquier pregunta, consulte la <a href="{url_aide}">ayuda</a> del sitio
+notification.msg.welcome.content: 'Bienvenido {login}, ya puede contribuir al sitio. {role, select, super_admin {Su cuenta tiene permisos de superadministrador.} admin {Su cuenta tiene permisos de administrador.} contributor {Su cuenta tiene permisos de colaborador.} user {Su cuenta tiene permisos de usuario.} other {Su cuenta está lista.}} Para cualquier pregunta, consulte la ayuda del sitio.'
 notification.msg.self_disabled.title: Desactivación de cuenta
 notification.msg.self_disabled.content: '{login} ha decidido desactivar su cuenta'
 notification.msg.self_delete.title: Eliminación de cuenta
@@ -7,48 +7,61 @@ notification.msg.self_delete.content: '{login} ha decidido eliminar su cuenta'
 notification.msg.self_anonymous.title: Anonimización de cuenta
 notification.msg.self_anonymous.content: '{login} ha decidido anonimizar su cuenta'
 notification.msg.dump_sql.title: Volcado SQL disponible
-notification.msg.dump_sql.content: El volcado SQL {file} está disponible, puede descargarlo <a href="{url}">aquí</a> o directamente desde la interfaz de copias de seguridad
+notification.msg.dump_sql.content: 'El volcado SQL {file} está listo. Descárguelo desde esta notificación o desde la pantalla de copias de seguridad.'
 notification.msg.dump_sql_error.title: Error del volcado SQL
 notification.msg.dump_sql_error.content: La generación del volcado SQL {file} ha fallado. Consulte los logs de la aplicación para más detalles
 notification.msg.new_fondateur.title: '¡Bienvenido!'
-notification.msg.new_fondateur.content: Hola <b>{login}</b>, acaba de finalizar la instalación de Nathéo CMS. Con unos pocos ajustes más su sitio estará operativo. <br /> Para ayudarle a publicar su sitio, puede consultar la <a href="{url_aide}" target='_blank'>ayuda</a> del sitio
-notification.index.title: Centro de notificaciones
-notification.index.description: Lista de mis notificaciones, pase el ratón {mouse} por encima para marcarlas como leídas.
-notification.list.loading: Cargando datos
-notification.list.empty: Ninguna notificación por el momento...
-notification.index.purge_info: Las notificaciones leídas se eliminarán automáticamente al cabo de <b>{nb_day}</b> días
-notification.filter.unread: No leídas
-notification.list.read_all: Marcar todo como leído
-notification.filter.all: Todas
-notification.stats.unread: No leídas
-notification.stats.today: Hoy
-notification.stats.all: Total
-notification.category.comment: Comentario
-notification.category.sql: Volcado
-notification.category.admin: Administración
-notification.list.delete_selected: Eliminar
-notification.list.delete_all: Eliminar todo
-notification.list.unread_success: Notificaciones marcadas como no leídas
-notification.list.read_success: Notificaciones marcadas como leídas
-notification.list.mark_unread: Marcar como no leído
-notification.list.mark_read: Marcar como leído
-notification.list.read_all_success: Todas las notificaciones se han marcado como leídas
-notification.confirm.title: ¿Confirma esta acción?
-notification.confirm.button_ok: Sí, confirmo
-notification.confirm.button_no: 'No'
-notification.confirm.message: Está a punto de eliminar {total} notificación(es), de las cuales {noRead} no leída(s)
-notification.list.delete_success: Notificación(es) eliminada(s) correctamente
-notification.item.see_comment: Ver el comentario
-notification.item.mark_read: Marcar como leído
-notification.item.time: 'hace '
-notification.confirm.message_single: Está a punto de eliminar esta notificación
+notification.msg.new_fondateur.content: 'Hola {login}, la instalación de Nathéo CMS ha terminado. Quedan algunos ajustes antes de publicar el sitio y la ayuda del sitio le guía paso a paso.'
 notification.msg.new_comment.title: 'Nuevo comentario'
-notification.msg.new_comment.content: 'Hola, <b>{author}</b> ha añadido un nuevo comentario en la página <b>{page}</b>, su estado es <b>{status}</b>'
+notification.msg.new_comment.content: '{author} ha dejado un comentario en la página {page}. Estado del comentario: {status}.'
 notification.msg.page_validation_submitted.title: 'Página por validar'
-notification.msg.page_validation_submitted.content: '<b>{login}</b> ha enviado la página <b>{page}</b> a validación.'
+notification.msg.page_validation_submitted.content: '{login} ha enviado la página {page} a validación.'
 notification.msg.page_validation_approved.title: 'Página validada'
-notification.msg.page_validation_approved.content: 'Su página <b>{page}</b> ha sido validada y publicada por <b>{login}</b>.'
+notification.msg.page_validation_approved.content: 'Su página {page} ha sido validada y publicada por {login}.'
 notification.msg.page_validation_refused.title: 'Página rechazada'
-notification.msg.page_validation_refused.content: 'Su página <b>{page}</b> ha sido rechazada por <b>{login}</b>. Motivo: {reason}'
-notification.item.see_page: 'Ver la página'
-notification.category.page: 'Páginas'
+notification.msg.page_validation_refused.content: 'Su página {page} ha sido rechazada por {login}. Motivo: {reason}'
+notification.error.not_found: 'Notificación no encontrada'
+notification.screen.title: Notificaciones
+notification.screen.summary: '{unread, plural, one {# sin leer} other {# sin leer}} de {total, plural, one {# notificación} other {# notificaciones}}'
+notification.screen.summary_read: 'Ha leído todas sus notificaciones.'
+notification.screen.read_all: 'Marcar todo como leído'
+notification.screen.read_all_done: '{count, plural, =0 {Ninguna notificación por marcar} one {# notificación marcada como leída} other {# notificaciones marcadas como leídas}}'
+notification.screen.filter_label: 'Notificaciones mostradas'
+notification.screen.filter_unread: 'Sin leer'
+notification.screen.filter_all: Todas
+notification.screen.day_today: Hoy
+notification.screen.day_yesterday: Ayer
+notification.screen.day_week: 'Últimos 7 días'
+notification.screen.day_older: 'Más antiguas'
+notification.screen.category_comment: Comentario
+notification.screen.category_page: Página
+notification.screen.category_sql: 'Copia de seguridad'
+notification.screen.category_admin: Administración
+notification.screen.level_info: Información
+notification.screen.level_warning: Advertencia
+notification.screen.level_alert: Alerta
+notification.screen.link_comment: 'Ver el comentario'
+notification.screen.link_page: 'Ver la página'
+notification.screen.link_file: 'Descargar el archivo'
+notification.screen.select: 'Seleccionar «{title}»'
+notification.screen.selected: '{count, plural, one {# seleccionada} other {# seleccionadas}}'
+notification.screen.bulk_read: 'Marcar como leídas'
+notification.screen.bulk_unread: 'Marcar como no leídas'
+notification.screen.clear: Cancelar
+notification.screen.mark_read: 'Marcar como leída'
+notification.screen.mark_unread: 'Marcar como no leída'
+notification.screen.marked_read: '{count, plural, one {Notificación marcada como leída} other {# notificaciones marcadas como leídas}}'
+notification.screen.marked_unread: '{count, plural, one {Notificación marcada como no leída} other {# notificaciones marcadas como no leídas}}'
+notification.screen.delete: Eliminar
+notification.screen.delete_title: '{count, plural, one {¿Eliminar esta notificación?} other {¿Eliminar estas # notificaciones?}}'
+notification.screen.delete_text: 'La eliminación es definitiva.'
+notification.screen.delete_text_unread: '{unread, plural, one {Una notificación aún no se ha leído.} other {# notificaciones aún no se han leído.}} La eliminación es definitiva.'
+notification.screen.deleted: '{count, plural, one {Notificación eliminada} other {# notificaciones eliminadas}}'
+notification.screen.more: 'Mostrar las siguientes'
+notification.screen.empty_unread_title: 'Nada nuevo'
+notification.screen.empty_unread_text: 'Ha leído todas sus notificaciones.'
+notification.screen.empty_title: 'Ninguna notificación'
+notification.screen.empty_text: 'Aquí aparecerán los nuevos comentarios, las páginas por validar y las copias de seguridad listas.'
+notification.screen.purge: '{days, plural, one {Una notificación leída se elimina al cabo de un día.} other {Una notificación leída se elimina al cabo de # días.}}'
+notification.screen.read_all_short: 'Leer todo'
+notification.screen.pane_empty: 'Elija una notificación en la lista.'

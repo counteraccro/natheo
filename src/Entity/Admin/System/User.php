@@ -26,16 +26,14 @@ use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+// Nom entre backticks : « user » est un mot réservé de PostgreSQL, Doctrine le cite pour chaque SGBD
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[UniqueEntity('email')]
-// Nom entre backticks : « user » est un mot réservé de PostgreSQL, Doctrine le cite pour chaque SGBD
 #[ORM\Table(name: '`user`')]
 #[ORM\HasLifecycleCallbacks]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {
     public const string DEFAULT_ALIAS = 'user';
-
-    public const array ALLOWED_ORDER_FIELDS = ['id', 'login', 'email', 'createdAt', 'updateAt', 'firstname'];
 
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
@@ -72,11 +70,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column]
     private ?bool $founder = false;
 
-    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $createdAt = null;
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(name: 'update_at', type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updateAt = null;
+    #[ORM\Column(name: 'update_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $updateAt = null;
 
     #[ORM\OneToMany(targetEntity: OptionUser::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
     private Collection $optionsUser;
@@ -87,22 +85,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\OneToMany(targetEntity: UserData::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
     private Collection $userData;
 
-    #[ORM\OneToMany(targetEntity: Media::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Media::class, mappedBy: 'user')]
     private Collection $medias;
 
-    #[ORM\OneToMany(targetEntity: Page::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Page::class, mappedBy: 'user')]
     private Collection $pages;
 
-    #[ORM\OneToMany(targetEntity: Faq::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Faq::class, mappedBy: 'user')]
     private Collection $faqs;
 
-    #[ORM\OneToMany(targetEntity: SqlManager::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: SqlManager::class, mappedBy: 'user')]
     private Collection $sqlManagers;
 
     /**
      * @var Collection<int, Menu>
      */
-    #[ORM\OneToMany(targetEntity: Menu::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Menu::class, mappedBy: 'user')]
     private Collection $menus;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -126,14 +124,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $this->createdAt = new \DateTime();
-        $this->updateAt = new \DateTime();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
-        $this->updateAt = new \DateTime();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -278,24 +276,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeInterface $createdAt): self
+    public function setCreatedAt(\DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
 
         return $this;
     }
 
-    public function getUpdateAt(): ?\DateTimeInterface
+    public function getUpdateAt(): ?\DateTimeImmutable
     {
         return $this->updateAt;
     }
 
-    public function setUpdateAt(?\DateTimeInterface $updateAt): self
+    public function setUpdateAt(?\DateTimeImmutable $updateAt): self
     {
         $this->updateAt = $updateAt;
 
@@ -478,6 +476,32 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
             return null;
         }
         return $result->first();
+    }
+
+    /**
+     * Valeur d'une donnée de l'utilisateur, null si elle n'est pas enregistrée
+     * @param string $key
+     * @return string|null
+     */
+    public function getUserDataValue(string $key): ?string
+    {
+        return $this->getUserDataByKey($key)?->getValue();
+    }
+
+    /**
+     * Enregistre la valeur d'une donnée de l'utilisateur, en la créant si besoin
+     * @param string $key
+     * @param string $value
+     * @return UserData donnée à sauvegarder
+     */
+    public function setUserDataValue(string $key, string $value): UserData
+    {
+        $userData = $this->getUserDataByKey($key);
+        if ($userData === null) {
+            $userData = (new UserData())->setKey($key);
+            $this->addUserData($userData);
+        }
+        return $userData->setValue($value);
     }
 
     /**

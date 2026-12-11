@@ -49,6 +49,33 @@ enum MenuPosition: int
     }
 
     /**
+     * Types de menu possibles à cette position, seule source côté serveur
+     * @return MenuType[]
+     */
+    public function getTypes(): array
+    {
+        return match ($this) {
+            self::POSITION_HEADER => [
+                MenuType::HEADER_SIDE_BAR,
+                MenuType::HEADER_MENU_DEROULANT,
+                MenuType::HEADER_MENU_DEROULANT_BIG_MENU,
+                MenuType::HEADER_MENU_DEROULANT_BIG_MENU_2_COLONNES,
+                MenuType::HEADER_MENU_DEROULANT_BIG_MENU_3_COLONNES,
+                MenuType::HEADER_MENU_DEROULANT_BIG_MENU_4_COLONNES,
+            ],
+            self::POSITION_RIGHT, self::POSITION_LEFT => [
+                MenuType::LEFT_RIGHT_SIDE_BAR,
+                MenuType::LEFT_RIGHT_SIDE_BAR_ACCORDEON,
+            ],
+            self::POSITION_FOOTER => [
+                MenuType::FOOTER_COLONNES,
+                MenuType::FOOTER_1_ROW_RIGHT,
+                MenuType::FOOTER_1_ROW_CENTER,
+            ],
+        };
+    }
+
+    /**
      * Slug de la position (header, right, footer, left)
      * @return string
      */

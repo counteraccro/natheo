@@ -10,10 +10,10 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Entity\Admin\System\User;
 use App\Service\Admin\GridService;
-use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
 use App\Formatter\Global\FileSizeFormatter;
+use App\Security\ApiUser;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -79,7 +79,7 @@ class LoggerService extends AppService
                 'authLogger' => LoggerInterface::class,
                 'doctrineLogLogger' => LoggerInterface::class,
                 'gridService' => GridService::class,
-                'optionSystemService' => OptionSystemService::class,
+                'systemOptions' => SystemOptions::class,
                 'localeAware' => LocaleAwareInterface::class,
             ]),
         ]
@@ -191,8 +191,7 @@ class LoggerService extends AppService
             return;
         }
 
-        /** @var User|null $currentUser */
-        $currentUser = $this->security->getUser();
+        $currentUser = ApiUser::realUser($this->security->getUser());
         $parameters = [
             'entity' => $entity,
             'id' => $id,
@@ -379,11 +378,11 @@ class LoggerService extends AppService
     {
         /** @var LocaleAwareInterface $localeAware */
         $localeAware = $this->handlers->get('localeAware');
-        /** @var OptionSystemService $optionSystemService */
-        $optionSystemService = $this->handlers->get('optionSystemService');
+        /** @var SystemOptions $systemOptions */
+        $systemOptions = $this->handlers->get('systemOptions');
 
         $currentLocale = $localeAware->getLocale();
-        $localeAware->setLocale($optionSystemService->getDefaultLanguage());
+        $localeAware->setLocale($systemOptions->defaultLanguage());
         try {
             $callback();
         } finally {

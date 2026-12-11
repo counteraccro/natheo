@@ -10,7 +10,7 @@ import { useConsent } from '@/vue/Composables/Front/useConsent';
 import { useMenus } from '@/vue/Composables/Front/useMenus';
 import { useSiteOptions } from '@/vue/Composables/Front/useSiteOptions';
 import { useSocialLinks } from '@/vue/Composables/Front/useSocialLinks';
-import FrontIcon from '@/vue/Components/Front/Global/FrontIcon.vue';
+import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
 import FooterMenu from '@/vue/Components/Front/StormFront/Menu/FooterMenu.vue';
 import type { Page } from '@/ts/Front/Api/Page.type';
 
@@ -28,8 +28,8 @@ const consent = useConsent();
   >
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2.2fr)]">
       <div>
-        <p v-if="options?.front_footer_texte" class="max-w-[34ch] text-[1.05rem] leading-relaxed whitespace-pre-line text-fg">
-          {{ options.front_footer_texte }}
+        <p v-if="options?.footer_text" class="max-w-[34ch] text-[1.05rem] leading-relaxed whitespace-pre-line text-fg">
+          {{ options.footer_text }}
         </p>
         <ul v-if="socials.length" class="mt-4 flex flex-wrap gap-1.5" :aria-label="translate.footer.socialLabel">
           <li v-for="social in socials" :key="social.network">
@@ -40,7 +40,7 @@ const consent = useConsent();
               class="grid size-11 place-items-center rounded-sf text-fg shadow-[inset_0_0_0_1.5px_var(--line)] hover:shadow-[inset_0_0_0_1.5px_var(--fg)]"
             >
               <span class="sr-only">{{ social.label }}</span>
-              <FrontIcon :name="social.icon" class="size-5.5" />
+              <UiIcon :name="social.icon" class="size-5.5" />
             </a>
           </li>
         </ul>

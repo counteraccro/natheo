@@ -37,8 +37,8 @@ class Notification
     #[ORM\Column(name: '`read`')]
     private ?bool $read = null;
 
-    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $createdAt = null;
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $parameters = null;
@@ -46,16 +46,10 @@ class Notification
     #[ORM\Column(length: 100)]
     private ?string $category = null;
 
-    /**
-     * Propriété temporaire, utilisé uniquement que dans le code
-     * @var string|null
-     */
-    private ?string $tmpObjectId = null;
-
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $this->createdAt = new \DateTime();
+        $this->createdAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -111,12 +105,12 @@ class Notification
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeInterface $createdAt): self
+    public function setCreatedAt(\DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
 
@@ -157,15 +151,5 @@ class Notification
         $this->category = $category;
 
         return $this;
-    }
-
-    public function getTmpObjectId(): ?string
-    {
-        return $this->tmpObjectId;
-    }
-
-    public function setTmpObjectId(?string $tmpObjectId): void
-    {
-        $this->tmpObjectId = $tmpObjectId;
     }
 }

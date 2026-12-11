@@ -145,7 +145,7 @@ class DumpSqlHandlerTest extends AppWebTestCase
     {
         $userAdm = $this->createUserSuperAdmin();
         $connection = $this->em->getConnection();
-        $now = (new \DateTime())->format('Y-m-d H:i:s');
+        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
         $values = [];
         for ($i = 1; $i <= 1200; $i++) {
             $values[] = "('token-$i', 'value-$i', '[]', false, '$now', '$now')";

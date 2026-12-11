@@ -13,11 +13,10 @@ use App\Controller\Admin\AppAdminController;
 use App\Entity\Admin\System\Mail;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Global\Breadcrumb;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Service\Admin\System\MailService;
 use App\Service\Admin\System\TranslateService;
-use App\Translate\Admin\Global\MarkdownEditorTranslate;
-use App\Translate\Admin\System\MailTranslate;
+use App\Translation\Admin\Global\MarkdownEditorTranslate;
+use App\Translation\Admin\System\MailTranslate;
 use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -31,7 +30,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/{_locale}/mail', name: 'admin_mail_', requirements: ['_locale' => '%app.supported_locales%'])]
-#[IsGranted('ROLE_SUPER_ADMIN')]
+#[IsGranted('ROLE_ADMIN')]
 class MailController extends AppAdminController
 {
     /**
@@ -58,7 +57,7 @@ class MailController extends AppAdminController
         return $this->render('admin/system/mail/index.html.twig', [
             'breadcrumb' => $breadcrumb,
             'page' => 1,
-            'limit' => $this->optionUserService->getValueByKey(OptionUser::OU_NB_ELEMENT->value),
+            'limit' => $this->getItemsPerPage(),
         ]);
     }
 
@@ -197,7 +196,7 @@ class MailController extends AppAdminController
         $mailTranslation->setTitle($title);
         $mailTranslation->setContent($content);
         // Seule la traduction change : force la mise à jour de la date de l'email
-        $mail->setUpdateAt(new \DateTime());
+        $mail->setUpdateAt(new \DateTimeImmutable());
         $mailService->save($mail);
 
         $msg = $translator->trans(

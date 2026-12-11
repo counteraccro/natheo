@@ -1,0 +1,93 @@
+/*!
+ * Author : Gourdon Aymeric
+ * Version : 1.0
+ * Vidéos d'un texte (lecteur de la médiathèque, figure YouTube / Dailymotion et son lecteur), communes aux thèmes du site
+ * Couleurs et arrondis : variables --video-* posées par le prose.css de chaque thème
+ */
+
+@layer components {
+    .natheo-video {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        border: 0;
+        border-radius: var(--video-radius, 0);
+        background: var(--video-bg, #18181b);
+    }
+
+    .natheo-video-embed,
+    .natheo-video-frame {
+        position: relative;
+        margin: 0;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        color: var(--video-fg, #ffffff);
+    }
+
+    .natheo-video .natheo-video-link {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: clamp(14px, 4%, 28px);
+        color: inherit;
+        text-decoration: none;
+        background: var(--video-pattern, none);
+    }
+
+    .natheo-video-play {
+        display: grid;
+        place-self: center;
+        place-items: center;
+        width: clamp(52px, 12%, 76px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--video-play-bg, #ffffff);
+        transition: transform 0.15s ease;
+    }
+
+    .natheo-video-play::before {
+        content: '';
+        margin-left: 12%;
+        border-style: solid;
+        border-width: 0.6em 0 0.6em 1em;
+        border-color: transparent transparent transparent var(--video-play-fg, #18181b);
+        font-size: clamp(14px, 2.4vw, 20px);
+    }
+
+    .natheo-video-link:hover .natheo-video-play,
+    .natheo-video-link:focus-visible .natheo-video-play {
+        transform: scale(1.08);
+    }
+
+    .natheo-video-link:focus-visible {
+        outline: 3px solid var(--video-focus, #ffffff);
+        outline-offset: -7px;
+    }
+
+    .natheo-video-title {
+        max-width: 42ch;
+        font-size: clamp(1rem, 2.2vw, 1.3rem);
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .natheo-video-provider {
+        position: absolute;
+        top: clamp(14px, 4%, 28px);
+        left: clamp(14px, 4%, 28px);
+        padding: 0.3em 0.7em;
+        border-radius: var(--video-chip-radius, 999px);
+        background: var(--video-chip-bg, rgb(255 255 255 / 0.16));
+        font: 700 0.72rem/1.2 var(--video-provider-font, inherit);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .natheo-video-play {
+            transition: none;
+        }
+    }
+}

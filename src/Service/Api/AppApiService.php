@@ -11,7 +11,7 @@ namespace App\Service\Api;
 use App\Entity\Admin\System\User;
 use App\Entity\Admin\Content\Page\Page;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\EventListener\ApiLocaleListener;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityRepository;
@@ -99,22 +99,6 @@ class AppApiService extends AppApiHandlerService
     }
 
     /**
-     * Retourne les options systems importantes pour les APIs
-     * @return array
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getOptionSystemApi(): array
-    {
-        $optionSystemService = $this->getOptionSystemService();
-        $optionAdresse = $optionSystemService->getByKey(OptionSystem::OS_ADRESSE_SITE->value);
-
-        return [
-            OptionSystem::OS_ADRESSE_SITE->value => $optionAdresse->getValue(),
-        ];
-    }
-
-    /**
      * Permet de sauvegarder une entité
      * @param mixed $entity
      * @param bool $flush
@@ -130,6 +114,21 @@ class AppApiService extends AppApiHandlerService
         } catch (Exception $exception) {
             $this->getLogger()->error($exception->getMessage());
         }
+    }
+
+    /**
+     * Texte sans espaces autour, null s'il est vide
+     * @param string|null $value
+     * @param int|null $maxLength longueur au-delà de laquelle le texte est coupé
+     * @return string|null
+     */
+    protected function clean(?string $value, ?int $maxLength = null): ?string
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return null;
+        }
+        return $maxLength === null ? $value : mb_substr($value, 0, $maxLength);
     }
 
     /**
@@ -170,7 +169,29 @@ class AppApiService extends AppApiHandlerService
             }
         }
 
-        return $this->getOptionSystemService()->getDefaultLanguage();
+        return $this->getDefaultLocale();
+    }
+
+    /**
+     * Langues du site, dans l'ordre de app.supported_locales
+     * @return string[]
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getLocales(): array
+    {
+        return $this->getSupportedLocales();
+    }
+
+    /**
+     * Langue par défaut du site
+     * @return string
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getDefaultLocale(): string
+    {
+        return $this->getSystemOptions()->defaultLanguage();
     }
 
     /**

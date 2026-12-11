@@ -9,9 +9,8 @@ declare(strict_types=1);
 
 namespace Controller\Api\v1\System;
 
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
-use App\Service\Api\System\ApiOptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Api\System\ApiSiteOptionService;
 use App\Tests\Controller\Api\AppApiTestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -40,11 +39,12 @@ class ApiOptionSystemControllerTest extends AppApiTestCase
         $this->assertArrayHasKey('data', $content);
         $this->assertIsArray($content['data']);
 
-        /** @var ApiOptionSystemService $apiOptionSystemService */
-        $apiOptionSystemService = $this->container->get(ApiOptionSystemService::class);
-        foreach ($content['data'] as $optionSystem => $value) {
-            $this->assertTrue(in_array($optionSystem, $apiOptionSystemService->getWhiteListeOptionSystem()));
-        }
+        // Anciennes clés de la v1
+        $this->assertSame(
+            array_keys($this->container->get(ApiSiteOptionService::class)->getV1Options()),
+            array_keys($content['data']),
+        );
+        $this->assertArrayHasKey('OS_SITE_NAME', $content['data']);
     }
 
     /**
@@ -54,17 +54,15 @@ class ApiOptionSystemControllerTest extends AppApiTestCase
      */
     public function testGetByKey(): void
     {
-        /** @var OptionSystemService $optionSystemService */
-        $optionSystemService = $this->container->get(OptionSystemService::class);
         $translator = $this->container->get(TranslatorInterface::class);
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_SITE_NAME->value, 'unit-test_site');
+        $this->setSystemOption(SystemOption::SITE_NAME, 'unit-test_site');
 
         $this->client->request(
             'GET',
             $this->router->generate('api_options_systems_get_by_key', [
                 'api_version' => self::API_VERSION,
-                'key' => OptionSystem::OS_SITE_NAME->value,
+                'key' => 'OS_SITE_NAME',
             ]),
             server: $this->getCustomHeaders(),
         );
@@ -76,7 +74,7 @@ class ApiOptionSystemControllerTest extends AppApiTestCase
         $this->assertArrayHasKey('data', $content);
         $this->assertIsArray($content['data']);
         $this->assertArrayHasKey('key', $content['data']);
-        $this->assertEquals(OptionSystem::OS_SITE_NAME->value, $content['data']['key']);
+        $this->assertEquals('OS_SITE_NAME', $content['data']['key']);
         $this->assertArrayHasKey('value', $content['data']);
         $this->assertEquals('unit-test_site', $content['data']['value']);
 
@@ -85,7 +83,7 @@ class ApiOptionSystemControllerTest extends AppApiTestCase
             'GET',
             $this->router->generate('api_options_systems_get_by_key', [
                 'api_version' => self::API_VERSION,
-                'key' => OptionSystem::OS_NOTIFICATION->value,
+                'key' => 'OS_NOTIFICATION',
             ]),
             server: $this->getCustomHeaders(),
         );
@@ -129,10 +127,8 @@ class ApiOptionSystemControllerTest extends AppApiTestCase
      */
     public function testTranslatableValue(): void
     {
-        $key = OptionSystem::OS_FRONT_FOOTER_TEXTE->value;
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee($key, json_encode(['fr' => 'Texte FR', 'en' => 'Text EN']));
+        $key = 'OS_FRONT_FOOTER_TEXTE';
+        $this->setSystemOption(SystemOption::FOOTER_TEXT, ['fr' => 'Texte FR', 'en' => 'Text EN']);
 
         $this->client->request(
             'GET',

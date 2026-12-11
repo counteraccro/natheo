@@ -79,12 +79,52 @@ class TranslationCompletenessTest extends TestCase
      */
     private function getParameters(string $value): array
     {
-        $value = preg_replace('/(=\d+|zero|one|two|few|many|other)\s*\{[^{}]*\}/', '', $value);
-        preg_match_all('/\{\{?\s*([A-Za-z_]\w*)\s*[,}]/', $value, $matches);
+        $parameters = [];
+        $offset = 0;
+        $this->readParameters($value, $offset, $parameters);
 
-        $parameters = array_unique($matches[1]);
+        $parameters = array_unique($parameters);
         sort($parameters);
         return $parameters;
+    }
+
+    /**
+     * Lit un texte ICU jusqu'à l'accolade fermante de son niveau ; le nom d'un argument est retenu, les branches
+     * d'un plural / select sont lues comme des textes
+     * @param string $value
+     * @param int $offset position courante, avancée après le texte lu
+     * @param string[] $parameters noms trouvés
+     * @return void
+     */
+    private function readParameters(string $value, int &$offset, array &$parameters): void
+    {
+        $length = strlen($value);
+        while ($offset < $length) {
+            $char = $value[$offset++];
+            if ($char === '}') {
+                return;
+            }
+            if ($char !== '{') {
+                continue;
+            }
+            $end = strcspn($value, '{}', $offset) + $offset;
+            $parts = array_map('trim', explode(',', substr($value, $offset, $end - $offset), 3));
+            $offset = $end;
+            if (preg_match('/^[A-Za-z_]\w*$/', $parts[0]) === 1) {
+                $parameters[] = $parts[0];
+            }
+            if (!in_array($parts[1] ?? '', ['plural', 'select', 'selectordinal'], true)) {
+                $this->readParameters($value, $offset, $parameters);
+                continue;
+            }
+            // Branches : « clé {texte} » jusqu'à l'accolade fermante de l'argument
+            while ($offset < $length && $value[$offset] === '{') {
+                $offset++;
+                $this->readParameters($value, $offset, $parameters);
+                $offset = strcspn($value, '{}', $offset) + $offset;
+            }
+            $offset++;
+        }
     }
 
     /**

@@ -13,7 +13,7 @@ Relecture en lecture seule : ne modifier aucun fichier du projet, ne rien commit
 
 ## 1. Référentiel
 
-Lire `.claude/CLAUDE.md` et `CONTRIBUTING.md` de la branche relue **au début de chaque review**. Ce sont les seules sources des conventions : ce skill ne les recopie pas et ne les remplace pas. En cas de doute sur une règle, citer la section de CLAUDE.md concernée.
+Lire `.claude/CLAUDE.md`, `CONTRIBUTING.md` et les fichiers de `.claude/docs/` qui concernent les fichiers touchés, sur la branche relue, **au début de chaque review**. Ce sont les seules sources des conventions : ce skill ne les recopie pas et ne les remplace pas. En cas de doute sur une règle, citer le fichier et la section concernés.
 
 ## 2. Déterminer la cible
 
@@ -45,17 +45,17 @@ Annoncer en une ligne la cible retenue (branche, base, PR éventuelle, nombre de
 Ne signaler que ce qui concerne le code modifié par la branche, pas la dette déjà présente ailleurs, sauf si le changement l'aggrave ou la recopie.
 
 ### Conventions
-Appliquer toutes les sections de `.claude/CLAUDE.md` qui concernent les fichiers touchés (placement du code, couches, en-tête des fichiers PHP, commentaires, admin, TypeScript, traductions, migrations, sécurité admin, API v2…). Pour chaque écart : la règle, la section, la ligne fautive.
+Appliquer toutes les sections de `.claude/CLAUDE.md` et de `.claude/docs/` qui concernent les fichiers touchés (placement du code, couches, en-tête des fichiers PHP, commentaires, admin, TypeScript, traductions, migrations, sécurité admin, API v2…). Pour chaque écart : la règle, la section, la ligne fautive.
 
 Contrôles spécifiques à ce skill :
 - **Mapping Doctrine sans migration** : si une entité ou un attribut `#[ORM\…]` change, vérifier la présence de la migration sur les deux plateformes, et lancer `php bin/console doctrine:schema:validate --env=test` (lecture seule) pour détecter un écart entre mapping et schéma.
 - **Fixtures et helpers de test** : un nouveau champ, une nouvelle entité ou un nouveau cas d'enum doit être repris dans `src/DataFixtures` (et ses YAML de `src/DataFixtures/data`, démo comprise) et dans `tests/Helper/Fixtures` quand les tests en ont besoin.
 - **Dépendances** : si `composer.json` ou `package.json` change, vérifier que le lock suit (`composer.lock`, `yarn.lock`, `symfony.lock`), que la version est compatible avec la stack (Symfony, API Platform, Vue, Vite), que le paquet est maintenu, et lancer `composer audit` / `yarn npm audit` si disponible. Un lock modifié sans changement de manifeste est suspect.
-- **Documentation** : une branche qui crée une convention, une commande, une variable d'environnement ou change un comportement documenté doit mettre à jour `.claude/CLAUDE.md`, `CONTRIBUTING.md` ou `README.md`.
+- **Documentation** : une branche qui crée une convention, une commande, une variable d'environnement ou change un comportement documenté doit mettre à jour `.claude/CLAUDE.md`, le fichier concerné de `.claude/docs/`, `CONTRIBUTING.md` ou `README.md`.
 - **Mode sombre** : pour les écrans admin modifiés, vérifier qu'aucune couleur n'est codée en dur (hex, `text-gray-*`, `bg-white`, `text-black`…) là où une variable de thème existe, et que chaque fond a un texte de thème lisible dans les deux modes.
 
 ### Sécurité
-Appliquer « Admin security conventions » et la sécurité de l'API de CLAUDE.md, plus : SQL brut paramétré, `|raw` Twig et `v-html` sur une donnée non maîtrisée, données sensibles dans les logs ou les réponses, droits vérifiés sur l'entité. Une faille trouvée ne se décrit jamais publiquement : la signaler dans le rapport et rappeler `SECURITY.md`.
+Appliquer « Admin security conventions » (`.claude/docs/twig-legacy.md`) et la sécurité de l'API (`.claude/docs/api-v2.md`), plus : SQL brut paramétré, `|raw` Twig et `v-html` sur une donnée non maîtrisée, données sensibles dans les logs ou les réponses, droits vérifiés sur l'entité. Une faille trouvée ne se décrit jamais publiquement : la signaler dans le rapport et rappeler `SECURITY.md`.
 
 ### Bugs et logique
 **Tout bug doit être prouvé par le code.** Un bug n'est signalé que si le chemin qui le déclenche est démontré : citer les lignes en cause (`fichier:ligne`), l'entrée ou l'état concret qui le provoque, et le résultat faux obtenu (exception, mauvaise valeur, donnée exposée). Si possible, le confirmer par un test existant en échec ou une commande en lecture seule. Ce qui n'est pas démontré n'est pas un bug : le mettre dans « Suggestions » comme point à vérifier en disant ce qui manque pour conclure, ou ne pas le mentionner.
@@ -95,7 +95,7 @@ Si une commande échoue pour une raison d'environnement (base de test absente…
 - [B1] `fichier:ligne` — problème. Preuve : entrée/état → lignes parcourues → résultat faux. Correction proposée.
 
 ### À corriger
-- [C1] `fichier:ligne` — écart. Règle (section CLAUDE.md). Correction proposée.
+- [C1] `fichier:ligne` — écart. Règle (fichier et section). Correction proposée.
 
 ### Doublons à refactoriser
 - [D1] `a.php:12` ≈ `b.php:40` — ce qui est dupliqué. Factorisation proposée (cible, ampleur).

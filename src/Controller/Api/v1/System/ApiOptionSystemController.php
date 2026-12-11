@@ -10,8 +10,7 @@ declare(strict_types=1);
 namespace App\Controller\Api\v1\System;
 
 use App\Controller\Api\v1\AppApiController;
-use App\Service\Admin\System\OptionSystemService;
-use App\Service\Api\System\ApiOptionSystemService;
+use App\Service\Api\System\ApiSiteOptionService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -33,10 +32,8 @@ class ApiOptionSystemController extends AppApiController
 {
     /**
      * Retourne la liste des optionsSystems pour le front
-     * @param ApiOptionSystemService $apiOptionSystemService
+     * @param ApiSiteOptionService $siteOptionService
      * @return JsonResponse
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
      */
     #[
         Route(
@@ -47,27 +44,24 @@ class ApiOptionSystemController extends AppApiController
             methods: ['GET'],
         ),
     ]
-    public function listing(ApiOptionSystemService $apiOptionSystemService): jsonResponse
+    public function listing(ApiSiteOptionService $siteOptionService): jsonResponse
     {
-        return $this->apiResponse(ApiMessage::SUCCESS->value, $apiOptionSystemService->getAllOptionSystemWithValue());
+        return $this->apiResponse(ApiMessage::SUCCESS->value, $siteOptionService->getV1Options());
     }
 
     /**
      * Retourne une optionSystem en fonction de sa clé
-     * @param ApiOptionSystemService $apiOptionSystemService
-     * @param OptionSystemService $optionSystemService
+     * @param ApiSiteOptionService $siteOptionService
      * @param string|null $key
      * @return JsonResponse
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
     #[Route('/{key}', name: 'get_by_key', methods: ['GET'])]
-    public function getByKey(
-        ApiOptionSystemService $apiOptionSystemService,
-        OptionSystemService $optionSystemService,
-        ?string $key = null,
-    ): JsonResponse {
-        if (!in_array($key, $apiOptionSystemService->getWhiteListeOptionSystem())) {
+    public function getByKey(ApiSiteOptionService $siteOptionService, ?string $key = null): JsonResponse
+    {
+        $options = $siteOptionService->getV1Options();
+        if (!array_key_exists((string) $key, $options)) {
             $translator = $this->getTranslator();
             throw new HttpException(
                 Response::HTTP_NOT_FOUND,
@@ -76,7 +70,7 @@ class ApiOptionSystemController extends AppApiController
         }
         return $this->apiResponse(ApiMessage::SUCCESS->value, [
             'key' => $key,
-            'value' => $optionSystemService->getTranslatedValueByKey($key),
+            'value' => $options[$key],
         ]);
     }
 }

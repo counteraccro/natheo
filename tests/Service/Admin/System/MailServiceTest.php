@@ -7,10 +7,10 @@ namespace App\Tests\Service\Admin\System;
 use App\Entity\Admin\System\Mail;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use App\Repository\Admin\System\MailRepository;
 use App\Service\Admin\System\MailService;
-use App\Service\Admin\System\OptionSystemService;
 use App\Tests\AppWebTestCase;
 use App\Service\Admin\System\Mail\KeyWord;
 use App\Enum\Admin\System\Mail\MailTemplate;
@@ -114,7 +114,7 @@ class MailServiceTest extends AppWebTestCase
             $user,
             $userSuperAdmin,
             $this->router->generate('auth_change_password_user', ['key' => $key]),
-            $this->container->get(OptionSystemService::class),
+            $this->container->get(SystemOptions::class),
         );
         $params = $this->mailService->getDefaultParams($mail, $tabKeyWord);
         $params[MailService::TO] = $user->getEmail();
@@ -162,7 +162,7 @@ class MailServiceTest extends AppWebTestCase
             $user,
             $userSuperAdmin,
             $this->router->generate('auth_change_password_user', ['key' => $key]),
-            $this->container->get(OptionSystemService::class),
+            $this->container->get(SystemOptions::class),
         );
         $params = $this->mailService->getDefaultParams($mail, $tabKeyWord);
 
@@ -247,12 +247,7 @@ class MailServiceTest extends AppWebTestCase
             MailService::LOCALE => 'en',
         ]);
 
-        $siteUrl = rtrim(
-            (string) $this->container
-                ->get(OptionSystemService::class)
-                ->getValueByKey(OptionSystem::OS_ADRESSE_SITE->value),
-            '/',
-        );
+        $siteUrl = rtrim((string) $this->container->get(SystemOptions::class)->string(SystemOption::SITE_ADDRESS), '/');
         $email = $this->getMailerMessages()[0];
         $this->assertEmailHtmlBodyContains($email, 'href="' . $siteUrl . '/en/');
         $this->assertEmailHtmlBodyContains($email, '/page-en"');

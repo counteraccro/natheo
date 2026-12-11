@@ -11,8 +11,8 @@ namespace App\Service\Admin\System\Mail;
 
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\System\Mail\MailKey;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -158,13 +158,13 @@ class KeyWord
     /**
      * Renvoi sous la forme d'un tableau les keyWords + leurs valeurs associés
      * @param User $user
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @return array
      */
-    private function getGlobalKeyWord(User $user, OptionSystemService $optionSystemService): array
+    private function getGlobalKeyWord(User $user, SystemOptions $systemOptions): array
     {
-        $url = $optionSystemService->getValueByKey(OptionSystem::OS_ADRESSE_SITE->value);
-        $siteName = $optionSystemService->getValueByKey(OptionSystem::OS_SITE_NAME->value);
+        $url = $systemOptions->string(SystemOption::SITE_ADDRESS);
+        $siteName = $systemOptions->string(SystemOption::SITE_NAME);
 
         return [
             '[[' . self::USER_LOGIN . ']]' => $user->getLogin(),
@@ -206,19 +206,16 @@ class KeyWord
      * change password
      * @param User $user
      * @param string $urlChangePassword
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @return array
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function getMailChangePassword(
-        User $user,
-        string $urlChangePassword,
-        OptionSystemService $optionSystemService,
-    ): array {
-        $url = $optionSystemService->getValueByKey(OptionSystem::OS_ADRESSE_SITE->value);
+    public function getMailChangePassword(User $user, string $urlChangePassword, SystemOptions $systemOptions): array
+    {
+        $url = $systemOptions->string(SystemOption::SITE_ADDRESS);
 
-        $tab = $this->getGlobalKeyWord($user, $optionSystemService);
+        $tab = $this->getGlobalKeyWord($user, $systemOptions);
         $tab2 = [
             '[[' . self::GLOBAL_URL_CHANGE_PASSWORD . ']]' => $url . $urlChangePassword,
         ];
@@ -232,15 +229,12 @@ class KeyWord
      * disabled account admin
      * @param User $user
      * @param User $admin
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @return array
      */
-    public function getTabMailAccountAdmDisabled(
-        User $user,
-        User $admin,
-        OptionSystemService $optionSystemService,
-    ): array {
-        $tab = $this->getGlobalKeyWord($user, $optionSystemService);
+    public function getTabMailAccountAdmDisabled(User $user, User $admin, SystemOptions $systemOptions): array
+    {
+        $tab = $this->getGlobalKeyWord($user, $systemOptions);
         $tab2 = $this->getAdminLoginAction($admin);
         $tab = array_merge($tab, $tab2);
         return $this->formatReturnValue($tab);
@@ -251,15 +245,12 @@ class KeyWord
      * enable account admin
      * @param User $user
      * @param User $admin
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @return array
      */
-    public function getTabMailAccountAdmEnabled(
-        User $user,
-        User $admin,
-        OptionSystemService $optionSystemService,
-    ): array {
-        return $this->getTabMailAccountAdmDisabled($user, $admin, $optionSystemService);
+    public function getTabMailAccountAdmEnabled(User $user, User $admin, SystemOptions $systemOptions): array
+    {
+        return $this->getTabMailAccountAdmDisabled($user, $admin, $systemOptions);
     }
 
     /**
@@ -267,16 +258,16 @@ class KeyWord
      * create new account adm
      * @param User $user
      * @param User $admin
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @return array
      */
     public function getTabMailCreateAccountAdm(
         User $user,
         User $admin,
         string $url,
-        OptionSystemService $optionSystemService,
+        SystemOptions $systemOptions,
     ): array {
-        return $this->getTabMailResetPassword($user, $admin, $url, $optionSystemService);
+        return $this->getTabMailResetPassword($user, $admin, $url, $systemOptions);
     }
 
     /**
@@ -284,12 +275,12 @@ class KeyWord
      * self disabled
      * @param User $user
      * @param User $admin
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @return array
      */
-    public function getTabMailSelfDisabled(User $user, OptionSystemService $optionSystemService): array
+    public function getTabMailSelfDisabled(User $user, SystemOptions $systemOptions): array
     {
-        $tab = $this->getGlobalKeyWord($user, $optionSystemService);
+        $tab = $this->getGlobalKeyWord($user, $systemOptions);
         return $this->formatReturnValue($tab);
     }
 
@@ -298,24 +289,24 @@ class KeyWord
      * self delete
      * @param User $user
      * @param User $admin
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @return array
      */
-    public function getTabMailSelfDelete(User $user, OptionSystemService $optionSystemService): array
+    public function getTabMailSelfDelete(User $user, SystemOptions $systemOptions): array
     {
-        return $this->getTabMailSelfDisabled($user, $optionSystemService);
+        return $this->getTabMailSelfDisabled($user, $systemOptions);
     }
 
     /**
      * Renvoi le tableau de keyWord avec les valeurs correspondantes pour l'email
      * self anonymous
      * @param User $user
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @return array
      */
-    public function getTabMailSelfAnonymous(User $user, OptionSystemService $optionSystemService): array
+    public function getTabMailSelfAnonymous(User $user, SystemOptions $systemOptions): array
     {
-        return $this->getTabMailSelfDisabled($user, $optionSystemService);
+        return $this->getTabMailSelfDisabled($user, $systemOptions);
     }
 
     /**
@@ -323,19 +314,19 @@ class KeyWord
      * @param User $user
      * @param User $admin
      * @param UrlGeneratorInterface $router
-     * @param OptionSystemService $optionSystemService
+     * @param SystemOptions $systemOptions
      * @return array
      */
     public function getTabMailResetPassword(
         User $user,
         User $admin,
         string $urlPath,
-        OptionSystemService $optionSystemService,
+        SystemOptions $systemOptions,
     ): array {
-        $url = $optionSystemService->getValueByKey(OptionSystem::OS_ADRESSE_SITE->value);
-        $minutes = $optionSystemService->getValueByKey(OptionSystem::OS_MAIL_RESET_PASSWORD_TIME->value);
+        $url = $systemOptions->string(SystemOption::SITE_ADDRESS);
+        $minutes = $systemOptions->string(SystemOption::PASSWORD_RESET_LIFETIME);
 
-        $tab = $this->getGlobalKeyWord($user, $optionSystemService);
+        $tab = $this->getGlobalKeyWord($user, $systemOptions);
         $tab2 = [
             '[[' . self::GLOBAL_URL_CHANGE_PASSWORD . ']]' => $url . $urlPath,
             '[[' . self::URL_TIME . ']]' => $minutes,

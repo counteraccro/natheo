@@ -17,6 +17,32 @@ enum Template: string
 
     case NATHEO_BASE = 'natheo_base';
 
+    /**
+     * Nom du thème
+     * @return string
+     */
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::NATHEO_HORIZON => 'Natheo-Horizon',
+            self::NATHEO_STORM => 'StormFront',
+            self::NATHEO_BASE => 'Natheo-Base',
+        };
+    }
+
+    /**
+     * Classe CSS du texte des blocs du thème (HTML rendu depuis le Markdown)
+     * @return string
+     */
+    public function getTextClass(): string
+    {
+        return match ($this) {
+            self::NATHEO_HORIZON => 'nh-prose',
+            self::NATHEO_STORM => 'sf-prose',
+            self::NATHEO_BASE => 'natheo-base-content',
+        };
+    }
+
     public static function toArray(): array
     {
         $return = [];

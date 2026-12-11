@@ -36,7 +36,7 @@ class Page
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'pages')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $user = null;
 
     #[ORM\Column]
@@ -58,16 +58,13 @@ class Page
     private ?bool $isOpenComment = null;
 
     #[ORM\Column]
-    private ?int $nbComment = 0;
-
-    #[ORM\Column]
     private ?int $ruleComment = null;
 
-    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $createdAt = null;
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(name: 'update_at', type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updateAt = null;
+    #[ORM\Column(name: 'update_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $updateAt = null;
 
     #[ORM\OneToMany(targetEntity: PageTranslation::class, mappedBy: 'page', cascade: ['persist'], orphanRemoval: true)]
     private Collection $pageTranslations;
@@ -131,8 +128,8 @@ class Page
     #[ORM\JoinColumn(name: 'validation_user_id', nullable: true, onDelete: 'SET NULL')]
     private ?User $validationUser = null;
 
-    #[ORM\Column(name: 'validation_at', type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $validationAt = null;
+    #[ORM\Column(name: 'validation_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $validationAt = null;
 
     /**
      * Motif du dernier refus
@@ -153,7 +150,7 @@ class Page
     }
 
     /**
-     * Copie de travail jamais enregistrée : les traductions sont dupliquées, les autres collections
+     * Copie de travail jamais enregistrée : traductions, blocs et métas sont dupliqués, les autres collections
      * sont détachées de celles de la page d'origine
      */
     public function __clone()
@@ -166,10 +163,24 @@ class Page
             $this->pageTranslations->add($copy);
         }
 
-        $this->pageContents = new ArrayCollection($this->pageContents->toArray());
+        $contents = $this->pageContents;
+        $this->pageContents = new ArrayCollection();
+        foreach ($contents as $content) {
+            $copy = clone $content;
+            $copy->setPage($this);
+            $this->pageContents->add($copy);
+        }
+
+        $metas = $this->pageMetas;
+        $this->pageMetas = new ArrayCollection();
+        foreach ($metas as $meta) {
+            $copy = clone $meta;
+            $copy->setPage($this);
+            $this->pageMetas->add($copy);
+        }
+
         $this->tags = new ArrayCollection($this->tags->toArray());
         $this->menus = new ArrayCollection($this->menus->toArray());
-        $this->pageMetas = new ArrayCollection($this->pageMetas->toArray());
         $this->pageStatistiques = new ArrayCollection($this->pageStatistiques->toArray());
         $this->menuElements = new ArrayCollection($this->menuElements->toArray());
         $this->comments = new ArrayCollection($this->comments->toArray());
@@ -178,14 +189,14 @@ class Page
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $this->createdAt = new \DateTime();
-        $this->updateAt = new \DateTime();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
-        $this->updateAt = new \DateTime();
+        $this->updateAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -217,24 +228,24 @@ class Page
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
 
         return $this;
     }
 
-    public function getUpdateAt(): ?\DateTimeInterface
+    public function getUpdateAt(): ?\DateTimeImmutable
     {
         return $this->updateAt;
     }
 
-    public function setUpdateAt(?\DateTimeInterface $updateAt): static
+    public function setUpdateAt(?\DateTimeImmutable $updateAt): static
     {
         $this->updateAt = $updateAt;
 
@@ -536,18 +547,6 @@ class Page
         return $this;
     }
 
-    public function getNbComment(): ?int
-    {
-        return $this->nbComment;
-    }
-
-    public function setNbComment(int $nbComment): static
-    {
-        $this->nbComment = $nbComment;
-
-        return $this;
-    }
-
     public function getRuleComment(): ?int
     {
         return $this->ruleComment;
@@ -626,12 +625,12 @@ class Page
         return $this;
     }
 
-    public function getValidationAt(): ?\DateTimeInterface
+    public function getValidationAt(): ?\DateTimeImmutable
     {
         return $this->validationAt;
     }
 
-    public function setValidationAt(?\DateTimeInterface $validationAt): static
+    public function setValidationAt(?\DateTimeImmutable $validationAt): static
     {
         $this->validationAt = $validationAt;
 

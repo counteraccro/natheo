@@ -57,7 +57,7 @@ class AppFrontController extends AbstractController
     }
 
     /**
-     * Retourne le template en fonction de l'option system OS_THEME_FRONT_SITE
+     * Retourne le template en fonction de l'option system site_theme
      * @return string
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -65,6 +65,17 @@ class AppFrontController extends AbstractController
     public function getPathTemplate(): string
     {
         return $this->optionSystemFrontService->getPathTemplate();
+    }
+
+    /**
+     * Identifiant du thème actif, porté par data-front-theme
+     * @return string
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getThemeId(): string
+    {
+        return $this->optionSystemFrontService->getThemeId();
     }
 
     /**

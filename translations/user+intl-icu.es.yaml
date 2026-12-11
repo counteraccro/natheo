@@ -1,22 +1,4 @@
-user.success.enabled: La cuenta del usuario <strong>{login}</strong> ha sido activada
-user.success.disabled: La cuenta del usuario <strong>{login}</strong> ha sido desactivada
-user.grid.id: ID
-user.grid.login: Usuario
-user.grid.email: Correo electrónico
-user.grid.name: Nombre
-user.grid.role: Rol
-user.grid.created_at: Creación
-user.grid.update_at: Actualización
-user.confirm.disabled.message: La cuenta del usuario <strong>{login}</strong> se desactivará y ya no podrá conectarse a la administración. <br /> ¿Confirma esta acción?
-user.confirm.delete.message: La cuenta del usuario <strong>{login}</strong> se eliminará, esta acción es definitiva. <br /> ¿Confirma esta acción?
-user.confirm.replace.message: La cuenta del usuario <strong>{login}</strong> se sustituirá por una cuenta John Doe, esta acción es definitiva. <br /> ¿Confirma esta acción?
 user.login.title: Autenticación
-user.index.title: Gestión de los usuarios
-user.index.description: Gestione los usuarios que pueden conectarse al CMS y gestionar su contenido
-user.index.info: Los usuarios [John Doe] están anonimizados y bloqueados | los usuarios mostrados en gris están desactivados
-user.my_options.title: Mis opciones
-user.my_options.description: Personalice la interfaz, el idioma y otros detalles de la administración
-user.update.title_login: Edición de la cuenta {login}
 user.login_user.title: Autenticación
 user.login.always_log: 'Ya ha iniciado sesión como {login}, ¿desea '
 user.login.logout: cerrar sesión?
@@ -24,26 +6,6 @@ user.login_user.email: Correo electrónico
 user.login_user.forgot_password: ¿Ha olvidado su contraseña?
 user.login_user.remember_me: Recordarme
 user.login_user.button_login: Iniciar sesión
-user.my_account.title: Mi cuenta
-user.my_account.description: Gestione sus datos personales y su contraseña, y consulte sus estadísticas
-user.form.adresse_email.label: Correo electrónico
-user.form.adresse_email.help: Identificador para conectarse. Pida a un administrador que lo modifique
-user.form.login.label: Usuario
-user.form.login.help: Identificador que aparece al final de sus artículos
-user.form.login.placeholder: Su usuario
-user.form.firstname.label: Nombre
-user.form.firstname.help: Identificador que aparece al final de sus artículos si desea mostrar su identidad real
-user.form.firstname.placeholder: Su nombre
-user.form.lastname.label: Apellidos
-user.form.lastname.help: Identificador que aparece al final de sus artículos si desea mostrar su identidad real
-user.form.lastname.placeholder: Sus apellidos
-user.form.submit: Modificar mi perfil
-user.form.back: Volver
-user.my_account.personal_data: Mis datos personales
-user.my_account.personal_data_description: Estos datos no son obligatorios. Si deja todos los campos vacíos, sus contenidos no se identificarán como suyos. Se recomienda introducir al menos un usuario
-user.my_account.danger: Zona de peligro
-user.my_account.statistics: Mis estadísticas
-user.my_account.password_change: Seguridad
 user.change_password.input.password_1: Nueva contraseña
 user.change_password.input.password_2: Confirmar la nueva contraseña
 user.change_password.force: 'Seguridad de la contraseña, su contraseña debe tener:'
@@ -53,159 +15,183 @@ user.change_password.force_lowercase: Al menos una letra minúscula
 user.change_password.force_digit: Al menos una cifra
 user.change_password.force_character_special: Al menos un carácter especial
 user.error.password_2: La contraseña de confirmación es diferente de la contraseña
-user.update_password.success: La nueva contraseña se ha actualizado correctamente
-user.error.not_disabled: No puede desactivar a este usuario
-user.success.self_disabled: Su cuenta está ahora desactivada, se cerrará su sesión en unos segundos...
-user.danger_zone.loading: Acción en curso...
-user.danger_zone.button_disabled: Desactivar
-user.danger_zone.button_delete: Eliminar
-user.danger_zone.button_replace: Anonimizar
-user.danger_zone.title_disabled: Desactivar mi cuenta
-user.danger_zone.content_disabled_1: 'Está a punto de desactivar su cuenta: después de esta acción, ya no podrá conectarse al sitio'
-user.danger_zone.content_disabled_2: Será necesaria la intervención de un administrador para anular esta acción
-user.danger_zone.button_cancel_disabled: Cancelar
-user.danger_zone.button_confirm_disabled: Confirmo mi elección
-user.danger_zone.button_cancel_delete: Cancelar
-user.danger_zone.button_confirm_delete: Confirmo mi elección
-user.danger_zone.title_delete: Eliminar mi cuenta
-user.danger_zone.content_delete_1: 'Está a punto de eliminar su cuenta: perderá todo el contenido creado en este sitio y ya no podrá conectarse'
-user.danger_zone.content_delete_2: Esta acción es definitiva e irreversible
-user.danger_zone.button_cancel_replace: Cancelar
-user.danger_zone.button_confirm_replace: Confirmo mi elección
-user.danger_zone.title_replace: Anonimizar mi cuenta
-user.danger_zone.content_replace_1: 'Está a punto de anonimizar su cuenta: perderá todo el contenido creado en este sitio y ya no podrá conectarse'
-user.danger_zone.content_replace_2: Esta acción es definitiva e irreversible
-user.success.anonymous: La cuenta se ha anonimizado correctamente
-user.success.remove: La cuenta se ha eliminado correctamente
-user.error.not_allowed: Esta acción no está permitida
-user.danger_zone.success_anonymous: Su cuenta se ha anonimizado correctamente, cierre de sesión en 3 segundos...
-user.danger_zone.success_remove: Su cuenta se ha eliminado correctamente, cierre de sesión en 3 segundos...
-user.add.title: Nuevo usuario
-user.add.description: Cree un nuevo usuario que podrá contribuir al contenido de su sitio
-user.button.new: Nuevo usuario
-user.index.modal.help.title: Ayuda
-user.index.modal.help.disabled_user: Desactiva un usuario
-user.index.modal.help.enable_user: Activa un usuario
-user.index.modal.help.delete: Elimina un usuario
-user.index.modal.help.anonymous: Anonimiza un usuario
-user.index.modal.help.edit: Modificar un usuario
-user.index.modal.help.switch: Conectarse como
-user.update.success: Usuario {email} modificado correctamente
-user.form_update.adresse_email.label: Correo electrónico
-user.form_update.adresse_email.help: Atención, cámbielo solo a petición del usuario o si es necesario
-user.form_update.login.label: Usuario
-user.form_update.login.help: Identificador que aparece al final de sus artículos
-user.form_update.login.placeholder: Su usuario
-user.form_update.firstname.label: Nombre
-user.form_update.firstname.help: Identificador que aparece al final de sus artículos si desea mostrar su identidad real
-user.form_update.firstname.placeholder: Su nombre
-user.form_update.lastname.label: Apellidos
-user.form_update.lastname.help: Identificador que aparece al final de sus artículos si desea mostrar su identidad real
-user.form_update.lastname.placeholder: Sus apellidos
-user.form_update.disabled.label: Desactivar el usuario
-user.form_update.disabled.help: Permite o no al usuario conectarse a la zona de administración del sitio
-user.form_update.submit: Modificar
-user.update.description: Modifique la cuenta de un usuario y/o consulte algunas estadísticas
-user.update.last_update: Última actualización
-user.update.information: Información
-user.my_account.success: Sus datos personales se han modificado correctamente
-user.update.created: Fecha de creación
-user.update.info.user_disabled: Este usuario está desactivado, por lo que algunas acciones no están disponibles.
-user.update.info.warning: Atención
-user.update.reset_password: Restablecimiento de la contraseña
-user.update.action: Acciones posibles
-user.update.reset_password_description: Puede iniciar el restablecimiento de la contraseña del usuario. Se le enviará un correo electrónico para ayudarle a restablecer su contraseña
-user.update.connected_to: Conectarse como
-user.update.connected_to_description: Puede tomar el control de la cuenta de {login} para conectarse con su cuenta
-user.update.connected_to_button: Conectarme como {login}
-user.form_update.role.user: Usuario
-user.form_update.role.contributor: Colaborador
-user.form_update.role.admin: Administrador
-user.form_update.role.super_admin: Superadministrador
-user.form_update.role.label: Rol en la aplicación
-user.form_update.role.help: El rol determina los permisos que tiene el usuario en la administración del sitio
-user.update.info_role_super_admin: 'Esta cuenta tiene el rol <b>SUPER_ADMIN</b> y es <b>fundadora</b>: por seguridad, algunos datos no se pueden modificar y algunas acciones no están permitidas.'
-user.form_update.role.founder: Fundador
-user.update.last_connexion: Última conexión
-user.update.reset_password_button: Restablecer la contraseña
 user.reset_password.title: Cambio de contraseña
-user.my_account.reset_password_success: Se ha enviado correctamente al usuario un correo electrónico con las instrucciones para cambiar la contraseña
 user.change_password.error_404: ¡No, no, no, no ha dicho la palabra mágica!
 user.change_password.success: Su contraseña se ha cambiado correctamente, ya puede conectarse con su nueva contraseña
 user.change_password.title: Cambio de mi contraseña
 user.change_password.link_login: Conectarme
 user.change_password.link_home: Inicio del sitio
-user.add.success: Usuario {email} añadido correctamente
-user.form_add.adresse_email.label: Correo electrónico
-user.form_add.adresse_email.help: Identificador para conectarse, el nuevo usuario recibirá un correo electrónico en esta dirección para finalizar la creación de su cuenta
-user.form_add.role.label: Rol en la aplicación
-user.form_add.role.help: El rol determina los permisos que tiene el usuario en la administración del sitio
-user.form_add.login.label: Usuario
-user.form_add.login.help: Identificador que aparece al final de sus artículos
-user.form_add.login.placeholder: Usuario
-user.form_add.firstname.label: Nombre
-user.form_add.firstname.help: Identificador que aparece al final de sus artículos si desea mostrar su identidad real
-user.form_add.firstname.placeholder: Su nombre
-user.form_add.lastname.label: Apellidos
-user.form_add.lastname.help: Identificador que aparece al final de sus artículos si desea mostrar su identidad real
-user.form_add.lastname.placeholder: Sus apellidos
-user.form_add.submit: Crear el nuevo usuario
-user.add.profile: Su perfil
-user.add.personal_data: Sus datos personales
-user.add.personal_data_description: El usuario puede modificar sus datos directamente desde su cuenta, datos no obligatorios
-user.add.information: Información
 user.change_password.new_title: Cree su contraseña
-user.add.information_role_info: Los roles se enumeran del más débil al más potente. Cada rol hereda los permisos del rol inferior
-user.add.information_list_role: Roles disponibles
-user.add.information_role_user: Rol usuario
-user.add.information_role_user_info: Da derecho a conectarse a la aplicación (rol por defecto)
-user.add.information_role_contributor: Rol colaborador
-user.add.information_role_contributor_info: Da derecho a añadir contenido al sitio
-user.add.information_role_admin: Rol administrador
-user.add.information_role_admin_info: Da derecho a administrar los contenidos del sitio (comentarios, miembros, etc.)
-user.add.information_role_super_admin: Rol superadministrador
-user.add.information_role_super_admin_info: Permite gestionar todo el CMS
 user.reset_password.success: Se ha enviado un correo electrónico a la dirección indicada
 user.reset_password.submit: Cambiar mi contraseña
-user.more_options.loading: Procesando...
-user.more_options.button.show_help: Mostrar la ayuda de configuración
-user.more_options.button.hide_help: Ocultar la ayuda de configuración
-user.my_account.options.misc: Otras opciones
-user.form.avatar.label: Su avatar
-user.form.avatar.help: Ninguna imagen seleccionada
-user.form.avatar.placeholder: Seleccione un avatar
-user.form.avatar.error.upload: Suba una imagen válida en formato JPG, GIF o PNG
-user.form.description.label: Descripción personal
-user.form.description.help: Una breve descripción de usted que aparecerá al final de sus artículos
-user.form.description.placeholder: Una breve descripción de usted
-user.my_account.upload.avatar.error: Se ha producido un error al subir su avatar
 user.login.always_log_title: Información importante
-user.my_account.avatar: Mi avatar
-user.my_account.avatar_subtitle: Avatar que se mostrará al final de sus artículos
-user.my_account.avatar_recommendation: Recomendaciones
-user.my_account.avatar_format: Formato JPG, PNG o GIF
-user.my_account.avatar_weight: Tamaño máximo de 2 MB
-user.my_account.avatar_size: Imagen cuadrada recomendada (500x500px como mínimo)
-user.my_account.avatar_delete: Eliminar
-user.my_account.statistics_description: Consulte las estadísticas de su cuenta
-user.my_account.password_change_description: Gestione la contraseña de su cuenta
-user.danger_zone.description_disabled: Su cuenta se desactivará
-user.danger_zone.description_delete: Su cuenta se eliminará
-user.danger_zone.description_replace: Su cuenta se anonimizará
-user.my_account.danger_description: Acciones irreversibles sobre su cuenta
 user.change_password.button.submit: Modificar mi contraseña
-user.my_account.options.misc_description: Otras opciones de configuración
-user.delete_avatar.success: Avatar eliminado correctamente
-user.my_account.email.placeholder: Mi correo electrónico
-user.my_account.login.placeholder: Mi usuario
-user.my_account.firstname.placeholder: Mi nombre
-user.my_account.lastname.placeholder: Mis apellidos
-user.my_account.avatar_no_field: Ninguna imagen seleccionada
-user.add.profile_description: Datos utilizados para la conexión
-user.add.information_description: Acerca de los roles
-user.update.action_description: Acciones posibles sobre la cuenta
-user.update.information_description: Estadísticas de la cuenta
 user.change_password.input.password_current: 'Contraseña actual'
-user.change_password.error.current_password: 'La contraseña actual es incorrecta'
 user.change_password.error.rule: 'La contraseña no cumple las reglas de seguridad'
-user.update.title: 'Edición de la cuenta'
+user.option.error.not_found: "Esta opción no existe."
+user.option.error.read_only: 'Esta opción es de solo lectura.'
+user.option.error.value: 'Este valor no se acepta.'
+user.error.not_found: "Este usuario no existe o ha sido eliminado."
+user.error.forbidden: "No tiene permisos para realizar esta acción en esta cuenta."
+user.error.email_blank: "La dirección de correo es obligatoria."
+user.error.email_invalid: "Esta dirección de correo no es válida."
+user.error.email_used: "Esta dirección de correo ya pertenece a otra cuenta."
+user.error.length: "Este campo no puede superar los {max} caracteres."
+user.error.role_invalid: "Este rol no existe."
+user.error.role_founder_only: "Solo el fundador puede dar el rol de superadministrador."
+user.error.delete_closed: "La eliminación de cuentas está desactivada en las opciones del sitio."
+user.error.close_super_admin: "Un superadministrador no puede desactivar ni eliminar su propia cuenta."
+user.error.disabled_alone: 'La desactivación de la cuenta se envía sin otro campo.'
+user.error.disabled_value: 'Un superadministrador reactiva la cuenta.'
+user.error.avatar_type: "Envíe una imagen GIF, JPG o PNG."
+user.error.avatar_size: "La imagen no debe superar 1 MB."
+user.error.password_current: "La contraseña actual es incorrecta."
+user.error.password_rule.length: "La contraseña debe tener al menos 8 caracteres."
+user.error.password_rule.uppercase: "Añada una mayúscula."
+user.error.password_rule.lowercase: "Añada una minúscula."
+user.error.password_rule.digit: "Añada una cifra."
+user.error.password_rule.special: "Añada un carácter especial entre # ? ! @ $ % ^ & * -"
+user.collection.title: 'Usuarios'
+user.collection.description: 'Las cuentas que se conectan al back office y sus derechos.'
+user.collection.button_new: 'Nuevo usuario'
+user.collection.column_user: 'Usuario'
+user.collection.column_email: 'Email'
+user.collection.column_role: 'Rol'
+user.collection.column_status: 'Estado'
+user.collection.column_last_login: 'Última conexión'
+user.collection.column_created_at: 'Creación'
+user.collection.filter_role: 'Rol'
+user.collection.filter_role_all: 'Todos los roles'
+user.collection.action_impersonate: 'Conectarse como'
+user.collection.founder: 'Fundador'
+user.collection.status_enabled: 'Activo'
+user.collection.status_disabled: 'Desactivado'
+user.collection.status_anonymous: 'Anonimizado'
+user.collection.anonymous_name: 'Cuenta anonimizada'
+user.collection.no_name: 'Nombre no indicado'
+user.dialog.confirm_disable: '¿Desactivar la cuenta de {label}?'
+user.notify.created: 'Usuario {label} creado e invitado por email a elegir su contraseña.'
+user.notify.saved: 'Usuario {label} guardado.'
+user.notify.disabled: 'Cuenta de {label} desactivada.'
+user.notify.enabled: 'Cuenta de {label} activada.'
+user.notify.deleted: '{userDeletion, select, anonymize {Cuenta de {label} anonimizada.} other {Cuenta de {label} eliminada.}}'
+user.notify.reset_sent: 'Enlace de restablecimiento enviado a {email}.'
+user.notify.reset_failed: 'No se ha podido enviar el email de restablecimiento.'
+user.editor.title_new: 'Nuevo usuario'
+user.editor.title_edit: 'Edición del usuario #{id}'
+user.editor.title_view: 'Usuario #{id}'
+user.editor.description_new: 'La cuenta recibe por email un enlace para elegir su contraseña.'
+user.editor.description_edit: 'Modifique la identidad, el rol o el estado de la cuenta.'
+user.editor.section_identity: 'Identidad'
+user.editor.section_identity_description: 'Dirección de conexión y nombre mostrado en el back office.'
+user.editor.email: 'Dirección de email'
+user.editor.login: 'Login'
+user.editor.login_help: 'Si se deja vacío, toma el principio de la dirección de email.'
+user.editor.firstname: 'Nombre'
+user.editor.lastname: 'Apellido'
+user.editor.section_rights: 'Derechos'
+user.editor.section_rights_description: 'Lo que la cuenta puede hacer en el back office.'
+user.editor.role: 'Rol'
+user.editor.role_founder_help: 'Solo el fundador otorga el rol de superadministrador.'
+user.editor.section_status: 'Estado'
+user.editor.section_status_description: 'Acceso al back office.'
+user.editor.disabled: 'Cuenta desactivada'
+user.editor.disabled_help: 'La cuenta ya no puede conectarse y sus contenidos siguen en línea.'
+user.editor.section_access: 'Acceso a la cuenta'
+user.editor.section_access_description: 'Estas acciones se aplican al hacer clic.'
+user.editor.reset_title: 'Restablecer la contraseña'
+user.editor.reset_help: 'Envía a {email} un enlace para elegir una nueva contraseña.'
+user.editor.reset_button: 'Enviar el enlace'
+user.editor.reset_sent: 'Email enviado'
+user.editor.access_disabled: 'Active primero la cuenta.'
+user.editor.impersonate_title: 'Conectarse como {login}'
+user.editor.impersonate_help: 'Abre el back-office con los derechos de esta cuenta, hasta hacer clic en «Volver a mi cuenta».'
+user.editor.impersonate_button: 'Conectarse'
+user.editor.meta_last_login: 'Última conexión'
+user.role.user: 'Usuario'
+user.role.user_help: 'Se conecta al back office y gestiona su cuenta y sus opciones.'
+user.role.contributor: 'Colaborador'
+user.role.contributor_help: 'Redacta los contenidos del sitio, sometidos a validación si la opción está activa.'
+user.role.admin: 'Administrador'
+user.role.admin_help: 'Gestiona todos los contenidos, los comentarios, las opciones del sistema y los tokens de API.'
+user.role.super_admin: 'Superadministrador'
+user.role.super_admin_help: 'Tiene todos los derechos, incluida la gestión de usuarios.'
+user.editor.meta_never: 'Nunca'
+user.dialog.confirm_delete: '{userDeletion, select, anonymize {¿Anonimizar la cuenta de {label}?} other {¿Eliminar la cuenta de {label}?}}'
+user.dialog.delete_detail: '{userDeletion, select, anonymize {Sus datos personales se borran y sus páginas y comentarios siguen en línea sin su nombre.} other {La cuenta se elimina definitivamente y sus páginas y comentarios siguen en línea.}}'
+user.dialog.delete_button: '{userDeletion, select, anonymize {Anonimizar} other {Eliminar}}'
+user.account.title: 'Mi cuenta'
+user.account.description: 'Los ajustes de su cuenta personal.'
+user.account.list_help: 'Avatar, nombre, presentación, contraseña'
+user.account.section_profile: 'Perfil'
+user.account.section_profile_description: 'Lo que los demás usuarios ven de usted.'
+user.account.section_password: 'Contraseña'
+user.account.section_password_description: 'Se usa para conectarse al back-office.'
+user.account.section_guide: 'Ayuda'
+user.account.section_guide_description: 'Las ayudas del back-office que ha ocultado.'
+user.account.section_closure: 'Cerrar mi cuenta'
+user.account.section_closure_description: 'Estas acciones le desconectan en el acto.'
+user.account.avatar_add: 'Añadir un avatar'
+user.account.avatar_change: 'Cambiar el avatar'
+user.account.avatar_remove: 'Quitar'
+user.account.avatar_help: 'Imagen GIF, JPG o PNG de 1 MB como máximo.'
+user.account.email: 'Correo electrónico'
+user.account.email_help: 'Un superadministrador puede cambiarla.'
+user.account.login: 'Login'
+user.account.login_help: 'Si se deja vacío, toma el principio de su correo electrónico.'
+user.account.firstname: 'Nombre'
+user.account.lastname: 'Apellido'
+user.account.presentation_help: 'Se muestra en el sitio con sus páginas, según el tema.'
+user.account.profile_save: 'Guardar el perfil'
+user.account.password_current: 'Contraseña actual'
+user.account.password_new: 'Nueva contraseña'
+user.account.password_help: 'Al menos 8 caracteres, con una mayúscula, una minúscula, una cifra y un carácter especial entre # ? ! @ $ % ^ & * -'
+user.account.password_show: 'Mostrar la contraseña'
+user.account.password_hide: 'Ocultar la contraseña'
+user.account.password_sessions: 'Sus sesiones abiertas en otros navegadores se cerrarán.'
+user.account.password_save: 'Cambiar la contraseña'
+user.account.guide_title: 'Ayuda para configurar el sitio'
+user.account.guide_help: 'Muestra en el panel los ajustes que conservan su valor de instalación.'
+user.account.guide_button: 'Volver a mostrar'
+user.account.guide_shown: 'Visible en el panel'
+user.account.closure_founder: 'La cuenta fundadora no se puede desactivar ni eliminar.'
+user.account.closure_super_admin: 'Para cerrar su cuenta, pida al fundador que cambie su rol.'
+user.account.disable_title: 'Desactivar mi cuenta'
+user.account.disable_help: 'Se cierra su sesión y solo un superadministrador puede reactivar la cuenta.'
+user.account.disable_button: 'Desactivar'
+user.account.delete_title: '{userDeletion, select, anonymize {Anonimizar mi cuenta} other {Eliminar mi cuenta}}'
+user.account.delete_help: '{userDeletion, select, anonymize {Sus datos personales se borran y sus páginas y comentarios siguen en línea sin su nombre.} delete {La cuenta se elimina definitivamente y sus páginas y comentarios siguen en línea.} other {La eliminación de cuentas está cerrada en las opciones del sitio.}}'
+user.account.delete_button: '{userDeletion, select, anonymize {Anonimizar} other {Eliminar}}'
+user.account.confirm_disable: '¿Desactivar su cuenta?'
+user.account.confirm_disable_detail: 'Solo un superadministrador podrá reactivarla.'
+user.account.confirm_delete: '{userDeletion, select, anonymize {¿Anonimizar su cuenta?} other {¿Eliminar su cuenta?}}'
+user.account.member_since: 'Miembro desde el'
+user.account.logged_in_at: 'Conectado desde'
+user.account.options_open: 'Abrir'
+user.account.notify_profile_saved: 'Perfil guardado.'
+user.account.notify_avatar_saved: 'Avatar guardado.'
+user.account.notify_avatar_removed: 'Avatar quitado.'
+user.account.notify_password_saved: 'Contraseña cambiada, sus otras sesiones están cerradas.'
+user.account.notify_guide_shown: 'La ayuda vuelve a mostrarse en el panel.'
+user.account.notify_disabled: 'Cuenta desactivada.'
+user.account.notify_deleted: '{userDeletion, select, anonymize {Cuenta anonimizada.} other {Cuenta eliminada.}}'
+user.account_options.title: 'Mis opciones'
+user.account_options.description: 'Cada elección se guarda en cuanto se hace.'
+user.account_options.summary: 'Idioma, disposición y nombre que se muestra en el sitio.'
+user.account.presentation: 'Presentación'
+user.option_category.interface.title: 'Personalización de la administración'
+user.option_category.interface.description: 'Aspecto de las pantallas del back-office para tu cuenta.'
+user.option_category.personal_data.title: 'Mis datos personales'
+user.option_category.personal_data.description: 'Nombre mostrado junto a tus páginas y comentarios en el sitio público.'
+user.option.language.label: 'Idioma de la administración'
+user.option.language.help: 'Las pantallas se recargan en el idioma elegido.'
+user.option.items_per_page.label: 'Elementos por página'
+user.option.items_per_page.help: 'Número de filas mostradas en las listas antes de pasar a la página siguiente.'
+user.option.admin_theme.label: 'Disposición de la administración'
+user.option.admin_theme.help: 'Menú en el lateral (Natheo-Studio) o arriba con la lista y el elemento uno al lado del otro (Natheo-Atelier).'
+user.option.name_display.label: 'Nombre mostrado en el sitio'
+user.option.name_display.help: 'Si el dato elegido está vacío, el sitio muestra el siguiente de la lista.'
+user.option.name_display.name: 'Nombre y apellidos'
+user.option.name_display.login: 'Seudónimo'
+user.option.name_display.email: 'Dirección de correo'
+user.option.name_display.anonymous: 'Anónimo'

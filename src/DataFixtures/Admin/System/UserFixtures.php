@@ -12,9 +12,10 @@ namespace App\DataFixtures\Admin\System;
 use App\DataFixtures\AppFixtures;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Global\Notification\Notification;
-use App\Enum\Admin\System\Options\OptionUser;
+use App\Enum\Admin\System\User\Role;
+use App\Entity\Admin\System\OptionUser;
+use App\Enum\Admin\System\Option\UserOption;
 use App\Service\Admin\NotificationService;
-use App\Service\Admin\System\OptionUserService;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -37,11 +38,6 @@ class UserFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
     private UserPasswordHasherInterface $passwordHasher;
 
     /**
-     * @var OptionUserService
-     */
-    private OptionUserService $optionUserService;
-
-    /**
      * @var NotificationService|mixed
      */
     private NotificationService $notificationService;
@@ -58,14 +54,12 @@ class UserFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
             AutowireLocator([
                 'container' => ContainerBagInterface::class,
                 'passwordHasher' => UserPasswordHasherInterface::class,
-                'optionUserService' => OptionUserService::class,
                 'notificationService' => NotificationService::class,
             ]),
         ]
         private readonly ContainerInterface $handlers,
     ) {
         $this->passwordHasher = $this->handlers->get('passwordHasher');
-        $this->optionUserService = $this->handlers->get('optionUserService');
         $this->notificationService = $this->handlers->get('notificationService');
         $this->containerBag = $this->handlers->get('container');
         parent::__construct($this->handlers);
@@ -108,15 +102,14 @@ class UserFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
                     $this->setData($key, $value, $user);
                 }
             }
-            $user = $this->optionUserService->createOptionsUser($user);
             if (isset($data['personalDataRender'])) {
-                $user
-                    ->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)
-                    ?->setValue($data['personalDataRender']);
+                $user->addOptionsUser(
+                    (new OptionUser())->setKey(UserOption::NAME_DISPLAY->value)->setValue($data['personalDataRender']),
+                );
             }
             $user = $this->notificationService->addForFixture($user, Notification::WELCOME->value, [
                 'login' => $user->getLogin(),
-                'role' => $user->getRoles()[0],
+                'role' => Role::highest($user->getRoles())?->getSlug(),
             ]);
             $manager->persist($user);
             $this->addReference($ref, $user);

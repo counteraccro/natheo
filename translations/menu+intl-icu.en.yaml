@@ -1,140 +1,221 @@
-menu.index.modal.help.title: Help
-menu.index.modal.help.disabled_menu: Disable the menu
-menu.index.modal.help.enable_menu: Enable the menu
-menu.index.modal.help.delete: Delete
-menu.index.modal.help.edit: Edit
-menu.index.title: Menu management
-menu.index.button.new: New menu
-menu.index.description: Manage the menus of your website
-menu.index.description_2: You can assign a menu to a single page or to a set of pages
-menu.success.no.disabled: Menu enabled successfully
-menu.success.disabled: Menu disabled successfully
-menu.remove.success: Menu deleted successfully
-menu.grid.id: '#'
-menu.grid.name: Name
-menu.grid.type: Type
-menu.grid.create_at: Creation date
-menu.grid.update_at: Modification date
-menu.confirm.disabled.message: Do you confirm disabling the menu <b>{label}</b>? It will no longer be displayed on the site
-menu.confirm.delete.message: Do you confirm deleting the menu <b>{label}</b>? This action is permanent
-menu.add.title: New menu
-menu.add.description: Create a new menu for your website
-menu.update.menu_title: 'Editing menu #{id}'
-menu.update.title: Menu editing
-menu.update.description: Edit the menu of your website
-menu.position.header: Header
-menu.position.right: Right
-menu.position.footer: Footer
-menu.position.left: Left
-menu.select.locale: Language
-menu.header.type.sidebar: Sidebar menu
-menu.header.type.dropdown: Classic dropdown menu
-menu.header.type.dropdown_big_menu: Mega menu
-menu.header.type.dropdown_big_menu_2col: Mega menu, 2 columns
-menu.header.type.dropdown_big_menu_3col: Mega menu, 3 columns
-menu.header.type.dropdown_big_menu_4col: Mega menu, 4 columns
-menu.left.right.type.sidebar: Sidebar menu
-menu.left.right.type.sidebar_accordion: Sidebar menu with accordions
-menu.footer.type.col: Footer with columns
-menu.title.demo: Menu preview
-menu.title.demo_warning: Preview with the public site theme. Links are disabled, disabled items and unpublished pages are hidden.
-menu.preview.iframe_title: Menu preview with the public site theme
-menu.preview.width_label: Preview width
-menu.preview.width_desktop: Desktop
-menu.preview.width_mobile: Mobile
-menu.preview.scheme_label: Preview mode
-menu.preview.scheme_light: Light
-menu.preview.scheme_dark: Dark
-menu.title.architecture: Menu structure
-menu.button.save: Save
-menu.button.new: New menu
-menu.form.title.edit: Menu item editing
-menu.form.input.search.page.placeholder: Search for a page
-menu.form.input.link.text: Label
-menu.form.input.link.url: Internal URL
-menu.form.input.link.external.url: External URL
-menu.form.radio.label.url.internal: Internal link
-menu.form.radio.label.url.external: External link
-menu.no_select.menu.form: Menu item editing
-menu.no_select.menu.form_message: Select an item
-menu.title.global_form: Menu settings
-menu.input.name.label: Menu name
-menu.input.name.placeholder: Menu name
-menu.input.name.error: The menu name cannot be empty
-menu.select.position.label: Menu position
-menu.select.type.label: Menu type
-menu.checkbox.disabled.label: Menu disabled
-menu.form.url.type.label: URL type
-menu.element.confirm.delete.title: Deleting a menu item
-menu.element.confirm.delete.body: Do you confirm the deletion of this item from your menu?
-menu.element.confirm.delete.body_2: Warning, if this item has children, they will be deleted too
-menu.element.confirm.delete.button.ok: 'Yes'
-menu.element.confirm.delete.button.ko: 'No'
-menu.button.new_menu_element: New
-menu.tree.button.new.menu.element: New
-menu.form.radio.label.disabled.element: Hidden item
-menu.form.radio.label.enabled.element: Visible item
-menu.form.text.info.disabled.element: This item is hidden, it will not be visible in your menu
-menu.form.text.info.enabled.element: This item is visible, it will be displayed in your menu
-menu.new.success.save: Menu created successfully, redirecting to the editing page...
-menu.edit.success.save: Menu updated successfully!
-menu.checkbox.disabled.label_message: The menu is currently disabled, it will not appear on the site
-menu.checkbox.enabled.label.message: The menu is visible on the site
-menu.form.link.target.label: Link target
-menu.form.link.target.label_self: Same page
-menu.form.link.target.label_blank: New tab
-menu.footer.type.row1.right: Footer on 1 line, right-aligned
-menu.footer.type.row1.center: Footer on 1 line, centered
-menu.grid.default: Default display
-menu.grid.default_no: 'No'
-menu.grid.default_yes: 'Yes'
-menu.checkbox.default.menu.true.label: Default menu
-menu.checkbox.default.menu.false.label.message: This menu must be attached to a page to appear
-menu.checkbox.default.menu.true.label_message: This menu will appear by default if the displayed page has no menu set, there can only be one default menu per position
-menu.success.switch.default: The menu {label} is now the default one
-menu.confirm.switch.default.message: You are about to set the menu <b>{label}</b> as the default menu. The other menus in the same position will no longer be the default. <br />Do you confirm this action?
-menu.index.modal.help.default: Default menu
-menu.grid.author: Author
-menu.no_select.menu.form_message_2: Click a menu item to edit it
-menu.no_select.menu.form_message_3: Add a child item
-menu.no_select.menu.form_message_4: Edit an item
-menu.no_select.menu.form_message_5: Hide / show an item
-menu.no_select.menu.form_message_6: Delete an item
-menu.tree.tag.page: Page
-menu.tree.tag.link: URL
-menu.tree.element.disabled: Disabled
-menu.form.button.save: Save
-menu.form.button.cancel: Cancel
-menu.form.button.delete: Delete
-menu.form.input.search.page.placeholder_no_result: No page found
-menu.form.empty.text.link.error: This field cannot be empty
-menu.form.empty.internal.link.error: You must choose a page
-menu.label.error: error(s)
-menu.tree.element.no.save: edited
-menu.label.error_info_label: item(s) with at least one validation error
-menu.label.error_info_sub_label: Please fix the errors before saving
-menu.no.save.label: Unsaved changes
-menu.no.save.sub.label: Don't forget to save your changes
-menu.label.error_no_menu_element_label: No items in the menu
-menu.label.error_no_menu_element_sub_label: The menu must have at least one item to be valid
-menu.new.error.no.name: The menu must have a name
-menu.new.error.no.menu.element: The menu must have at least one item to be valid
-menu.error.no.default.footer: No footer is set as default
-menu.error.no.default.header: No header is set as default
-menu.error.no.default.left: No menu is set as default
-menu.error.more.one.default.footer: You have more than one default footer, this is not normal!
-menu.error.more.one.default.header: You have more than one default header, this is not normal!
-menu.error.more.one.default.left: You have more than one default menu, this is not normal!
-menu.index.page_title.error.default.title: One or more alerts have been raised
-menu.index.page_title.error.default.info: This alert will be updated the next time this page is refreshed
-menu.button.back: Back
-menu.no.exist.title: No menu found
-menu.no.exist.text: This menu does not exist or has been deleted. You can go back to the list or create a new one
+menu.position.header: 'Header'
+menu.position.right: 'Right side'
+menu.position.footer: 'Footer'
+menu.position.left: 'Left side'
 menu.error.forbidden: You are not allowed to perform this action on this menu.
 menu.error.not_found: This menu does not exist or has been deleted.
-menu.error.default.disabled: 'The default menu cannot be disabled: first set another default menu for this position.'
-menu.error.default.delete: 'The default menu cannot be deleted: first set another default menu for this position.'
+menu.error.default.disabled: 'The default menu cannot be disabled until another menu of its position replaces it.'
+menu.error.default.delete: 'The default menu cannot be deleted until another menu of its position replaces it.'
 menu.error.switch.default.disabled: A disabled menu cannot become the default menu.
-menu.error.delete.used: This menu is used by {nb, plural, one {# page} other {# pages}}, it cannot be deleted.
-menu.error.external_link: 'Invalid external link: only http://, https://, mailto:, tel: links or a path starting with / are accepted.'
-menu.form.invalid.external.link.error: 'Invalid link: use http://, https://, mailto:, tel: or a path starting with /'
+menu.error.external_link: 'The external link must start with http://, https://, mailto:, tel: or /.'
+menu.error.name_blank: The menu name is required.
+menu.error.name_length: The menu name is longer than {max} characters.
+menu.error.type_position: This menu type does not exist for this position.
+menu.error.delete_pages: 'This menu is shown by {nb, plural, one {# page} other {# pages}}. Detach them from the menu form before deleting it.'
+menu.error.element_not_found: This menu item does not exist or has been deleted.
+menu.error.position_invalid: This menu position does not exist.
+menu.error.disabled_new_page: A disabled menu cannot receive a new page.
+menu.error.page_forbidden: 'You are not allowed to modify the page "{title}".'
+menu.error.page_validation: 'The page "{title}" is online and page validation is enabled. Only an administrator can change its menus.'
+menu.error.page_pending: 'The page "{title}" is awaiting validation. Only an administrator can change its menus.'
+menu.error.page_archived: 'The page "{title}" is archived. Only an administrator can change its menus.'
+menu.error.layout_level: The submenu layout can only be set on a top-level item.
+menu.error.layout_position: The submenu layout can only be set in a header menu.
+menu.error.locale: 'Unsupported language: {locale}.'
+menu.error.locale_duplicate: The language {locale} is sent twice.
+menu.error.label_blank: The label is required.
+menu.error.label_length: The label is longer than {max} characters.
+menu.error.translations_required: 'The label is missing for {locales}.'
+menu.error.url_blank: The external link is required.
+menu.error.url_required: 'The external link is missing for {locales}.'
+menu.error.page_required: 'Choose the page the item leads to.'
+menu.error.parent_other_menu: The parent must be an item of the same menu.
+menu.error.parent_cycle: An item cannot be placed under itself or under one of its sub-items.
+menu.type.header_menu_deroulant: 'Dropdown menu'
+menu.type.header_menu_deroulant_big_menu: 'Mega menu, 1 column'
+menu.type.header_menu_deroulant_big_menu_2_colonnes: 'Mega menu, 2 columns'
+menu.type.header_menu_deroulant_big_menu_3_colonnes: 'Mega menu, 3 columns'
+menu.type.header_menu_deroulant_big_menu_4_colonnes: 'Mega menu, 4 columns'
+menu.type.header_side_bar: 'Slide-out side menu'
+menu.type.left_right_side_bar: 'List'
+menu.type.left_right_side_bar_accordeon: 'Accordion'
+menu.type.footer_colonnes: 'Columns'
+menu.type.footer_1_row_right: 'One line, right-aligned'
+menu.type.footer_1_row_center: 'One line, centered'
+menu.collection.title: 'Menu management'
+menu.collection.description: 'Each menu sits at one position on the page. The default menu of a position is shown on pages that have not picked another one.'
+menu.collection.column_id: 'ID'
+menu.collection.column_name: 'Name'
+menu.collection.column_position: 'Position'
+menu.collection.column_type: 'Layout'
+menu.collection.column_default: 'Default'
+menu.collection.column_elements: 'Items'
+menu.collection.column_pages: 'Pages'
+menu.collection.column_author: 'Author'
+menu.collection.column_updated_at: 'Updated'
+menu.collection.filter_position: 'Position'
+menu.collection.filter_position_all: 'All positions'
+menu.collection.button_new: 'New menu'
+menu.collection.action_default: 'Set as default'
+menu.collection.default_badge: 'Default'
+menu.alert.missing_title: '{count, plural, one {One area of the page has no default menu} other {# areas of the page have no default menu}}'
+menu.alert.missing_header: 'Header'
+menu.alert.missing_side: 'Left and right sides'
+menu.alert.missing_footer: 'Footer'
+menu.alert.missing_help: 'A page with no menu picked for this area shows none.'
+menu.alert.multiple_title: 'Several default menus at the same position'
+menu.alert.multiple_line: '{position}, {count} menus'
+menu.alert.multiple_help: 'The site shows a single menu per position.'
+menu.dialog.confirm_default: 'Make “{label}” the default menu of its position?'
+menu.dialog.confirm_disable: 'Disable the menu “{label}”?'
+menu.dialog.confirm_delete: 'Delete the menu “{label}”?'
+menu.notify.default: '“{label}” is now the default menu of its position.'
+menu.notify.created: 'Menu “{label}” created.'
+menu.notify.saved: 'Menu “{label}” saved.'
+menu.notify.deleted: 'Menu “{label}” deleted.'
+menu.notify.disabled: 'Menu “{label}” disabled.'
+menu.notify.enabled: 'Menu “{label}” enabled.'
+menu.editor.title_new: 'New menu'
+menu.editor.title_edit: 'Editing menu #{id}'
+menu.editor.title_view: 'Menu #{id}'
+menu.editor.description_new: 'Items and pages are added once the menu is saved.'
+menu.editor.description_edit: 'Menu items and the pages that show it.'
+menu.editor.section_layout: 'Layout'
+menu.editor.section_layout_description: 'Name of the menu and its place on the page.'
+menu.editor.name: 'Name'
+menu.editor.name_help: 'Name used in the back office.'
+menu.editor.position: 'Position on the page'
+menu.editor.type: 'Layout'
+menu.editor.position_pages_help: 'On save, pages of this menu that show another menu at this position switch to this one.'
+menu.editor.section_status: 'Status'
+menu.editor.section_status_description: 'Default menu and display on the site.'
+menu.editor.default_menu: 'Default menu'
+menu.editor.default_menu_help: 'Shown on pages that have not picked a menu at this position.'
+menu.editor.disabled: 'Disabled'
+menu.editor.disabled_help: 'Linked pages no longer show this menu. The default menu cannot be disabled.'
+menu.editor.meta_elements: 'Items'
+menu.editor.section_structure: 'Items and preview'
+menu.editor.section_structure_description: 'Changes to the tree are saved at once and show in the preview.'
+menu.structure.count: '{count, plural, =0 {No item} one {# item} other {# items}}'
+menu.structure.saving: 'Saving…'
+menu.structure.saved: 'Saved'
+menu.structure.saved_at: 'Saved at {time}'
+menu.structure.add: 'Add an item'
+menu.structure.label: 'Menu items'
+menu.structure.empty_title: 'This menu has no item yet'
+menu.structure.empty_text: 'An empty menu does not appear on the site.'
+menu.structure.note: 'Drag a row by its handle to move it, or onto another item to place it under that item. The menu of each row makes the same moves from the keyboard.'
+menu.structure.handle: 'Move'
+menu.structure.collapse: 'Collapse “{label}”'
+menu.structure.expand: 'Expand “{label}”'
+menu.structure.kind_page: 'Site page'
+menu.structure.kind_url: 'External link'
+menu.structure.kind_none: 'No link'
+menu.structure.badge_hidden: 'Hidden'
+menu.structure.badge_hidden_parent: 'Hidden by the parent'
+menu.structure.badge_unpublished: 'Unpublished page'
+menu.structure.badge_off_site: 'Hidden on the site'
+menu.structure.badge_blank: 'New tab'
+menu.structure.badge_children: '{count, plural, one {# sub-item} other {# sub-items}}'
+menu.structure.menu_label: 'Actions for “{label}”'
+menu.structure.action_edit: 'Edit'
+menu.structure.action_add_child: 'Add a sub-item'
+menu.structure.action_up: 'Move up'
+menu.structure.action_down: 'Move down'
+menu.structure.action_move: 'Move to…'
+menu.structure.action_outdent: 'Move up to the level of “{label}”'
+menu.structure.action_hide: 'Hide on the site'
+menu.structure.action_show: 'Show on the site'
+menu.structure.action_delete: 'Delete'
+menu.line.heading_view: 'Item'
+menu.line.heading_edit: 'Edit the item'
+menu.line.heading_new: 'New item'
+menu.line.heading_new_child: 'New sub-item of “{label}”'
+menu.line.close: 'Close'
+menu.line.conflict_title: 'Changed in the meantime'
+menu.line.conflict_text: 'Someone saved this item after you opened it. Reload it to see the latest version, then make your changes again.'
+menu.line.reload: 'Reload'
+menu.line.destination: 'Destination'
+menu.line.mode_page: 'Site page'
+menu.line.mode_url: 'External link'
+menu.line.mode_none: 'No link'
+menu.line.mode_none_help: 'The label is shown without a link and titles its sub-items.'
+menu.line.page: 'Page'
+menu.line.page_placeholder: 'Search a page by its title'
+menu.line.page_empty: 'No page matches this search.'
+menu.line.page_change: 'Change'
+menu.line.page_unpublished: 'This page is not published. The item and its sub-items are not shown on the site.'
+menu.line.languages: 'Languages'
+menu.line.url: 'Address ({language})'
+menu.line.url_help: 'Full address (https://…), site path (/en/page/…), mailto: or tel:.'
+menu.line.label: 'Label ({language})'
+menu.line.page_title: 'Page title: {title}.'
+menu.line.page_title_use: 'Use the page title'
+menu.line.blank: 'Open in a new tab'
+menu.line.blank_help: 'Advised for an outside site.'
+menu.line.layout: Submenu layout
+menu.line.layout_inherit: Same as the menu ({type})
+menu.line.layout_help: In a mega menu, each sub-item forms a column with its own sub-items.
+menu.line.dirty: 'Unsaved changes'
+menu.line.clean: 'No change'
+menu.line.cancel: 'Cancel'
+menu.line.create: 'Add'
+menu.line.save: 'Save'
+menu.move.title: 'Move “{label}”'
+menu.move.text: '{count, plural, =0 {Choose its new parent. The item goes to the end of that level.} other {Choose its new parent. The item and its sub-items go to the end of that level.}}'
+menu.move.destination: 'New parent'
+menu.move.root: 'First level of the menu'
+menu.move.current: 'current level'
+menu.move.cancel: 'Cancel'
+menu.move.submit: 'Move'
+menu.page_status.publish: 'Online'
+menu.page_status.draft: 'Draft'
+menu.page_status.archived: 'Archived'
+menu.page_status.disabled: 'Disabled'
+menu.dialog.leave_title: 'Discard the changes?'
+menu.dialog.leave_text: 'The changes of the open item are not saved.'
+menu.dialog.leave_confirm: 'Discard'
+menu.dialog.element_delete_title: 'Delete the item?'
+menu.dialog.element_delete_text: '{count, plural, =0 {“{label}” will be deleted. This cannot be undone.} one {“{label}” will be deleted with # sub-item. This cannot be undone.} other {“{label}” will be deleted with # sub-items. This cannot be undone.}}'
+menu.dialog.element_delete_confirm: 'Delete'
+menu.notify.element_moved: 'Item moved to position {position}.'
+menu.notify.element_moved_into: 'Item placed under “{label}”.'
+menu.notify.element_moved_root: 'Item moved to the first level.'
+menu.notify.element_hidden: '{count, plural, =0 {Item hidden.} one {Item hidden. Its sub-item is no longer shown.} other {Item hidden. Its # sub-items are no longer shown.}}'
+menu.notify.element_shown: 'Item shown.'
+menu.notify.element_deleted: '{count, plural, =0 {Item deleted.} one {Item deleted with # sub-item.} other {Item deleted with # sub-items.}}'
+menu.notify.element_created: 'Item added.'
+menu.notify.element_saved: 'Item saved.'
+menu.editor.section_pages: 'Pages'
+menu.editor.section_pages_description: 'Pages that show this menu at its position.'
+menu.pages.label: 'Pages that show this menu'
+menu.pages.empty: 'No page shows this menu.'
+menu.pages.empty_default: 'No page is attached. This default menu shows on pages that have not chosen a menu at this position.'
+menu.pages.detach: 'Detach'
+menu.pages.detach_label: 'Detach “{title}”'
+menu.pages.attach: 'Attach a page'
+menu.pages.attach_placeholder: 'Search a page by its title'
+menu.pages.attach_empty: 'No page matches this search.'
+menu.pages.attach_help: 'A page shows one menu per position. Attached or detached pages are saved with the menu.'
+menu.pages.disabled_menu: 'A disabled menu does not take new pages.'
+menu.pages.other_menu: 'Shows “{name}”, which it will leave for this menu'
+menu.pages.leaves: 'Will leave “{name}” on save'
+menu.pages.lock_forbidden: 'You cannot edit this page.'
+menu.pages.lock_archived: 'Archived page. Only an administrator can change its menus.'
+menu.pages.lock_pending: 'Page awaiting approval. Only an administrator can change its menus.'
+menu.pages.lock_validation: 'Page online with page approval enabled. Only an administrator can change its menus.'
+menu.notify.pages_moved: '{count, plural, one {One page left another menu at this position for this one.} other {# pages left another menu at this position for this one.}}'
+menu.notify.page_moved: '“{title}” no longer shows “{menu}”.'
+menu.preview.title: 'Preview'
+menu.preview.open: 'Preview'
+menu.preview.close: 'Close the preview'
+menu.preview.languages: 'Preview language'
+menu.preview.width: 'Preview width'
+menu.preview.desktop: 'Computer'
+menu.preview.mobile: 'Mobile'
+menu.preview.dark: 'Dark mode preview'
+menu.preview.frame: 'Preview of the menu as shown on the site'
+menu.preview.unsaved_type: 'Layout “{label}” not saved.'
+menu.preview.unsaved_line: 'Submenu of “{label}” as “{layout}”, not saved.'
+menu.preview.layout_menu: 'same as the menu'
+menu.preview.foot: 'Rendered with the site theme {theme}. Hidden items and unpublished pages are left out.'

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.3
  * Class qui charge les class nécessaire en autowrite pour l'API front
  */
 namespace App\Service\Api;
@@ -11,14 +11,22 @@ namespace App\Service\Api;
 use App\Service\Admin\Content\Page\PageDraftService;
 use App\Service\Admin\Content\Page\PageService;
 use App\Service\Admin\MarkdownEditorService;
-use App\Service\Admin\System\OptionConfigService;
-use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Module\AdminMenuBuilder;
+use App\Service\Admin\Module\ModuleActivationService;
+use App\Service\Admin\System\ApiTokenService;
+use App\Service\Admin\Option\OptionRegistry;
+use App\Service\Admin\Option\SystemOptions;
+use App\Service\Admin\Option\UserOptions;
 use App\Service\Admin\System\User\UserService;
+use App\Service\Api\Admin\Content\Page\PageContentWriter;
 use App\Service\Api\Content\ApiMenuService;
 use App\Service\Api\Content\Page\ApiPageContentService;
 use App\Service\Api\System\User\UserSessionService;
+use App\Service\Global\Media\MediaStorage;
+use App\Service\Global\Media\MediaUrlBuilder;
+use App\Service\Global\MarkdownService;
 use App\Service\Global\SupportedLocales;
-use App\Translate\Admin\Global\GridTranslate;
+use App\Translation\Admin\Global\GridTranslate;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -50,11 +58,13 @@ class AppApiHandlerService
                 'security' => Security::class,
                 'requestStack' => RequestStack::class,
                 'parameterBag' => ParameterBagInterface::class,
-                'optionSystemService' => OptionSystemService::class,
+                'systemOptions' => SystemOptions::class,
+                'userOptions' => UserOptions::class,
+                'optionRegistry' => OptionRegistry::class,
                 'supportedLocales' => SupportedLocales::class,
-                'optionConfigService' => OptionConfigService::class,
                 'pageService' => PageService::class,
                 'pageDraftService' => PageDraftService::class,
+                'pageContentWriter' => PageContentWriter::class,
                 'apiMenuService' => ApiMenuService::class,
                 'apiPageContentService' => ApiPageContentService::class,
                 'kernel' => KernelInterface::class,
@@ -62,6 +72,12 @@ class AppApiHandlerService
                 'accessDecisionManager' => AccessDecisionManagerInterface::class,
                 'userService' => UserService::class,
                 'userSessionService' => UserSessionService::class,
+                'apiTokenService' => ApiTokenService::class,
+                'moduleActivationService' => ModuleActivationService::class,
+                'adminMenuBuilder' => AdminMenuBuilder::class,
+                'mediaStorage' => MediaStorage::class,
+                'mediaUrlBuilder' => MediaUrlBuilder::class,
+                'markdownService' => MarkdownService::class,
                 'apiAuthUserLimiter' => new SubscribedService(
                     'apiAuthUserLimiter',
                     RateLimiterFactoryInterface::class,
@@ -149,17 +165,6 @@ class AppApiHandlerService
     }
 
     /**
-     * Retourne la class OptionSystemService
-     * @return OptionSystemService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionSystemService(): OptionSystemService
-    {
-        return $this->handlers->get('optionSystemService');
-    }
-
-    /**
      * Retourne les langues du site
      * @return string[]
      * @throws ContainerExceptionInterface
@@ -168,17 +173,6 @@ class AppApiHandlerService
     protected function getSupportedLocales(): array
     {
         return $this->handlers->get('supportedLocales')->getAll();
-    }
-
-    /**
-     * Retourne la class OptionConfigService
-     * @return OptionConfigService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionConfigService(): OptionConfigService
-    {
-        return $this->handlers->get('optionConfigService');
     }
 
     /**
@@ -201,6 +195,17 @@ class AppApiHandlerService
     protected function getUserSessionService(): UserSessionService
     {
         return $this->handlers->get('userSessionService');
+    }
+
+    /**
+     * Retourne la class ApiTokenService
+     * @return ApiTokenService
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getApiTokenService(): ApiTokenService
+    {
+        return $this->handlers->get('apiTokenService');
     }
 
     /**
@@ -270,6 +275,17 @@ class AppApiHandlerService
     }
 
     /**
+     * Retourne PageContentWriter
+     * @return PageContentWriter
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getPageContentWriter(): PageContentWriter
+    {
+        return $this->handlers->get('pageContentWriter');
+    }
+
+    /**
      * Retourne ApiMenuService
      * @return ApiMenuService
      * @throws ContainerExceptionInterface
@@ -311,5 +327,88 @@ class AppApiHandlerService
     protected function getAccessDecisionManager(): AccessDecisionManagerInterface
     {
         return $this->handlers->get('accessDecisionManager');
+    }
+
+    /**
+     * @return ModuleActivationService
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getModuleActivationService(): ModuleActivationService
+    {
+        return $this->handlers->get('moduleActivationService');
+    }
+
+    /**
+     * @return AdminMenuBuilder
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getAdminMenuBuilder(): AdminMenuBuilder
+    {
+        return $this->handlers->get('adminMenuBuilder');
+    }
+
+    /**
+     * @return MediaStorage
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getMediaStorage(): MediaStorage
+    {
+        return $this->handlers->get('mediaStorage');
+    }
+
+    /**
+     * @return MediaUrlBuilder
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getMediaUrlBuilder(): MediaUrlBuilder
+    {
+        return $this->handlers->get('mediaUrlBuilder');
+    }
+
+    /**
+     * @return MarkdownService
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getMarkdownService(): MarkdownService
+    {
+        return $this->handlers->get('markdownService');
+    }
+
+    /**
+     * Options système
+     * @return SystemOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getSystemOptions(): SystemOptions
+    {
+        return $this->handlers->get('systemOptions');
+    }
+
+    /**
+     * Options des utilisateurs
+     * @return UserOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getUserOptions(): UserOptions
+    {
+        return $this->handlers->get('userOptions');
+    }
+
+    /**
+     * Registre des options
+     * @return OptionRegistry
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getOptionRegistry(): OptionRegistry
+    {
+        return $this->handlers->get('optionRegistry');
     }
 }

@@ -19,6 +19,9 @@ class TranslationKeyConventionTest extends TestCase
      * Domaines contrôlés par le test
      */
     private const DOMAINS = [
+        'admin_app',
+        'admin_module',
+        'admin_ui',
         'advanced_options',
         'api_errors',
         'api_token',
@@ -42,10 +45,10 @@ class TranslationKeyConventionTest extends TestCase
         'media',
         'menu',
         'messages',
+        'module_activation',
         'notification',
         'option_system',
         'page',
-        'sidebar',
         'sql_manager',
         'tag',
         'translate',
@@ -55,16 +58,7 @@ class TranslationKeyConventionTest extends TestCase
     /**
      * Préfixes d'origine des clés du domaine messages, traduites sans domaine
      */
-    private const MESSAGES_PREFIXES = [
-        'date',
-        'global',
-        'mail',
-        'options_system',
-        'options_user',
-        'pagedemo',
-        'response',
-        'sidebar',
-    ];
+    private const MESSAGES_PREFIXES = ['date', 'global', 'mail', 'response'];
 
     private const LOCALES = ['fr', 'en', 'es'];
 

@@ -11,8 +11,8 @@ import { useColorScheme } from '@/vue/Composables/Front/useColorScheme';
 import { useLanguages } from '@/vue/Composables/Front/useLanguages';
 import { useMenus } from '@/vue/Composables/Front/useMenus';
 import { useSiteOptions } from '@/vue/Composables/Front/useSiteOptions';
-import BrandLogo from '@/vue/Components/Front/Global/BrandLogo.vue';
-import FrontIcon from '@/vue/Components/Front/Global/FrontIcon.vue';
+import BrandLogo from '@/vue/Components/Global/Ui/BrandLogo.vue';
+import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
 import RailSheet from '@/vue/Components/Front/StormFront/Layout/RailSheet.vue';
 import MegaColumns from '@/vue/Components/Front/StormFront/Menu/MegaColumns.vue';
 import MenuTree from '@/vue/Components/Front/StormFront/Menu/MenuTree.vue';
@@ -24,7 +24,7 @@ const props = defineProps<{ page: Page | null; hasThread: boolean; threadOpen: b
 const emit = defineEmits<{ toggleThread: [] }>();
 const { urls, datas, translate } = useFrontContext();
 const { data: options } = useSiteOptions();
-const { menus, layoutOf } = useMenus(toRef(props, 'page'));
+const { menus, layoutOfElement } = useMenus(toRef(props, 'page'));
 const { scheme, toggle: toggleScheme } = useColorScheme();
 const languages = useLanguages();
 
@@ -33,9 +33,15 @@ const sheet = ref<string | null>(null);
 const megaElement = ref<MenuElement | null>(null);
 let opener: HTMLElement | null = null;
 
-const headerLayout = computed(() => (menus.value.header ? layoutOf(menus.value.header) : null));
+const megaLayout = computed(() =>
+  menus.value.header && megaElement.value ? layoutOfElement(menus.value.header, megaElement.value) : null
+);
+const headerHasMega = computed(() => {
+  const header = menus.value.header;
+  return header !== undefined && header.elements.some((element) => layoutOfElement(header, element).kind === 'mega');
+});
 const wide = computed(
-  () => sheet.value?.startsWith('mega-') === true || (sheet.value === 'menu' && headerLayout.value?.kind === 'mega')
+  () => sheet.value?.startsWith('mega-') === true || (sheet.value === 'menu' && headerHasMega.value)
 );
 const sheetTitle = computed(() => {
   if (sheet.value === 'menu') {
@@ -120,7 +126,7 @@ const BUTTON =
       :aria-controls="SHEET_ID"
       @click="toggle('menu', $event.currentTarget as HTMLElement)"
     >
-      <FrontIcon name="bars" class="size-5.5" />
+      <UiIcon name="bars" class="size-5.5" />
       {{ translate.header.menuButton }}
     </button>
     <button
@@ -132,7 +138,7 @@ const BUTTON =
       :aria-controls="threadId"
       @click="toggleThread"
     >
-      <FrontIcon name="list" class="size-5.5" />
+      <UiIcon name="list" class="size-5.5" />
       {{ translate.thread.button }}
     </button>
 
@@ -147,11 +153,13 @@ const BUTTON =
         :aria-controls="SHEET_ID"
         @click="toggle('lang', $event.currentTarget as HTMLElement)"
       >
-        <FrontIcon name="globe" class="size-5.5" />
-        <span><span class="sr-only">{{ translate.header.localeLabel }} : </span>{{ datas.locale.toUpperCase() }}</span>
+        <UiIcon name="globe" class="size-5.5" />
+        <span
+          ><span class="sr-only">{{ translate.header.localeLabel }} : </span>{{ datas.locale.toUpperCase() }}</span
+        >
       </button>
       <button type="button" :class="BUTTON" :aria-pressed="scheme === 'dark'" @click="toggleScheme">
-        <FrontIcon :name="scheme === 'dark' ? 'sun' : 'moon'" class="size-5.5" />
+        <UiIcon :name="scheme === 'dark' ? 'sun' : 'moon'" class="size-5.5" />
         <span aria-hidden="true">{{ translate.header.modeButton }}</span>
         <span class="sr-only">{{ translate.header.darkMode }}</span>
       </button>
@@ -184,7 +192,7 @@ const BUTTON =
           </a>
         </li>
       </ul>
-      <MegaColumns v-else-if="megaElement && headerLayout" :element="megaElement" :columns="headerLayout.columns" />
+      <MegaColumns v-else-if="megaElement && megaLayout" :element="megaElement" :columns="megaLayout.columns" />
     </RailSheet>
   </div>
 </template>

@@ -13,10 +13,10 @@ use App\Dto\Api\Content\Comment\ApiAddCommentDto;
 use App\Dto\Api\Content\Comment\ApiCommentByPageDto;
 use App\Dto\Api\Content\Comment\ApiModerateCommentDto;
 use App\Entity\Admin\Content\Comment\Comment;
+use App\Entity\Admin\Notification;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Api\Content\ApiCommentService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
@@ -214,12 +214,12 @@ class ApiCommentServiceTest extends AppWebTestCase
     }
 
     /**
-     * Test méthode addNewComment() : texte brut conservé, notification échappée
+     * Test méthode addNewComment() : texte brut conservé dans le commentaire et dans la notification
      * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function testAddNewCommentRawTextAndEscapedNotification(): void
+    public function testAddNewCommentRawText(): void
     {
         $page = $this->createPageAllDataDefault();
         $translation = $page->getPageTranslationByLocale('fr');
@@ -243,8 +243,8 @@ class ApiCommentServiceTest extends AppWebTestCase
 
         $notification = $page->getUser()->getNotifications()->last();
         $parameters = json_decode($notification->getParameters(), true);
-        $this->assertEquals('Tom &amp; &quot;Jerry&quot;', $parameters['author']);
-        $this->assertEquals('&lt;img src=x onerror=alert(1)&gt;', $parameters['page']);
+        $this->assertEquals('Tom & "Jerry"', $parameters['author']);
+        $this->assertEquals('<img src=x onerror=alert(1)>', $parameters['page']);
     }
 
     /**
@@ -308,7 +308,7 @@ class ApiCommentServiceTest extends AppWebTestCase
         $this->assertTrue($this->apiCommentService->isOpenForComments($page));
         $this->assertFalse($this->apiCommentService->isOpenForComments($closed));
 
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_OPEN_COMMENT->value, '0');
+        $this->setSystemOption(SystemOption::COMMENTS_OPEN, false);
         $this->assertFalse($this->apiCommentService->isOpenForComments($page));
     }
 
@@ -320,8 +320,7 @@ class ApiCommentServiceTest extends AppWebTestCase
      */
     public function testCreateComment(): void
     {
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value, '0');
+        $this->setSystemOption(SystemOption::COMMENT_MODERATION, false);
 
         $page = $this->createPageAllDataDefault();
         $page->setRuleComment(CommentStatus::VALIDATE->value);
@@ -353,7 +352,7 @@ class ApiCommentServiceTest extends AppWebTestCase
 
         $page->setRuleComment(CommentStatus::VALIDATE->value);
         $this->persistAndFlush($page);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_NEW_COMMENT_WAIT_VALIDATION->value, '1');
+        $this->setSystemOption(SystemOption::COMMENT_MODERATION, true);
         $comment = $this->apiCommentService->createComment($page, 'fr', 'Jean', null, 'Texte', '', '');
         $this->assertEquals(CommentStatus::WAIT_VALIDATION->value, $comment->getStatus());
     }
@@ -383,9 +382,9 @@ class ApiCommentServiceTest extends AppWebTestCase
         $first = $this->createComment($page);
         $second = $this->createComment($page);
         $third = $this->createComment($page);
-        $first->setCreatedAt(new \DateTime('-3 days'));
-        $second->setCreatedAt(new \DateTime('-2 days'));
-        $third->setCreatedAt(new \DateTime('-1 day'));
+        $first->setCreatedAt(new \DateTimeImmutable('-3 days'));
+        $second->setCreatedAt(new \DateTimeImmutable('-2 days'));
+        $third->setCreatedAt(new \DateTimeImmutable('-1 day'));
         $this->persistAndFlush($first);
         $this->persistAndFlush($second);
         $this->persistAndFlush($third);
@@ -456,5 +455,33 @@ class ApiCommentServiceTest extends AppWebTestCase
         $this->assertEquals(CommentStatus::MODERATE->value, $saved->getStatus());
         $this->assertEquals('Spam', $saved->getModerationComment());
         $this->assertEquals($user->getId(), $saved->getUserModeration()->getId());
+    }
+
+    /**
+     * Test méthode addNewComment() : page d'un utilisateur supprimé, commentaire enregistré sans notification
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testAddNewCommentDeletedAuthor(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $page->setUser(null);
+        $this->persistAndFlush($page);
+
+        $dto = new ApiAddCommentDto(
+            0,
+            $page->getPageTranslationByLocale('fr')->getUrl(),
+            'fr',
+            self::getFaker()->name(),
+            self::getFaker()->email(),
+            self::getFaker()->text(),
+            self::getFaker()->ipv4(),
+            self::getFaker()->userAgent(),
+        );
+        $notifications = $this->em->getRepository(Notification::class)->count();
+        $result = $this->apiCommentService->addNewComment($dto);
+        $this->assertIsInt($result->getId());
+        $this->assertSame($notifications, $this->em->getRepository(Notification::class)->count());
     }
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Service gérant les données de l'utilisateur
  */
 
@@ -13,7 +13,6 @@ use App\Entity\Admin\System\User;
 use App\Entity\Admin\System\UserData;
 use App\Service\Admin\AppAdminService;
 use App\Enum\Admin\System\User\UserDataKey;
-use DateTime;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\String\ByteString;
@@ -31,15 +30,7 @@ class UserDataService extends AppAdminService
      */
     public function update(string $key, string $value, User $user): void
     {
-        $userData = $this->findKeyAndUser($key, $user);
-        if ($userData === null) {
-            $userData = new UserData();
-            $userData->setKey($key)->setValue($value);
-            $user->addUserData($userData);
-        } else {
-            $userData->setValue($value);
-        }
-        $this->save($userData);
+        $this->save($user->setUserDataValue($key, $value));
     }
 
     /**
@@ -68,45 +59,6 @@ class UserDataService extends AppAdminService
     {
         $repo = $this->getRepository(UserData::class);
         return $repo->findByKeyValue($key, $value);
-    }
-
-    /**
-     * Retourne la dernière date de connexion
-     *  (cle KEY_LAST_CONNEXION)
-     * @param User $user
-     * @return DateTime|null
-     */
-    public function getLastConnexion(User $user): ?DateTime
-    {
-        $userData = $user->getUserDataByKey(UserDataKey::LAST_CONNEXION->value);
-
-        if ($userData === null) {
-            return null;
-        }
-
-        $lastConnexion = new DateTime();
-        $lastConnexion->setTimestamp(intval($userData->getValue()));
-        return $lastConnexion;
-    }
-
-    /**
-     * Retourne true ou false pour l'aide
-     * (Clé KEY_HELP_FIRST_CONNEXION)
-     * @param User $user
-     * @return bool
-     */
-    public function getHelpFirstConnexion(User $user): bool
-    {
-        $userData = $user->getUserDataByKey(UserDataKey::HELP_FIRST_CONNEXION->value);
-
-        if ($userData === null) {
-            return false;
-        }
-
-        if (intval($userData->getValue()) === 1) {
-            return true;
-        }
-        return false;
     }
 
     /**

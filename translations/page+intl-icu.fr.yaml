@@ -1,241 +1,314 @@
-page.index.title: 'Gestion des pages'
-page.index.button.new: 'Nouvelle page'
-page.index.modal.help.title: Aide
-page.index.description: 'Gérer les pages accessibles par vos visiteurs.'
-page.grid.title: Titre
-page.grid.status: Statut
-page.grid.tag: Tags
-page.grid.comment: Nb de commentaires
-page.grid.nb_see: Vues
-page.grid.update_at: 'Dernière modification'
-page.confirm.disabled.message: Confirmez-vous la désactivation de la page <b>{label}</b> ? Cette page deviendra inaccessible
-page.grid.id: '#'
-page.confirm.delete.message: Confirmez-vous la suppression de la page <b>{label}</b> ? Cette action est définitive
-page.success.no.disabled: La page <b>{label}</b> a été restaurée avec succès
-page.success.disabled: La page <b>{label}</b> a été désactivée avec succès
-page.remove.success: La page <b>{label}</b> a été supprimée avec succès
 page.status.draft: Brouillon
 page.status.publish: Publiée
 page.status.unknown: Inconnu
-page.add.title: 'Nouvelle page'
-page.add.description: 'Créer une nouvelle page pour votre site web'
-page.update.title_id: 'Édition de la page #{id}'
-page.update.title: 'Édition de la page'
-page.update.description: 'Modifier une page de votre site web'
-page.tab.content: Contenu
-page.tab.seo: SEO
-page.tab.tag: Tags
-page.select.locale: 'Choix de la langue'
-page.edit.loading: 'Chargement des données...'
-page.page_content_form.input.url.label: URL de la page
-page.page_content_form.input.url.info: URL d'accès à votre page
-page.page_content_form.input.title.label: 'Titre de la page'
-page.page_content_form.input.title.info: Texte qui permet d'identifier la page
-page.tab.history: Historique
-page.page_history.title: 'Historique des modifications'
-page.page_history.description: Liste de toutes les modifications faites sur cette page
-page.page_history.empty: 'Aucun historique pour le moment'
-page.page_history.reload: Restaurer
-page.page_history.success: 'Page restaurée à l''état #{id} avec succès'
-page.index.modal.help.disabled_page: 'Désactiver une page'
-page.index.modal.help.enable_page: 'Activer une page'
-page.index.modal.help.delete: Supprimer
-page.index.modal.help.edit: Modifier
-page.tag.auto_complete.label: Rechercher / ajouter un tag
-page.tag.auto_complete.placeholder: 'Rechercher un tag'
-page.tag.auto_complete.help: Si le tag n'existe pas, il sera créé et associé à la page
-page.tab.tag_title: Tags
-page.tab.tag_sub_title: 'Tags associés à la page'
-page.page_save.title: 'Sauvegarde de la page'
-page.page_save.list_status_label: État de la page
-page.page_save.list_status_help: Permet de définir l'état de la page
-page.page_save.button.save: Sauvegarder
-page.page_save.button.see_ext: 'Voir le rendu'
-page.save.success: Page sauvegardée avec succès
-page.page_content_form.title: Informations de la page
-page.render.1.block: '1 bloc'
-page.render.2.block: '2 blocs côte à côte'
-page.render.3.block: '3 blocs côte à côte'
-page.page_save.list_render_label: "Choix de l'affichage du contenu de la page"
-page.page_save.list_render_help: 'Permet de définir la structure du contenu de la page'
-page.render.2.1.block: '2 blocs côte à côte + 1 bloc en dessous'
-page.render.2.2.block: '2 blocs côte à côte + 2 blocs côte à côte en dessous'
-page.page_content.title: Ajouter / modifier les blocs de contenu
-page.render.2.block_bottom: "2 blocs l'un en dessous de l'autre"
-page.render.3.block_bottom: "3 blocs l'un en dessous de l'autre"
-page.render.1.2.block: 1 bloc au-dessus + 2 blocs côte à côte en dessous
-page.page_content_block.button.new_content: 'Nouveau contenu'
-page.page_content_block.button.delete_content: Supprimer
-page.page_content_block.modal.remove.title: Confirmation de suppression du contenu
-page.page_content_block.modal.remove.body: Vous êtes sur le point de supprimer ce contenu, confirmez-vous cette action ?
-page.page_content_block.modal.remove.button.confirm: Supprimer
-page.page_content_block.modal.remove.button.cancel: Annuler
-page.page_content_block.modal.new.title: 'Nouveau contenu'
-page.page_content_block.modal.new.button.cancel: Annuler
-page.page_content_block.modal.new.button.new: 'Ajouter le contenu'
-page.page_content_block.modal.new.choice_label: 'Choix du contenu à ajouter'
-page.page_content_block.modal.new.choice_info: Le contenu peut être du texte, une FAQ, une liste de pages, etc.
-page.content.text: 'Bloc de texte'
-page.page_content_block.loading: Chargement...
-page.message.title.restore.history: 'Page restaurée avec succès à '
-page.message.button.restore.history: Restaurer
-page.message.button.cancel.restore.history: Masquer
-page.message.history.reload: Des modifications non enregistrées ont été détectées, voulez-vous les restaurer ?
-page.message.history.new.reload: Une nouvelle page a été créée sans être enregistrée, voulez-vous la restaurer ?
-page.message.error_url_no_unique: Cette URL est déjà utilisée par une autre page de l'application
-page.page_history.id: '#'
-page.page_history.time: Date
-page.page_history.user: Origine
-page.page_history.action: Dernière
-page.page_history.error: 'Une erreur est survenue lors de la restauration des données'
-page.content.type_faq: 'FAQ'
-page.content.faq.list: 'Choisir une FAQ parmi la liste'
-page.content.faq.list_help: Seules les FAQ actives sont listées
-page.content.type_unknown: Inconnu
-page.content.info.unknown: 'Information non disponible pour le moment'
-page.content.type: Type
 page.category.page: Page
 page.category.project: Projet
 page.category.article: Article
 page.category.blog: Blog
-page.page_content.list_categories_label: 'Catégorie de la page'
-page.page_content.list_categories_help: Définit la catégorie de la page
 page.category.event: Événement
-page.content.type_listing: 'Listing'
-page.content.listing.list: Choisissez le type de liste souhaité
-page.content.listing.list_help: La page sera une liste paginée des pages de la catégorie choisie
-page.content.type_listing_info: 'Listing des pages {type}'
 page.category.news: Nouveauté
 page.category.evolution: Évolution
 page.category.documentation: Documentation
 page.category.faq: FAQ
-page.page_menu.list_menu_label: Menus disponibles
-page.page_menu.list_menu_help: Vous pouvez associer plusieurs menus à une page (haut, bas, etc.). Si un menu est désactivé, il n'apparaîtra pas dans le rendu final. Avec le choix « Aucun menu », c'est le menu par défaut (s'il existe) qui est utilisé
-page.page_menu.list_menu_empty: 'Menu par défaut (si défini)'
-page.page_menu.list_menu_disabled: Désactivé
-page.confirm.landing.page.message: Vous êtes sur le point de définir la page <b>{label}</b> comme page d'accueil de votre site. <br />Confirmez-vous cette action ?
-page.switch.landing.page.success: La page <b>{label}</b> est maintenant la landing page de votre site
-page.page_save.list_landing_page_label: Définir si cette page s'affiche en tant que landing page
-page.page_save.select_page_landing_page: Landing page
-page.page_save.select_page_normal_page: Page normale
-page.page_save.list_landing_page_help: Si la page est définie comme landing page, elle apparaîtra comme page d'accueil de votre site. Il ne peut y avoir qu'une seule landing page
-page.index.modal.help.pin: Épingler (landing page)
-page.grid.author: Auteur
-page.tab.comments: Commentaires
-page.page_comment.title: Commentaires
-page.page_comment.input_open: 'Autoriser les commentaires sur cette page'
-page.page_comment.input_status_label: Statut par défaut d'un commentaire à sa soumission
-page.page_comment.input_status_help: Attention, la configuration globale est prioritaire sur celle de la page. Par exemple, si la configuration globale est « En attente de validation », les commentaires de la page seront en attente de validation même si la page est configurée sur « Validé »
-page.page_comment.info: Paramétrage global des commentaires
-page.page_comment.comment.open: 'Les commentaires sont ouverts'
-page.page_comment.comment.close: 'Les commentaires sont fermés'
-page.page_comment.comment.moderate: 'et sont en attente de validation par défaut'
-page.page_seo.title: 'SEO de la page'
-page.page_seo.input.meta_description.label: 'Balise méta "description"'
-page.page_seo.input.meta_description.help: 'Une brève description de votre page'
-page.page_seo.input.meta_keywords.label: 'Balise méta "keywords"'
-page.page_seo.input.meta_keywords.help: 'Liste de mots-clés séparés par une virgule, par exemple : natheo, article, cms'
-page.page_seo.input.meta_author.label: 'Balise méta "author"'
-page.page_seo.input.meta_author.help: "L'auteur de la page"
-page.page_seo.input.meta_copyright.label: 'Balise méta "copyright"'
-page.page_seo.input.meta_copyright.help: 'Le copyright de votre page'
-page.page_content.header_img.title: Image d'en-tête de la page
-page.page_content.header_img.help: Cette image apparaîtra en en-tête de page, elle doit être suffisamment grande pour un rendu correct. Laissez vide pour ne pas mettre d'image sur votre page
-page.page_content.header_img.no.img: 'Aucune image sélectionnée'
-page.page_content.header_img.remove: Supprimer
-page.page_content.header_img.change: Changer
 page.content.listing.title: 'Liste des pages pour la catégorie "{category}"'
-page.page.no.exist.title: 'Aucune page trouvée'
-page.page.no.exist.text: Cette page n'existe pas ou a été supprimée. Vous pouvez retourner à la liste ou en créer une nouvelle
-page.button.back: Retour
-page.button.new: 'Nouvelle page'
-page.page_content_form.input.title.error: 'Le titre de la page ne peut pas être vide'
-page.page_content.auto_slug.label: Générer automatiquement l'URL
-page.message.auto_save.error: 'Une erreur est survenue lors de la sauvegarde automatique'
-page.message.auto_save.none: 'Aucune modification'
-page.message.auto_save.pending: 'Modifications non sauvegardées'
-page.page_history.load_more: 'Charger plus...'
-page.page_seo.input.meta.description.error: 'La description est obligatoire'
-page.page_seo.input.meta.keywords.error: Au moins un mot-clé doit être saisi
-page.page_seo.input.meta.author.error: "Il faut préciser l'auteur de la page"
-page.page_seo.input.meta.copyright.error: 'Il faut saisir un copyright'
-page.tab.menu: Menus
-page.page_menu.list_menu.header: 'Haut de page'
-page.page_menu.list_menu.footer: 'Pied de page'
-page.page_menu.list_menu.left: Menu de gauche
-page.page_menu.list_menu.right: Menu de droite
-page.page_menu.list_menu.sub_label: 'Associer un ou plusieurs menus à votre page'
-page.page_content_block.default_text: 'Bloc de texte ajouté'
-page.tab.information: Informations
-page.page_content_block.block: Bloc n°
 page.status.archived: Archivée
-page.page_content.warning.empty_content: Au moins un contenu doit être rempli
-page.message.auto_save.success: 'Sauvegarde automatique effectuée à'
 page.error.forbidden: 'Vous n''avez pas les droits pour effectuer cette action sur cette page.'
 page.error.not_found: 'Cette page n''existe pas ou a été supprimée.'
-page.error.url_not_unique: L'URL « {url} » ({locale}) est déjà utilisée par une autre page.
-page.error.invalid_data: 'Certaines valeurs de la page sont invalides : {fields}.'
-page.error.landing.delete: 'La landing page ne peut pas être supprimée. Définissez d''abord une autre landing page.'
-page.error.landing.disabled: 'La landing page ne peut pas être désactivée. Définissez d''abord une autre landing page.'
+page.error.landing.delete: 'La landing page ne peut pas être supprimée tant qu''une autre page n''a pas pris sa place.'
+page.error.landing.disabled: 'La landing page ne peut pas être désactivée tant qu''une autre page n''a pas pris sa place.'
 page.error.landing.not_publish: 'Seule une page publiée et active peut devenir la landing page.'
-page.error.landing.remove: 'Le site doit toujours avoir une landing page : définissez-en une autre depuis la liste des pages.'
-page.content.info.not_found: 'Contenu introuvable, il a peut-être été supprimé.'
-page.page_content_block.faq_id: 'Identifiant de la FAQ'
-page.page_content_block.listing_id: 'Identifiant de la catégorie'
-page.save.draft_success: 'Brouillon enregistré : la version en ligne n''est pas modifiée.'
-page.grid.draft_badge: 'Modifications non publiées'
-page.error.archived: 'Cette page est archivée : elle ne peut plus être modifiée.'
+page.error.landing.remove: 'Pour changer de landing page, définissez-en une autre depuis la liste des pages.'
+page.error.archived: 'Une page archivée ne peut plus être modifiée.'
 page.error.not_published: 'Seule une page publiée peut avoir un brouillon.'
-page.error.landing.archive: 'La landing page ne peut pas être archivée. Définissez d''abord une autre landing page.'
-page.archive.success: 'La page <b>{label}</b> a été archivée.'
-page.confirm.archive.message: 'Confirmez-vous l''archivage de la page <b>{label}</b> ? Elle sera retirée du site et ne pourra plus être modifiée.'
-page.draft.publish_success: 'Les modifications de la page <b>{label}</b> sont en ligne.'
-page.draft.discard_success: 'Les modifications non publiées ont été abandonnées.'
-page.draft.badge: 'Modifications non publiées'
-page.draft.banner: 'Cette page a des modifications non publiées : la version en ligne reste inchangée tant qu''elles ne sont pas publiées.'
-page.draft.published_info: 'Page en ligne : vos enregistrements créent un brouillon, publiez-le pour mettre la page à jour.'
-page.draft.archived_banner: 'Cette page est archivée : elle n''est plus affichée sur le site et ne peut plus être modifiée.'
-page.draft.button_save: 'Enregistrer le brouillon'
-page.draft.button_publish: Publier
-page.draft.button_discard: Abandonner
-page.draft.publish_confirm_title: 'Publier les modifications ?'
-page.draft.publish_confirm_text: 'La version en ligne sera remplacée par le contenu de l''éditeur.'
-page.draft.publish_confirm_cancel: Annuler
-page.draft.publish_confirm_ok: Publier
-page.draft.discard_confirm_title: 'Abandonner les modifications ?'
-page.draft.discard_confirm_text: 'Toutes les modifications non publiées seront perdues. La version en ligne n''est pas modifiée.'
-page.draft.discard_confirm_cancel: Annuler
-page.draft.discard_confirm_ok: Abandonner
-page.error.validation_required: 'La validation des pages est active : soumettez la page à validation pour la publier.'
-page.error.validation_pending: 'Cette page est en attente de validation : elle ne peut plus être modifiée.'
+page.error.landing.archive: 'La landing page ne peut pas être archivée tant qu''une autre page n''a pas pris sa place.'
+page.error.validation_required: 'La page doit être validée par un administrateur avant d''être publiée.'
+page.error.validation_pending: 'Une page en attente de validation ne peut pas être modifiée.'
 page.error.validation_not_pending: 'Cette page n''est pas en attente de validation.'
 page.error.validation_inactive: 'La validation des pages n''est pas active.'
-page.grid.validation_pending_badge: 'En attente de validation'
-page.grid.validation_refused_badge: 'Refusée'
-page.validation.submit_success: 'La page <b>{label}</b> a été soumise à validation.'
-page.validation.approve_success: 'La page <b>{label}</b> a été validée et publiée.'
-page.validation.refuse_success: 'La page <b>{label}</b> a été refusée.'
-page.validation.withdraw_success: 'La soumission a été retirée : la page est de nouveau modifiable.'
-page.validation.banner_pending_locked: 'Page soumise à validation par <b>{user}</b> le {date} : elle ne peut plus être modifiée tant qu''un administrateur ne l''a pas validée ou refusée.'
-page.validation.banner_pending_validator: 'Page soumise à validation par <b>{user}</b> le {date} : vérifiez-la, puis validez-la ou refusez-la.'
-page.validation.banner_refused: 'La page a été refusée, modifiez-la puis soumettez-la à nouveau. Motif : {reason}'
-page.validation.banner_refused_no_reason: 'La page a été refusée, modifiez-la puis soumettez-la à nouveau.'
-page.validation.banner_must_submit: 'La validation des pages est active : soumettez la page à validation pour la publier.'
-page.validation.button_submit: 'Soumettre à validation'
-page.validation.button_approve: 'Valider'
-page.validation.button_refuse: 'Refuser'
-page.validation.button_withdraw: 'Retirer la soumission'
-page.validation.submit_confirm_title: 'Soumettre la page à validation ?'
-page.validation.submit_confirm_text: 'La page sera enregistrée puis transmise aux administrateurs. Elle ne sera plus modifiable tant qu''elle n''aura pas été validée, refusée ou retirée.'
-page.validation.submit_confirm_cancel: 'Annuler'
-page.validation.submit_confirm_ok: 'Soumettre'
-page.validation.approve_confirm_title: 'Valider la page ?'
-page.validation.approve_confirm_text: 'Le contenu de l''éditeur sera publié et l''auteur de la soumission sera prévenu.'
-page.validation.approve_confirm_cancel: 'Annuler'
-page.validation.approve_confirm_ok: 'Valider'
-page.validation.refuse_confirm_title: 'Refuser la page ?'
-page.validation.refuse_confirm_text: 'La page redevient modifiable par son auteur, qui sera prévenu. Le contenu soumis est conservé.'
-page.validation.refuse_reason_label: 'Motif du refus'
-page.validation.refuse_reason_help: 'Facultatif, transmis à l''auteur de la soumission.'
-page.validation.refuse_confirm_cancel: 'Annuler'
-page.validation.refuse_confirm_ok: 'Refuser'
+page.error.required: 'Ce champ est obligatoire.'
+page.error.locale: 'La langue « {locale} » n''est pas une langue du site.'
+page.error.locale_duplicate: 'La langue « {locale} » apparaît deux fois.'
+page.error.translations_required: 'Traductions manquantes : {locales}.'
+page.error.title_blank: 'Saisissez un titre.'
+page.error.title_length: 'Le titre dépasse {max} caractères.'
+page.error.slug_blank: 'Saisissez une URL.'
+page.error.slug_length: 'L''URL dépasse {max} caractères.'
+page.error.slug_format: 'L''URL accepte les lettres minuscules sans accent, les chiffres et les tirets entre deux mots.'
+page.error.slug_used: 'L''URL « {slug} » ({locale}) est déjà utilisée par une autre page.'
+page.error.meta_length: 'Ce texte dépasse {max} caractères.'
+page.error.block_slot: 'L''emplacement doit être compris entre 1 et {max}.'
+page.error.block_slot_duplicate: 'Cet emplacement contient déjà un bloc.'
+page.error.block_unknown: 'Ce bloc n''appartient pas à la page.'
+page.error.block_type: 'Type de bloc inconnu.'
+page.error.block_faq: 'Choisissez la FAQ à afficher.'
+page.error.block_category: 'Choisissez la catégorie des pages à lister.'
+page.error.blocks_layout: 'Des blocs sont placés après le dernier emplacement de cette mise en page ({max, plural, one {un emplacement} other {# emplacements}}).'
+page.error.header_image: 'L''image doit être une adresse web (http ou https) ou un chemin du site commençant par /.'
+page.error.menu_position: 'La page affiche déjà un menu à cette position.'
+page.error.menu_disabled: 'Ce menu est désactivé.'
+page.error.use_draft: 'Les modifications d''une page en ligne passent par son brouillon.'
+page.error.used_by_menu: '{count, plural, one {Un élément de menu mène} other {# éléments de menu mènent}} à cette page, qui ne peut donc pas être supprimée.'
+page.error.draft_not_found: 'Cette page n''a pas de brouillon.'
+page.error.nothing_to_publish: 'Cette page en ligne n''a pas de brouillon à publier.'
+page.error.validation_already_pending: 'Cette page attend déjà une validation.'
+page.error.revision_not_found: 'Cette sauvegarde n''existe pas ou a été supprimée.'
+page.collection.title: 'Gestion des pages'
+page.collection.description: 'Les pages du site et leur état de publication.'
+page.collection.column_id: 'ID'
+page.collection.column_title: 'Titre'
+page.collection.column_status: 'Statut'
+page.collection.column_category: 'Catégorie'
+page.collection.column_tags: 'Tags'
+page.collection.column_comments: 'Commentaires'
+page.collection.column_reads: 'Lectures'
+page.collection.column_updated_at: 'Mise à jour'
+page.collection.column_author: 'Auteur'
+page.collection.filter_status: 'Publication'
+page.collection.filter_status_all: 'Tous les statuts'
+page.collection.filter_validation: 'Validation'
+page.collection.filter_validation_all: 'Toutes les pages'
+page.collection.filter_author_me: 'Mes pages'
+page.collection.button_new: 'Nouvelle page'
+page.collection.action_landing: 'Définir comme landing page'
+page.collection.action_archive: 'Archiver'
+page.collection.bulk_archive: 'Archiver'
+page.collection.badge_landing: 'Landing page'
+page.collection.badge_draft: 'Brouillon en cours'
+page.state.publish: 'Publiée'
+page.state.draft: 'Brouillon'
+page.state.archived: 'Archivée'
+page.state.pending: 'En attente de validation'
+page.state.refused: 'Refusée'
+page.categories.page: 'Page'
+page.categories.article: 'Article'
+page.categories.projet: 'Projet'
+page.categories.blog: 'Blog'
+page.categories.evenement: 'Événement'
+page.categories.news: 'Actualité'
+page.categories.evolution: 'Évolution'
+page.categories.documentation: 'Documentation'
+page.categories.faq: 'FAQ'
+page.layout.one_block: 'Un bloc'
+page.layout.two_block: 'Deux colonnes'
+page.layout.three_block: 'Trois colonnes'
+page.layout.two_block_bottom: 'Deux blocs empilés'
+page.layout.three_block_bottom: 'Trois blocs empilés'
+page.layout.one_two_block: 'Un bloc, puis deux colonnes'
+page.layout.two_one_block: 'Deux colonnes, puis un bloc'
+page.layout.two_two_block: 'Deux rangées de deux colonnes'
+page.dialog.confirm_landing: 'Faire de « {label} » la landing page du site ?'
+page.dialog.confirm_disable: 'Désactiver la page « {label} » ?'
+page.dialog.confirm_delete: 'Supprimer la page « {label} » et ses commentaires ?'
+page.dialog.confirm_archive: 'Archiver la page « {label} » ? Elle ne sera plus modifiable.'
+page.dialog.confirm_bulk_archive: '{count, plural, one {Archiver la page sélectionnée ?} other {Archiver les # pages sélectionnées ?}}'
+page.notify.landing: '« {label} » est la nouvelle landing page.'
+page.notify.archived: 'Page « {label} » archivée.'
+page.notify.disabled: 'Page « {label} » désactivée.'
+page.notify.enabled: 'Page « {label} » activée.'
+page.notify.deleted: 'Page « {label} » supprimée.'
+page.editor.title_new: 'Nouvelle page'
+page.editor.title_edit: 'Édition de la page #{id}'
+page.editor.title_view: 'Consultation de la page #{id}'
+page.editor.description_new: 'La page est créée en brouillon et reste hors ligne jusqu''à sa publication.'
+page.editor.description: '{category}, écrite par {login}'
+page.editor.load_error: 'La page n''a pas pu être chargée.'
+page.editor.locale: 'Langue'
+page.editor.author_deleted: 'Utilisateur supprimé'
+page.editor.author_deleted_inline: 'un utilisateur supprimé'
+page.tabs.label: 'Parties de la page'
+page.tabs.info: 'Informations'
+page.tabs.content: 'Contenu'
+page.tabs.seo: 'Référencement'
+page.tabs.tags: 'Tags'
+page.tabs.menus: 'Menus'
+page.tabs.comments: 'Commentaires'
+page.tabs.history: 'Historique'
+page.rail.label: 'Parcours de publication'
+page.rail.draft: 'Brouillon'
+page.rail.review: 'Validation'
+page.rail.live: 'En ligne'
+page.rail.disabled: 'Désactivée'
+page.info.title: 'Titre ({locale})'
+page.info.title_short: 'Titre'
+page.info.category: 'Catégorie'
+page.info.category_help: 'Elle fait partie de l''adresse de la page.'
+page.info.slug: 'Adresse ({locale})'
+page.info.slug_short: 'Adresse'
+page.info.slug_help: 'Lettres minuscules sans accent, chiffres et tirets.'
+page.info.slug_help_online: 'Lettres minuscules sans accent, chiffres et tirets. L''ancienne adresse cessera de fonctionner.'
+page.info.slug_auto: 'Construire l''adresse à partir du titre'
+page.info.slug_checking: 'Vérification de l''adresse…'
+page.info.slug_free: 'Adresse disponible'
+page.info.slug_used: 'Adresse déjà prise par « {title} »'
+page.info.header_image: 'Image d''en-tête'
+page.info.header_image_help: 'La même pour toutes les langues.'
+page.info.header_image_placeholder: 'Adresse de l''image'
+page.info.header_image_pick: 'Choisir dans la médiathèque'
+page.info.header_image_remove: 'Retirer l''image'
+page.info.landing: 'Landing page du site'
+page.info.landing_help: 'Cette page devient la page d''accueil du site.'
+page.info.landing_current: 'Page d''accueil actuelle du site, à changer depuis la liste des pages.'
+page.info.landing_unpublished: 'Réservé aux pages publiées et actives.'
+page.content.layout: 'Mise en page'
+page.content.plan: 'Plan de la page'
+page.content.title_placeholder: 'Titre de la page'
+page.content.no_header: 'Pas d''image d''en-tête'
+page.content.slot_empty: 'Emplacement vide'
+page.content.slot_add: 'Ajouter un bloc'
+page.content.block_actions: 'Actions du bloc {slot}'
+page.content.block_move: 'Échanger avec l''emplacement {slot}'
+page.content.block_delete: 'Supprimer le bloc'
+page.content.block_open: 'Ouvrir le bloc {slot}, {type}'
+page.content.plan_help: 'Faites glisser un bloc sur un autre emplacement pour les échanger.'
+page.content.plan_readonly: 'Contenu en lecture seule.'
+page.content.all_locales: 'Toutes les langues'
+page.block.type_text: 'Texte'
+page.block.type_faq: 'FAQ'
+page.block.type_listing: 'Liste de pages'
+page.block.text_label: 'Texte du bloc {slot} ({locale})'
+page.block.text_empty: 'Pas encore de texte dans cette langue.'
+page.block.faq_none: 'Aucune FAQ choisie'
+page.block.faq_choose: 'Choisir une FAQ'
+page.block.faq_change: 'Choisir une autre FAQ'
+page.block.faq_placeholder: 'Titre de la FAQ'
+page.block.faq_questions: '{count, plural, =0 {Aucune question} one {# question} other {# questions}}'
+page.block.faq_disabled: 'Désactivée'
+page.block.faq_unavailable: 'Sans accès au module FAQ, la FAQ de ce bloc ne peut pas être changée.'
+page.block.listing_label: 'Catégorie des pages listées'
+page.block.listing_help: 'Pages publiées de cette catégorie, de la plus récente à la plus ancienne.'
+page.block.listing_summary: 'Pages de la catégorie {category}'
+page.seo.preview: 'Aperçu dans un moteur de recherche'
+page.seo.preview_empty: 'Pas de description.'
+page.seo.description: 'Description ({locale})'
+page.seo.description_short: 'Description'
+page.seo.description_help: 'Affichée sous le titre dans les résultats de recherche.'
+page.seo.keywords: 'Mots-clés'
+page.seo.keywords_help: 'Séparés par des virgules.'
+page.seo.author: 'Auteur'
+page.seo.copyright: 'Copyright'
+page.tags.label: 'Tags de la page'
+page.tags.empty: 'Aucun tag.'
+page.tags.add: 'Ajouter un tag'
+page.tags.placeholder: 'Nom du tag'
+page.tags.already: 'Déjà sur la page'
+page.tags.disabled: 'Désactivé'
+page.tags.create: 'Créer le tag « {label} »'
+page.tags.create_help: 'Couleur tirée au hasard, modifiable dans le module Tags.'
+page.tags.created: 'Tag « {label} » créé.'
+page.tags.remove: 'Retirer le tag {label}'
+page.menus.help: 'Un menu par position. Sans choix, la page affiche le menu par défaut.'
+page.menus.none: 'Menu par défaut'
+page.menus.disabled: '{name} (désactivé)'
+page.menus.position_header: 'Haut de page'
+page.menus.position_left: 'Côté gauche'
+page.menus.position_right: 'Côté droit'
+page.menus.position_footer: 'Pied de page'
+page.menus.lock_forbidden: 'Vous ne pouvez pas changer les menus de cette page.'
+page.menus.lock_archived: 'Les menus d''une page archivée ne peuvent plus être changés.'
+page.menus.lock_pending: 'Les menus d''une page en attente de validation ne peuvent pas être changés.'
+page.comments.open: 'Commentaires ouverts sur cette page'
+page.comments.open_help: 'Fermer les commentaires laisse visibles ceux déjà publiés.'
+page.comments.rule: 'Nouveaux commentaires'
+page.comments.rule_wait: 'Publiés après validation'
+page.comments.rule_direct: 'Publiés aussitôt'
+page.comments.count: '{count, plural, =0 {Aucun commentaire sur cette page.} one {# commentaire sur cette page.} other {# commentaires sur cette page.}}'
+page.history.help: 'Sauvegarde automatique 2 secondes après chaque modification, 50 dernières gardées.'
+page.history.empty: 'Aucune sauvegarde pour le moment.'
+page.history.by: 'Par {login}'
+page.history.restore: 'Restaurer'
+page.notes.reload: 'Recharger'
+page.notes.archived_title: 'Page archivée'
+page.notes.archived_text: 'Retirée du site, elle ne peut plus être modifiée.'
+page.notes.forbidden_title: 'Page en lecture seule'
+page.notes.forbidden_text: 'Page de {login}, ouverte en consultation.'
+page.notes.pending_title: 'En attente de validation'
+page.notes.pending_text: 'Soumise le {date}, verrouillée jusqu''à la décision d''un administrateur.'
+page.notes.pending_validator_title: '{login} demande la publication de cette page'
+page.notes.pending_validator_text: 'Soumise le {date}.'
+page.notes.refused_title: 'Publication refusée par {login} le {date}'
+page.notes.refused_reason: 'Motif du refus :'
+page.notes.refused_text: 'La page peut être modifiée et soumise de nouveau.'
+page.notes.draft_title: 'Vous modifiez le brouillon de cette page'
+page.notes.draft_text: 'Brouillon de {login}, enregistré le {date}. Version en ligne du {online}.'
+page.notes.online_text: 'Les modifications de cette page en ligne sont enregistrées dans un brouillon.'
+page.notes.revision_title: 'Une sauvegarde automatique est plus récente que la version enregistrée'
+page.notes.revision_text: 'Faite le {date} par {login}.'
+page.notes.revision_ignore: 'Ignorer'
+page.notes.revision_restore: 'Restaurer'
+page.actions.back: 'Retour'
+page.actions.dirty: 'Modifications non enregistrées'
+page.actions.clean: 'Tout est enregistré'
+page.actions.autosave_pending: 'Sauvegarde automatique…'
+page.actions.autosave_saved: 'Sauvegarde automatique le {date}'
+page.actions.autosave_error: 'Sauvegarde automatique impossible'
+page.actions.more: 'Plus'
+page.actions.preview: 'Aperçu'
+page.actions.view_online: 'Voir en ligne'
+page.actions.discard: 'Abandonner le brouillon'
+page.actions.enable: 'Activer'
+page.actions.disable: 'Désactiver'
+page.actions.archive: 'Archiver'
+page.actions.delete: 'Supprimer'
+page.actions.create: 'Créer la page'
+page.actions.save: 'Enregistrer'
+page.actions.save_draft: 'Enregistrer le brouillon'
+page.actions.publish: 'Publier'
+page.actions.publish_draft: 'Publier les modifications'
+page.actions.submit: 'Soumettre à validation'
+page.actions.withdraw: 'Retirer la soumission'
+page.actions.approve: 'Valider et publier'
+page.actions.refuse: 'Refuser'
+page.dialog.cancel: 'Annuler'
+page.dialog.landing_confirm: 'Définir'
+page.dialog.disable_confirm: 'Désactiver'
+page.dialog.archive_confirm: 'Archiver'
+page.dialog.delete_confirm: 'Supprimer'
+page.dialog.delete_text: '{count, plural, =0 {La suppression est définitive.} one {La page et son commentaire seront supprimés définitivement.} other {La page et ses # commentaires seront supprimés définitivement.}}'
+page.dialog.publish_title: 'Publier « {label} » ?'
+page.dialog.publish_text: 'La page sera visible sur le site.'
+page.dialog.publish_draft_text: 'Le brouillon remplacera la version en ligne.'
+page.dialog.publish_confirm: 'Publier'
+page.dialog.submit_title: 'Soumettre « {label} » à validation ?'
+page.dialog.submit_text: 'La page sera enregistrée et verrouillée jusqu''à la décision d''un administrateur.'
+page.dialog.submit_confirm: 'Soumettre'
+page.dialog.approve_title: 'Valider « {label} » ?'
+page.dialog.approve_text: 'Le contenu affiché sera publié et l''auteur de la soumission prévenu.'
+page.dialog.approve_confirm: 'Valider et publier'
+page.dialog.refuse_title: 'Refuser la page ?'
+page.dialog.refuse_text: 'L''auteur est prévenu et peut de nouveau modifier la page.'
+page.dialog.refuse_reason: 'Motif du refus'
+page.dialog.refuse_reason_help: 'Facultatif, envoyé à l''auteur de la soumission.'
+page.dialog.refuse_confirm: 'Refuser'
+page.dialog.discard_title: 'Abandonner le brouillon ?'
+page.dialog.discard_text: 'Les modifications du brouillon seront perdues.'
+page.dialog.discard_confirm: 'Abandonner'
+page.dialog.layout_title: 'Changer de mise en page ?'
+page.dialog.layout_text: '{count, plural, one {Le bloc de l''emplacement {blocks} sera supprimé.} other {Les blocs des emplacements {blocks} seront supprimés.}}'
+page.dialog.layout_confirm: 'Changer'
+page.dialog.block_delete_title: 'Supprimer le bloc {slot} ?'
+page.dialog.block_delete_text: 'Le bloc sera retiré de la page à l''enregistrement.'
+page.dialog.block_delete_confirm: 'Supprimer'
+page.notify.created: 'Page « {label} » créée.'
+page.notify.saved: 'Page « {label} » enregistrée.'
+page.notify.draft_saved: 'Brouillon de « {label} » enregistré.'
+page.notify.published: 'Page « {label} » publiée.'
+page.notify.submitted: 'Page « {label} » soumise à validation.'
+page.notify.withdrawn: 'Soumission de « {label} » retirée.'
+page.notify.approved: 'Page « {label} » validée et publiée.'
+page.notify.refused: 'Page « {label} » refusée.'
+page.notify.draft_discarded: 'Brouillon de « {label} » abandonné.'
+page.notify.revision_restored: 'Sauvegarde du {date} chargée'
+page.notify.revision_restored_text: 'Enregistrez la page pour la garder.'
+page.errors.block: 'Bloc {slot}'
+page.dashboard.pending_title: 'Pages en attente de validation'
+page.dashboard.pending_detail: 'Soumise par {author} {when}'
+page.dashboard.pending_detail_anonymous: 'Soumise {when}'
+page.dashboard.pending_more: 'Tout voir'
+page.dashboard.pending_empty: 'Aucune page n''attend de validation.'
+page.dashboard.most_read_title: 'Pages les plus vues'
+page.dashboard.most_read_reads: '{count, plural, one {# lecture} other {# lectures}}'
+page.dashboard.last_title: 'Dernières pages'
+page.dashboard.last_detail: 'Créée {when} par {author}'
+page.dashboard.last_detail_anonymous: 'Créée {when}'
+page.dashboard.more: 'Toutes les pages'
+page.dashboard.empty: 'Aucune page pour le moment.'

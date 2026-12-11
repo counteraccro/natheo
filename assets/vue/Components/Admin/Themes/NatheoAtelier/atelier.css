@@ -1,0 +1,78 @@
+/*
+ * Author : Gourdon Aymeric
+ * Version : 1.0
+ * Pastilles de filtre et lignes de la liste de l'établi de Natheo-Atelier, partagées par ses écrans
+ */
+@layer components {
+    /* Pastille de filtre : remplie quand elle est active */
+    .atelier-chip {
+        height: 26px;
+        padding: 0 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: var(--bg);
+        color: var(--fg-muted);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .atelier-chip[aria-pressed='true'] {
+        border-color: var(--fg);
+        background: var(--fg);
+        color: var(--bg);
+    }
+
+    /* Ligne : la ligne courante prend la couleur du volet et recouvre la bordure de la colonne */
+    .atelier-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        margin: 1px 0;
+        padding: 9px 14px 9px 10px;
+        border-radius: 9px 0 0 9px;
+    }
+    .atelier-row:hover {
+        background: var(--bench-hover);
+    }
+    .atelier-row[aria-current='true'] {
+        background: var(--bg);
+        box-shadow:
+            -1px 0 0 var(--line),
+            0 -1px 0 var(--line),
+            0 1px 0 var(--line);
+    }
+    .atelier-row[aria-current='true']::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: -1px;
+        bottom: 0;
+        width: 1px;
+        background: var(--bg);
+    }
+    .atelier-row a:focus-visible {
+        outline: none;
+    }
+    .atelier-row:has(a:focus-visible) {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+    }
+    .atelier-check {
+        position: relative;
+        z-index: 1;
+        margin: 0;
+        opacity: 0;
+    }
+    .atelier-row:hover .atelier-check,
+    .atelier-check:checked,
+    .atelier-check:focus-visible {
+        opacity: 1;
+    }
+    @media (hover: none) {
+        .atelier-check {
+            opacity: 1;
+        }
+    }
+}

@@ -56,12 +56,6 @@ class AppFixtures extends Fixture
     protected const GROUP_DEVTOOLS = 'devTools';
 
     /**
-     * Lié à tous les éléments de sidebar
-     * @var string
-     */
-    protected const GROUP_SIDEBAR_ELEMENT = 'sidebarElement';
-
-    /**
      * Lié à tous les éléments de system
      * @var string
      */
@@ -285,7 +279,7 @@ class AppFixtures extends Fixture
     /**
      * Antidate les entités de $dates (création et modification), sans passer par leurs callbacks de cycle de vie
      * @param ObjectManager $manager
-     * @param array<array{0: object, 1: string}> $dates entité persistée et date lisible par \DateTime
+     * @param array<array{0: object, 1: string}> $dates entité persistée et date lisible par \DateTimeImmutable
      * @return void
      */
     protected function backdate(ObjectManager $manager, array $dates): void
@@ -300,7 +294,7 @@ class AppFixtures extends Fixture
                 ->set('e.createdAt', ':date')
                 ->set('e.updateAt', ':date')
                 ->where('e.id = :id')
-                ->setParameter('date', new \DateTime($date))
+                ->setParameter('date', new \DateTimeImmutable($date))
                 ->setParameter('id', $entity->getId())
                 ->getQuery()
                 ->execute();

@@ -15,6 +15,7 @@ import BlockText from '@/vue/Components/Front/NatheoBase/Block/BlockText.vue';
 import BlockFaq from '@/vue/Components/Front/NatheoBase/Block/BlockFaq.vue';
 import BlockListing from '@/vue/Components/Front/NatheoBase/Block/BlockListing.vue';
 import PageComments from '@/vue/Components/Front/NatheoBase/PageComments.vue';
+import TagList from '@/vue/Components/Front/NatheoBase/TagList.vue';
 import type { Page } from '@/ts/Front/Api/Page.type';
 
 const props = defineProps<{ page: Page }>();
@@ -31,8 +32,9 @@ const SIZES: Record<BlockSize, string> = {
   third: 'md:col-span-2',
 };
 
-const showComments = computed(() => options.value?.open_comment === true && props.page.openComment);
+const showComments = computed(() => options.value?.comments_open === true && props.page.openComment);
 const format = useFormat();
+const author = computed(() => props.page.author?.name ?? translate.main.listing.authorDeletedInline);
 const updatedAt = computed(() => format.date(props.page.updatedAt, 'short'));
 </script>
 
@@ -58,7 +60,7 @@ const updatedAt = computed(() => format.date(props.page.updatedAt, 'short'));
         <a v-if="editLink" :href="editLink" class="text-sm underline">{{ translate.main.editLink }}</a>
       </div>
       <p class="text-sm text-gray-500">
-        <span v-if="page.author">{{ translate.main.listing.by }} {{ page.author.name }}</span>
+        <span>{{ translate.main.listing.by }} {{ author }}</span>
         <span v-if="updatedAt"> · {{ translate.main.updatedAt }} {{ updatedAt }}</span>
         <span> · {{ format.plural(page.reads, translate.main.articleFooter.reads) }}</span>
       </p>
@@ -77,16 +79,7 @@ const updatedAt = computed(() => format.date(props.page.updatedAt, 'short'));
       </section>
     </div>
 
-    <ul v-if="page.tags.length" class="flex flex-wrap gap-2">
-      <li
-        v-for="tag in page.tags"
-        :key="tag.id"
-        class="px-2 py-0.5 text-sm rounded text-white"
-        :style="{ backgroundColor: tag.color }"
-      >
-        {{ tag.label }}
-      </li>
-    </ul>
+    <TagList :tags="page.tags" />
 
     <PageComments v-if="showComments && !datas.preview" :page="page" />
   </article>

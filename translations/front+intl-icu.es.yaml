@@ -49,6 +49,8 @@ front.listing.by: Por
 front.listing.empty: No se ha encontrado ningún elemento
 front.listing.pages_one: "# página"
 front.listing.pages_other: "# páginas"
+front.listing.author_deleted: 'Usuario eliminado'
+front.listing.author_deleted_inline: 'un usuario eliminado'
 front.pagination.of: de
 front.pagination.label: Paginación
 front.pagination.first: Primera página
@@ -83,6 +85,7 @@ front.thread.more: 'Ver más'
 front.thread.end: 'Se muestran todas las páginas'
 front.thread.button: 'Lista'
 front.thread.opened: 'Página abierta: {title}'
+front.video.play: "Reproducir el vídeo «{title}» en {provider}"
 front.category.page: 'Páginas'
 front.category.article: 'Artículos'
 front.category.projet: 'Proyectos'

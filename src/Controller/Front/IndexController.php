@@ -11,6 +11,8 @@ namespace App\Controller\Front;
 
 use App\Entity\Admin\Content\Page\PageMeta;
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\Content\Page\PageCategory;
+use App\Routing\Requirement\EnumSlugRequirement;
 use App\Service\Api\Content\ApiCommentService;
 use App\Service\Api\Content\Page\ApiPageService;
 use App\Service\Api\Global\ApiSitemapService;
@@ -18,7 +20,7 @@ use App\Service\Api\System\User\UserSessionService;
 use App\Service\Front\FrontPreviewService;
 use App\Service\Front\FrontThemeService;
 use App\Service\Global\User\AvatarUrl;
-use App\Translate\Front\FrontTranslate;
+use App\Translation\Front\FrontTranslate;
 use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -89,7 +91,7 @@ class IndexController extends AppFrontController
             name: 'index_2',
             requirements: [
                 'locale' => '%app.supported_locales%',
-                'category' => '|faq|page|article|projet|blog|evenement|news|documentation|evolution',
+                'category' => new EnumSlugRequirement(PageCategory::class, allowEmpty: true),
             ],
         ),
     ]
@@ -116,7 +118,7 @@ class IndexController extends AppFrontController
         if (!$this->isOpenSite()) {
             return $this->render(
                 $this->getPathTemplate() . DIRECTORY_SEPARATOR . 'close.html.twig',
-                ['scriptsTag' => $this->getScriptTags(), 'locale' => $locale],
+                ['scriptsTag' => $this->getScriptTags(), 'theme' => $this->getThemeId(), 'locale' => $locale],
                 new Response(status: Response::HTTP_SERVICE_UNAVAILABLE),
             );
         }
@@ -144,9 +146,9 @@ class IndexController extends AppFrontController
                 'editUrl' =>
                     $editablePage === null
                         ? null
-                        : $this->generateUrl('admin_page_update', [
+                        : $this->generateUrl('admin_app', [
                             '_locale' => $locale,
-                            'id' => $editablePage->getId(),
+                            'path' => 'pages/' . $editablePage->getId(),
                         ]),
             ];
         }
@@ -175,6 +177,7 @@ class IndexController extends AppFrontController
             'datas' => $datas,
             'translate' => $frontTranslate->getTranslate($locale),
             'scriptsTag' => $this->getScriptTags(),
+            'theme' => $this->getThemeId(),
             'frontScripts' => $frontScripts,
             'consentRequired' => $consentRequired,
             'metaSeo' => $this->getMetaSeo($locale, $slug),
@@ -193,6 +196,6 @@ class IndexController extends AppFrontController
     private function getMetaSeo(string $locale, ?string $slug): array
     {
         $seoPage = $this->getRepository(PageMeta::class)->getMetasByPageAndLocale($locale, $slug);
-        return array_merge($seoPage, $this->optionSystemFrontService->getMetaRobots(true));
+        return array_merge($seoPage, $this->optionSystemFrontService->getMetaRobots());
     }
 }

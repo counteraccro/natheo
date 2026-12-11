@@ -60,13 +60,17 @@ class UserSessionRepository extends ServiceEntityRepository
      * Supprime les sessions de l'utilisateur, ou seulement celles dont le refresh token a expiré
      * @param User $user
      * @param bool $expiredOnly
+     * @param UserSession|null $except session gardée
      * @return int nombre de sessions supprimées
      */
-    public function deleteByUser(User $user, bool $expiredOnly = false): int
+    public function deleteByUser(User $user, bool $expiredOnly = false, ?UserSession $except = null): int
     {
         $query = $this->createQueryBuilder('s')->delete()->where('s.user = :user')->setParameter('user', $user);
         if ($expiredOnly) {
             $query->andWhere('s.refreshTokenExpiresAt <= :now')->setParameter('now', new \DateTimeImmutable());
+        }
+        if ($except !== null) {
+            $query->andWhere('s.id <> :except')->setParameter('except', $except->getId());
         }
         return $query->getQuery()->execute();
     }

@@ -1,55 +1,33 @@
-global_search.index.title: Global search
-global_search.index.sub_title: Results in the pages
-global_search.index.error_not_found: No results
-global_search.pagination.page: Page
-global_search.pagination.on: of
-global_search.pagination.row: result(s)
-global_search.page.tab: Pages
-global_search.page.title: result(s) for pages
-global_search.page.description: List of pages found
-global_search.page.no_result: No page found for your search
-global_search.index.description: Find the results of your search sorted by data type
-global_search.page.create: Created on
-global_search.page.update: edited on
-global_search.page.author: by
-global_search.page.no_result_content: No results found in the page content
-global_search.index.total_results: result(s) for
-global_search.index.total_no_results: No results for
-global_search.page.loading: Searching the pages...
-global_search.menu.tab: Menus
-global_search.menu.title: result(s) for menus
-global_search.menu.description: List of menus found
-global_search.menu.no_result: No menu found for your search
-global_search.menu.loading: Searching the menus
-global_search.page.content: Page content
-global_search.menu.content: Links in the menu
-global_search.menu.create: Created on
-global_search.menu.update: edited on
-global_search.menu.author: by
-global_search.menu.no_result_content: No results found in the menu links
-global_search.faq.tab: FAQ
-global_search.faq.title: result(s) for FAQs
-global_search.faq.description: List of FAQs found
-global_search.faq.content: FAQ content
-global_search.faq.no_result: No FAQ found for your search
-global_search.faq.create: Created on
-global_search.faq.update: edited on
-global_search.faq.author: by
-global_search.faq.no_result_content: No results found in the FAQ questions / answers
-global_search.faq.loading: Searching the FAQs
-global_search.user.tab: Users
-global_search.user.title: result(s) for users
-global_search.user.description: List of users found
-global_search.user.no_result: No user found for your search
-global_search.user.create: Created on
-global_search.user.update: edited on
-global_search.user.author: by
-global_search.user.loading: Searching the users
-global_search.tag.tab: Tags
-global_search.tag.title: result(s) for tags
-global_search.tag.description: List of tags found
-global_search.tag.no_result: No tag found for your search
-global_search.tag.create: Created on
-global_search.tag.update: edited on
-global_search.tag.author: by
-global_search.tag.loading: Searching the tags
+global_search.screen.title: Search
+global_search.screen.field: 'Search the contents'
+global_search.screen.total: '{count, plural, one {# result} other {# results}} for “{term}”'
+global_search.screen.filter_label: 'Result types'
+global_search.screen.filter_all: All
+global_search.screen.type_page: Pages
+global_search.screen.type_menu: Menus
+global_search.screen.type_faq: FAQ
+global_search.screen.type_tag: Tags
+global_search.screen.type_user: Users
+global_search.screen.type_comment: Comments
+global_search.screen.type_media: Media
+global_search.screen.more_page: 'See the {count} pages'
+global_search.screen.more_menu: 'See the {count} menus'
+global_search.screen.more_faq: 'See the {count} FAQ'
+global_search.screen.more_tag: 'See the {count} tags'
+global_search.screen.more_user: 'See the {count} users'
+global_search.screen.more_comment: 'See the {count} comments'
+global_search.screen.more_media: 'See the {count} media'
+global_search.screen.empty_types: 'No result in: {types}'
+global_search.screen.short_title: 'Type at least 2 characters'
+global_search.screen.short_text: 'The search covers pages, menus, FAQ, tags, users, comments and media.'
+global_search.screen.empty_title: 'No result for “{term}”'
+global_search.screen.empty_text: 'Check the spelling or try a shorter word. An author is found by their login.'
+global_search.screen.results: Results
+global_search.screen.pages: 'Result pages'
+global_search.screen.previous: Previous
+global_search.screen.next: Next
+global_search.screen.position: '{page} of {last}'
+global_search.screen.public: 'View on the site'
+global_search.screen.public_label: 'View “{title}” on the site'
+global_search.screen.open: Open
+global_search.screen.pane_empty: 'No result to show.'

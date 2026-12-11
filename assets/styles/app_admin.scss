@@ -1,22 +1,22 @@
-@use "tailwindcss";
+@use 'tailwindcss';
 
-@use "flowbite/src/themes/default";
+@use 'flowbite/src/themes/default';
 
-@use "admin/variables";
-@use "admin/theme";
-@use "admin/global/button";
-@use "admin/global/form-input";
-@use "admin/global/alerte";
-@use "admin/global/code-block";
-@use "admin/components/markdownEditor";
-@use "admin/components/mediatheque";
-@use "admin/components/menu";
-@use "admin/components/card";
+@use 'admin/variables';
+@use 'admin/theme';
+@use 'admin/global/button';
+@use 'admin/global/form-input';
+@use 'admin/global/alerte';
+@use 'admin/global/code-block';
+@use 'admin/components/markdownEditor';
+@use 'admin/components/menu';
+@use 'admin/components/card';
 
-@use "admin/style";
+@use 'admin/style';
 
 @plugin "flowbite/plugin";
 @source "../../node_modules/flowbite";
+/* Le nouveau back-office a sa propre feuille (app_admin_app.css) */
+@source not "../vue/Components/Admin";
 
 @custom-variant dark (&:where(.dark, .dark *));
-

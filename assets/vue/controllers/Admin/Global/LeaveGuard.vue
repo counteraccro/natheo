@@ -15,8 +15,8 @@ export default defineComponent({
   name: 'LeaveGuard',
   components: { Modal },
   props: {
-    // Valeur de l'option système OS_CONFIRM_LEAVE_FORM ('1' = active)
-    option: { type: String, default: '1' },
+    // Option système confirm_leave_form
+    enabled: { type: Boolean, default: true },
     translate: { type: Object as PropType<LeaveGuardTranslate>, required: true },
   },
   data() {
@@ -28,7 +28,7 @@ export default defineComponent({
     };
   },
   mounted() {
-    if (this.option !== '1') {
+    if (!this.enabled) {
       return;
     }
     this.trackSymfonyForms();

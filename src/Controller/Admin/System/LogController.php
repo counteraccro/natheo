@@ -11,9 +11,8 @@ namespace App\Controller\Admin\System;
 
 use App\Controller\Admin\AppAdminController;
 use App\Enum\Admin\Global\Breadcrumb;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Service\LoggerService;
-use App\Translate\Admin\System\LogTranslate;
+use App\Translation\Admin\System\LogTranslate;
 use InvalidArgumentException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -56,7 +55,7 @@ class LogController extends AppAdminController
 
         return $this->render('admin/system/log/index.html.twig', [
             'breadcrumb' => $breadcrumb,
-            'limit' => (int) $this->optionUserService->getValueByKey(OptionUser::OU_NB_ELEMENT->value),
+            'limit' => $this->getItemsPerPage(),
             'translate' => $logTranslate->getTranslate(),
         ]);
     }

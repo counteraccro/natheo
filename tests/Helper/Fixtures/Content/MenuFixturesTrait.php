@@ -41,7 +41,6 @@ trait MenuFixturesTrait
             'name' => self::getFaker()->text(),
             'type' => MenuType::HEADER_SIDE_BAR->value,
             'position' => MenuPosition::POSITION_HEADER->value,
-            'renderOrder' => 1,
             'defaultMenu' => false,
             'disabled' => self::getFaker()->boolean(),
         ];
@@ -81,8 +80,7 @@ trait MenuFixturesTrait
             'menu' => $menu,
             'parent' => $parent,
             'page' => $page,
-            'columnPosition' => 1,
-            'rowPosition' => 1,
+            'renderOrder' => 1,
             'linkTarget' => $linkTarget,
             'disabled' => self::getFaker()->boolean(),
         ];
@@ -139,26 +137,17 @@ trait MenuFixturesTrait
     public function createMenuAllDataDefault(?User $user = null): Menu
     {
         $menu = $this->createMenu($user, customData: ['disabled' => false]);
-        $menuElement = $this->createMenuElement(
-            $menu,
-            customData: ['columnPosition' => 1, 'rowPosition' => 1, 'disabled' => false],
-        );
+        $menuElement = $this->createMenuElement($menu, customData: ['renderOrder' => 1, 'disabled' => false]);
         foreach ($this->locales as $locale) {
             $this->createMenuElementTranslation($menuElement, ['locale' => $locale]);
         }
 
-        $menuElement2 = $this->createMenuElement(
-            $menu,
-            customData: ['columnPosition' => 1, 'rowPosition' => 2, 'disabled' => false],
-        );
+        $menuElement2 = $this->createMenuElement($menu, customData: ['renderOrder' => 2, 'disabled' => false]);
         foreach ($this->locales as $locale) {
             $this->createMenuElementTranslation($menuElement2, ['locale' => $locale]);
         }
 
-        $menuElement3 = $this->createMenuElement(
-            $menu,
-            customData: ['columnPosition' => 2, 'rowPosition' => 1, 'disabled' => false],
-        );
+        $menuElement3 = $this->createMenuElement($menu, customData: ['renderOrder' => 3, 'disabled' => false]);
         foreach ($this->locales as $locale) {
             $this->createMenuElementTranslation($menuElement3, ['locale' => $locale]);
         }
@@ -166,16 +155,13 @@ trait MenuFixturesTrait
         $subMenuElement = $this->createMenuElement(
             $menu,
             $menuElement3,
-            customData: ['columnPosition' => 1, 'rowPosition' => 1, 'disabled' => false],
+            customData: ['renderOrder' => 1, 'disabled' => false],
         );
         foreach ($this->locales as $locale) {
             $this->createMenuElementTranslation($subMenuElement, ['locale' => $locale, 'textLink' => 'enfant']);
         }
 
-        $menuElement4 = $this->createMenuElement(
-            $menu,
-            customData: ['columnPosition' => 3, 'rowPosition' => 1, 'disabled' => true],
-        );
+        $menuElement4 = $this->createMenuElement($menu, customData: ['renderOrder' => 4, 'disabled' => true]);
         foreach ($this->locales as $locale) {
             $this->createMenuElementTranslation($menuElement4, ['locale' => $locale]);
         }

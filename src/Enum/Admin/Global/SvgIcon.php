@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Icônes SVG (outline 24x24) de l'administration, la valeur correspond au tracé (attribut d)
  */
 
@@ -55,6 +55,21 @@ enum SvgIcon: string
      * Crayon (édition)
      */
     case PEN = 'M10.779 17.779 4.36 19.918 6.5 13.5m4.279 4.279 8.364-8.643a3.027 3.027 0 0 0-2.14-5.165 3.03 3.03 0 0 0-2.14.886L6.5 13.5m4.279 4.279L6.499 13.5m2.14 2.14 6.213-6.504M12.75 7.04 17 11.28';
+
+    /**
+     * Liste à puces
+     */
+    case LIST = 'M9 8h10M9 12h10M9 16h10M4.99 8H5m-.02 4h.01m0 4H5';
+
+    /**
+     * Plus
+     */
+    case PLUS = 'M5 12h14m-7 7V5';
+
+    /**
+     * Curseurs de réglage
+     */
+    case SLIDERS = 'M6 4v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2m6-16v2m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v10m6-16v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2';
 
     /**
      * Génère le SVG de l'icône

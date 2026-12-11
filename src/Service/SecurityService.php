@@ -12,9 +12,9 @@ namespace App\Service;
 
 use App\Entity\Admin\System\User;
 use App\Entity\Admin\System\UserData;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Repository\Admin\System\UserDataRepository;
-use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\System\User\UserDataService;
 use App\Enum\Admin\System\User\UserDataKey;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,7 +31,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SecurityService extends AppService
 {
-    private OptionSystemService $optionSystemService;
+    private SystemOptions $systemOptions;
 
     public function __construct(
         #[
@@ -41,12 +41,12 @@ class SecurityService extends AppService
                 'translator' => TranslatorInterface::class,
                 'security' => Security::class,
                 'requestStack' => RequestStack::class,
-                'OptionSystemService' => OptionSystemService::class,
+                'systemOptions' => SystemOptions::class,
             ]),
         ]
         private readonly ContainerInterface $handlers,
     ) {
-        $this->optionSystemService = $this->handlers->get('OptionSystemService');
+        $this->systemOptions = $this->handlers->get('systemOptions');
         parent::__construct($handlers);
     }
 
@@ -70,8 +70,8 @@ class SecurityService extends AppService
             return null;
         }
 
-        $time = $this->optionSystemService->getValueByKey(OptionSystem::OS_MAIL_RESET_PASSWORD_TIME->value);
-        $now = new \DateTime();
+        $time = $this->systemOptions->string(SystemOption::PASSWORD_RESET_LIFETIME);
+        $now = new \DateTimeImmutable();
 
         if (
             $userData

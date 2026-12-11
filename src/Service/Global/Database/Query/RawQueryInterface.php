@@ -41,13 +41,6 @@ interface RawQueryInterface
     public static function getQueryAllDatabase(): string;
 
     /**
-     * Permet de purger les notifications
-     * @param string $table nom de la table notification, déjà quoté
-     * @return string
-     */
-    public static function getQueryPurgeNotification(string $table): string;
-
-    /**
      * Check si la connexion est bonne ou non
      * @return string
      */
