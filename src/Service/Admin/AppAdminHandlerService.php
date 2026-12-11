@@ -13,6 +13,8 @@ use App\Service\Admin\Content\Page\PageService;
 use App\Service\Admin\Content\Tag\TagRender;
 use App\Service\Admin\System\OptionConfigService;
 use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
+use App\Service\Admin\Option\UserOptions;
 use App\Service\Admin\System\User\UserDataService;
 use App\Service\Global\Database\DataBase;
 use App\Service\Global\Database\RawQueryManager;
@@ -55,6 +57,8 @@ class AppAdminHandlerService
         'requestStack' => RequestStack::class,
         'parameterBag' => ParameterBagInterface::class,
         'optionSystemService' => OptionSystemService::class,
+        'systemOptions' => SystemOptions::class,
+        'userOptions' => UserOptions::class,
         'optionConfigService' => OptionConfigService::class,
         'gridService' => GridService::class,
         'markdownEditorService' => MarkdownEditorService::class,
@@ -383,5 +387,27 @@ class AppAdminHandlerService
     protected function getValidator(): ValidatorInterface
     {
         return $this->handlers->get('validator');
+    }
+
+    /**
+     * Options système
+     * @return SystemOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getSystemOptions(): SystemOptions
+    {
+        return $this->handlers->get('systemOptions');
+    }
+
+    /**
+     * Options des utilisateurs
+     * @return UserOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getUserOptions(): UserOptions
+    {
+        return $this->handlers->get('userOptions');
     }
 }

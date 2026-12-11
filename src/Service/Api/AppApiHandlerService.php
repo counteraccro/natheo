@@ -16,6 +16,8 @@ use App\Service\Admin\Module\ModuleActivationService;
 use App\Service\Admin\System\ApiTokenService;
 use App\Service\Admin\System\OptionConfigService;
 use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
+use App\Service\Admin\Option\UserOptions;
 use App\Service\Admin\System\OptionUserService;
 use App\Service\Admin\System\User\UserService;
 use App\Service\Api\Admin\Content\Page\PageContentWriter;
@@ -59,6 +61,8 @@ class AppApiHandlerService
                 'requestStack' => RequestStack::class,
                 'parameterBag' => ParameterBagInterface::class,
                 'optionSystemService' => OptionSystemService::class,
+                'systemOptions' => SystemOptions::class,
+                'userOptions' => UserOptions::class,
                 'supportedLocales' => SupportedLocales::class,
                 'optionConfigService' => OptionConfigService::class,
                 'optionUserService' => OptionUserService::class,
@@ -410,5 +414,27 @@ class AppApiHandlerService
     protected function getMarkdownService(): MarkdownService
     {
         return $this->handlers->get('markdownService');
+    }
+
+    /**
+     * Options système
+     * @return SystemOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getSystemOptions(): SystemOptions
+    {
+        return $this->handlers->get('systemOptions');
+    }
+
+    /**
+     * Options des utilisateurs
+     * @return UserOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getUserOptions(): UserOptions
+    {
+        return $this->handlers->get('userOptions');
     }
 }

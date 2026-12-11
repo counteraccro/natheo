@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace App\Service\Front;
 
 use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
+use App\Service\Admin\Option\UserOptions;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -39,6 +41,8 @@ class AppFrontHandlerService
         'requestStack' => RequestStack::class,
         'parameterBag' => ParameterBagInterface::class,
         'optionSystemService' => OptionSystemService::class,
+        'systemOptions' => SystemOptions::class,
+        'userOptions' => UserOptions::class,
         'kernel' => KernelInterface::class,
     ];
 
@@ -151,5 +155,27 @@ class AppFrontHandlerService
     protected function getTranslator(): TranslatorInterface
     {
         return $this->handlers->get('translator');
+    }
+
+    /**
+     * Options système
+     * @return SystemOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getSystemOptions(): SystemOptions
+    {
+        return $this->handlers->get('systemOptions');
+    }
+
+    /**
+     * Options des utilisateurs
+     * @return UserOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getUserOptions(): UserOptions
+    {
+        return $this->handlers->get('userOptions');
     }
 }
