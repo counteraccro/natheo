@@ -3,11 +3,11 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Ressource API v2 : option système publique
+ * @version 2.0
+ * Ressource API v2 : option système publique, lue par le site public
  */
 
-namespace App\Api\V2\Resource\System\OptionSystem;
+namespace App\Api\V2\Resource\System\SiteOption;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
@@ -18,53 +18,50 @@ use ApiPlatform\Validator\Exception\ValidationException;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Metadata\AcceptLanguageParameter;
 use App\Api\V2\Metadata\LocaleParameter;
-use App\Api\V2\State\Provider\System\OptionSystem\OptionSystemCollectionProvider;
-use App\Api\V2\State\Provider\System\OptionSystem\OptionSystemProvider;
+use App\Api\V2\State\Provider\System\SiteOption\SiteOptionCollectionProvider;
+use App\Api\V2\State\Provider\System\SiteOption\SiteOptionProvider;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[
     ApiResource(
         operations: [
             new Get(
-                name: 'option_system_get',
-                uriTemplate: '/option_systems/{key}',
+                name: 'site_option_get',
+                uriTemplate: '/site_options/{key}',
                 errors: [NotFoundException::class, ValidationException::class],
-                openapi: new OpenApiOperation(summary: 'Une option système publique par sa clé'),
-                normalizationContext: ['groups' => ['option_system:read']],
+                openapi: new OpenApiOperation(summary: 'Une option publique du site par sa clé'),
+                normalizationContext: ['groups' => ['site_option:read']],
                 security: "is_granted('ROLE_READ_API')",
-                provider: OptionSystemProvider::class,
+                provider: SiteOptionProvider::class,
                 parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
             ),
             new GetCollection(
-                name: 'option_system_get_collection',
-                uriTemplate: '/option_systems',
+                name: 'site_option_get_collection',
+                uriTemplate: '/site_options',
                 paginationEnabled: false,
                 errors: [ValidationException::class],
-                openapi: new OpenApiOperation(summary: 'Les options système publiques'),
-                normalizationContext: ['groups' => ['option_system:list']],
+                openapi: new OpenApiOperation(summary: 'Les options publiques du site'),
+                normalizationContext: ['groups' => ['site_option:list']],
                 security: "is_granted('ROLE_READ_API')",
-                provider: OptionSystemCollectionProvider::class,
+                provider: SiteOptionCollectionProvider::class,
                 parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
             ),
         ],
     ),
 ]
-final readonly class OptionSystem
+final readonly class SiteOption
 {
     public function __construct(
         /**
-         * Clé en minuscules (site_name, open_comment…)
+         * Clé de l'option (site_name, comments_open…)
          */
         #[ApiProperty(required: true, identifier: true)] #[
-            Groups(['option_system:read', 'option_system:list']),
+            Groups(['site_option:read', 'site_option:list']),
         ]
         public string $key,
         /**
          * Booléen pour les options oui / non, chaîne sinon ; texte dans la langue demandée pour une option traduisible
          */
-        #[ApiProperty(required: true)] #[
-            Groups(['option_system:read', 'option_system:list']),
-        ]
-        public bool|string|null $value,
+        #[ApiProperty(required: true)] #[Groups(['site_option:read', 'site_option:list'])] public bool|string $value,
     ) {}
 }
