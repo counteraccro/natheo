@@ -19,7 +19,7 @@ const { t } = useAdminContext();
 const saved = computed(() => props.options.saved.value === props.option.id);
 const disabled = computed(() => !props.option.permissions.edit || props.options.saving.value !== null);
 const choose = (value: AdminOptionValue | string | number | null | undefined): void =>
-  void props.options.save(props.option, String(value ?? ''));
+  void props.options.save(props.option, typeof value === 'boolean' ? value : String(value ?? ''));
 </script>
 
 <template>

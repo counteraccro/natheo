@@ -51,7 +51,7 @@ async function setup(api: Partial<Record<keyof ApiClient, unknown>> = {}) {
     getResource: vi.fn((path: string) =>
       Promise.resolve({ data: members.find((option) => path.endsWith(option.id)), etag: '"v1"' })
     ),
-    patch: vi.fn((path: string, body: { value: string }) =>
+    patch: vi.fn((path: string, body: { value: string | boolean }) =>
       Promise.resolve({ ...members.find((option) => path.endsWith(option.id))!, value: body.value })
     ),
     ...api,
@@ -105,6 +105,14 @@ describe('useUserOptions', () => {
     expect(options.options.value[1].value).toBe('50');
     expect(options.saved.value).toBe('items_per_page');
     expect(context.bootstrap.options.itemsPerPage).toBe(50);
+  });
+
+  it('envoie un interrupteur en booléen', async () => {
+    const { options, client } = await setup();
+    const option: AdminOption = { ...optionOf('compact', ''), type: 'boolean', value: false };
+    await options.save(option, true);
+    expect(client.patch).toHaveBeenCalledWith('/admin/user_options/compact', { value: true }, { ifMatch: '"v1"' });
+    expect(options.saved.value).toBe('compact');
   });
 
   it('ne réenregistre pas la valeur courante', async () => {

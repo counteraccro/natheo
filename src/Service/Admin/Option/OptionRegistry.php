@@ -107,7 +107,7 @@ final class OptionRegistry
             if (isset($byScope[$scope][$option->getId()])) {
                 throw new \LogicException(sprintf('Option « %s » déclarée deux fois', $option->getId()));
             }
-            $this->check($option);
+            $this->check($option, $scope);
             $byScope[$scope][$option->getId()] = $option;
         }
 
@@ -150,14 +150,19 @@ final class OptionRegistry
     /**
      * Vérifie la cohérence d'une définition
      * @param OptionDefinition $option
+     * @param string $scope portée de sa catégorie
      * @return void
      * @throws \LogicException
      */
-    private function check(OptionDefinition $option): void
+    private function check(OptionDefinition $option, string $scope): void
     {
         $error = match (true) {
             $option->type === OptionType::CHOICE && $option->choices === [] => 'sans choix',
             $option->type !== OptionType::CHOICE && $option->choices !== [] => 'avec des choix sans être une liste',
+            // Mes options enregistre chaque choix aussitôt, sans bouton pour un texte
+            $scope === OptionScope::USER->value &&
+                !in_array($option->type, [OptionType::CHOICE, OptionType::BOOLEAN], true)
+                => 'utilisateur sans être une liste ni un interrupteur',
             $option->translatable && !in_array($option->type, [OptionType::TEXT, OptionType::TEXTAREA], true)
                 => 'traduisible sans être un texte',
             $option->translatable && $option->default !== '' => 'traduisible avec une valeur par défaut',

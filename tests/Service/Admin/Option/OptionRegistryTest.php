@@ -98,6 +98,10 @@ class OptionRegistryTest extends AppWebTestCase
                 [$test->option('a', 'cat', type: OptionType::CHOICE, default: 'z', choices: ['y' => 'Y'])],
             ],
             'booléen sans booléen' => [[$category], [$test->option('a', 'cat', type: OptionType::BOOLEAN)]],
+            'texte utilisateur' => [
+                [new OptionCategory('cat', OptionScope::USER, t('t'), t('d'), 'globe', 10)],
+                [$test->option('a', 'cat')],
+            ],
             'traduisible non texte' => [
                 [$category],
                 [$test->option('a', 'cat', type: OptionType::URL, translatable: true)],

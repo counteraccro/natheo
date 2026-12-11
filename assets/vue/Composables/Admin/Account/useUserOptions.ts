@@ -31,7 +31,8 @@ export interface UserOptions {
   /** Dernière option enregistrée, pour sa mention « Enregistré » */
   saved: Ref<string | null>;
   options: ShallowRef<AdminOption[]>;
-  save(option: AdminOption, value: string): Promise<void>;
+  /** Choix d'une liste ou d'un interrupteur */
+  save(option: AdminOption, value: string | boolean): Promise<void>;
 }
 
 /**
@@ -89,11 +90,11 @@ export function useUserOptions(): UserOptions {
     saving,
     saved,
     options,
-    async save(option: AdminOption, value: string): Promise<void> {
+    async save(option: AdminOption, value: string | boolean): Promise<void> {
       if (value === option.value || saving.value !== null) return;
       if (option.id === THEME_OPTION) {
         saving.value = option.id;
-        if (!(await themeChoice.choose(value))) saving.value = null;
+        if (!(await themeChoice.choose(String(value)))) saving.value = null;
         return;
       }
       saving.value = option.id;
@@ -104,7 +105,7 @@ export function useUserOptions(): UserOptions {
         replace(await api.patch<AdminOption>(path, { value }, { ifMatch: current.etag }));
         if (option.id === LANGUAGE_OPTION) {
           leave.allowUnload();
-          window.location.assign(localizedLocation(bootstrap.basePath, value, window.location));
+          window.location.assign(localizedLocation(bootstrap.basePath, String(value), window.location));
           return;
         }
         if (option.id === ITEMS_PER_PAGE_OPTION) bootstrap.options.itemsPerPage = Number(value);
