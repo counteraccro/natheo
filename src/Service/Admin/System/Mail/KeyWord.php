@@ -167,13 +167,25 @@ class KeyWord
         $siteName = $systemOptions->string(SystemOption::SITE_NAME);
 
         return [
-            '[[' . self::USER_LOGIN . ']]' => $user->getLogin(),
-            '[[' . self::USER_EMAIL . ']]' => $user->getEmail(),
-            '[[' . self::USER_FIRSTNAME . ']]' => $user->getFirstname(),
-            '[[' . self::USER_LASTNAME . ']]' => $user->getLastname(),
+            '[[' . self::USER_LOGIN . ']]' => $this->escape($user->getLogin()),
+            '[[' . self::USER_EMAIL . ']]' => $this->escape($user->getEmail()),
+            '[[' . self::USER_FIRSTNAME . ']]' => $this->escape($user->getFirstname()),
+            '[[' . self::USER_LASTNAME . ']]' => $this->escape($user->getLastname()),
             '[[' . self::GLOBAL_URL . ']]' => $url,
-            '[[' . self::GLOBAL_SITE_NAME . ']]' => $siteName,
+            '[[' . self::GLOBAL_SITE_NAME . ']]' => $this->escape($siteName),
         ];
+    }
+
+    /**
+     * Échappe une valeur saisie pour qu'elle reste du texte dans le Markdown de l'email :
+     * ponctuation ASCII précédée d'un antislash, retours à la ligne remplacés par une espace
+     * @param string|null $value
+     * @return string
+     */
+    private function escape(?string $value): string
+    {
+        $value = preg_replace('/\R+/u', ' ', (string) $value);
+        return preg_replace('/[!-\/:-@\[-`{-~]/', '\\\\$0', $value);
     }
 
     /**
@@ -197,7 +209,7 @@ class KeyWord
     private function getAdminLoginAction(User $user)
     {
         return [
-            '[[' . self::ADMIN_LOGIN_ACTION . ']]' => $user->getLogin(),
+            '[[' . self::ADMIN_LOGIN_ACTION . ']]' => $this->escape($user->getLogin()),
         ];
     }
 

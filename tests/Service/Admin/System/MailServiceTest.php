@@ -131,6 +131,47 @@ class MailServiceTest extends AppWebTestCase
     }
 
     /**
+     * Test des valeurs des mots-clés rendues en texte : ni HTML ni Markdown interprétés
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws CommonMarkException
+     * @throws TransportExceptionInterface
+     */
+    public function testSendMailKeyWordValuesAsText(): void
+    {
+        $this->generateDefaultMails();
+        $user = $this->createUser([
+            'login' => '<a href="https://piege.test/html">login</a>',
+            'firstname' => '[prénom](https://piege.test/markdown)',
+            'lastname' => "**nom**\n\n# titre",
+        ]);
+
+        $mail = $this->mailService->getByKey(MailKey::SELF_DISABLED_ACCOUNT->value);
+        $keyWord = new KeyWord($mail->getKey());
+        $tabKeyWord = $keyWord->getTabMailSelfDisabled($user, $this->container->get(SystemOptions::class));
+        $params = $this->mailService->getDefaultParams($mail, $tabKeyWord);
+        $params[MailService::CONTENT] = $this->mailService->replaceKeyWords(
+            '[[user.login]] [[user.firstname]] [[user.lastname]] [lien]([[global.url]])',
+            $tabKeyWord,
+        );
+        $params[MailService::TO] = 'admin@natheo.test';
+
+        $this->mailService->sendMail($params);
+        $email = $this->getMailerMessages()[0];
+
+        $this->assertEmailHtmlBodyNotContains($email, '<a href="https://piege.test');
+        $this->assertEmailHtmlBodyNotContains($email, '<strong>nom');
+        $this->assertEmailHtmlBodyNotContains($email, '<h1>');
+        $this->assertEmailHtmlBodyContains($email, '&lt;a href="https://piege.test/html"&gt;login&lt;/a&gt;');
+        $this->assertEmailHtmlBodyContains($email, '[prénom](https://piege.test/markdown)');
+        $this->assertEmailHtmlBodyContains(
+            $email,
+            'href="' . $this->container->get(SystemOptions::class)->string(SystemOption::SITE_ADDRESS) . '"',
+        );
+    }
+
+    /**
      * Test méthode getByKey
      * @return void
      * @throws ContainerExceptionInterface
@@ -152,7 +193,7 @@ class MailServiceTest extends AppWebTestCase
     public function testGetDefaultParams(): void
     {
         $this->generateDefaultMails();
-        $user = $this->createUser();
+        $user = $this->createUser(['login' => 'natheo']);
         $userSuperAdmin = $this->createUserSuperAdmin();
         $key = ByteString::fromRandom(48)->toString();
 
@@ -278,7 +319,7 @@ class MailServiceTest extends AppWebTestCase
     public function testGetDemoKeyWords(): void
     {
         $this->generateDefaultMails();
-        $user = $this->createUserSuperAdmin();
+        $user = $this->createUserSuperAdmin(['login' => 'natheo']);
 
         $mail = $this->mailService->getByKey(MailKey::RESET_PASSWORD->value);
         $tab = $this->mailService->getDemoKeyWords($mail, $user);
