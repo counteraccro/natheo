@@ -11,6 +11,7 @@ namespace App\Tests\Api\V2;
 
 use ApiPlatform\Metadata\ErrorResource;
 use ApiPlatform\Metadata\NotExposed;
+use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
 use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Global\Token\TokenHasher;
 use App\Tests\Api\V2\Resource\Probe;
@@ -136,12 +137,57 @@ class ApiPlatformTest extends AppApiV2TestCase
     }
 
     /**
-     * API fermée : 403 avec ou sans token, documentation masquée
+     * Opération anonyme : servie sans token, même API fermée ; un token invalide ou public refusé reste refusé
+     * @return void
+     */
+    public function testAnonymousOperation(): void
+    {
+        $path = '/anonymous_probes/' . Probe::EXISTING_ID;
+        $this->assertEquals(200, $this->requestV2('GET', $path, self::HEADER_NONE)->getStatusCode());
+        $this->assertEquals(200, $this->requestV2('GET', $path, self::HEADER_READ)->getStatusCode());
+        $this->assertProblem($this->requestV2('GET', $path, self::HEADER_WRONG), 401);
+
+        $this->setSystemOption(SystemOption::API_OPEN, false);
+        $this->assertEquals(200, $this->requestV2('GET', $path, self::HEADER_NONE)->getStatusCode());
+        $this->assertProblem($this->requestV2('GET', $path, self::HEADER_READ), 403);
+        $this->assertProblem($this->requestV2('GET', '/probes/' . Probe::EXISTING_ID, self::HEADER_NONE), 403);
+    }
+
+    /**
+     * Liste des opérations anonymes : chacune doit avoir ses tests avant d'être ajoutée ici
+     * @return void
+     */
+    public function testAnonymousOperationList(): void
+    {
+        $nameFactory = $this->container->get('api_platform.metadata.resource.name_collection_factory');
+        $metadataFactory = $this->container->get('api_platform.metadata.resource.metadata_collection_factory');
+        $anonymous = [];
+        foreach ($nameFactory->create() as $resourceClass) {
+            foreach ($metadataFactory->create($resourceClass) as $resource) {
+                foreach ($resource->getOperations() ?? [] as $name => $operation) {
+                    $extra = $operation->getExtraProperties();
+                    if (($extra[OperationSecurityMetadataFactory::ANONYMOUS] ?? false) === true) {
+                        $anonymous[] = $name;
+                    }
+                }
+            }
+        }
+        sort($anonymous);
+        $this->assertSame(['probe_anonymous_get'], $anonymous);
+    }
+
+    /**
+     * API fermée : 403 sans token ou avec un token public, documentation masquée ; le back-office reste servi
      * @return void
      */
     public function testClosedApi(): void
     {
         $this->setSystemOption(SystemOption::API_OPEN, false);
+        $this->assertEquals(
+            200,
+            $this->requestV2('GET', '/info', headers: $this->backOfficeTokenHeaders())->getStatusCode(),
+        );
+        $this->assertProblem($this->requestV2('GET', '/info', self::HEADER_READ), 403);
 
         $translator = $this->container->get(TranslatorInterface::class);
         $content = $this->assertProblem($this->requestV2('GET', '/probes', self::HEADER_READ), 403);

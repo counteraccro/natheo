@@ -16,6 +16,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Post;
+use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -28,6 +29,12 @@ use Symfony\Component\Validator\Constraints as Assert;
                 provider: [self::class, 'provide'],
             ),
             new Get(name: 'probe_get', security: "is_granted('ROLE_READ_API')", provider: [self::class, 'provide']),
+            new Get(
+                uriTemplate: '/anonymous_probes/{id}',
+                name: 'probe_anonymous_get',
+                provider: [self::class, 'provide'],
+                extraProperties: [OperationSecurityMetadataFactory::ANONYMOUS => true],
+            ),
             new Post(name: 'probe_post', security: "is_granted('ROLE_WRITE_API')", processor: [self::class, 'process']),
             new Delete(
                 name: 'probe_delete',
