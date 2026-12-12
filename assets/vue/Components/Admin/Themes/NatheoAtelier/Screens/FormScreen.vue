@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="T extends ScreenItem">
 /**
  * @author Gourdon Aymeric
- * @version 1.3
- * Rendu Natheo-Atelier d'un écran de formulaire, dans le volet : actions en haut, sections séparées par des filets,
+ * @version 1.4
+ * Rendu Natheo-Atelier d'un écran de formulaire, dans le volet : actions en haut (celles du module comprises), sections séparées par des filets,
  * sections wide après les autres, titre au-dessus du contenu, informations de l'élément en pied ; lien de retour à la
  * liste sur écran étroit
  */
@@ -25,7 +25,20 @@ const route = useRoute();
 const group = useScreenGroup();
 const descriptor = props.screen.descriptor;
 const { data, errors, loading, saving, conflict } = props.screen.resource;
-const { isNew, title, description, sections, wideSections, canEdit, canDelete, deleteLabel, dirty } = props.screen;
+const {
+  isNew,
+  title,
+  description,
+  sections,
+  wideSections,
+  canEdit,
+  canDelete,
+  deleteLabel,
+  dirty,
+  actions,
+  running,
+  dialog,
+} = props.screen;
 const meta = useFormMeta(props.screen);
 const formId = useId();
 const backHref = computed(() => router.resolve({ name: descriptor.back, query: route.query }).href);
@@ -62,6 +75,16 @@ const backHref = computed(() => router.resolve({ name: descriptor.back, query: r
           {{ deleteLabel }}
         </UiButton>
         <UiButton
+          v-for="action in actions"
+          :key="action.id"
+          size="sm"
+          :icon="action.icon"
+          :loading="running === action.id"
+          @click="screen.runAction(action.id)"
+        >
+          {{ action.label }}
+        </UiButton>
+        <UiButton
           v-if="canEdit"
           type="submit"
           :form="formId"
@@ -75,6 +98,7 @@ const backHref = computed(() => router.resolve({ name: descriptor.back, query: r
         </UiButton>
       </div>
     </div>
+    <component :is="dialog" v-if="dialog" :screen="screen" @close="screen.closeDialog()" />
 
     <UiForm :id="formId" :errors="errors" @submit="screen.save()">
       <UiAlert v-if="conflict" variant="warning" :title="t('admin_app.resource.conflict_title')">

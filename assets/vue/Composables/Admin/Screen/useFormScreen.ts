@@ -1,13 +1,16 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.7
+ * @version 1.8
  * État et actions d'un écran de formulaire décrit par des données : lecture, champs par langue (recopie de la
  * langue de l'interface, cochée par défaut à la création), enregistrement, suppression, retour à la liste avec sa
- * recherche et ses filtres, rappel du module après une création, suivi des écritures faites ailleurs
+ * recherche et ses filtres, rappel du module après une création, suivi des écritures faites ailleurs, actions du module
  */
-import { computed, onScopeDispose, ref } from 'vue';
+import { computed, onScopeDispose, ref, shallowRef, type Component } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type Router } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
+import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toComponent } from '@/vue/Composables/Admin/Screen/adminTheme';
+import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import { screenMessageParams } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
@@ -53,6 +56,8 @@ export interface FormScreenDeps<T> {
   listQuery?: () => LocationQuery;
   /** Paramètres ajoutés à label dans les textes du module (screenMessageParams) */
   messageParams?: Record<string, string>;
+  /** Client de l'API, pour les actions post */
+  api?: ApiClient;
 }
 
 /**
@@ -114,10 +119,13 @@ export function createFormScreen<T extends ScreenItem>(
           body[field.name] = String(data()[field.name] ?? '').slice(0, 10);
           return;
         }
-        body[field.name] =
-          field.type === 'translations'
-            ? locales.map((locale) => ({ locale, [field.field]: translation(field, locale) }))
-            : data()[field.name];
+        if (field.type === 'translations') {
+          // Plusieurs champs d'une même liste : une ligne par langue avec chacun d'eux
+          const rows = (body[field.name] as Row[] | undefined) ?? locales.map((locale) => ({ locale }));
+          body[field.name] = rows.map((row) => ({ ...row, [field.field]: translation(field, String(row.locale)) }));
+          return;
+        }
+        body[field.name] = data()[field.name];
       });
     return body;
   };
@@ -129,6 +137,17 @@ export function createFormScreen<T extends ScreenItem>(
 
   const canEdit = computed(() => isNew.value || can.can('edit', descriptor.update.operation, resource.data.value));
   const mode = computed(() => (isNew.value ? 'create' : canEdit.value ? 'edit' : 'view'));
+
+  const activeLocale = ref(currentLocale);
+  const running = ref<string | null>(null);
+  const dialog = shallowRef<Component | null>(null);
+  const actions = computed(() =>
+    isNew.value || resource.data.value === null
+      ? []
+      : (descriptor.actions ?? [])
+          .filter((action) => can.canOperation(action.operation))
+          .map((action) => ({ id: action.id, label: t(action.label), icon: action.icon }))
+  );
 
   const deleteLabel = computed(() =>
     descriptor.messages.deleteLabel ? message('deleteLabel', label()) : t('admin_app.screen.action_delete')
@@ -150,7 +169,7 @@ export function createFormScreen<T extends ScreenItem>(
     wideSections,
     locales,
     currentLocale,
-    activeLocale: ref(currentLocale),
+    activeLocale,
     canEdit,
     canDelete: computed(
       () =>
@@ -173,6 +192,30 @@ export function createFormScreen<T extends ScreenItem>(
     },
     translationPath(field: TranslationsField, locale: string): string {
       return `${field.name}[${locales.indexOf(locale)}].${field.field}`;
+    },
+    actions,
+    running,
+    async runAction(id: string): Promise<void> {
+      const action = descriptor.actions?.find((candidate) => candidate.id === id);
+      if (!action || !actions.value.some((button) => button.id === id) || running.value !== null) return;
+      if (action.type === 'dialog') {
+        dialog.value = toComponent(action.component);
+        return;
+      }
+      running.value = id;
+      try {
+        await deps.api?.post(action.path, action.body(resource.data.value as T, { iri, locale: activeLocale.value }));
+        notify('success', t(action.success, { ...deps.messageParams, label: label() }));
+      } catch (caught) {
+        const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+        notify('danger', error.title, error.detail ?? undefined);
+      } finally {
+        running.value = null;
+      }
+    },
+    dialog,
+    closeDialog(): void {
+      dialog.value = null;
     },
     async save(): Promise<void> {
       const created = isNew.value;
@@ -231,7 +274,7 @@ export function useFormScreen<T extends ScreenItem>(
   descriptor: FormScreenDescriptor<T>,
   id: string | number | null
 ): FormScreenState<T> {
-  const { t, can, bootstrap } = useAdminContext();
+  const { t, can, bootstrap, api } = useAdminContext();
   const route = useRoute();
   const resource = useAdminResource<T>(descriptor.resource, id, {
     initial: () => descriptor.initial(route.query) as T,
@@ -247,7 +290,8 @@ export function useFormScreen<T extends ScreenItem>(
     currentLocale: bootstrap.locale,
     apiPrefix: bootstrap.api.prefix,
     listQuery: () => route.query,
-    messageParams: screenMessageParams(bootstrap.options),
+    messageParams: { ...screenMessageParams(bootstrap.options), userEmail: bootstrap.user.email },
+    api,
   });
   // Une action de la liste affichée à côté a modifié ou supprimé l'élément
   onScopeDispose(onResourceChange(descriptor.resource, (change) => void screen.externalChange(change)));

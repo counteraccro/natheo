@@ -668,3 +668,36 @@ describe('runPool', () => {
     expect(result).toEqual({ done: 6, failed: 1 });
   });
 });
+
+describe('envoi de ligne du module', () => {
+  const sending = defineCollectionScreen<Tag>({
+    ...descriptor,
+    actions: [
+      ...(descriptor.actions ?? []),
+      {
+        type: 'post',
+        id: 'test',
+        label: 'mail.collection.action_test',
+        icon: 'send',
+        operation: 'admin_mail_test_post',
+        path: '/admin/mail_tests',
+        body: (_, context) => ({ mail: context.iri, locale: context.locale }),
+        success: 'mail.notify.test_sent',
+      },
+    ],
+  });
+
+  it('montre l’envoi avec son opération et poste la ligne', async () => {
+    const without = screenWith([], { descriptor: sending });
+    expect(without.screen.actionsFor(tag(1)).map((action) => action.id)).not.toContain('test');
+
+    const { screen, api } = screenWith([], {
+      descriptor: sending,
+      operations: ['admin_tag_patch', 'admin_mail_test_post'],
+    });
+    expect(screen.actionsFor(tag(1)).map((action) => action.id)).toContain('test');
+    await screen.runAction('test', tag(1));
+    expect(api.post).toHaveBeenCalledWith('/admin/mail_tests', { mail: '/admin/tags/1', locale: 'fr' });
+    expect(api.patch).not.toHaveBeenCalled();
+  });
+});

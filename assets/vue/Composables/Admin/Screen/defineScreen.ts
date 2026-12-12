@@ -54,7 +54,7 @@ export function defineCollectionScreen<T extends ScreenItem>(
   const rowIds = [
     ...ROW_ACTION_IDS,
     ...(descriptor.actions ?? []).flatMap((action) =>
-      action.type === 'patch' || action.type === 'link' ? [action.id] : []
+      action.type === 'patch' || action.type === 'link' || action.type === 'post' ? [action.id] : []
     ),
   ];
   if (new Set(rowIds).size !== rowIds.length) {

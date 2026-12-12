@@ -444,3 +444,122 @@ describe('createFormScreen', () => {
     expect(screen.canEdit.value).toBe(true);
   });
 });
+
+describe('createFormScreen, plusieurs champs d’une liste et actions du module', () => {
+  type Mail = { id: number; title: string; translations: { locale: string; title: string; content: string }[] };
+
+  const subject: TranslationsField = { type: 'translations', name: 'translations', field: 'title' };
+  const content: TranslationsField = { type: 'translations', name: 'translations', field: 'content' };
+  const mailDescriptor = defineFormScreen<Mail>({
+    resource: '/admin/mails',
+    read: { operation: 'admin_mail_get' },
+    title: { create: 'mail.title', edit: 'mail.title', view: 'mail.title' },
+    back: 'mail_index',
+    leaveKey: 'mail',
+    initial: () => ({ translations: [] }),
+    sections: [{ title: 'mail.section', fields: [subject, content] }],
+    update: { operation: 'admin_mail_patch' },
+    messages: { saved: 'mail.saved' },
+    actions: [
+      {
+        type: 'dialog',
+        id: 'preview',
+        label: 'mail.preview',
+        icon: 'eye',
+        operation: 'admin_mail_preview_post',
+        component: {},
+      },
+      {
+        type: 'post',
+        id: 'test',
+        label: 'mail.test',
+        icon: 'send',
+        operation: 'admin_mail_test_post',
+        path: '/admin/mail_tests',
+        body: (mail, context) => ({ mail: context.iri('/admin/mails', mail.id), locale: context.locale }),
+        success: 'mail.sent',
+      },
+    ],
+    rowLabel: (mail) => mail.title,
+  });
+
+  function mailScreen(
+    api: Record<string, unknown>,
+    operations: string[] = ['admin_mail_test_post', 'admin_mail_preview_post']
+  ) {
+    const resource = createAdminResource<Mail>(api as unknown as ApiClient, t, '/admin/mails', 3, {
+      initial: () => ({ id: 0, title: '', translations: [] }),
+      leaveKey: 'mail',
+    });
+    const screen = createFormScreen(mailDescriptor, {
+      t,
+      can: {
+        ...can,
+        canOperation: (name) =>
+          !name.startsWith('admin_mail_') || operations.includes(name) || name === 'admin_mail_patch',
+      },
+      confirm: vi.fn(),
+      router: { push: vi.fn(), replace: vi.fn() },
+      resource,
+      locales: ['fr', 'en'],
+      currentLocale: 'fr',
+      apiPrefix: '/api/v2',
+      messageParams: { userEmail: 'camille@example.test' },
+      api: api as unknown as ApiClient,
+    });
+    return { screen, resource };
+  }
+
+  const read = () =>
+    vi.fn().mockResolvedValue({
+      data: {
+        id: 3,
+        title: 'Bienvenue',
+        translations: [
+          { locale: 'fr', title: 'Bonjour', content: 'Texte' },
+          { locale: 'en', title: 'Hello', content: 'Text' },
+        ],
+      },
+      etag: '"v1"',
+    });
+
+  afterEach(() => leaveGuard.untrack('mail'));
+
+  it('envoie une ligne par langue avec chaque champ de la liste', async () => {
+    const patchResource = vi
+      .fn()
+      .mockResolvedValue({ data: { id: 3, title: 'Bienvenue', translations: [] }, etag: '"v2"' });
+    const { screen, resource } = mailScreen({ getResource: read(), patchResource });
+    await resource.load();
+    screen.setTranslation(content, 'en', 'New text');
+    await screen.save();
+    expect(patchResource.mock.calls[0][1]).toEqual({
+      translations: [
+        { locale: 'fr', title: 'Bonjour', content: 'Texte' },
+        { locale: 'en', title: 'Hello', content: 'New text' },
+      ],
+    });
+  });
+
+  it('montre les actions permises et envoie celle de type post avec la langue ouverte', async () => {
+    const post = vi.fn().mockResolvedValue(undefined);
+    const { screen, resource } = mailScreen({ getResource: read(), post }, ['admin_mail_test_post']);
+    expect(screen.actions.value).toEqual([]);
+    await resource.load();
+    expect(screen.actions.value.map((action) => action.id)).toEqual(['test']);
+
+    screen.activeLocale.value = 'en';
+    await screen.runAction('test');
+    expect(post).toHaveBeenCalledWith('/admin/mail_tests', { mail: '/api/v2/admin/mails/3', locale: 'en' });
+    expect(screen.running.value).toBeNull();
+  });
+
+  it('ouvre puis ferme le dialogue d’une action', async () => {
+    const { screen, resource } = mailScreen({ getResource: read() });
+    await resource.load();
+    await screen.runAction('preview');
+    expect(screen.dialog.value).not.toBeNull();
+    screen.closeDialog();
+    expect(screen.dialog.value).toBeNull();
+  });
+});
