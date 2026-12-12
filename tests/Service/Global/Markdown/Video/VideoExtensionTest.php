@@ -183,7 +183,7 @@ class VideoExtensionTest extends TestCase
     }
 
     /**
-     * Email : chaque vidéo devient un lien vers son adresse, dans son paragraphe
+     * Email : chaque vidéo devient un lien vers son adresse, un bouton quand elle est seule dans son paragraphe
      * @return void
      * @throws CommonMarkException
      */
@@ -194,9 +194,10 @@ class VideoExtensionTest extends TestCase
         );
 
         $this->assertSame(
-            '<p><a href="' .
+            '<table role="presentation" class="email-action" cellpadding="0" cellspacing="0" border="0"><tr>' .
+                '<td class="email-action-cell"><a class="email-action-link" href="' .
                 self::FILE .
-                '">Visite</a></p>' .
+                '">Visite</a></td></tr></table>' .
                 "\n" .
                 '<p>Voir <a href="https://youtu.be/dQw4w9WgXcQ">Démo &lt;1&gt;</a> ici</p>',
             trim($html),

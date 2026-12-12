@@ -283,10 +283,16 @@ class MailService extends AppAdminService
         );
         $markdown = new MarkdownService();
         $content = $markdown->convertMarkdownToMailHtml($content);
-        $content = $content . $signature;
-        $text = $markdown->convertMailHtmlToText('<p>' . htmlspecialchars((string) $title) . '</p>' . $content);
+        $text = $markdown->convertMailHtmlToText(
+            '<p>' . htmlspecialchars((string) $title) . '</p>' . $content . $signature,
+        );
 
-        $body = array_merge((array) $body, ['content' => $content]);
+        $body = array_merge((array) $body, [
+            'content' => $content,
+            'signature' => $signature,
+            'title' => (string) $title,
+            'locale' => $params[self::LOCALE] ?? null,
+        ]);
 
         $email = (new TemplatedEmail())
             ->from(...$this->toAddresses($from))

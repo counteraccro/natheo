@@ -41,14 +41,20 @@ class MarkdownService
     }
 
     /**
-     * Convertit le Markdown d'un email en HTML : une vidéo, que les messageries ne lisent pas, devient un lien
+     * Convertit le Markdown d'un email en HTML : une vidéo, que les messageries ne lisent pas, devient un lien,
+     * et un lien seul dans son paragraphe devient un bouton d'action
      * @param string $text
      * @return string
      * @throws CommonMarkException
      */
     public function convertMarkdownToMailHtml(string $text): string
     {
-        return $this->convert($text, false, true);
+        return preg_replace(
+            '#<p>\s*<a href="([^"]*)"[^>]*>((?:(?!</a>).)*)</a>\s*</p>#s',
+            '<table role="presentation" class="email-action" cellpadding="0" cellspacing="0" border="0"><tr>' .
+                '<td class="email-action-cell"><a class="email-action-link" href="$1">$2</a></td></tr></table>',
+            $this->convert($text, false, true),
+        );
     }
 
     /**

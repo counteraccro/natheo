@@ -82,4 +82,20 @@ class MarkdownServiceTest extends AppWebTestCase
             $markdown->convertMailHtmlToText($html . '<hr />Signature'),
         );
     }
+
+    /**
+     * Email : un lien seul dans son paragraphe devient un bouton, un lien dans une phrase reste un lien
+     * @return void
+     */
+    public function testConvertMarkdownToMailHtmlAction(): void
+    {
+        $html = (new MarkdownService())->convertMarkdownToMailHtml(
+            "[Choisir](https://natheo.test/a)\n\nVoir [le site](https://natheo.test).",
+        );
+        $this->assertStringContainsString(
+            '<td class="email-action-cell"><a class="email-action-link" href="https://natheo.test/a">Choisir</a></td>',
+            $html,
+        );
+        $this->assertStringContainsString('<p>Voir <a href="https://natheo.test">le site</a>.</p>', $html);
+    }
 }
