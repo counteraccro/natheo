@@ -3,44 +3,66 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- *
+ * @version 2.0
+ * Pages d'authentification
  */
 
 namespace App\Tests\Controller;
 
 use App\Entity\Admin\System\User;
-use App\Repository\Admin\System\UserRepository;
 use App\Service\Admin\System\User\UserDataService;
 use App\Tests\AppWebTestCase;
 use App\Enum\Admin\System\User\UserDataKey;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Http\SecurityRequestAttributes;
 
 class SecurityControllerTest extends AppWebTestCase
 {
     /**
-     * Test méthode login()
+     * Page de connexion : installation incomplète, puis données de l'écran
      * @return void
      */
-    public function testLogin()
+    public function testLogin(): void
     {
         $this->client->request('GET', $this->router->generate('auth_user_login'));
         $this->assertResponseRedirects($this->router->generate('installation_step_2'));
 
         $user = $this->createUser();
 
-        $this->client->request('GET', $this->router->generate('auth_user_login'));
+        $this->client->request('GET', $this->router->generate('auth_user_login', ['password' => 'changed']));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('p', $this->translator->trans('user.login_user.title', domain: 'user'));
         $this->assertThemeInitBeforeStylesheets();
+        $this->assertStringContainsString(
+            "'nonce-",
+            (string) $this->client->getResponse()->headers->get('Content-Security-Policy'),
+        );
+        $bootstrap = $this->getAuthBootstrap();
+        $this->assertSame('login', $bootstrap['screen']);
+        $this->assertTrue($bootstrap['login']['passwordChanged']);
+        $this->assertNull($bootstrap['login']['connectedAs']);
+        $this->assertArrayHasKey('admin_auth.login.title', $bootstrap['messages']['admin_auth']);
+
+        $this->client->request(
+            'POST',
+            $this->router->generate('auth_user_login'),
+            [
+                'email' => $user->getEmail(),
+                'password' => 'bad-password',
+                '_csrf_token' => $bootstrap['login']['csrfToken'],
+            ],
+            server: ['REMOTE_ADDR' => self::getFaker()->unique()->ipv4()],
+        );
+        $this->client->followRedirect();
+        $bootstrap = $this->getAuthBootstrap();
+        $this->assertSame($user->getEmail(), $bootstrap['login']['lastUsername']);
+        $this->assertSame(
+            $this->translator->trans('admin_auth.login.error_credentials', domain: 'admin_auth'),
+            $bootstrap['login']['error'],
+        );
 
         $this->client->loginUser($user, 'admin');
         $this->client->request('GET', $this->router->generate('auth_user_login'));
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('p', $this->translator->trans('user.login_user.title', domain: 'user'));
+        $this->assertSame($user->getLogin(), $this->getAuthBootstrap()['login']['connectedAs']);
     }
 
     /**
@@ -66,26 +88,24 @@ class SecurityControllerTest extends AppWebTestCase
             $this->assertNotInstanceOf(TooManyLoginAttemptsAuthenticationException::class, $login($ip));
         }
         $this->assertInstanceOf(TooManyLoginAttemptsAuthenticationException::class, $login($ip));
+        $this->client->followRedirect();
+        $this->assertSame(15, $this->getAuthBootstrap()['login']['throttled']);
         $this->assertNotInstanceOf(TooManyLoginAttemptsAuthenticationException::class, $login($otherIp));
     }
 
     /**
-     * Test méthode changePasswordAdm()
+     * Choix du mot de passe : lien inconnu en 404 avec l'écran du lien expiré, sinon données de l'écran
      * @return void
      */
-    public function testChangePasswordAdm(): void
+    public function testChangePassword(): void
     {
         $this->client->request(
             'GET',
             $this->router->generate('auth_change_password_user', ['key' => self::getFaker()->text()]),
         );
         $this->assertResponseStatusCodeSame(404);
-
-        $this->client->request(
-            'GET',
-            $this->router->generate('auth_change_new_password_user', ['key' => self::getFaker()->text()]),
-        );
-        $this->assertResponseStatusCodeSame(404);
+        $this->assertSame('expired', $this->getAuthBootstrap()['screen']);
+        $this->assertNull($this->getAuthBootstrap()['password']);
 
         $user = $this->createUser();
         $key = 'resetKeyTest';
@@ -96,87 +116,41 @@ class SecurityControllerTest extends AppWebTestCase
 
         $this->client->request('GET', $this->router->generate('auth_change_password_user', ['key' => $key]));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('p', $this->translator->trans('user.change_password.title', domain: 'user'));
+        $this->assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
+        $bootstrap = $this->getAuthBootstrap();
+        $this->assertSame('password', $bootstrap['screen']);
+        $this->assertSame(['key' => $key, 'login' => $user->getLogin(), 'isNew' => false], $bootstrap['password']);
 
         $this->client->request('GET', $this->router->generate('auth_change_new_password_user', ['key' => $key]));
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains(
-            'p',
-            $this->translator->trans('user.change_password.new_title', domain: 'user'),
-        );
+        $this->assertTrue($this->getAuthBootstrap()['password']['isNew']);
     }
 
     /**
-     * Test méthode updatePassword()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testUpdatePassword(): void
-    {
-        $user = $this->createUser();
-        /** @var UserDataService $userDataService */
-        $userDataService = $this->container->get(UserDataService::class);
-        $key = $userDataService->generateResetPasswordKey($user);
-
-        // Clé inconnue
-        $this->client->request(
-            'POST',
-            $this->router->generate('auth_change_password_update_user', ['key' => 'badKey']),
-            content: json_encode(['data' => 'New-Pass123']),
-        );
-        $this->assertResponseStatusCodeSame(404);
-
-        // Mot de passe trop faible
-        $this->client->request(
-            'POST',
-            $this->router->generate('auth_change_password_update_user', ['key' => $key]),
-            content: json_encode(['data' => 'weak']),
-        );
-        $this->assertResponseStatusCodeSame(400);
-
-        $this->client->request(
-            'POST',
-            $this->router->generate('auth_change_password_update_user', ['key' => $key]),
-            content: json_encode(['data' => 'New-Pass123']),
-        );
-        $this->assertResponseIsSuccessful();
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-        $this->assertIsArray($content);
-        $this->assertArrayHasKey('status', $content);
-        $this->assertArrayHasKey('msg', $content);
-        $this->assertArrayHasKey('redirect', $content);
-
-        /** @var UserRepository $repo */
-        $repo = $this->em->getRepository(User::class);
-        $verif = $repo->findOneBy(['id' => $user->getId()]);
-        $this->assertNotEquals($user->getPassword(), $verif->getPassword());
-
-        // La clé n'est plus utilisable
-        $this->client->request(
-            'POST',
-            $this->router->generate('auth_change_password_update_user', ['key' => $key]),
-            content: json_encode(['data' => 'Other-Pass123']),
-        );
-        $this->assertResponseStatusCodeSame(404);
-    }
-
-    /**
-     * Test méthode resetPassword()
+     * Mot de passe oublié : page seule, la demande passe par l'API
      * @return void
      */
     public function testResetPassword(): void
     {
-        $user = $this->createUser();
-        $this->generateDefaultMails();
-
-        $this->client->request('GET', $this->router->generate('auth_reset_password_user'), [
-            'email' => $user->getEmail(),
-        ]);
+        $this->client->request('GET', $this->router->generate('auth_reset_password_user'));
         $this->assertResponseIsSuccessful();
-        $this->assertQueuedEmailCount(1);
+        $bootstrap = $this->getAuthBootstrap();
+        $this->assertSame('forgot', $bootstrap['screen']);
+        $this->assertSame('/api/v2', $bootstrap['api']);
 
-        $email = $this->getLastMailerMessage();
-        $this->assertEmailHtmlBodyContains($email, $user->getLogin());
+        $this->client->request('POST', $this->router->generate('auth_reset_password_user'));
+        $this->assertResponseStatusCodeSame(405);
+    }
+
+    /**
+     * Données de démarrage de la page d'authentification affichée
+     * @return array<string, mixed>
+     */
+    private function getAuthBootstrap(): array
+    {
+        return json_decode(
+            $this->client->getCrawler()->filter('#admin-auth-bootstrap')->text(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
     }
 }

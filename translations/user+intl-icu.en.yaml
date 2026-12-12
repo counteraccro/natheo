@@ -1,33 +1,3 @@
-user.login.title: Login
-user.login_user.title: Login
-user.login.always_log: 'You are already logged in as {login}, do you want to '
-user.login.logout: log out?
-user.login_user.email: Email address
-user.login_user.forgot_password: Forgot your password?
-user.login_user.remember_me: Remember me
-user.login_user.button_login: Log in
-user.change_password.input.password_1: New password
-user.change_password.input.password_2: Confirm the new password
-user.change_password.force: 'Password strength, your password must have:'
-user.change_password.force_nb_character: At least 8 characters
-user.change_password.force_uppercase: At least one uppercase letter
-user.change_password.force_lowercase: At least one lowercase letter
-user.change_password.force_digit: At least one digit
-user.change_password.force_character_special: At least one special character
-user.error.password_2: The confirmation password is different from the password
-user.reset_password.title: Password change
-user.change_password.error_404: Ah ah ah, you didn't say the magic word!
-user.change_password.success: Your password has been changed successfully, you can now log in with your new password
-user.change_password.title: Change my password
-user.change_password.link_login: Log in
-user.change_password.link_home: Site home
-user.change_password.new_title: Create your password
-user.reset_password.success: An email has been sent to the address entered
-user.reset_password.submit: Change my password
-user.login.always_log_title: Important information
-user.change_password.button.submit: Change my password
-user.change_password.input.password_current: 'Current password'
-user.change_password.error.rule: 'The password does not meet the security rules'
 user.option.error.not_found: "This option does not exist."
 user.option.error.read_only: 'This option is read-only.'
 user.option.error.value: 'This value is not accepted.'
