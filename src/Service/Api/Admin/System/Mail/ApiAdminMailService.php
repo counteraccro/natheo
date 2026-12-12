@@ -21,31 +21,33 @@ use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\BodyRendererInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 
 class ApiAdminMailService extends AppApiService
 {
-    /**
-     * Champs triables de la liste
-     * @var string[]
-     */
-    public const array ORDER_FIELDS = ['id', 'title', 'updatedAt'];
-
     private MailService $mailService;
 
     private BodyRendererInterface $bodyRenderer;
 
+    private TransportInterface $transport;
+
     /**
      * @param MailService $mailService
      * @param BodyRendererInterface $bodyRenderer
+     * @param TransportInterface $transport
      * @return void
      */
     #[Required]
-    public function setMailServices(MailService $mailService, BodyRendererInterface $bodyRenderer): void
-    {
+    public function setMailServices(
+        MailService $mailService,
+        BodyRendererInterface $bodyRenderer,
+        TransportInterface $transport,
+    ): void {
         $this->mailService = $mailService;
         $this->bodyRenderer = $bodyRenderer;
+        $this->transport = $transport;
     }
 
     /**
@@ -65,7 +67,7 @@ class ApiAdminMailService extends AppApiService
             ),
         );
 
-        $field = in_array($query->orderField, self::ORDER_FIELDS, true) ? $query->orderField : 'id';
+        $field = $query->orderField ?? 'id';
         $direction = $query->orderField === null || $query->orderDirection === \SortDirection::Ascending ? 1 : -1;
         usort(
             $mails,
@@ -169,7 +171,7 @@ class ApiAdminMailService extends AppApiService
 
     /**
      * Envoie l'email à l'utilisateur avec ses propres valeurs pour les mots-clés ; un objet ou un texte fourni
-     * remplace celui qui est enregistré
+     * remplace celui qui est enregistré. L'envoi passe par le transport, hors file d'attente, pour signaler son échec
      * @param Mail $mail
      * @param User $user
      * @param string $locale
@@ -183,7 +185,9 @@ class ApiAdminMailService extends AppApiService
     public function sendTest(Mail $mail, User $user, string $locale, ?string $title, ?string $content): bool
     {
         try {
-            $this->mailService->sendMail($this->getTestParams($mail, $user, $locale, $title, $content));
+            $this->transport->send(
+                $this->mailService->buildEmail($this->getTestParams($mail, $user, $locale, $title, $content)),
+            );
         } catch (TransportExceptionInterface $exception) {
             $this->getLogger()->error($exception->getMessage());
             return false;

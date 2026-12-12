@@ -25,12 +25,12 @@ final class CreateMailTestInput
     public string $locale = '';
 
     /**
-     * Objet non enregistré, l'objet enregistré si absent
+     * Objet non enregistré, l'objet enregistré si absent ou vide
      */
     public ?string $title = null;
 
     /**
-     * Texte non enregistré, le texte enregistré si absent
+     * Texte non enregistré, le texte enregistré si absent ou vide
      */
     public ?string $content = null;
 }

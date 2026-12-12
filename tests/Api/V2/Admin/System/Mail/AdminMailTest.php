@@ -17,6 +17,11 @@ use App\Entity\Admin\System\User;
 use App\Enum\Admin\System\Mail\MailKey;
 use App\Tests\Api\V2\AppApiV2TestCase;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\TransportInterface;
+use Symfony\Component\Mime\RawMessage;
 
 class AdminMailTest extends AppApiV2TestCase
 {
@@ -203,6 +208,39 @@ class AdminMailTest extends AppApiV2TestCase
             'locale' => 'fr',
         ]);
         $this->assertProblem($response, 404);
+    }
+
+    /**
+     * Envoi de test refusé par le transport : 502
+     * @return void
+     */
+    public function testSendTestTransportFailure(): void
+    {
+        $this->client->disableReboot();
+        static::getContainer()->set(
+            'mailer.transports',
+            new class implements TransportInterface {
+                public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
+                {
+                    throw new TransportException('Connexion refusée');
+                }
+
+                public function __toString(): string
+                {
+                    return 'refus://';
+                }
+
+                // Appelée par kernel.reset à l'arrêt du kernel, comme sur mailer.transports
+                public function close(): void {}
+            },
+        );
+
+        $mail = $this->findMail(MailKey::RESET_PASSWORD);
+        $response = $this->post('/admin/mail_tests', [
+            'mail' => self::PREFIX . '/admin/mails/' . $mail->getId(),
+            'locale' => 'fr',
+        ]);
+        $this->assertProblem($response, 502);
     }
 
     /**
