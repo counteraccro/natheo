@@ -106,6 +106,7 @@ class KeyWord
         ],
         MailKey::CHANGE_PASSWORD->value => [
             self::GLOBAL_URL_CHANGE_PASSWORD => '',
+            self::URL_TIME => '',
         ],
         MailKey::RESET_PASSWORD->value => [
             self::GLOBAL_URL_CHANGE_PASSWORD => '',
@@ -230,6 +231,7 @@ class KeyWord
         $tab = $this->getGlobalKeyWord($user, $systemOptions);
         $tab2 = [
             '[[' . self::GLOBAL_URL_CHANGE_PASSWORD . ']]' => $url . $urlChangePassword,
+            '[[' . self::URL_TIME . ']]' => $systemOptions->string(SystemOption::PASSWORD_RESET_LIFETIME),
         ];
         $tab = array_merge($tab, $tab2);
 

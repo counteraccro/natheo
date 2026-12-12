@@ -65,4 +65,21 @@ class MarkdownServiceTest extends AppWebTestCase
         $result = $markdown->convertMarkdownToText("**x<y** et `<div>`\n\n[lien](javascript:alert(1))");
         $this->assertEquals('x<y et <div> lien', $result);
     }
+
+    /**
+     * Partie texte d'un email : paragraphes, retours à la ligne, adresse des liens, entités décodées
+     * @return void
+     */
+    public function testConvertMailHtmlToText(): void
+    {
+        $markdown = new MarkdownService();
+        $html = $markdown->convertMarkdownToMailHtml(
+            "Bonjour **Camille**,  \nligne 2\n\n[Choisir](https://natheo.test/a?b=1&c=2)\n\n<https://natheo.test>\n\nx &lt; y",
+        );
+
+        $this->assertSame(
+            "Bonjour Camille,\nligne 2\n\nChoisir (https://natheo.test/a?b=1&c=2)\n\nhttps://natheo.test\n\nx < y\n\nSignature",
+            $markdown->convertMailHtmlToText($html . '<hr />Signature'),
+        );
+    }
 }

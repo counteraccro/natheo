@@ -284,6 +284,7 @@ class MailService extends AppAdminService
         $markdown = new MarkdownService();
         $content = $markdown->convertMarkdownToMailHtml($content);
         $content = $content . $signature;
+        $text = $markdown->convertMailHtmlToText('<p>' . htmlspecialchars((string) $title) . '</p>' . $content);
 
         $body = array_merge((array) $body, ['content' => $content]);
 
@@ -293,6 +294,7 @@ class MailService extends AppAdminService
             ->replyTo(...$this->toAddresses($replyTo))
             ->subject((string) $title)
             ->htmlTemplate($template)
+            ->text($text)
             ->context($body);
 
         $cc = $this->getParamsValue($params, self::CC);

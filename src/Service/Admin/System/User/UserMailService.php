@@ -114,6 +114,32 @@ class UserMailService extends AppAdminService
     }
 
     /**
+     * Prévient l'utilisateur de la désactivation de son compte par un administrateur
+     * @param User $user
+     * @param User $admin
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function sendAccountDisabled(User $user, User $admin): bool
+    {
+        return $this->sendAccountStatus(MailKey::ACCOUNT_ADM_DISABLE, $user, $admin);
+    }
+
+    /**
+     * Prévient l'utilisateur de la réactivation de son compte par un administrateur
+     * @param User $user
+     * @param User $admin
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function sendAccountEnabled(User $user, User $admin): bool
+    {
+        return $this->sendAccountStatus(MailKey::ACCOUNT_ADM_ENABLE, $user, $admin);
+    }
+
+    /**
      * Prévient les super admins qu'un utilisateur a désactivé son compte, si l'option des emails est active
      * @param User $user
      * @return bool true si les emails sont partis ou que l'option est fermée
@@ -139,6 +165,35 @@ class UserMailService extends AppAdminService
         return $this->sendToSuperAdmins(
             $anonymized ? MailKey::SELF_ANONYMOUS_ACCOUNT : MailKey::SELF_DELETE_ACCOUNT,
             $user,
+        );
+    }
+
+    /**
+     * Email de changement d'état d'un compte, envoyé à son utilisateur si les emails sont activés
+     * @param MailKey $mailKey
+     * @param User $user
+     * @param User $admin
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function sendAccountStatus(MailKey $mailKey, User $user, User $admin): bool
+    {
+        $systemOptions = $this->getSystemOptions();
+        if (!$systemOptions->bool(SystemOption::MAIL_ENABLED)) {
+            return true;
+        }
+        return $this->send(
+            function () use ($mailKey, $user, $admin, $systemOptions): array {
+                $mail = $this->mailService->getByKey($mailKey->value);
+                $keyWord = new KeyWord($mail->getKey());
+                $tabKeyWord =
+                    $mailKey === MailKey::ACCOUNT_ADM_ENABLE
+                        ? $keyWord->getTabMailAccountAdmEnabled($user, $admin, $systemOptions)
+                        : $keyWord->getTabMailAccountAdmDisabled($user, $admin, $systemOptions);
+                return $this->mailService->getDefaultParams($mail, $tabKeyWord);
+            },
+            [(string) $user->getEmail()],
         );
     }
 

@@ -15,6 +15,7 @@ use App\Entity\Admin\System\UserData;
 use App\Entity\Admin\System\UserSession;
 use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Admin\System\User\UserDataKey;
+use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\System\User\UserDataService;
 use App\Service\Api\System\Auth\ApiPasswordResetService;
 use App\Tests\Api\V2\AppApiV2TestCase;
@@ -45,6 +46,13 @@ class PasswordResetTest extends AppApiV2TestCase
         $email = $messages[0];
         $this->assertSame($user->getEmail(), $email->getTo()[0]->getAddress());
         $this->assertMatchesRegularExpression('#/en/admin/change-password/[A-Za-z0-9]{48}#', $email->getHtmlBody());
+        $this->assertSame('Your new password request', $email->getSubject());
+        $lifetime = $this->container->get(SystemOptions::class)->string(SystemOption::PASSWORD_RESET_LIFETIME);
+        $this->assertStringContainsString('valid for ' . $lifetime . ' minutes', (string) $email->getTextBody());
+        $this->assertMatchesRegularExpression(
+            '#Choose a new password \(https?://[^)]+/en/admin/change-password/[A-Za-z0-9]{48}\)#',
+            (string) $email->getTextBody(),
+        );
         $this->assertNotNull($this->findResetKey($user));
     }
 
