@@ -25,8 +25,15 @@ mail.edit.not_found_text: This email does not exist or has been deleted. You can
 mail.edit.not_found_back: Back
 mail.error.csrf: Invalid security token, please reload the page
 mail.error.save: 'Unable to save the email: the language, subject and content are required'
-mail.error.locale: This email does not exist in the requested language
+mail.error.locale: 'Unsupported language: {locale}.'
 mail.error.load: An error occurred while loading the email
 mail.demo.success: Demo email <strong>{email}</strong> sent successfully to your account email address
 mail.demo.error: The demo email <strong>{email}</strong> could not be sent, check the logs for more details
 mail.template.footer: This email was sent automatically from {site}, please do not reply to it directly.
+mail.error.not_found: 'This email does not exist.'
+mail.error.locale_duplicate: 'The language {locale} is sent twice.'
+mail.error.title_blank: 'The email subject is required.'
+mail.error.title_length: 'The subject cannot be longer than {max} characters.'
+mail.error.content_blank: 'The email text is required.'
+mail.error.keyword_unknown: 'The keyword {keyword} does not exist for this email.'
+mail.error.send: 'The email could not be sent. Check the email sending settings.'

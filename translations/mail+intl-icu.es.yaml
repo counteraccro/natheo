@@ -25,8 +25,15 @@ mail.edit.not_found_text: Este correo electrónico no existe o ha sido eliminado
 mail.edit.not_found_back: Volver
 mail.error.csrf: Token de seguridad no válido, vuelva a cargar la página
 mail.error.save: 'No se puede guardar el correo electrónico: el idioma, el asunto y el contenido son obligatorios'
-mail.error.locale: Este correo electrónico no existe en el idioma solicitado
+mail.error.locale: 'Idioma no admitido: {locale}.'
 mail.error.load: Se ha producido un error al cargar el correo electrónico
 mail.demo.success: Correo electrónico de demostración <strong>{email}</strong> enviado correctamente a la dirección de su cuenta
 mail.demo.error: No se ha podido enviar el correo electrónico de demostración <strong>{email}</strong>, consulte los logs para más detalles
 mail.template.footer: Este correo electrónico se ha enviado automáticamente desde {site}, por favor no responda directamente.
+mail.error.not_found: 'Este correo no existe.'
+mail.error.locale_duplicate: 'El idioma {locale} se envía dos veces.'
+mail.error.title_blank: 'El asunto del correo es obligatorio.'
+mail.error.title_length: 'El asunto no puede superar los {max} caracteres.'
+mail.error.content_blank: 'El texto del correo es obligatorio.'
+mail.error.keyword_unknown: 'La palabra clave {keyword} no existe para este correo.'
+mail.error.send: 'No se ha podido enviar el correo. Compruebe la configuración del envío de correos.'

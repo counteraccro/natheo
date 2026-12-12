@@ -263,7 +263,19 @@ class MailService extends AppAdminService
      */
     public function sendMail(array $params): void
     {
-        $mailer = $this->getMailer();
+        $this->getMailer()->send($this->buildEmail($params));
+    }
+
+    /**
+     * Construit l'email sans l'envoyer, paramètres décrits par sendMail()
+     * @param array $params
+     * @return TemplatedEmail
+     * @throws CommonMarkException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function buildEmail(array $params): TemplatedEmail
+    {
         $systemOptions = $this->getSystemOptions();
 
         $to = $this->getParamsValue($params, self::TO);
@@ -312,8 +324,7 @@ class MailService extends AppAdminService
         if ($bcc !== null) {
             $email->bcc(...$this->toAddresses($bcc));
         }
-
-        $mailer->send($email);
+        return $email;
     }
 
     /**

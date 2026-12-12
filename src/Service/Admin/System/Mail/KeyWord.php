@@ -157,6 +157,15 @@ class KeyWord
     }
 
     /**
+     * Mots-clés de l'email, sans crochets
+     * @return string[]
+     */
+    public function getKeys(): array
+    {
+        return array_keys($this->currentTabKeyWord);
+    }
+
+    /**
      * Renvoi sous la forme d'un tableau les keyWords + leurs valeurs associés
      * @param User $user
      * @param SystemOptions $systemOptions
