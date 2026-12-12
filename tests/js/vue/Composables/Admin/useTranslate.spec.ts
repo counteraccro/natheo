@@ -58,4 +58,16 @@ describe('createTranslator', () => {
     await translator.loadDomain('tag');
     expect(loader).toHaveBeenCalledTimes(2);
   });
+
+  it('relit un domaine déjà chargé et ignore un domaine absent', async () => {
+    const loader = vi.fn().mockResolvedValue({ 'admin_app.page.title': 'Salut {name}' });
+    const translator = createTranslator('fr', messages, loader);
+    expect(translator.t('admin_app.page.title', { name: 'Ada' })).toBe('Bonjour Ada');
+
+    await translator.reloadDomain('admin_app');
+    expect(translator.t('admin_app.page.title', { name: 'Ada' })).toBe('Salut Ada');
+    await translator.reloadDomain('tag');
+    expect(loader).toHaveBeenCalledTimes(1);
+    expect(translator.hasDomain('tag')).toBe(false);
+  });
 });
