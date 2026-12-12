@@ -21,14 +21,14 @@ global.locale.en: English
 global.locale.es: Spanish
 global.locale.fr: French
 global.options.loading_save: Saving
-mail.account_adm_disable.description: Email sent when a user account (administration access) is disabled by an administrator
-mail.account_adm_disable.title: Account deactivation
-mail.account_adm_enable.description: Email sent when a user account (administration access) is enabled again by an administrator
-mail.account_adm_enable.title: Account reactivation
-mail.change_password.description: Email sent when a user requests a password change
-mail.change_password.title: Password change
-mail.create_account_adm.description: Email sent to the user when an administrator creates their account to access the administration
-mail.create_account_adm.title: Account creation
+mail.account_adm_disable.description: 'Sent when an administrator disables an account.'
+mail.account_adm_disable.title: 'Account deactivation'
+mail.account_adm_enable.description: 'Sent when an administrator enables an account again.'
+mail.account_adm_enable.title: 'Account reactivation'
+mail.change_password.description: 'Sent when someone asks for a new password from the sign-in page.'
+mail.change_password.title: 'Password change'
+mail.create_account_adm.description: 'Sent when an administrator creates an account, with the link to choose its password.'
+mail.create_account_adm.title: 'Account creation'
 mail.keyword.admin.login: Administrator login
 mail.keyword.global.site_name: Site name
 mail.keyword.global.url: Site URL
@@ -38,13 +38,13 @@ mail.keyword.user.email: Email address
 mail.keyword.user.firstname: First name
 mail.keyword.user.lastname: Last name
 mail.keyword.user.login: Login
-mail.reset_password.description: Email sent when a super administrator resets a user's password
-mail.reset_password.title: Password reset
-mail.self_anonymous.description: Email sent when a user anonymizes their own account
-mail.self_anonymous.title: User anonymizing their own account
-mail.self_delete.description: Email sent when a user deletes their own account
-mail.self_delete.title: User deleting their own account
-mail.self_disabled.description: Email sent when a user disables their own account
-mail.self_disabled.title: User disabling their own account
+mail.reset_password.description: 'Sent when an administrator resets the password of an account.'
+mail.reset_password.title: 'Password reset'
+mail.self_anonymous.description: 'Sent to super administrators when someone anonymises their own account.'
+mail.self_anonymous.title: 'Account anonymised by its user'
+mail.self_delete.description: 'Sent to super administrators when someone deletes their own account.'
+mail.self_delete.title: 'Account deleted by its user'
+mail.self_disabled.description: 'Sent to super administrators when someone disables their own account.'
+mail.self_disabled.title: 'Account disabled by its user'
 response.ajax.error: An error occurred, check the logs to find out more
 response.ajax.success: Action completed successfully

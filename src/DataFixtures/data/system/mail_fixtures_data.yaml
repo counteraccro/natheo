@@ -3,134 +3,263 @@ mail:
     key: MAIL_CHANGE_PASSWORD
     title: mail.change_password.title
     description: mail.change_password.description
-    keyWords : MAIL_CHANGE_PASSWORD
-    translate :
+    keyWords: MAIL_CHANGE_PASSWORD
+    translate:
       -
-        locale: 'fr'
-        title: 'Demande de changement de mot de passe'
-        content: "Bonjour [[user.login]],   \n\nVous avez fait une demande de changement de mot de passe depuis le site [[[global.site_name]]]([[global.url_change_psw]]).   \nCliquez sur [ce lien]([[global.url_change_psw]]) pour changer votre mot de passe    
-        \n\n *Si vous n'êtes pas à l'origine de cette demande, vous pouvez l'ignorer*"
+        locale: fr
+        title: 'Votre demande de nouveau mot de passe'
+        content: |-
+          Bonjour [[user.login]],
+
+          Une demande de nouveau mot de passe a été faite pour votre compte sur [[global.site_name]].
+
+          [Choisir un nouveau mot de passe]([[global.url_change_psw]])
+
+          Le lien reste valable [[url.time]] minutes. Si vous n'avez rien demandé, ignorez cet email. Votre mot de passe actuel ne change pas.
       -
-        locale: 'en'
-        title: '[EN] Demande de changement de mot de passe'
-        content: "[EN] Bonjour [[user.login]],   \n\nVous avez fait une demande de changement de mot de passe depuis le site [[[global.site_name]]]([[global.url_change_psw]]).   \nCliquez sur [ce lien]([[global.url_change_psw]]) pour changer votre mot de passe
-        \n\n *Si vous n'êtes pas à l'origine de cette demande, vous pouvez l'ignorer*"
+        locale: en
+        title: 'Your new password request'
+        content: |-
+          Hello [[user.login]],
+
+          Someone asked for a new password for your account on [[global.site_name]].
+
+          [Choose a new password]([[global.url_change_psw]])
+
+          The link is valid for [[url.time]] minutes. If you did not ask for it, ignore this email. Your current password stays the same.
       -
-        locale: 'es'
-        title: '[ES] Demande de changement de mot de passe'
-        content: "[ES] Bonjour [[user.login]],   \n\nVous avez fait une demande de changement de mot de passe depuis le site [[[global.site_name]]]([[global.url_change_psw]]).   \nCliquez sur [ce lien]([[global.url_change_psw]]) pour changer votre mot de passe
-        \n\n *Si vous n'êtes pas à l'origine de cette demande, vous pouvez l'ignorer*"
+        locale: es
+        title: 'Su solicitud de nueva contraseña'
+        content: |-
+          Hola [[user.login]],
+
+          Se ha solicitado una nueva contraseña para su cuenta en [[global.site_name]].
+
+          [Elegir una nueva contraseña]([[global.url_change_psw]])
+
+          El enlace es válido durante [[url.time]] minutos. Si no lo ha solicitado, ignore este correo. Su contraseña actual no cambia.
   MAIL_RESET_PASSWORD:
     key: MAIL_RESET_PASSWORD
     title: mail.reset_password.title
     description: mail.reset_password.description
     keyWords: MAIL_RESET_PASSWORD
     translate:
-      - locale: 'fr'
-        title: 'Réinitialisation de votre mot de passe'
-        content: "Bonjour [[user.login]],   \n\nL'administrateur [[admin.login]] à lancé une procédure de réinitialisation de votre mot de passe.   \nCliquez sur [ce lien]([[global.url_change_psw]]) pour changer votre mot de passe    
-        \n\n Ce lien est valable durant les **[[url.time]] prochaines minutes** \n\n *Si vous n'êtes pas à l'origine de cette demande, vous pouvez l'ignorer*"
-      - locale: 'en'
-        title: '[EN] Réinitialisation de votre mot de passe'
-        content: "[EN] Bonjour [[user.login]],   \n\nL'administrateur [[admin.login]] à lancé une procédure de réinitialisation de votre mot de passe.   \nCliquez sur [ce lien]([[global.url_change_psw]]) pour changer votre mot de passe    
-        \n\n Ce lien est valable durant les **[[url.time]] prochaines minutes** \n\n *Si vous n'êtes pas à l'origine de cette demande, vous pouvez l'ignorer*"
-      - locale: 'es'
-        title: '[ES] Réinitialisation de votre mot de passe'
-        content: "[ES] Bonjour [[user.login]],   \n\nL'administrateur [[admin.login]] à lancé une procédure de réinitialisation de votre mot de passe.   \nCliquez sur [ce lien]([[global.url_change_psw]]) pour changer votre mot de passe    
-        \n\n Ce lien est valable durant les **[[url.time]] prochaines minutes** \n\n *Si vous n'êtes pas à l'origine de cette demande, vous pouvez l'ignorer*"
+      -
+        locale: fr
+        title: 'Votre mot de passe a été réinitialisé'
+        content: |-
+          Bonjour [[user.login]],
+
+          [[admin.login]] a réinitialisé le mot de passe de votre compte sur [[global.site_name]]. Choisissez-en un nouveau pour vous reconnecter.
+
+          [Choisir mon mot de passe]([[global.url_change_psw]])
+
+          Le lien reste valable [[url.time]] minutes. Passé ce délai, demandez un nouveau lien depuis la page de connexion.
+      -
+        locale: en
+        title: 'Your password has been reset'
+        content: |-
+          Hello [[user.login]],
+
+          [[admin.login]] reset the password of your account on [[global.site_name]]. Choose a new one to sign in again.
+
+          [Choose my password]([[global.url_change_psw]])
+
+          The link is valid for [[url.time]] minutes. After that, ask for a new link from the sign-in page.
+      -
+        locale: es
+        title: 'Su contraseña ha sido restablecida'
+        content: |-
+          Hola [[user.login]],
+
+          [[admin.login]] ha restablecido la contraseña de su cuenta en [[global.site_name]]. Elija una nueva para volver a conectarse.
+
+          [Elegir mi contraseña]([[global.url_change_psw]])
+
+          El enlace es válido durante [[url.time]] minutos. Pasado ese plazo, solicite un nuevo enlace desde la página de conexión.
   MAIL_ACCOUNT_ADM_DISABLE:
     key: MAIL_ACCOUNT_ADM_DISABLE
     title: mail.account_adm_disable.title
     description: mail.account_adm_disable.description
     keyWords: MAIL_ACCOUNT_ADM_DISABLE
     translate:
-      - locale: 'fr'
-        title: 'Votre compte à été désactivé'
-        content: "Bonjour [[user.login]],   \n\nVotre compte à été désactivé par [[admin.login]].    \n\n*Pour toute contestation, veuillez contacter [[admin.login]]*"
-      - locale: 'en'
-        title: '[EN] Votre compte à été désactivé'
-        content: "[EN] Bonjour [[user.login]],   \n\nVotre compte à été désactivé par [[admin.login]].    \n\n*Pour toute contestation, veuillez contacter [[admin.login]]*"
-      - locale: 'es'
-        title: '[ES] Votre compte à été désactivé'
-        content: "[ES] Bonjour [[user.login]],   \n\nVotre compte à été désactivé par [[admin.login]].    \n\n*Pour toute contestation, veuillez contacter [[admin.login]]*"
+      -
+        locale: fr
+        title: 'Votre compte a été désactivé'
+        content: |-
+          Bonjour [[user.login]],
+
+          [[admin.login]] a désactivé votre compte sur [[global.site_name]]. Vous ne pouvez plus vous connecter à l'administration.
+
+          Pour en connaître la raison ou demander sa réactivation, contactez [[admin.login]].
+      -
+        locale: en
+        title: 'Your account has been disabled'
+        content: |-
+          Hello [[user.login]],
+
+          [[admin.login]] disabled your account on [[global.site_name]]. You can no longer sign in to the administration.
+
+          To know why or to ask for it to be enabled again, contact [[admin.login]].
+      -
+        locale: es
+        title: 'Su cuenta ha sido desactivada'
+        content: |-
+          Hola [[user.login]],
+
+          [[admin.login]] ha desactivado su cuenta en [[global.site_name]]. Ya no puede conectarse a la administración.
+
+          Para conocer el motivo o pedir su reactivación, contacte con [[admin.login]].
   MAIL_ACCOUNT_ADM_ENABLE:
     key: MAIL_ACCOUNT_ADM_ENABLE
     title: mail.account_adm_enable.title
     description: mail.account_adm_enable.description
     keyWords: MAIL_ACCOUNT_ADM_ENABLE
     translate:
-      - locale: 'fr'
-        title: 'Votre compte à été réactivé'
-        content: "Bonjour [[user.login]],   \n\nVotre compte à été réactivé par [[admin.login]].    \n\n*Pour toute contestation, veuillez contacter [[admin.login]]*"
-      - locale: 'en'
-        title: '[EN] Votre compte à été réactivé'
-        content: "[EN] Bonjour [[user.login]],   \n\nVotre compte à été réactivé par [[admin.login]].    \n\n*Pour toute contestation, veuillez contacter [[admin.login]]*"
-      - locale: 'es'
-        title: '[ES] Votre compte à été réactivé'
-        content: "[ES] Bonjour [[user.login]],   \n\nVotre compte à été réactivé par [[admin.login]].    \n\n*Pour toute contestation, veuillez contacter [[admin.login]]*"
+      -
+        locale: fr
+        title: 'Votre compte a été réactivé'
+        content: |-
+          Bonjour [[user.login]],
+
+          [[admin.login]] a réactivé votre compte sur [[global.site_name]]. Vous pouvez de nouveau vous connecter avec votre mot de passe habituel.
+      -
+        locale: en
+        title: 'Your account has been enabled again'
+        content: |-
+          Hello [[user.login]],
+
+          [[admin.login]] enabled your account on [[global.site_name]] again. You can sign in with your usual password.
+      -
+        locale: es
+        title: 'Su cuenta ha sido reactivada'
+        content: |-
+          Hola [[user.login]],
+
+          [[admin.login]] ha reactivado su cuenta en [[global.site_name]]. Puede volver a conectarse con su contraseña habitual.
   MAIL_CREATE_ACCOUNT_ADM:
     key: MAIL_CREATE_ACCOUNT_ADM
     title: mail.create_account_adm.title
     description: mail.create_account_adm.description
     keyWords: MAIL_CREATE_ACCOUNT_ADM
     translate:
-      - locale: 'fr'
-        title: 'Bienvenue'
-        content: "Bonjour [[user.login]],   \n\n[[admin.login]] vous à créé un compte sur le site [[[global.site_name]]]([[global.url]]).    
-        \n\nPour finaliser la création de votre compte, cliquez sur [ce lien]([[global.url_change_psw]]) pour initialiser votre mot de passe.    
-        \n\n Ce lien est valable durant les **[[url.time]] prochaines minutes** \n\n*Pour toute information, veuillez contacter [[admin.login]]*"
-      - locale: 'en'
-        title: '[EN] Bienvenue'
-        content: "[EN] Bonjour [[user.login]],   \n\n[[admin.login]] vous à créé un compte sur le site [[[global.site_name]]]([[global.url]]).    
-        \n\nPour finaliser la création de votre compte, cliquez sur [ce lien]([[global.url_change_psw]]) pour initialiser votre mot de passe.    
-        \n\n Ce lien est valable durant les **[[url.time]] prochaines minutes** \n\n*Pour toute information, veuillez contacter [[admin.login]]*"
-      - locale: 'es'
-        title: '[ES] Bienvenue'
-        content: "[ES] Bonjour [[user.login]],   \n\n[[admin.login]] vous à créé un compte sur le site [[[global.site_name]]]([[global.url]]).    
-        \n\nPour finaliser la création de votre compte, cliquez sur [ce lien]([[global.url_change_psw]]) pour initialiser votre mot de passe.    
-        \n\n Ce lien est valable durant les **[[url.time]] prochaines minutes** \n\n*Pour toute information, veuillez contacter [[admin.login]]*"
+      -
+        locale: fr
+        title: 'Votre compte est prêt'
+        content: |-
+          Bonjour [[user.login]],
+
+          [[admin.login]] vous a créé un compte pour administrer [[global.site_name]]. Choisissez votre mot de passe pour vous connecter la première fois.
+
+          [Choisir mon mot de passe]([[global.url_change_psw]])
+
+          Le lien reste valable [[url.time]] minutes.
+      -
+        locale: en
+        title: 'Your account is ready'
+        content: |-
+          Hello [[user.login]],
+
+          [[admin.login]] created an account for you to manage [[global.site_name]]. Choose your password to sign in for the first time.
+
+          [Choose my password]([[global.url_change_psw]])
+
+          The link is valid for [[url.time]] minutes.
+      -
+        locale: es
+        title: 'Su cuenta está lista'
+        content: |-
+          Hola [[user.login]],
+
+          [[admin.login]] le ha creado una cuenta para administrar [[global.site_name]]. Elija su contraseña para conectarse por primera vez.
+
+          [Elegir mi contraseña]([[global.url_change_psw]])
+
+          El enlace es válido durante [[url.time]] minutos.
   MAIL_SELF_DISABLED_ACCOUNT:
     key: MAIL_SELF_DISABLED_ACCOUNT
     title: mail.self_disabled.title
     description: mail.self_disabled.description
     keyWords: MAIL_SELF_DISABLED_ACCOUNT
     translate:
-      - locale: 'fr'
-        title: 'Bonjour'
-        content: "Bonjour,   \n\n[[user.login]] à désactivé son compte."
-      - locale: 'en'
-        title: '[EN] Bonjour'
-        content: "[EN] Bonjour,   \n\n[[user.login]] à désactivé son compte."
-      - locale: 'es'
-        title: '[ES] Bonjour'
-        content: "[ES] Bonjour,   \n\n[[user.login]] à désactivé son compte."
+      -
+        locale: fr
+        title: 'Un compte a été désactivé'
+        content: |-
+          Bonjour,
+
+          [[user.login]] ([[user.email]]) a désactivé son compte sur [[global.site_name]].
+
+          Vous pouvez le réactiver depuis le module Utilisateurs.
+      -
+        locale: en
+        title: 'An account has been disabled'
+        content: |-
+          Hello,
+
+          [[user.login]] ([[user.email]]) disabled their account on [[global.site_name]].
+
+          You can enable it again from the Users module.
+      -
+        locale: es
+        title: 'Se ha desactivado una cuenta'
+        content: |-
+          Hola,
+
+          [[user.login]] ([[user.email]]) ha desactivado su cuenta en [[global.site_name]].
+
+          Puede reactivarla desde el módulo Usuarios.
   MAIL_SELF_DELETE_ACCOUNT:
     key: MAIL_SELF_DELETE_ACCOUNT
     title: mail.self_delete.title
     description: mail.self_delete.description
     keyWords: MAIL_SELF_DELETE_ACCOUNT
     translate:
-      - locale: 'fr'
-        title: 'Bonjour'
-        content: "Bonjour,   \n\n[[user.login]] à supprimé son compte."
-      - locale: 'en'
-        title: '[EN] Bonjour'
-        content: "[EN] Bonjour,   \n\n[[user.login]] à supprimé son compte."
-      - locale: 'es'
-        title: '[ES] Bonjour'
-        content: "[ES] Bonjour,   \n\n[[user.login]] à supprimé son compte."
+      -
+        locale: fr
+        title: 'Un compte a été supprimé'
+        content: |-
+          Bonjour,
+
+          [[user.login]] ([[user.email]]) a supprimé son compte sur [[global.site_name]].
+      -
+        locale: en
+        title: 'An account has been deleted'
+        content: |-
+          Hello,
+
+          [[user.login]] ([[user.email]]) deleted their account on [[global.site_name]].
+      -
+        locale: es
+        title: 'Se ha eliminado una cuenta'
+        content: |-
+          Hola,
+
+          [[user.login]] ([[user.email]]) ha eliminado su cuenta en [[global.site_name]].
   MAIL_SELF_ANONYMOUS_ACCOUNT:
     key: MAIL_SELF_ANONYMOUS_ACCOUNT
     title: mail.self_anonymous.title
     description: mail.self_anonymous.description
     keyWords: MAIL_SELF_ANONYMOUS_ACCOUNT
     translate:
-      - locale: 'fr'
-        title: 'Bonjour'
-        content: "Bonjour,   \n\n[[user.login]] à anonymiser son compte."
-      - locale: 'en'
-        title: '[EN] Bonjour'
-        content: "[EN] Bonjour,   \n\n[[user.login]] à anonymiser son compte."
-      - locale: 'es'
-        title: '[ES] Bonjour'
-        content: "[ES] Bonjour,   \n\n[[user.login]] à anonymiser son compte."
+      -
+        locale: fr
+        title: 'Un compte a été anonymisé'
+        content: |-
+          Bonjour,
+
+          [[user.login]] a anonymisé son compte sur [[global.site_name]].
+      -
+        locale: en
+        title: 'An account has been anonymised'
+        content: |-
+          Hello,
+
+          [[user.login]] anonymised their account on [[global.site_name]].
+      -
+        locale: es
+        title: 'Se ha anonimizado una cuenta'
+        content: |-
+          Hola,
+
+          [[user.login]] ha anonimizado su cuenta en [[global.site_name]].
