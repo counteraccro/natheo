@@ -179,14 +179,14 @@ class AdminMailTest extends AppApiV2TestCase
         $response = $this->post('/admin/mail_tests', [
             'mail' => self::PREFIX . '/admin/mails/' . $mail->getId(),
             'locale' => 'es',
-            'title' => 'Prueba',
+            'title' => 'Prueba [[user.login]]',
             'content' => 'Hola [[user.login]], [[admin.login]]',
         ]);
         $this->assertEquals(202, $response->getStatusCode());
         $messages = $this->getMailerMessages();
         $this->assertCount(1, $messages);
         $this->assertSame($this->admin->getEmail(), $messages[0]->getTo()[0]->getAddress());
-        $this->assertSame('Prueba', $messages[0]->getSubject());
+        $this->assertSame('Prueba camille', $messages[0]->getSubject());
         $this->assertStringContainsString('Hola camille, camille', (string) $messages[0]->getTextBody());
 
         $content = $this->assertProblem(
@@ -215,11 +215,13 @@ class AdminMailTest extends AppApiV2TestCase
         $response = $this->post('/admin/mail_previews', [
             'mail' => self::PREFIX . '/admin/mails/' . $mail->getId(),
             'locale' => 'fr',
+            'title' => '[[global.site_name]] : compte de [[user.login]]',
         ]);
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertMatchesResourceItemJsonSchema(AdminMailPreview::class);
         $content = $this->decode($response);
-        $this->assertSame('Votre compte est prêt', $content['subject']);
+        $this->assertStringEndsWith(' : compte de camille', $content['subject']);
+        $this->assertStringNotContainsString('[[', $content['subject']);
         $this->assertStringContainsString('<h1 class="email-title"', $content['html']);
         $this->assertStringContainsString('Bonjour camille', $content['html']);
         $this->assertStringContainsString('email-action-link', $content['html']);

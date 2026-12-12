@@ -225,7 +225,7 @@ class ApiAdminMailService extends AppApiService
         $tabKeyWord = $this->mailService->getDemoKeyWords($mail, $user);
         $params = $this->mailService->getDefaultParams($mail, $tabKeyWord, $locale);
         if ($title !== null && trim($title) !== '') {
-            $params[MailService::TITLE] = trim($title);
+            $params[MailService::TITLE] = $this->mailService->replaceKeyWordsInTitle(trim($title), $tabKeyWord);
         }
         if ($content !== null && trim($content) !== '') {
             $params[MailService::CONTENT] = $this->mailService->replaceKeyWords($content, $tabKeyWord);

@@ -269,6 +269,29 @@ class MailServiceTest extends AppWebTestCase
     }
 
     /**
+     * Test des mots-clés de l'objet : remplacés par la valeur brute, celle du texte reste échappée
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testGetDefaultParamsReplacesKeyWordsInTitle(): void
+    {
+        $this->generateDefaultMails();
+        $user = $this->createUser(['login' => 'jean.dupont']);
+
+        $mail = $this->mailService->getByKey(MailKey::SELF_DISABLED_ACCOUNT->value);
+        $translation = $mail->getMailTranslationByLocale('fr');
+        $translation->setTitle('Bienvenue [[user.login]]')->setContent('Bonjour [[user.login]]');
+
+        $keyWord = new KeyWord($mail->getKey());
+        $tabKeyWord = $keyWord->getTabMailSelfDisabled($user, $this->container->get(SystemOptions::class));
+        $params = $this->mailService->getDefaultParams($mail, $tabKeyWord, 'fr');
+
+        $this->assertSame('Bienvenue jean.dupont', $params[MailService::TITLE]);
+        $this->assertSame('Bonjour jean\\.dupont', $params[MailService::CONTENT]);
+    }
+
+    /**
      * Test des mots clés de démo pour chaque email
      * @return void
      * @throws ContainerExceptionInterface

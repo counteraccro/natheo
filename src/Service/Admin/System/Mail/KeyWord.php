@@ -92,6 +92,18 @@ class KeyWord
     public const KEY_REPLACE = 'replace';
 
     /**
+     * Clé des valeurs sans échappement Markdown, pour l'objet de l'email
+     * @var string
+     */
+    public const KEY_REPLACE_PLAIN = 'replacePlain';
+
+    /**
+     * Mots-clés dont la valeur n'est pas une saisie et reste sans échappement dans le texte
+     * @var string[]
+     */
+    private const NOT_ESCAPED = [self::GLOBAL_URL, self::GLOBAL_URL_CHANGE_PASSWORD, self::URL_TIME];
+
+    /**
      * Tableau contenant l'ensemble des keyWords de tous les emails
      * @var array|array[]
      */
@@ -177,37 +189,44 @@ class KeyWord
         $siteName = $systemOptions->string(SystemOption::SITE_NAME);
 
         return [
-            '[[' . self::USER_LOGIN . ']]' => $this->escape($user->getLogin()),
-            '[[' . self::USER_EMAIL . ']]' => $this->escape($user->getEmail()),
-            '[[' . self::USER_FIRSTNAME . ']]' => $this->escape($user->getFirstname()),
-            '[[' . self::USER_LASTNAME . ']]' => $this->escape($user->getLastname()),
+            '[[' . self::USER_LOGIN . ']]' => (string) $user->getLogin(),
+            '[[' . self::USER_EMAIL . ']]' => (string) $user->getEmail(),
+            '[[' . self::USER_FIRSTNAME . ']]' => (string) $user->getFirstname(),
+            '[[' . self::USER_LASTNAME . ']]' => (string) $user->getLastname(),
             '[[' . self::GLOBAL_URL . ']]' => $url,
-            '[[' . self::GLOBAL_SITE_NAME . ']]' => $this->escape($siteName),
+            '[[' . self::GLOBAL_SITE_NAME . ']]' => (string) $siteName,
         ];
     }
 
     /**
      * Échappe une valeur saisie pour qu'elle reste du texte dans le Markdown de l'email :
-     * ponctuation ASCII précédée d'un antislash, retours à la ligne remplacés par une espace
-     * @param string|null $value
+     * ponctuation ASCII précédée d'un antislash
+     * @param string $value
      * @return string
      */
-    private function escape(?string $value): string
+    private function escape(string $value): string
     {
-        $value = preg_replace('/\R+/u', ' ', (string) $value);
         return preg_replace('/[!-\/:-@\[-`{-~]/', '\\\\$0', $value);
     }
 
     /**
-     * Format le retour sous la forme d'un tableau avec 2 clés search et replace
-     * @param array $return
+     * Format le retour sous la forme d'un tableau avec les clés search, replace (valeurs échappées pour le texte)
+     * et replacePlain (valeurs brutes pour l'objet) ; les retours à la ligne deviennent des espaces
+     * @param array<string, string> $return
      * @return array
      */
     private function formatReturnValue(array $return): array
     {
+        $plain = array_map(fn(string $value) => preg_replace('/\R+/u', ' ', $value), $return);
+        $escaped = [];
+        foreach ($plain as $search => $value) {
+            $escaped[] = in_array(trim($search, '[]'), self::NOT_ESCAPED, true) ? $value : $this->escape($value);
+        }
+
         return [
-            self::KEY_SEARCH => array_keys($return),
-            self::KEY_REPLACE => array_values($return),
+            self::KEY_SEARCH => array_keys($plain),
+            self::KEY_REPLACE => $escaped,
+            self::KEY_REPLACE_PLAIN => array_values($plain),
         ];
     }
 
@@ -219,7 +238,7 @@ class KeyWord
     private function getAdminLoginAction(User $user)
     {
         return [
-            '[[' . self::ADMIN_LOGIN_ACTION . ']]' => $this->escape($user->getLogin()),
+            '[[' . self::ADMIN_LOGIN_ACTION . ']]' => (string) $user->getLogin(),
         ];
     }
 

@@ -244,7 +244,7 @@ class MailService extends AppAdminService
         }
 
         return [
-            MailService::TITLE => $mailTranslation->getTitle(),
+            MailService::TITLE => $this->replaceKeyWordsInTitle((string) $mailTranslation->getTitle(), $tabKeyWord),
             MailService::CONTENT => $this->replaceKeyWords($mailTranslation->getContent(), $tabKeyWord),
             MailService::TO => '',
             MailService::TEMPLATE => MailTemplate::SIMPLE->value,
@@ -261,6 +261,17 @@ class MailService extends AppAdminService
     public function replaceKeyWords(string $content, array $tabKeyWord): string
     {
         return str_replace($tabKeyWord[KeyWord::KEY_SEARCH], $tabKeyWord[KeyWord::KEY_REPLACE], $content);
+    }
+
+    /**
+     * Remplace les mots clés [[...]] de l'objet d'un email par leurs valeurs sans échappement Markdown
+     * @param string $title
+     * @param array $tabKeyWord tableau issu de KeyWord (clés KeyWord::KEY_SEARCH et KeyWord::KEY_REPLACE_PLAIN)
+     * @return string
+     */
+    public function replaceKeyWordsInTitle(string $title, array $tabKeyWord): string
+    {
+        return str_replace($tabKeyWord[KeyWord::KEY_SEARCH], $tabKeyWord[KeyWord::KEY_REPLACE_PLAIN], $title);
     }
 
     /**
@@ -294,6 +305,7 @@ class MailService extends AppAdminService
             default => [
                 KeyWord::KEY_SEARCH => [],
                 KeyWord::KEY_REPLACE => [],
+                KeyWord::KEY_REPLACE_PLAIN => [],
             ],
         };
     }
