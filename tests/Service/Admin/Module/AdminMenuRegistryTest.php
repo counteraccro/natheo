@@ -70,7 +70,7 @@ class AdminMenuRegistryTest extends TestCase
             [
                 $this->createTestModule('token', 'ROLE_ADMIN', [
                     $this->createTestMenuItem('token', 'system'),
-                    $this->createTestMenuItem('token_new', 'token', 10, 'admin_translation_index', [
+                    $this->createTestMenuItem('token_new', 'token', 10, 'admin_info_phpinfo', [
                         'role' => 'ROLE_SUPER_ADMIN',
                     ]),
                 ]),

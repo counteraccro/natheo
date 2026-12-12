@@ -187,9 +187,9 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testHiddenItem(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $html = $this->renderSidebar($builder, 'admin_translation_index');
+        $html = $this->renderSidebar($builder, 'admin_info_phpinfo');
 
-        $this->assertCount(0, $html->filter('a[href="' . $this->router->generate('admin_translation_index') . '"]'));
+        $this->assertCount(0, $html->filter('a[href="' . $this->router->generate('admin_info_phpinfo') . '"]'));
         $this->assertCount(1, $html->filter('#submenu-token.open'));
         $this->assertCount(1, $html->filter('#submenu-system.open'));
         $this->assertCount(0, $html->filter('a.active'));
@@ -368,7 +368,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
                 $this->createTestMenuItem('token_back', 'token', 10, 'admin_api_doc_index', [
                     'routeParameters' => ['scope' => 'back_office'],
                 ]),
-                $this->createTestMenuItem('token_new', 'token', 30, 'admin_translation_index', [
+                $this->createTestMenuItem('token_new', 'token', 30, 'admin_info_phpinfo', [
                     'hidden' => true,
                     'shortcut' => true,
                 ]),
