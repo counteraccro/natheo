@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Contrôle des traductions envoyées : au moins une, clés du domaine sans doublon, valeurs acceptées par le module
+ * Contrôle des traductions envoyées pour un domaine dans une langue
  */
 
 namespace App\Api\V2\Validator\Admin\System\Translation;

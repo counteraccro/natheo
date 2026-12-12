@@ -1,9 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Édition des traductions d'un domaine, langue lue dans ?language= : les valeurs saisies restent en attente, toutes
- * pages et filtres confondus, jusqu'à leur enregistrement en un lot (If-Match) ; un enregistrement d'un autre compte
- * pendant la saisie est signalé, la saisie gardée ou abandonnée au choix
+ * Édition des traductions d'un domaine dans la langue de ?language=, saisie gardée jusqu'à son enregistrement en un lot
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';

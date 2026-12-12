@@ -2,7 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Édition d'un domaine de traduction : langue en onglets et ses clés, état de la saisie, boutons et compteurs à droite
+ * Édition d'un domaine de traduction, enregistrement et compteurs dans le panneau de droite
  */
 import { AdminPageHeader, UiButton } from '@ui';
 import TranslationEditToolbar from '@admin/Modules/Translation/TranslationEditToolbar.vue';
@@ -77,7 +77,6 @@ usePageTitle(() => ({ title: domain.value, icon: 'language' }));
             <dd class="m-0 font-semibold tabular-nums">{{ set.orphan }}</dd>
           </div>
         </dl>
-        <p class="m-0 text-[12.5px] text-fg-subtle">{{ t('translation.edit.note') }}</p>
       </section>
     </aside>
   </div>

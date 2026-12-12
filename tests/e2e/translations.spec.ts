@@ -1,8 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Parcours des traductions : texte de l'interface modifié et appliqué sans rechargement, paramètre manquant refusé,
- * retour à la valeur livrée, joué dans chaque thème du back-office
+ * Parcours des traductions, joué dans chaque thème du back-office
  */
 import { expect, test, type Page } from '@playwright/test';
 import { storageState } from './accounts';
@@ -47,7 +46,7 @@ test.describe('administrateur', () => {
     const field = page.getByRole('textbox', { name: 'translation.progress.total', exact: true });
     await field.fill('sur');
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
-    await expect(page.getByRole('alert')).toContainText('Gardez le paramètre {total}');
+    await expect(page.getByRole('alert')).toContainText('Il manque le paramètre {total}');
 
     await row(page, 'translation.progress.total').getByRole('button', { name: 'Annuler', exact: true }).click();
     await expect(field).toHaveValue('sur {total}');

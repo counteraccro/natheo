@@ -4,8 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Module Traductions : valeurs livrées et modifiées des domaines de l'interface, contrôle et écriture des
- * modifications, enregistrées en base sans toucher aux fichiers livrés
+ * Module Traductions : valeurs livrées et modifiées des domaines de l'interface, modifications enregistrées en base
  */
 
 namespace App\Service\Api\Admin\System\Translation;

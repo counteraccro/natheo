@@ -2,7 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Onglets de langue (clés à traduire en pastille) ; l'onglet ouvert porte la recherche, le filtre et la liste
+ * Onglets de langue avec le nombre de clés à traduire, recherche et filtre dans l'onglet ouvert
  */
 import { computed } from 'vue';
 import { UiBadge, UiSegmentedControl, UiTabs, type SegmentedOption, type TabItem } from '@ui';

@@ -2,8 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Une clé : son champ dans la langue ouverte, ses états, la valeur de référence, les paramètres à garder et ses
- * actions (annuler la saisie, revenir à la valeur livrée, supprimer une orpheline)
+ * Ligne d'une clé de traduction dans la langue ouverte
  */
 import { computed } from 'vue';
 import { UiBadge, UiField, UiInput, UiTextarea } from '@ui';
