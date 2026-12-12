@@ -188,18 +188,6 @@ class ApiAdminAccountService extends AppApiService
     }
 
     /**
-     * Règles de la politique de mot de passe que le mot de passe ne respecte pas
-     * @param string $password
-     * @return string[]
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getMissingPasswordRules(string $password): array
-    {
-        return $this->getUserService()->getMissingPasswordRules($password);
-    }
-
-    /**
      * Change le mot de passe ; les autres sessions de l'utilisateur sont fermées (UserSessionRevocationListener)
      * @param User $user
      * @param string $password

@@ -31,6 +31,16 @@ framework:
             policy: 'sliding_window'
             limit: 5
             interval: '10 minutes'
+        # Demandes de réinitialisation du mot de passe (une clé par IP, une par empreinte de l'email)
+        password_reset_request:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+        # Choix du mot de passe par lien (clé : IP cliente de la requête)
+        password_reset:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '15 minutes'
 
 when@test:
     framework:

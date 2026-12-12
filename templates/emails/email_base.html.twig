@@ -1,27 +1,47 @@
+{# Gabarit commun des emails : tableaux de mise en page et styles en ligne, la feuille de style sombre reste dans <head> #}
 {% set site_name = system_option('site_name') %}
 {% set site_url = system_option('site_address') %}
-{% apply inky_to_html|inline_css(vite_entry_css_source('email')) %}
-<table role="presentation" class="email-wrapper" width="100%" bgcolor="#f3f4f6" cellpadding="0" cellspacing="0" border="0">
+<!DOCTYPE html>
+<html lang="{{ locale|default(app.request.locale|default('fr')) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <title>{{ title|default('') }}</title>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            .email-page, .email-wrapper { background-color: #111113 !important; }
+            .email-card { background-color: #18181b !important; border-color: #2c2c31 !important; }
+            .email-site-name, .email-title, .email-content, .email-content p, .email-content li, .email-content h2, .email-content h3 { color: #ededef !important; }
+            .email-content a, .email-site-name-link { color: #b3a0ff !important; }
+            .email-logo, .email-action-cell { background-color: #b3a0ff !important; color: #111113 !important; }
+            .email-content .email-action-link { color: #111113 !important; }
+            .email-signature, .email-footer, .email-footer a { color: #a8a8b0 !important; }
+            .email-content hr, .email-signature hr { border-top-color: #2c2c31 !important; }
+        }
+    </style>
+</head>
+<body class="email-page">
+{% apply inline_css(vite_entry_css_source('email')) %}
+<table role="presentation" class="email-wrapper" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr>
-        <td align="center" style="padding:32px 16px;">
+        <td class="email-outer" align="center">
             <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                    <td class="email-header" align="left">
-                        <a href="{{ site_url }}" style="text-decoration:none;">
+                    <td class="email-header">
+                        <a class="email-site-name-link" href="{{ site_url }}">
                             <span class="email-logo">{{ site_name|first|upper }}</span>
                             <span class="email-site-name">{{ site_name }}</span>
                         </a>
                     </td>
                 </tr>
                 <tr>
-                    <td class="email-card" bgcolor="#ffffff">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                            <tr>
-                                <td class="email-body">
-                                    {% block body %}{% endblock %}
-                                </td>
-                            </tr>
-                        </table>
+                    <td class="email-card">
+                        {% if title|default('') is not empty %}
+                            <h1 class="email-title">{{ title }}</h1>
+                        {% endif %}
+                        {% block body %}{% endblock %}
                     </td>
                 </tr>
                 <tr>
@@ -35,3 +55,5 @@
     </tr>
 </table>
 {% endapply %}
+</body>
+</html>

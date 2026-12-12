@@ -1,33 +1,3 @@
-user.login_user.title: Authentification
-user.login_user.email: 'Adresse email'
-user.login_user.forgot_password: 'Mot de passe oublié ?'
-user.login_user.remember_me: Se souvenir de moi
-user.login_user.button_login: Connexion
-user.login.always_log_title: 'Information importante'
-user.login.always_log: 'Vous êtes déjà connecté en tant que {login}, souhaitez-vous vous '
-user.login.logout: 'déconnecter ?'
-user.login.title: Authentification
-user.change_password.input.password_1: 'Nouveau mot de passe'
-user.change_password.input.password_2: Confirmer le nouveau mot de passe
-user.change_password.force: 'Force du mot de passe, votre mot de passe doit avoir :'
-user.change_password.force_nb_character: Au moins 8 caractères
-user.change_password.force_uppercase: 'Au moins une lettre majuscule'
-user.change_password.force_lowercase: 'Au moins une lettre minuscule'
-user.change_password.force_digit: 'Au moins un chiffre'
-user.change_password.force_character_special: 'Au moins un caractère spécial'
-user.error.password_2: 'Le mot de passe de confirmation est différent du mot de passe'
-user.reset_password.title: Changement de mot de passe
-user.change_password.error_404: Non non non, vous n'avez pas dit le mot magique !
-user.change_password.title: 'Changement de mon mot de passe'
-user.change_password.link_login: 'Me connecter'
-user.change_password.link_home: Accueil du site
-user.change_password.success: Votre mot de passe a été changé avec succès, vous pouvez maintenant vous connecter avec votre nouveau mot de passe
-user.change_password.new_title: 'Créer votre mot de passe'
-user.reset_password.submit: 'Changer mon mot de passe'
-user.reset_password.success: Un email a été envoyé à l'adresse indiquée
-user.change_password.button.submit: 'Modifier mon mot de passe'
-user.change_password.input.password_current: 'Mot de passe actuel'
-user.change_password.error.rule: 'Le mot de passe ne respecte pas les règles de sécurité'
 user.option.error.not_found: "Cette option n'existe pas."
 user.option.error.read_only: 'Cette option est en lecture seule.'
 user.option.error.value: 'Cette valeur n''est pas acceptée.'
@@ -37,6 +7,7 @@ user.error.email_blank: "L'adresse email est obligatoire."
 user.error.email_invalid: "Cette adresse email n'est pas valide."
 user.error.email_used: "Cette adresse email est déjà celle d'un autre compte."
 user.error.length: "Ce champ ne peut pas dépasser {max} caractères."
+user.error.locale: "Langue non prise en charge : {locale}."
 user.error.role_invalid: "Ce rôle n'existe pas."
 user.error.role_founder_only: "Seul le fondateur peut donner le rôle de super administrateur."
 user.error.delete_closed: "La suppression des comptes est fermée dans les options du site."
@@ -146,8 +117,6 @@ user.account.profile_save: 'Enregistrer le profil'
 user.account.password_current: 'Mot de passe actuel'
 user.account.password_new: 'Nouveau mot de passe'
 user.account.password_help: 'Au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial parmi # ? ! @ $ % ^ & * -'
-user.account.password_show: 'Afficher le mot de passe'
-user.account.password_hide: 'Masquer le mot de passe'
 user.account.password_sessions: 'Vos sessions ouvertes sur d''autres navigateurs seront fermées.'
 user.account.password_save: 'Changer le mot de passe'
 user.account.guide_title: 'Aide à la configuration du site'

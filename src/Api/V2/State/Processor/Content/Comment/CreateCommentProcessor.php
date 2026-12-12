@@ -56,10 +56,7 @@ final readonly class CreateCommentProcessor implements ProcessorInterface
         // Un front serveur doit transmettre l'IP du visiteur via trusted_proxies (X-Forwarded-For)
         $limit = $this->limiter->create($clientIp)->consume();
         if (!$limit->isAccepted()) {
-            throw new TooManyRequestsException(
-                max(0, $limit->getRetryAfter()->getTimestamp() - time()),
-                $this->translator->trans('api_errors.too.many.requests', domain: 'api_errors'),
-            );
+            throw TooManyRequestsException::create(TooManyRequestsException::secondsBefore($limit), $this->translator);
         }
 
         $page = $this->apiPageService->findPublishedPage((int) $data->page?->id);

@@ -21,13 +21,13 @@ global.locale.en: Anglais
 global.locale.es: Espagnol
 global.locale.fr: Français
 global.options.loading_save: 'Sauvegarde en cours'
-mail.account_adm_disable.description: 'Email envoyé quand un compte utilisateur est désactivé (accès administratif) par un administrateur'
-mail.account_adm_disable.title: Désactivation de compte
-mail.account_adm_enable.description: 'Email envoyé quand un compte utilisateur est réactivé (accès administratif) par un administrateur'
-mail.account_adm_enable.title: Réactivation de compte
-mail.change_password.description: Email envoyé lorsqu'un utilisateur demande un changement de mot de passe
+mail.account_adm_disable.description: 'Envoyé quand un administrateur désactive un compte.'
+mail.account_adm_disable.title: 'Désactivation de compte'
+mail.account_adm_enable.description: 'Envoyé quand un administrateur réactive un compte.'
+mail.account_adm_enable.title: 'Réactivation de compte'
+mail.change_password.description: 'Envoyé quand une personne demande un nouveau mot de passe depuis la page de connexion.'
 mail.change_password.title: 'Changement de mot de passe'
-mail.create_account_adm.description: Email envoyé à l'utilisateur quand un administrateur crée son compte pour accéder à l'administration
+mail.create_account_adm.description: 'Envoyé quand un administrateur crée un compte, avec le lien pour choisir son mot de passe.'
 mail.create_account_adm.title: 'Création de compte'
 mail.keyword.admin.login: Login de l'administrateur
 mail.keyword.global.site_name: 'Nom du site'
@@ -38,13 +38,13 @@ mail.keyword.user.email: 'Adresse email'
 mail.keyword.user.firstname: Prénom
 mail.keyword.user.lastname: Nom
 mail.keyword.user.login: Login
-mail.reset_password.description: Email envoyé quand un super administrateur réinitialise le mot de passe d'un utilisateur
-mail.reset_password.title: Réinitialisation du mot de passe
-mail.self_anonymous.description: Email envoyé lorsqu'un utilisateur anonymise lui-même son compte
-mail.self_anonymous.title: Utilisateur qui anonymise lui-même son compte
-mail.self_delete.description: Email envoyé lorsqu'un utilisateur supprime lui-même son compte
-mail.self_delete.title: Utilisateur qui supprime lui-même son compte
-mail.self_disabled.description: Email envoyé lorsqu'un utilisateur désactive lui-même son compte
-mail.self_disabled.title: Utilisateur qui désactive lui-même son compte
+mail.reset_password.description: 'Envoyé quand un administrateur réinitialise le mot de passe d''un compte.'
+mail.reset_password.title: 'Réinitialisation du mot de passe'
+mail.self_anonymous.description: 'Envoyé aux super administrateurs quand une personne anonymise son propre compte.'
+mail.self_anonymous.title: 'Compte anonymisé par son utilisateur'
+mail.self_delete.description: 'Envoyé aux super administrateurs quand une personne supprime son propre compte.'
+mail.self_delete.title: 'Compte supprimé par son utilisateur'
+mail.self_disabled.description: 'Envoyé aux super administrateurs quand une personne désactive son propre compte.'
+mail.self_disabled.title: 'Compte désactivé par son utilisateur'
 response.ajax.error: 'Une erreur est survenue, consultez les logs pour en savoir plus'
 response.ajax.success: 'Action réalisée avec succès'

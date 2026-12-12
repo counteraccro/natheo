@@ -99,6 +99,13 @@ describe('ApiClient', () => {
     expect(headersOf(fetchMock)['If-Match']).toBe('"abc"');
   });
 
+  it('envoie une opération anonyme sans Authorization et accepte un 202 sans corps', async () => {
+    const fetchMock = mockFetch(new Response(null, { status: 202 }));
+    const anonymous = new ApiClient({ baseUrl: '/api/v2', locale: 'fr' });
+    await expect(anonymous.post('/password_reset_requests', { email: 'a@b.test' })).resolves.toBeUndefined();
+    expect(headersOf(fetchMock)).not.toHaveProperty('Authorization');
+  });
+
   it('n’envoie pas If-Match sans ETag', async () => {
     const fetchMock = mockFetch(json({}));
     await client().patch('/admin/tags/4', {});

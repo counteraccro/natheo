@@ -17,6 +17,7 @@ export const COMMENT_LIST: ListScreen = { path: '/admin/fr/comments', title: 'Co
 export const MENU_LIST: ListScreen = { path: '/admin/fr/menus', title: 'Gestion des menus' };
 export const PAGE_LIST: ListScreen = { path: '/admin/fr/pages', title: 'Gestion des pages' };
 export const USER_LIST: ListScreen = { path: '/admin/fr/users', title: 'Utilisateurs' };
+export const MAIL_LIST: ListScreen = { path: '/admin/fr/mails', title: 'Emails' };
 export const API_TOKEN_LIST: ListScreen = { path: '/admin/fr/api-tokens?scope=public', title: "Tokens d'API" };
 
 export interface ThemeScreens {

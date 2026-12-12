@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\System\User;
 
+use App\Api\V2\Exception\TooManyRequestsException;
 use App\Entity\Admin\System\ApiToken;
 use App\Entity\Admin\System\User;
 use App\Entity\Admin\System\UserSession;
@@ -81,7 +82,7 @@ class UserSessionService extends AppApiService
         $limiter = $this->getApiAuthUserLimiter()->create($clientIp . '-' . mb_strtolower($email));
         $limit = $limiter->consume();
         if (!$limit->isAccepted()) {
-            return new AuthenticationResult(retryAfter: max(0, $limit->getRetryAfter()->getTimestamp() - time()));
+            return new AuthenticationResult(retryAfter: TooManyRequestsException::secondsBefore($limit));
         }
 
         $user = $this->getUserService()->getUserByEmailAndPassword($email, $password);

@@ -11,6 +11,7 @@ export type { UiLabels, UiTranslator } from '@/ts/Admin/Ui/UiLabels.type';
 export { default as UiButton } from '@admin/Ui/Form/UiButton.vue';
 export { default as UiField } from '@admin/Ui/Form/UiField.vue';
 export { default as UiInput } from '@admin/Ui/Form/UiInput.vue';
+export { default as UiPasswordInput } from '@admin/Ui/Form/UiPasswordInput.vue';
 export { default as UiTextarea } from '@admin/Ui/Form/UiTextarea.vue';
 export { default as UiSelect } from '@admin/Ui/Form/UiSelect.vue';
 export { default as UiCheckbox } from '@admin/Ui/Form/UiCheckbox.vue';

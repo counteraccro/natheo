@@ -92,7 +92,7 @@ final class ValidAccountInputValidator extends AbstractUserInputValidator
     }
 
     /**
-     * Mot de passe actuel exact, une violation par règle manquante du nouveau
+     * Mot de passe actuel exact, le nouveau étant contrôlé par PasswordPolicy
      * @param UpdateAccountPasswordInput $input
      * @return void
      */
@@ -101,16 +101,6 @@ final class ValidAccountInputValidator extends AbstractUserInputValidator
         $user = $this->currentUserResolver->getUser();
         if ($user === null || !$this->accountService->isCurrentPassword($user, $input->currentPassword)) {
             $this->addViolation(t('user.error.password_current', domain: 'user'), 'currentPassword');
-        }
-        foreach ($this->accountService->getMissingPasswordRules($input->password) as $rule) {
-            $message = match ($rule) {
-                'length' => t('user.error.password_rule.length', domain: 'user'),
-                'uppercase' => t('user.error.password_rule.uppercase', domain: 'user'),
-                'lowercase' => t('user.error.password_rule.lowercase', domain: 'user'),
-                'digit' => t('user.error.password_rule.digit', domain: 'user'),
-                default => t('user.error.password_rule.special', domain: 'user'),
-            };
-            $this->addViolation($message, 'password');
         }
     }
 }

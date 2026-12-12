@@ -69,6 +69,8 @@ admin_ui.header.theme_green: Green
 admin_ui.header.theme_red: Red
 admin_ui.header.theme_violet: Purple
 admin_ui.input.counter: '{count} / {max} characters'
+admin_ui.password_input.show: 'Show password'
+admin_ui.password_input.hide: 'Hide password'
 admin_ui.natheo_editor.block_menu: 'Block type: {block}'
 admin_ui.natheo_editor.bubble_toolbar: 'Selection formatting'
 admin_ui.natheo_editor.command.blockquote: 'Quote'

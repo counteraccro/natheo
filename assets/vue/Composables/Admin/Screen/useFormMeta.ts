@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Informations d'un élément affichées par les écrans de formulaire : auteur, pages, dates et informations du module
  */
 import { computed, type ComputedRef } from 'vue';
@@ -37,7 +37,8 @@ export function useFormMeta<T extends ScreenItem>(screen: FormScreenState<T>): C
         return {
           name: name.name,
           label: t(name.label),
-          value: (name.date ? formatRelative(value, bootstrap.locale) : value) || empty,
+          value:
+            (name.date ? formatRelative(value, bootstrap.locale) : name.translate && value ? t(value) : value) || empty,
           title: name.date && value ? formatDateTime(value, bootstrap.locale) : undefined,
           href: (value && name.href?.(element)) || undefined,
         };

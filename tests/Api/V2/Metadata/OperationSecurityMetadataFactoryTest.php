@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Test de la sécurité construite par OperationSecurityMetadataFactory
  */
 
@@ -47,6 +47,15 @@ class OperationSecurityMetadataFactoryTest extends TestCase
                 security: "is_granted('ROLE_SUPER_ADMIN')",
                 extraProperties: [OperationSecurityMetadataFactory::MODULE => 'tag'],
             ),
+            'anonymous' => new Get(
+                uriTemplate: '/password_resets',
+                extraProperties: [OperationSecurityMetadataFactory::ANONYMOUS => true],
+            ),
+            'anonymous_secured' => new Get(
+                uriTemplate: '/password_resets',
+                security: "is_granted('PUBLIC_ACCESS')",
+                extraProperties: [OperationSecurityMetadataFactory::ANONYMOUS => true],
+            ),
             'admin_front' => new Patch(
                 uriTemplate: '/admin/tags/{id}',
                 extraProperties: [
@@ -62,6 +71,8 @@ class OperationSecurityMetadataFactoryTest extends TestCase
         );
         $this->assertSame("is_granted('ROLE_API_PUBLIC')", $operations['public_none']->getSecurity());
         $this->assertSame("is_granted('ROLE_READ_API')", $operations['shared']->getSecurity());
+        $this->assertNull($operations['anonymous']->getSecurity());
+        $this->assertSame("is_granted('PUBLIC_ACCESS')", $operations['anonymous_secured']->getSecurity());
         $this->assertSame(
             "is_granted('ROLE_API_BACK_OFFICE') and is_granted('ROLE_API_USER_SESSION') and " .
                 "is_granted('ROLE_CONTRIBUTEUR')",
@@ -96,6 +107,38 @@ class OperationSecurityMetadataFactoryTest extends TestCase
             try {
                 $this->create(['op' => $operation]);
                 $this->fail('LogicException attendue pour ' . $operation->getUriTemplate());
+            } catch (\LogicException $e) {
+                $this->assertStringContainsString('op', $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Une opération anonyme en /admin/ ou qui porte aussi module, shared ou frontAllowed fait échouer les métadonnées
+     * @return void
+     */
+    public function testInvalidAnonymousOperations(): void
+    {
+        $anonymous = [OperationSecurityMetadataFactory::ANONYMOUS => true];
+        $cases = [
+            new Get(uriTemplate: '/admin/resets', extraProperties: $anonymous),
+            new Get(
+                uriTemplate: '/resets',
+                extraProperties: [...$anonymous, OperationSecurityMetadataFactory::MODULE => 'tag'],
+            ),
+            new Get(
+                uriTemplate: '/resets',
+                extraProperties: [...$anonymous, OperationSecurityMetadataFactory::SHARED => true],
+            ),
+            new Get(
+                uriTemplate: '/resets',
+                extraProperties: [...$anonymous, OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
+            ),
+        ];
+        foreach ($cases as $operation) {
+            try {
+                $this->create(['op' => $operation]);
+                $this->fail('LogicException attendue pour ' . json_encode($operation->getExtraProperties()));
             } catch (\LogicException $e) {
                 $this->assertStringContainsString('op', $e->getMessage());
             }

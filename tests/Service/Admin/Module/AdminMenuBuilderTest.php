@@ -146,19 +146,19 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testActiveByParameters(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $builder->markActive($builder->getTree(), 'admin_mail_index', ['scope' => 'public']);
+        $builder->markActive($builder->getTree(), 'admin_api_doc_index', ['scope' => 'public']);
         $this->assertSame(['token_public'], $this->activeIds($builder));
 
         $builder->reset();
-        $builder->markActive($builder->getTree(), 'admin_mail_index', []);
+        $builder->markActive($builder->getTree(), 'admin_api_doc_index', []);
         $this->assertSame([], $this->activeIds($builder));
 
         $builder->reset();
         $builder->markActive(
             $builder->getTree(),
-            'admin_mail_edit',
+            'admin_database_manager_index',
             ['id' => 3],
-            [['admin_mail_index', ['scope' => 'back_office']]],
+            [['admin_api_doc_index', ['scope' => 'back_office']]],
         );
         $this->assertSame(['token_back'], $this->activeIds($builder));
     }
@@ -362,10 +362,10 @@ class AdminMenuBuilderTest extends AppWebTestCase
             ),
             $this->createTestModule('token', 'ROLE_SUPER_ADMIN', [
                 $this->createTestMenuItem('token', 'system', 10),
-                $this->createTestMenuItem('token_public', 'token', 10, 'admin_mail_index', [
+                $this->createTestMenuItem('token_public', 'token', 10, 'admin_api_doc_index', [
                     'routeParameters' => ['scope' => 'public'],
                 ]),
-                $this->createTestMenuItem('token_back', 'token', 10, 'admin_mail_index', [
+                $this->createTestMenuItem('token_back', 'token', 10, 'admin_api_doc_index', [
                     'routeParameters' => ['scope' => 'back_office'],
                 ]),
                 $this->createTestMenuItem('token_new', 'token', 30, 'admin_translation_index', [

@@ -16,6 +16,15 @@ describe('module keywords', () => {
     expect(Array.from(pills).map((pill) => pill.textContent)).toEqual(['[[user.login]]']);
   });
 
+  it('donne le libellé en infobulle et signale un mot-clé absent de la liste du champ', () => {
+    const keywords = [{ keyword: '[[user.login]]', label: 'Identifiant' }];
+    const editor = coreEditor('[[user.login]] [[admin.login]]', { keywords });
+    const [known, unknown] = Array.from(editor.view.dom.querySelectorAll('.natheo-editor-keyword'));
+    expect(known.getAttribute('title')).toBe('Identifiant');
+    expect(known.classList.contains('natheo-editor-keyword-unknown')).toBe(false);
+    expect(unknown.classList.contains('natheo-editor-keyword-unknown')).toBe(true);
+  });
+
   it('crée une commande par mot-clé donné par le champ', () => {
     const keywords = [{ keyword: '[[user.login]]', label: 'Identifiant' }];
     const insert = command('keyword:user.login', { keywords });

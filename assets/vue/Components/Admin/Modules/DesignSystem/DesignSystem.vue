@@ -31,6 +31,7 @@ import {
   UiForm,
   UiIcon,
   UiInput,
+  UiPasswordInput,
   UiProgress,
   UiSegmentedControl,
   UiSelect,
@@ -79,6 +80,7 @@ const EDITOR_SAMPLE = [
 const contents = reactive<Record<string, string>>({ fr: EDITOR_SAMPLE, en: '', es: '' });
 const comment = ref('Un commentaire **court** avec une [adresse](https://natheo.fr).');
 const color = ref('#6530e0');
+const password = ref('');
 const locale = ref<string | number | null>('fr');
 const enabled = ref(true);
 const linkMode = ref('page');
@@ -408,6 +410,9 @@ const PANEL_TITLE = 'm-0 text-md font-[650]';
             </div>
           </template>
         </UiTabs>
+        <UiField label="Mot de passe" help="Bouton Afficher pour relire la saisie">
+          <UiPasswordInput v-model="password" autocomplete="new-password" />
+        </UiField>
         <UiField name="color" label="Couleur" help="Code hexadécimal #rrggbb">
           <UiColorInput v-model="color" :suggestions="5" />
         </UiField>

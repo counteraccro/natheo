@@ -89,12 +89,30 @@ export interface CollectionRowLinkAction<T extends ScreenItem = ScreenItem> {
   eligible?: (row: T) => boolean;
 }
 
+/** Envoi d'une ligne à une opération du module (POST), sans la modifier (envoi d'un email de test…) */
+export interface CollectionRowPostAction<T extends ScreenItem = ScreenItem> {
+  type: 'post';
+  /** Identifiant de l'action, unique dans la liste */
+  id: string;
+  /** Clé de traduction */
+  label: string;
+  icon: IconName;
+  operation: string;
+  /** Chemin de la collection qui reçoit l'envoi */
+  path: string;
+  /** Corps envoyé ; iri = IRI de la ligne, locale = langue de l'interface */
+  body: (row: T, context: { iri: string; locale: string }) => Record<string, unknown>;
+  /** Clé de traduction de la notification après l'envoi, {label} */
+  success: string;
+}
+
 export type CollectionRowAction<T extends ScreenItem = ScreenItem> =
   | { type: 'edit'; route: string; operation: string }
   | { type: 'toggle'; operation: string }
   | { type: 'delete'; operation: string }
   | CollectionRowPatchAction<T>
-  | CollectionRowLinkAction<T>;
+  | CollectionRowLinkAction<T>
+  | CollectionRowPostAction<T>;
 
 /** Modification groupée propre au module : un PATCH par élément modifiable, corps complété par celui du dialogue */
 export interface CollectionPatchAction<T extends ScreenItem = ScreenItem> extends PatchActionBase<T> {

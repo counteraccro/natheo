@@ -17,6 +17,7 @@ export interface UiLabels {
   errorSummary: { title: (count: number) => string; item: (label: string, message: string) => string };
   tabs: { hasErrors: string };
   input: { counter: (count: number, max: number) => string };
+  passwordInput: { show: string; hide: string };
   textEditor: { loading: string; loadError: string };
   fileDrop: { drop: string; zone: string; choose: string };
   combobox: { loading: string; empty: string; error: string; results: (count: number) => string };

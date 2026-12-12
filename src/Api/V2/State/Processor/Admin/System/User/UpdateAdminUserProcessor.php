@@ -37,6 +37,7 @@ final class UpdateAdminUserProcessor extends AbstractAdminUserProcessor
             $data->lastname,
             Role::tryFromSlug($data->role),
             $data->disabled,
+            $this->requireCurrentUser(),
         );
         return $this->userProvider->map($user);
     }

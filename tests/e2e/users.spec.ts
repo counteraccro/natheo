@@ -72,7 +72,7 @@ test.describe('super administrateur connecté pour le test', () => {
     await page.goto('/fr/admin/login');
     await page.getByLabel('Adresse email').fill(accounts.superAdmin.email);
     await page.locator('input[name="password"]').fill(accounts.superAdmin.password);
-    await page.getByRole('button', { name: 'Connexion' }).click();
+    await page.getByRole('button', { name: 'Se connecter' }).click();
     await expect(page).toHaveURL(/\/admin\/fr\/dashboard/);
 
     const login = loginFor('e2e-controle');

@@ -21,14 +21,14 @@ global.locale.en: Inglés
 global.locale.es: Español
 global.locale.fr: Francés
 global.options.loading_save: Guardando
-mail.account_adm_disable.description: Correo electrónico enviado cuando un administrador desactiva una cuenta de usuario (acceso a la administración)
-mail.account_adm_disable.title: Desactivación de cuenta
-mail.account_adm_enable.description: Correo electrónico enviado cuando un administrador reactiva una cuenta de usuario (acceso a la administración)
-mail.account_adm_enable.title: Reactivación de cuenta
-mail.change_password.description: Correo electrónico enviado cuando un usuario solicita un cambio de contraseña
-mail.change_password.title: Cambio de contraseña
-mail.create_account_adm.description: Correo electrónico enviado al usuario cuando un administrador crea su cuenta para acceder a la administración
-mail.create_account_adm.title: Creación de cuenta
+mail.account_adm_disable.description: 'Enviado cuando un administrador desactiva una cuenta.'
+mail.account_adm_disable.title: 'Desactivación de cuenta'
+mail.account_adm_enable.description: 'Enviado cuando un administrador reactiva una cuenta.'
+mail.account_adm_enable.title: 'Reactivación de cuenta'
+mail.change_password.description: 'Enviado cuando una persona solicita una nueva contraseña desde la página de conexión.'
+mail.change_password.title: 'Cambio de contraseña'
+mail.create_account_adm.description: 'Enviado cuando un administrador crea una cuenta, con el enlace para elegir su contraseña.'
+mail.create_account_adm.title: 'Creación de cuenta'
 mail.keyword.admin.login: Usuario del administrador
 mail.keyword.global.site_name: Nombre del sitio
 mail.keyword.global.url: URL del sitio
@@ -38,13 +38,13 @@ mail.keyword.user.email: Correo electrónico
 mail.keyword.user.firstname: Nombre
 mail.keyword.user.lastname: Apellidos
 mail.keyword.user.login: Usuario
-mail.reset_password.description: Correo electrónico enviado cuando un superadministrador restablece la contraseña de un usuario
-mail.reset_password.title: Restablecimiento de la contraseña
-mail.self_anonymous.description: Correo electrónico enviado cuando un usuario anonimiza su propia cuenta
-mail.self_anonymous.title: Usuario que anonimiza su propia cuenta
-mail.self_delete.description: Correo electrónico enviado cuando un usuario elimina su propia cuenta
-mail.self_delete.title: Usuario que elimina su propia cuenta
-mail.self_disabled.description: Correo electrónico enviado cuando un usuario desactiva su propia cuenta
-mail.self_disabled.title: Usuario que desactiva su propia cuenta
+mail.reset_password.description: 'Enviado cuando un administrador restablece la contraseña de una cuenta.'
+mail.reset_password.title: 'Restablecimiento de la contraseña'
+mail.self_anonymous.description: 'Enviado a los superadministradores cuando una persona anonimiza su propia cuenta.'
+mail.self_anonymous.title: 'Cuenta anonimizada por su usuario'
+mail.self_delete.description: 'Enviado a los superadministradores cuando una persona elimina su propia cuenta.'
+mail.self_delete.title: 'Cuenta eliminada por su usuario'
+mail.self_disabled.description: 'Enviado a los superadministradores cuando una persona desactiva su propia cuenta.'
+mail.self_disabled.title: 'Cuenta desactivada por su usuario'
 response.ajax.error: Se ha producido un error, consulte los logs para saber más
 response.ajax.success: Acción realizada correctamente

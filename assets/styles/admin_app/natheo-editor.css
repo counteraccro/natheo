@@ -379,6 +379,12 @@
         font-weight: 650;
     }
 
+    .natheo-editor-keyword-unknown {
+        background: var(--danger-soft);
+        color: var(--danger);
+        text-decoration: underline wavy;
+    }
+
     .natheo-editor-surface .natheo-editor-content,
     .natheo-editor-surface .natheo-editor-source {
         min-height: calc(var(--natheo-editor-min) + 32px);

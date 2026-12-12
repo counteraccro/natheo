@@ -5,7 +5,7 @@ declare(strict_types=1);
  * @author Gourdon Aymeric
  * @version 1.0
  * Ajoute à la sécurité de chaque opération la condition sur le type du token. Une opération d'administration
- * reçoit en plus la condition de son module
+ * reçoit en plus la condition de son module, une opération anonyme garde sa seule sécurité
  */
 
 namespace App\Api\V2\Metadata;
@@ -46,6 +46,12 @@ final readonly class OperationSecurityMetadataFactory implements ResourceMetadat
      * @var string
      */
     public const string LOCKED = 'locked';
+
+    /**
+     * Clé d'extraProperties d'une opération servie sans token, même quand l'API est fermée
+     * @var string
+     */
+    public const string ANONYMOUS = 'anonymous';
 
     /**
      * Préfixe des adresses des opérations d'administration
@@ -91,6 +97,10 @@ final readonly class OperationSecurityMetadataFactory implements ResourceMetadat
         $module = $extra[self::MODULE] ?? null;
         $isAdminPath = str_starts_with((string) $operation->getUriTemplate(), self::ADMIN_PREFIX);
 
+        if (($extra[self::ANONYMOUS] ?? false) === true) {
+            $this->checkAnonymous($operation, $isAdminPath);
+            return $security;
+        }
         if ($module !== null || $isAdminPath) {
             return $this->combine($this->buildAdminCondition($operation, $module, $isAdminPath), $security);
         }
@@ -98,6 +108,32 @@ final readonly class OperationSecurityMetadataFactory implements ResourceMetadat
             return $security;
         }
         return $this->combine($this->isGranted(ApiTokenScope::PUBLIC->getRole()), $security);
+    }
+
+    /**
+     * Une opération anonyme n'est ni d'administration, ni partagée, ni ouverte au site public par une session
+     * @param Operation $operation
+     * @param bool $isAdminPath
+     * @return void
+     * @throws \LogicException si l'opération porte une adresse ou une propriété incompatible
+     */
+    private function checkAnonymous(Operation $operation, bool $isAdminPath): void
+    {
+        $extra = $operation->getExtraProperties();
+        $conflicts = array_filter(
+            [self::MODULE, self::SHARED, self::FRONT_ALLOWED],
+            fn(string $key) => isset($extra[$key]),
+        );
+        if ($isAdminPath || $conflicts !== []) {
+            throw new \LogicException(
+                sprintf(
+                    'L\'opération anonyme « %s » ne peut avoir ni adresse en %s ni extraProperties « %s »',
+                    $operation->getName(),
+                    self::ADMIN_PREFIX,
+                    implode(' », « ', [self::MODULE, self::SHARED, self::FRONT_ALLOWED]),
+                ),
+            );
+        }
     }
 
     /**

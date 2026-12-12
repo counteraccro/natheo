@@ -11,7 +11,7 @@ for (const key of Object.keys(accounts) as AccountKey[]) {
     await page.goto('/fr/admin/login');
     await page.getByLabel('Adresse email').fill(accounts[key].email);
     await page.locator('input[name="password"]').fill(accounts[key].password);
-    await page.getByRole('button', { name: 'Connexion' }).click();
+    await page.getByRole('button', { name: 'Se connecter' }).click();
     await expect(page).toHaveURL(/\/admin\/fr\/dashboard/);
     await page.context().storageState({ path: storageState(key) });
   });

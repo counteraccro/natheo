@@ -26,6 +26,7 @@ export function buildUiLabels(t: UiTranslator): UiLabels {
     },
     tabs: { hasErrors: t('admin_ui.tabs.has_errors') },
     input: { counter: (count, max) => t('admin_ui.input.counter', { count, max }) },
+    passwordInput: { show: t('admin_ui.password_input.show'), hide: t('admin_ui.password_input.hide') },
     textEditor: {
       loading: t('admin_ui.text_editor.loading'),
       loadError: t('admin_ui.text_editor.load_error'),

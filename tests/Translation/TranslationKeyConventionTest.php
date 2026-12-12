@@ -20,6 +20,7 @@ class TranslationKeyConventionTest extends TestCase
      */
     private const DOMAINS = [
         'admin_app',
+        'admin_auth',
         'admin_module',
         'admin_ui',
         'advanced_options',
