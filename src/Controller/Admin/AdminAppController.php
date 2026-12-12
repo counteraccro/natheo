@@ -53,22 +53,15 @@ class AdminAppController extends AppAdminController
             return $this->redirectToRoute('admin_app', ['path' => 'dashboard']);
         }
 
-        $nonce = base64_encode(random_bytes(16));
+        $nonce = $contentSecurityPolicy->createNonce();
         $bootstrap = $bootstrapService->getBootstrap($request);
         $response = $this->render('admin/app.html.twig', [
             'locale' => $request->getLocale(),
             'siteName' => $bootstrap['site']['name'],
             'nonce' => $nonce,
-            'bootstrap' => json_encode(
-                $bootstrap,
-                JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
-            ),
+            'bootstrap' => $contentSecurityPolicy->encodeBootstrap($bootstrap),
         ]);
-
-        // La page porte l'access token de l'utilisateur
-        $response->headers->set('Cache-Control', 'no-store, private');
-        $response->headers->set('Content-Security-Policy', $contentSecurityPolicy->build($nonce));
-        return $response;
+        return $contentSecurityPolicy->protect($response, $nonce);
     }
 
     /**

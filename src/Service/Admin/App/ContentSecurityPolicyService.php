@@ -10,10 +10,47 @@ declare(strict_types=1);
 namespace App\Service\Admin\App;
 
 use Pentatrion\ViteBundle\Service\EntrypointsLookupCollection;
+use Symfony\Component\HttpFoundation\Response;
 
 final readonly class ContentSecurityPolicyService
 {
     public function __construct(private EntrypointsLookupCollection $entrypoints) {}
+
+    /**
+     * Nonce aléatoire des scripts d'une page
+     * @return string
+     */
+    public function createNonce(): string
+    {
+        return base64_encode(random_bytes(16));
+    }
+
+    /**
+     * Données de démarrage encodées pour être écrites dans un script de la page
+     * @param array<string, mixed> $bootstrap
+     * @return string
+     * @throws \JsonException
+     */
+    public function encodeBootstrap(array $bootstrap): string
+    {
+        return json_encode(
+            $bootstrap,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
+        );
+    }
+
+    /**
+     * Pose la CSP de la page et interdit sa mise en cache, la page portant des données de session
+     * @param Response $response
+     * @param string $nonce
+     * @return Response
+     */
+    public function protect(Response $response, string $nonce): Response
+    {
+        $response->headers->set('Cache-Control', 'no-store, private');
+        $response->headers->set('Content-Security-Policy', $this->build($nonce));
+        return $response;
+    }
 
     /**
      * Scripts du site avec le nonce de la page, images et vidéos externes en HTTPS (textes de l'éditeur, médiathèque

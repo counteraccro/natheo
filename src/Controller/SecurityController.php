@@ -134,18 +134,13 @@ class SecurityController extends AbstractController
      */
     private function renderAuth(array $bootstrap): Response
     {
-        $nonce = base64_encode(random_bytes(16));
+        $nonce = $this->contentSecurityPolicy->createNonce();
         $response = $this->render('security/auth.html.twig', [
             'locale' => $bootstrap['locale'],
             'siteName' => $bootstrap['site']['name'],
             'nonce' => $nonce,
-            'bootstrap' => json_encode(
-                $bootstrap,
-                JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
-            ),
+            'bootstrap' => $this->contentSecurityPolicy->encodeBootstrap($bootstrap),
         ]);
-        $response->headers->set('Cache-Control', 'no-store, private');
-        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy->build($nonce));
-        return $response;
+        return $this->contentSecurityPolicy->protect($response, $nonce);
     }
 }
