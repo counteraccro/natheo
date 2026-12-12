@@ -11,6 +11,7 @@ namespace App\Api\V2\Input\Admin\System\Account;
 
 use ApiPlatform\Metadata\ApiProperty;
 use App\Api\V2\Validator\Admin\System\Account\ValidAccountInput;
+use App\Api\V2\Validator\System\User\PasswordPolicy;
 
 #[ValidAccountInput]
 final class UpdateAccountPasswordInput
@@ -19,5 +20,6 @@ final class UpdateAccountPasswordInput
     public string $currentPassword = '';
 
     #[ApiProperty(required: true)]
+    #[PasswordPolicy]
     public string $password = '';
 }
