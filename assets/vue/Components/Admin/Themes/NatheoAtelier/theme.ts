@@ -1,11 +1,13 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Thème Natheo-Atelier : navigation en haut, palette de commandes, liste et élément côte à côte
  */
 import { defineAdminTheme } from '@/vue/Composables/Admin/defineAdminTheme';
 import NatheoAtelierLayout from '@admin/Themes/NatheoAtelier/NatheoAtelierLayout.vue';
 import '@admin/Themes/NatheoAtelier/atelier.css';
+
+const translationScreen = () => import('@admin/Themes/NatheoAtelier/Pages/TranslationScreen.vue');
 
 export default defineAdminTheme({
   id: 'natheo_atelier',
@@ -23,5 +25,7 @@ export default defineAdminTheme({
     account_index: () => import('@admin/Themes/NatheoAtelier/Pages/AccountScreen.vue'),
     account_options: () => import('@admin/Themes/NatheoAtelier/Pages/AccountOptionsScreen.vue'),
     system_options: () => import('@admin/Themes/NatheoAtelier/Pages/SystemOptionScreen.vue'),
+    translation_index: translationScreen,
+    translation_edit: translationScreen,
   },
 });
