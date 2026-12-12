@@ -49,6 +49,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
   | `OS_THEME_SITE` | supprimée avec l'ancien back-office |
   | `OU_DEFAULT_LANGUAGE`, `OU_NB_ELEMENT`, `OU_ADMIN_THEME`, `OU_DEFAULT_PERSONAL_DATA_RENDER` | `language`, `items_per_page`, `admin_theme`, `name_display` (valeur `anonyme` devenue `anonymous`) |
 
+- Emails : l'écran Twig et ses routes `admin_mail_*` sont supprimés, ainsi que `MailController`, `MailTranslate`, l'écran Vue `Mail.vue` et les méthodes `getMailFormat()`, `getAllPaginate()`, `getAllFormatToGrid()` et `sendDemoMail()` de `MailService`. Une surcharge ou un lien vers ces routes passe par l'écran `/admin/<langue>/mails` ou par l'API `/api/v2/admin/mails` ([#593](https://github.com/counteraccro/natheo/issues/593))
+- Connexion, mot de passe oublié et choix du mot de passe par lien : les templates `security/admin/` et `admin/auth_base.html.twig`, `UserTranslate` et l'écran Vue `ChangePassword.vue` sont supprimés, ainsi que la route AJAX `auth_change_password_update_user`. La route `auth_reset_password_user` ne répond plus qu'en `GET` : la demande de lien passe par `POST /api/v2/password_reset_requests` et le nouveau mot de passe par `POST /api/v2/password_resets` ([#593](https://github.com/counteraccro/natheo/issues/593))
+
 ### Ajouté
 
 - Brouillon d'une page publiée : modifications enregistrées sans toucher la version en ligne, prévisualisées puis publiées ([#460](https://github.com/counteraccro/natheo/issues/460))
@@ -91,6 +94,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Commande `natheo:notification:purge` : supprime les notifications lues plus anciennes que la durée de l'option système, à lancer par une tâche planifiée de l'hébergement ([#589](https://github.com/counteraccro/natheo/issues/589))
 - API v2 : opérations d'administration des utilisateurs (`/api/v2/admin/users`, envoi d'un lien de réinitialisation du mot de passe par `POST /api/v2/admin/user_password_resets`), du compte de l'utilisateur connecté (`/api/v2/admin/account`, `account_avatar`, `account_password`) et des tokens d'API (`/api/v2/admin/api_tokens`, nouvelle valeur par `POST /api/v2/admin/api_token_regenerations`). Les options de l'utilisateur (`/api/v2/admin/user_options`) indiquent leur catégorie (`category`) ([#591](https://github.com/counteraccro/natheo/issues/591))
 - API v2 : opérations d'administration des options système (`GET /api/v2/admin/system_options`, `GET` et `PATCH /api/v2/admin/system_options/{id}`), qui donnent le type, le libellé, l'aide, les choix et les textes par langue de chaque option, et nouvelle demande de consentement à tous les visiteurs par `POST /api/v2/admin/consent_resets` ([#594](https://github.com/counteraccro/natheo/issues/594))
+- API v2 : opérations d'administration des emails (`GET /api/v2/admin/mails`, `GET` et `PATCH /api/v2/admin/mails/{id}`, envoi d'un test par `POST /api/v2/admin/mail_tests`, aperçu par `POST /api/v2/admin/mail_previews`) et opérations sans token du mot de passe oublié (`POST /api/v2/password_reset_requests`, `POST /api/v2/password_resets`), servies même quand l'API est fermée ([#593](https://github.com/counteraccro/natheo/issues/593))
 
 ### Modifié
 
@@ -117,6 +121,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Utilisateurs, Mon compte, Mes options et tokens d'API passent dans le nouveau back-office. La liste des utilisateurs filtre par rôle et par statut, la fiche envoie un lien de réinitialisation du mot de passe et ouvre la session de l'utilisateur. Mon compte regroupe le profil, l'avatar, le mot de passe, l'aide masquée et la fermeture du compte, et chaque option de Mes options est enregistrée dès qu'elle est choisie. Les tokens publics et back-office ont chacun leur liste, et la valeur d'un token créé ou régénéré s'affiche une seule fois dans un dialogue ([#591](https://github.com/counteraccro/natheo/issues/591))
 - Options système dans le nouveau back-office, rangées par catégorie. Un interrupteur ou une liste est enregistré dès le choix, les autres champs d'une catégorie par son bouton « Enregistrer ». Une valeur changée par un autre compte pendant la saisie est signalée sur son champ, avec le choix de garder sa valeur ou de reprendre celle enregistrée. Un administrateur voit les options de son rôle et des modules actifs. « Mes options » utilise les mêmes champs ([#594](https://github.com/counteraccro/natheo/issues/594))
 - Une option absente de la base prend la valeur par défaut de sa définition, et la base garde seulement les valeurs qui en diffèrent. L'installation et la création d'un utilisateur n'écrivent plus de lignes d'options ([#594](https://github.com/counteraccro/natheo/issues/594))
+- Emails dans le nouveau back-office : liste avec les destinataires de chaque email, objet et texte des trois langues modifiés dans le même formulaire, menu « Mot-clé » de l'éditeur, aperçu dans le gabarit de l'email et envoi d'un test depuis la liste ou le formulaire. Les textes des emails sont réécrits ([#593](https://github.com/counteraccro/natheo/issues/593))
+- Pages de connexion, de mot de passe oublié et de choix du mot de passe refaites avec le design du nouveau back-office, en clair ou en sombre selon le système, avec un bouton pour afficher le mot de passe saisi ([#593](https://github.com/counteraccro/natheo/issues/593))
 
 ### Déprécié
 
@@ -145,6 +151,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Sessions API d'un utilisateur révoquées au changement de mot de passe et à la désactivation du compte ([#505](https://github.com/counteraccro/natheo/issues/505))
 - Médiathèque : seul un administrateur modifie, déplace, met à la corbeille ou supprime les médias et dossiers d'un autre utilisateur, et les écritures passent par l'API d'administration ([#575](https://github.com/counteraccro/natheo/issues/575))
 - Les scripts du site public, les options de l'API, la suppression des données et le journal des modifications de la base sont réservés au super administrateur, et un administrateur ne les voit plus dans les options système ([#594](https://github.com/counteraccro/natheo/issues/594))
+- Choix du mot de passe par lien : les tentatives sont limitées par adresse IP, les sessions ouvertes de l'utilisateur sont fermées à l'enregistrement et la page d'un lien expiré n'envoie plus son adresse aux autres sites ([#593](https://github.com/counteraccro/natheo/issues/593))
 
 ## [2.0.1] - 2026-11-07
 
