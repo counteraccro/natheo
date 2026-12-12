@@ -123,6 +123,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Une option absente de la base prend la valeur par défaut de sa définition, et la base garde seulement les valeurs qui en diffèrent. L'installation et la création d'un utilisateur n'écrivent plus de lignes d'options ([#594](https://github.com/counteraccro/natheo/issues/594))
 - Emails dans le nouveau back-office : liste avec les destinataires de chaque email, objet et texte des trois langues modifiés dans le même formulaire, menu « Mot-clé » de l'éditeur, aperçu dans le gabarit de l'email et envoi d'un test depuis la liste ou le formulaire. Les textes des emails sont réécrits ([#593](https://github.com/counteraccro/natheo/issues/593))
 - Pages de connexion, de mot de passe oublié et de choix du mot de passe refaites avec le design du nouveau back-office, en clair ou en sombre selon le système, avec un bouton pour afficher le mot de passe saisi ([#593](https://github.com/counteraccro/natheo/issues/593))
+- Option « API ouverte » fermée : seuls les tokens publics sont refusés, le back-office continue d'appeler l'API au lieu de recevoir lui aussi une erreur 403 ([#593](https://github.com/counteraccro/natheo/issues/593))
 
 ### Déprécié
 
@@ -145,6 +146,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Le nombre d'éléments par page et la langue choisis dans « Mes options » sont repris après un rechargement de la page ([#594](https://github.com/counteraccro/natheo/issues/594))
 - La taille maximale des vidéos vaut 200 Mo sur une installation 2.0 mise à jour, au lieu de 0 qui refusait toute vidéo ([#594](https://github.com/counteraccro/natheo/issues/594))
 - L'installation hors mode debug ne charge plus les valeurs de démonstration des options (adresse locale, scripts, liens des réseaux de l'auteur, bandeau de consentement) ([#594](https://github.com/counteraccro/natheo/issues/594))
+- Utilisateurs : les emails de désactivation et de réactivation du compte partent quand un administrateur change l'état d'un compte ([#593](https://github.com/counteraccro/natheo/issues/593))
 
 ### Sécurité
 
@@ -152,6 +154,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Médiathèque : seul un administrateur modifie, déplace, met à la corbeille ou supprime les médias et dossiers d'un autre utilisateur, et les écritures passent par l'API d'administration ([#575](https://github.com/counteraccro/natheo/issues/575))
 - Les scripts du site public, les options de l'API, la suppression des données et le journal des modifications de la base sont réservés au super administrateur, et un administrateur ne les voit plus dans les options système ([#594](https://github.com/counteraccro/natheo/issues/594))
 - Choix du mot de passe par lien : les tentatives sont limitées par adresse IP, les sessions ouvertes de l'utilisateur sont fermées à l'enregistrement et la page d'un lien expiré n'envoie plus son adresse aux autres sites ([#593](https://github.com/counteraccro/natheo/issues/593))
+- Connexion au back-office limitée à 5 tentatives par quart d'heure pour un même identifiant ([#593](https://github.com/counteraccro/natheo/issues/593))
 
 ## [2.0.1] - 2026-11-07
 
