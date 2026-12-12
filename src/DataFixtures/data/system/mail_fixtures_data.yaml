@@ -15,7 +15,7 @@ mail:
 
           [Choisir un nouveau mot de passe]([[global.url_change_psw]])
 
-          Le lien reste valable [[url.time]] minutes. Si vous n'avez rien demandé, ignorez cet email. Votre mot de passe actuel ne change pas.
+          Le lien reste valable [[url.time]] minutes. Sans action de votre part, votre mot de passe reste le même.
       -
         locale: en
         title: 'Your new password request'
@@ -26,7 +26,7 @@ mail:
 
           [Choose a new password]([[global.url_change_psw]])
 
-          The link is valid for [[url.time]] minutes. If you did not ask for it, ignore this email. Your current password stays the same.
+          The link is valid for [[url.time]] minutes. If you do nothing, your password stays the same.
       -
         locale: es
         title: 'Su solicitud de nueva contraseña'
@@ -37,7 +37,7 @@ mail:
 
           [Elegir una nueva contraseña]([[global.url_change_psw]])
 
-          El enlace es válido durante [[url.time]] minutos. Si no lo ha solicitado, ignore este correo. Su contraseña actual no cambia.
+          El enlace es válido durante [[url.time]] minutos. Si no hace nada, su contraseña sigue siendo la misma.
   MAIL_RESET_PASSWORD:
     key: MAIL_RESET_PASSWORD
     title: mail.reset_password.title
