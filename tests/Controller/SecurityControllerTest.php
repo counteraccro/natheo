@@ -16,6 +16,8 @@ use App\Tests\AppWebTestCase;
 use App\Enum\Admin\System\User\UserDataKey;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
+use Symfony\Component\Security\Http\SecurityRequestAttributes;
 
 class SecurityControllerTest extends AppWebTestCase
 {
@@ -39,6 +41,32 @@ class SecurityControllerTest extends AppWebTestCase
         $this->client->request('GET', $this->router->generate('auth_user_login'));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('p', $this->translator->trans('user.login_user.title', domain: 'user'));
+    }
+
+    /**
+     * Connexion limitée à 5 tentatives par identifiant et IP, sans effet sur une autre IP
+     * @return void
+     */
+    public function testLoginThrottling(): void
+    {
+        $this->createUser();
+        $email = self::getFaker()->email();
+        [$ip, $otherIp] = [self::getFaker()->unique()->ipv4(), self::getFaker()->unique()->ipv4()];
+        $login = function (string $ip) use ($email): mixed {
+            $this->client->request(
+                'POST',
+                $this->router->generate('auth_user_login'),
+                ['email' => $email, 'password' => 'bad-password'],
+                server: ['REMOTE_ADDR' => $ip],
+            );
+            return $this->client->getRequest()->getSession()->get(SecurityRequestAttributes::AUTHENTICATION_ERROR);
+        };
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->assertNotInstanceOf(TooManyLoginAttemptsAuthenticationException::class, $login($ip));
+        }
+        $this->assertInstanceOf(TooManyLoginAttemptsAuthenticationException::class, $login($ip));
+        $this->assertNotInstanceOf(TooManyLoginAttemptsAuthenticationException::class, $login($otherIp));
     }
 
     /**
