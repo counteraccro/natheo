@@ -123,7 +123,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Une option absente de la base prend la valeur par défaut de sa définition, et la base garde seulement les valeurs qui en diffèrent. L'installation et la création d'un utilisateur n'écrivent plus de lignes d'options ([#594](https://github.com/counteraccro/natheo/issues/594))
 - Emails dans le nouveau back-office : liste avec les destinataires de chaque email, objet et texte des trois langues modifiés dans le même formulaire, menu « Mot-clé » de l'éditeur, aperçu dans le gabarit de l'email et envoi d'un test depuis la liste ou le formulaire. Les textes des emails sont réécrits ([#593](https://github.com/counteraccro/natheo/issues/593))
 - Pages de connexion, de mot de passe oublié et de choix du mot de passe refaites avec le design du nouveau back-office, en clair ou en sombre selon le système, avec un bouton pour afficher le mot de passe saisi ([#593](https://github.com/counteraccro/natheo/issues/593))
-- Option « API ouverte » fermée : seuls les tokens publics sont refusés, le back-office continue d'appeler l'API au lieu de recevoir lui aussi une erreur 403 ([#593](https://github.com/counteraccro/natheo/issues/593))
+- Option « API ouverte » fermée : seuls les tokens publics sont refusés, le back-office n'est plus bloqué ([#593](https://github.com/counteraccro/natheo/issues/593))
 
 ### Déprécié
 
