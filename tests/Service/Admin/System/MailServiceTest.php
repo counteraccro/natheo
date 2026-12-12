@@ -52,48 +52,6 @@ class MailServiceTest extends AppWebTestCase
     }
 
     /**
-     * Test le formatage d'un email
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testGetMailFormat(): void
-    {
-        $this->generateDefaultMails();
-        $mail = $this->mailRepository->findOneBy(['key' => MailKey::CHANGE_PASSWORD->value]);
-        $result = $this->mailService->getMailFormat('fr', $mail);
-        $this->assertNotEmpty($result);
-        $this->assertEquals($this->translator->trans($mail->getTitle()), $result['title']);
-    }
-
-    /**
-     * Test retour grid
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testGetAllFormatToGrid(): void
-    {
-        $this->generateDefaultMails();
-
-        $queryParams = [
-            'search' => '',
-            'orderField' => 'id',
-            'order' => 'DESC',
-            'locale' => 'fr',
-        ];
-
-        $result = $this->mailService->getAllFormatToGrid(1, 5, $queryParams);
-        $this->assertArrayHasKey('nb', $result);
-        $this->assertArrayHasKey('data', $result);
-        $this->assertArrayHasKey('column', $result);
-        $this->assertArrayHasKey('sql', $result);
-        $this->assertArrayHasKey('translate', $result);
-        $this->assertEquals(8, $result['nb']);
-        $this->assertCount(5, $result['data']);
-    }
-
-    /**
      * Test envoi mail
      * @return void
      * @throws ContainerExceptionInterface
@@ -329,27 +287,5 @@ class MailServiceTest extends AppWebTestCase
         $mail = $this->createMail(['key' => 'MAIL_INCONNU']);
         $tab = $this->mailService->getDemoKeyWords($mail, $user);
         $this->assertEmpty($tab[KeyWord::KEY_SEARCH]);
-    }
-
-    /**
-     * Test envoi d'un email de démo
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     * @throws CommonMarkException
-     * @throws TransportExceptionInterface
-     */
-    public function testSendDemoMail(): void
-    {
-        $this->generateDefaultMails();
-        $user = $this->createUserSuperAdmin();
-        $mail = $this->mailService->getByKey(MailKey::CHANGE_PASSWORD->value);
-
-        $this->mailService->sendDemoMail($mail, $user, 'fr', 'Mon titre', 'Mon contenu [[user.email]]');
-
-        $email = $this->getMailerMessages()[0];
-        $this->assertEmailHeaderSame($email, 'Subject', 'Mon titre');
-        $this->assertEmailHeaderSame($email, 'To', $user->getEmail());
-        $this->assertEmailHtmlBodyContains($email, 'Mon contenu ' . $user->getEmail());
     }
 }

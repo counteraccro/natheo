@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace App\Repository\Admin\System;
 
 use App\Entity\Admin\System\Mail;
-use App\Entity\Admin\System\MailTranslation;
-use App\Repository\Trait\OrderedQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
-use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -23,8 +20,6 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class MailRepository extends ServiceEntityRepository
 {
-    use OrderedQueryTrait;
-
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Mail::class);
@@ -46,42 +41,6 @@ class MailRepository extends ServiceEntityRepository
         if ($flush) {
             $this->getEntityManager()->flush();
         }
-    }
-
-    /**
-     * Retourne une liste de Mail Paginé
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams
-     * @return Paginator
-     */
-    public function getAllPaginate(int $page, int $limit, array $queryParams): Paginator
-    {
-        $query = $this->createQueryBuilder(Mail::DEFAULT_ALIAS);
-        $this->applyOrdering($query, Mail::class, $queryParams);
-
-        if (isset($queryParams['search']) && $queryParams['search'] !== '') {
-            $query->join(Mail::DEFAULT_ALIAS . '.mailTranslations', MailTranslation::DEFAULT_ALIAS);
-            $query->andWhere(MailTranslation::DEFAULT_ALIAS . '.locale = :locale');
-            $query->andWhere(
-                $query
-                    ->expr()
-                    ->orX(
-                        $query->expr()->like(MailTranslation::DEFAULT_ALIAS . '.title', ':search1'),
-                        $query->expr()->like(MailTranslation::DEFAULT_ALIAS . '.content', ':search2'),
-                    ),
-            );
-            $query->setParameter('locale', $queryParams['locale']);
-            $query->setParameter('search1', '%' . $queryParams['search'] . '%');
-            $query->setParameter('search2', '%' . $queryParams['search'] . '%');
-        }
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
     }
 
     /**

@@ -37,7 +37,6 @@ final class MailModule implements AdminModuleInterface
             role: 'ROLE_ADMIN',
             label: t('admin_module.module.mail.label', domain: 'admin_module'),
             description: t('admin_module.module.mail.description', domain: 'admin_module'),
-            routePrefixes: ['admin_mail_'],
         );
     }
 

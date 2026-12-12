@@ -1,34 +1,4 @@
-mail.index.title: Gestión de los correos electrónicos
-mail.index.description: Gestión del contenido y del título de los correos electrónicos enviados desde el CMS
-mail.list.language: Selección del idioma
-mail.grid.id: ID
-mail.grid.title: Título
-mail.grid.description: Descripción
-mail.grid.created_at: Creación
-mail.grid.update_at: Actualización
-mail.edit.title: Edición de un correo electrónico
-mail.edit.description: Modificación del correo electrónico «<strong>{email}</strong>»
-mail.index.info: Puede probar los correos electrónicos haciendo clic en el botón {icon}, los recibirá en el buzón definido en su cuenta
-mail.message.success: Correo electrónico <strong>{email}</strong> guardado correctamente
-mail.input.trans.title: Asunto del correo electrónico
-mail.input.trans.title_empty: El asunto del correo electrónico no puede estar vacío
-mail.index.modal.help.title: Ayuda
-mail.index.modal.help.send: Recibir el correo electrónico de demostración
-mail.index.modal.help.edit: Modificar un correo electrónico
-mail.link.save: Guardar
-mail.link.send: Probar el correo electrónico
-mail.link.cant.save: No es posible guardar por el momento
-mail.content.title: Contenido del correo electrónico
-mail.content.subtitle: Recuerde que puede modificar el correo electrónico en todos los idiomas gestionados por el CMS
-mail.edit.not_found_title: No se ha encontrado ningún correo electrónico
-mail.edit.not_found_text: Este correo electrónico no existe o ha sido eliminado. Puede volver a la lista de correos electrónicos
-mail.edit.not_found_back: Volver
-mail.error.csrf: Token de seguridad no válido, vuelva a cargar la página
-mail.error.save: 'No se puede guardar el correo electrónico: el idioma, el asunto y el contenido son obligatorios'
 mail.error.locale: 'Idioma no admitido: {locale}.'
-mail.error.load: Se ha producido un error al cargar el correo electrónico
-mail.demo.success: Correo electrónico de demostración <strong>{email}</strong> enviado correctamente a la dirección de su cuenta
-mail.demo.error: No se ha podido enviar el correo electrónico de demostración <strong>{email}</strong>, consulte los logs para más detalles
 mail.template.footer: Este correo electrónico se ha enviado automáticamente desde {site}, por favor no responda directamente.
 mail.error.not_found: 'Este correo no existe.'
 mail.error.locale_duplicate: 'El idioma {locale} se envía dos veces.'
