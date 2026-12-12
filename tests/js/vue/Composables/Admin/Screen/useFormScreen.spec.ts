@@ -405,6 +405,11 @@ describe('createFormScreen', () => {
     expect(postResource.mock.calls[0][1]).toEqual({ pages: ['/api/v2/admin/pages/#112233'] });
   });
 
+  it('construit les IRI avec le préfixe de l’API', () => {
+    const { screen } = screenWith(3);
+    expect(screen.iri('/admin/mails', 3)).toBe('/api/v2/admin/mails/3');
+  });
+
   it('sépare les sections wide, placées après les autres, et envoie leurs champs', async () => {
     const wide = defineFormScreen<Tag>({
       ...descriptor,

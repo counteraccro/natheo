@@ -36,7 +36,7 @@ onMounted(async () => {
   try {
     preview.value = await api.post<AdminMailPreview>(
       '/admin/mail_previews',
-      mailTestBody(mail, { iri: (collection, id) => `${bootstrap.api.prefix}${collection}/${id}`, locale })
+      mailTestBody(mail, { iri: props.screen.iri, locale })
     );
   } catch (caught) {
     const failure = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);

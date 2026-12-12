@@ -157,6 +157,7 @@ export function createFormScreen<T extends ScreenItem>(
     descriptor,
     resource,
     isNew,
+    iri,
     deleteLabel,
     title: computed(() =>
       isNew.value ? t(descriptor.title.create) : t(descriptor.title[mode.value], { id: String(resource.id.value) })

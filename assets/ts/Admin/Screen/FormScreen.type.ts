@@ -199,6 +199,8 @@ export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
 export interface FormScreenState<T extends ScreenItem = ScreenItem> {
   descriptor: FormScreenDescriptor<T>;
   resource: AdminResource<T>;
+  /** IRI d'un élément de l'API (/api/v2/admin/mails/3) */
+  iri(collection: string, id: number | string): string;
   /** Création pas encore enregistrée */
   isNew: Ref<boolean>;
   title: Ref<string>;
