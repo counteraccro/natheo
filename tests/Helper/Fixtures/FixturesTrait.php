@@ -19,6 +19,7 @@ use App\Tests\Helper\Fixtures\System\MailFixturesTrait;
 use App\Tests\Helper\Fixtures\System\NotificationFixturesTrait;
 use App\Tests\Helper\Fixtures\System\OptionSystemFixturesTrait;
 use App\Tests\Helper\Fixtures\System\TranslateFixturesTrait;
+use App\Tests\Helper\Fixtures\System\TranslationOverrideFixturesTrait;
 use App\Tests\Helper\Fixtures\System\User\OptionUserFixturesTrait;
 use App\Tests\Helper\Fixtures\System\User\UserDataFixturesTrait;
 use App\Tests\Helper\Fixtures\System\User\UserFixturesTrait;
@@ -39,6 +40,7 @@ trait FixturesTrait
         TagFixturesTrait,
         ApiTokenFixturesTrait,
         TranslateFixturesTrait,
+        TranslationOverrideFixturesTrait,
         SqlManagerFixturesTrait,
         FaqFixturesTrait,
         MediaFolderFixturesTrait,

@@ -24,6 +24,60 @@ class TranslationOverrideRepository extends ServiceEntityRepository
     }
 
     /**
+     * Surcharges d'une langue, tous domaines confondus
+     * @param string $locale
+     * @return array<int, array{domain: string, key: string, value: string}>
+     */
+    public function findValuesByLocale(string $locale): array
+    {
+        return $this->createQueryBuilder('t')
+            ->select('t.domain AS domain', 't.key AS key', 't.value AS value')
+            ->where('t.locale = :locale')
+            ->setParameter('locale', $locale)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * Surcharges d'un domaine dans une langue, avec leur auteur, triées par clé
+     * @param string $domain
+     * @param string $locale
+     * @return array<int, array{key: string, value: string, updatedAt: \DateTimeImmutable, authorId: ?int,
+     *     authorLogin: ?string}>
+     */
+    public function findByDomainAndLocale(string $domain, string $locale): array
+    {
+        return $this->createQueryBuilder('t')
+            ->select(
+                't.key AS key',
+                't.value AS value',
+                't.updatedAt AS updatedAt',
+                'u.id AS authorId',
+                'u.login AS authorLogin',
+            )
+            ->leftJoin('t.updatedBy', 'u')
+            ->where('t.domain = :domain')
+            ->andWhere('t.locale = :locale')
+            ->setParameter('domain', $domain)
+            ->setParameter('locale', $locale)
+            ->orderBy('t.key', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * Clés modifiées de tous les domaines, pour compter les surcharges et les orphelines
+     * @return array<int, array{domain: string, locale: string, key: string, value: string}>
+     */
+    public function findAllKeys(): array
+    {
+        return $this->createQueryBuilder('t')
+            ->select('t.domain AS domain', 't.locale AS locale', 't.key AS key', 't.value AS value')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
      * @param TranslationOverride $entity
      * @param bool $flush
      * @return void
