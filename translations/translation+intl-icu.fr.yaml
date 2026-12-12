@@ -1,0 +1,10 @@
+translation.error.domain_not_found: "Ce domaine de traduction n'existe pas."
+translation.error.message_not_found: "Cette clé de traduction n'existe pas."
+translation.error.override_not_found: "Cette traduction n'a pas de modification."
+translation.error.messages_empty: 'Envoyez au moins une traduction.'
+translation.error.key_unknown: "Cette clé n'existe pas dans le domaine."
+translation.error.key_duplicate: 'Cette clé est envoyée deux fois.'
+translation.error.value_blank: 'Saisissez une traduction.'
+translation.error.icu: 'Ce texte ne peut pas être affiché, vérifiez les accolades.'
+translation.error.parameter_missing: "{count, plural, one {Gardez le paramètre {parameters} de la valeur française.} other {Gardez les paramètres {parameters} de la valeur française.}}"
+translation.error.parameter_unknown: "{count, plural, one {{parameters} n'existe pas pour ce texte, retirez-le.} other {{parameters} n'existent pas pour ce texte, retirez-les.}}"
