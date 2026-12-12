@@ -11,6 +11,7 @@ namespace App\Tests\Api\V2\Admin\System\User;
 
 use App\Api\V2\Resource\Admin\System\User\AdminUser;
 use App\Entity\Admin\System\UserSession;
+use App\Enum\Admin\System\Option\SystemOption;
 
 class AdminUserPatchTest extends AdminUserTestCase
 {
@@ -78,6 +79,38 @@ class AdminUserPatchTest extends AdminUserTestCase
         );
         $id = (string) $user->getId();
         $this->assertSame([['disable', $id, 'hugo'], ['enable', $id, 'hugo']], $this->logs());
+    }
+
+    /**
+     * Désactivation et réactivation par un administrateur : l'utilisateur est prévenu par email, pas pour un état
+     * inchangé ni quand les emails sont fermés
+     * @return void
+     */
+    public function testStatusMails(): void
+    {
+        $this->generateDefaultMails();
+        $this->setSystemOption(SystemOption::MAIL_ENABLED, true);
+        $headers = $this->superAdminHeaders();
+        $user = $this->createUserContributeur(['login' => 'hugo', 'disabled' => false]);
+        $path = '/admin/users/' . $user->getId();
+
+        $this->requestV2('PATCH', $path, body: ['disabled' => true], headers: $headers);
+        $this->requestV2('PATCH', $path, body: ['disabled' => true], headers: $headers);
+        $this->requestV2('PATCH', $path, body: ['disabled' => false], headers: $headers);
+        $messages = $this->getMailerMessages();
+        $this->assertCount(2, $messages);
+        $this->assertSame(
+            [$user->getEmail(), $user->getEmail()],
+            [$messages[0]->getTo()[0]->getAddress(), $messages[1]->getTo()[0]->getAddress()],
+        );
+        $this->assertSame(
+            ['Votre compte a été désactivé', 'Votre compte a été réactivé'],
+            [$messages[0]->getSubject(), $messages[1]->getSubject()],
+        );
+
+        $this->setSystemOption(SystemOption::MAIL_ENABLED, false);
+        $this->requestV2('PATCH', $path, body: ['disabled' => true], headers: $headers);
+        $this->assertCount(2, $this->getMailerMessages());
     }
 
     /**

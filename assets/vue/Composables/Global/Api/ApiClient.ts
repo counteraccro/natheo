@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 2.3
+ * @version 2.4
  * Client de l'API v2, commun au site public et au back-office
  */
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
@@ -12,8 +12,8 @@ export interface ApiClientOptions {
   /** Préfixe de l'API v2 (/api/v2) */
   baseUrl: string;
   locale: string;
-  /** Token Bearer de la requête, relu à chaque appel */
-  token: () => string | Promise<string>;
+  /** Token Bearer de la requête, relu à chaque appel ; absent pour les opérations anonymes */
+  token?: () => string | Promise<string>;
   /** Appelé sur un 401 : la requête est rejouée une fois s'il renvoie true */
   onUnauthorized?: () => boolean | Promise<boolean>;
 }
@@ -161,7 +161,10 @@ export class ApiClient {
 
   private send(request: ApiRequest): Promise<Response> {
     return this.authorized(async (authorization) => {
-      const headers: Record<string, string> = { Accept: 'application/ld+json', Authorization: authorization };
+      const headers: Record<string, string> = { Accept: 'application/ld+json' };
+      if (authorization !== null) {
+        headers.Authorization = authorization;
+      }
       if (request.contentType) {
         headers['Content-Type'] = request.contentType;
       }
@@ -183,13 +186,13 @@ export class ApiClient {
 
   /**
    * Exécute la requête avec le token courant, rejouée une fois après un 401 si onUnauthorized le permet
-   * @param perform envoie la requête avec l'en-tête Authorization donné
+   * @param perform envoie la requête avec l'en-tête Authorization donné, null sans token
    */
   private async authorized(
-    perform: (authorization: string) => Promise<Response>,
+    perform: (authorization: string | null) => Promise<Response>,
     retried: boolean = false
   ): Promise<Response> {
-    const response = await perform('Bearer ' + (await this.options.token()));
+    const response = await perform(this.options.token ? 'Bearer ' + (await this.options.token()) : null);
     if (response.status === 401 && !retried && this.options.onUnauthorized && (await this.options.onUnauthorized())) {
       return this.authorized(perform, true);
     }
@@ -200,7 +203,9 @@ export class ApiClient {
   }
 
   private static async resourceOf<T>(response: Response): Promise<ApiResource<T>> {
-    const data = response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+    // 204, ou 202 sans corps
+    const text = response.status === 204 ? '' : await response.text();
+    const data = text === '' ? (undefined as T) : (JSON.parse(text) as T);
     return { data, etag: response.headers.get('ETag') };
   }
 
@@ -208,7 +213,12 @@ export class ApiClient {
    * POST du formulaire par XMLHttpRequest, réponse rendue sous forme de Response ; le navigateur fixe le Content-Type
    * et sa limite
    */
-  private static xhr(url: string, form: FormData, authorization: string, options: ApiUploadOptions): Promise<Response> {
+  private static xhr(
+    url: string,
+    form: FormData,
+    authorization: string | null,
+    options: ApiUploadOptions
+  ): Promise<Response> {
     return new Promise((resolve, reject) => {
       if (options.signal?.aborted) {
         reject(ApiError.fromNetwork(options.signal.reason));
@@ -224,7 +234,9 @@ export class ApiClient {
 
       request.open('POST', url);
       request.setRequestHeader('Accept', 'application/ld+json');
-      request.setRequestHeader('Authorization', authorization);
+      if (authorization !== null) {
+        request.setRequestHeader('Authorization', authorization);
+      }
       request.upload.onprogress = (event) => {
         if (event.lengthComputable && event.total > 0) {
           options.onProgress?.(event.loaded / event.total);

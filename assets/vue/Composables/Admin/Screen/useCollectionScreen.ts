@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.7
+ * @version 1.8
  * État et actions d'un écran de liste décrit par des données : colonnes, filtres, recherche, page et tri gardés dans
  * l'adresse et repris par les liens vers ses éléments, actions visibles selon les droits (dont les modifications de
  * ligne et liens du module), confirmations, requêtes, notifications et actions groupées (une requête par élément, quatre à la fois, dialogue du module)
@@ -33,6 +33,7 @@ import type {
   CollectionPatchAction,
   CollectionRowAction,
   CollectionRowLinkAction,
+  CollectionRowPostAction,
   CollectionRowPatchAction,
   CollectionScreenDescriptor,
   CollectionScreenState,
@@ -62,6 +63,8 @@ export interface CollectionScreenDeps<T> {
   messageParams?: Record<string, string>;
   /** Adresses du démarrage, données aux actions de ligne link */
   urls?: Partial<AdminBootstrapUrls>;
+  /** Préfixe des IRI (/api/v2), pour les actions de ligne post */
+  apiPrefix?: string;
 }
 
 /**
@@ -292,6 +295,9 @@ export function createCollectionScreen<T extends ScreenItem>(
   const rowLinks = (descriptor.actions ?? []).filter(
     (action): action is CollectionRowLinkAction<T> => action.type === 'link'
   );
+  const rowPosts = (descriptor.actions ?? []).filter(
+    (action): action is CollectionRowPostAction<T> => action.type === 'post' && can.canOperation(action.operation)
+  );
   const linkOf = (action: CollectionRowLinkAction<T>, row: T): string | null =>
     (action.eligible?.(row) ?? true) ? action.href(row, deps.urls ?? {}) : null;
   const canPatch = (action: CollectionRowPatchAction<T>, row: T): boolean =>
@@ -347,6 +353,7 @@ export function createCollectionScreen<T extends ScreenItem>(
     rowLinks
       .filter((action) => linkOf(action, row) !== null)
       .forEach((action) => actions.push({ id: action.id, label: t(action.label), icon: action.icon }));
+    rowPosts.forEach((action) => actions.push({ id: action.id, label: t(action.label), icon: action.icon }));
     const toggle = actionOf('toggle');
     if (toggle && can.can('disable', toggle.operation, row)) {
       if (row.disabled) {
@@ -613,6 +620,17 @@ export function createCollectionScreen<T extends ScreenItem>(
           window.location.assign(href);
           return;
         }
+        const post = rowPosts.find((candidate) => candidate.id === id);
+        if (post) {
+          try {
+            const iri = `${deps.apiPrefix ?? ''}${itemPath(row)}`;
+            await api.post(post.path, post.body(row, { iri, locale }));
+            notify('success', t(post.success, { ...deps.messageParams, label: label(row) }));
+          } catch (caught) {
+            fail(caught);
+          }
+          return;
+        }
         const action = rowPatches.find((candidate) => candidate.id === id);
         if (action && canPatch(action, row)) await patchRow(action, row);
       }
@@ -696,7 +714,8 @@ export function useCollectionScreen<T extends ScreenItem>(
     locale: bootstrap.locale,
     term,
     listQuery: () => route.query,
-    messageParams: screenMessageParams(bootstrap.options),
+    messageParams: { ...screenMessageParams(bootstrap.options), userEmail: bootstrap.user.email },
     urls: bootstrap.urls,
+    apiPrefix: bootstrap.api.prefix,
   });
 }

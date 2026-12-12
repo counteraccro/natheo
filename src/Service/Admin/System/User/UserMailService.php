@@ -63,6 +63,31 @@ class UserMailService extends AppAdminService
     }
 
     /**
+     * Envoie le lien de choix du mot de passe demandé par l'utilisateur lui-même
+     * @param User $user
+     * @param string $locale langue de l'email et de la page du lien
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function sendChangePassword(User $user, string $locale): bool
+    {
+        return $this->send(
+            function () use ($user, $locale): array {
+                $key = $this->getUserData()->generateResetPasswordKey($user);
+                $mail = $this->mailService->getByKey(MailKey::CHANGE_PASSWORD->value);
+                $tabKeyWord = (new KeyWord($mail->getKey()))->getMailChangePassword(
+                    $user,
+                    $this->getRouter()->generate('auth_change_password_user', ['key' => $key, '_locale' => $locale]),
+                    $this->getSystemOptions(),
+                );
+                return $this->mailService->getDefaultParams($mail, $tabKeyWord, $locale);
+            },
+            [(string) $user->getEmail()],
+        );
+    }
+
+    /**
      * Envoie à l'utilisateur le lien pour choisir un nouveau mot de passe
      * @param User $user compte dont le mot de passe est réinitialisé
      * @param User $sender utilisateur qui demande la réinitialisation
@@ -86,6 +111,32 @@ class UserMailService extends AppAdminService
             },
             [(string) $user->getEmail()],
         );
+    }
+
+    /**
+     * Prévient l'utilisateur de la désactivation de son compte par un administrateur
+     * @param User $user
+     * @param User $admin
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function sendAccountDisabled(User $user, User $admin): bool
+    {
+        return $this->sendAccountStatus(MailKey::ACCOUNT_ADM_DISABLE, $user, $admin);
+    }
+
+    /**
+     * Prévient l'utilisateur de la réactivation de son compte par un administrateur
+     * @param User $user
+     * @param User $admin
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function sendAccountEnabled(User $user, User $admin): bool
+    {
+        return $this->sendAccountStatus(MailKey::ACCOUNT_ADM_ENABLE, $user, $admin);
     }
 
     /**
@@ -114,6 +165,35 @@ class UserMailService extends AppAdminService
         return $this->sendToSuperAdmins(
             $anonymized ? MailKey::SELF_ANONYMOUS_ACCOUNT : MailKey::SELF_DELETE_ACCOUNT,
             $user,
+        );
+    }
+
+    /**
+     * Email de changement d'état d'un compte, envoyé à son utilisateur si les emails sont activés
+     * @param MailKey $mailKey
+     * @param User $user
+     * @param User $admin
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function sendAccountStatus(MailKey $mailKey, User $user, User $admin): bool
+    {
+        $systemOptions = $this->getSystemOptions();
+        if (!$systemOptions->bool(SystemOption::MAIL_ENABLED)) {
+            return true;
+        }
+        return $this->send(
+            function () use ($mailKey, $user, $admin, $systemOptions): array {
+                $mail = $this->mailService->getByKey($mailKey->value);
+                $keyWord = new KeyWord($mail->getKey());
+                $tabKeyWord =
+                    $mailKey === MailKey::ACCOUNT_ADM_ENABLE
+                        ? $keyWord->getTabMailAccountAdmEnabled($user, $admin, $systemOptions)
+                        : $keyWord->getTabMailAccountAdmDisabled($user, $admin, $systemOptions);
+                return $this->mailService->getDefaultParams($mail, $tabKeyWord);
+            },
+            [(string) $user->getEmail()],
         );
     }
 

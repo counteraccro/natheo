@@ -1,9 +1,9 @@
 <script setup lang="ts" generic="T extends ScreenItem">
 /**
  * @author Gourdon Aymeric
- * @version 1.6
+ * @version 1.7
  * Champs affichés d'une section d'un écran de formulaire décrit par des données, communs aux thèmes : champs par langue en
- * onglets (langue partagée par les sections), texte, zone de texte, éditeur de texte, liste, date, couleur, interrupteur et
+ * onglets (langue partagée par les sections, champs d'une même liste dans les mêmes onglets), texte, zone de texte, éditeur de texte, liste, date, couleur, interrupteur et
  * composant du module (v-model sur ses propriétés envoyées, placement dans une section wide)
  */
 import { computed } from 'vue';
@@ -30,6 +30,23 @@ const { canEdit, copying, activeLocale } = props.screen;
 
 const row = computed(() => (data.value ?? {}) as Record<string, unknown>);
 const visible = computed(() => props.fields.filter((field) => field.visibleWhen?.(row.value) !== false));
+const isTranslations = (field: FormField | undefined, name: string): field is TranslationsField =>
+  field?.type === 'translations' && field.name === name;
+/** Champs par langue d'une même liste qui suivent le premier, affichés dans ses onglets */
+const followers = computed(
+  () => new Set(visible.value.filter((field, index) => isTranslations(visible.value[index - 1], field.name)))
+);
+/** Champ par langue et ceux de sa liste qui le suivent */
+const groupOf = (field: TranslationsField): TranslationsField[] => {
+  const group: TranslationsField[] = [];
+  for (const candidate of visible.value.slice(visible.value.indexOf(field))) {
+    if (!isTranslations(candidate, field.name)) break;
+    group.push(candidate);
+  }
+  return group;
+};
+const keyOf = (field: FormField): string =>
+  field.type === 'translations' ? `${field.name}.${field.field}` : field.name;
 const locales = props.screen.locales;
 const tabs = locales.map((code) => ({ id: code, label: localeName(code, bootstrap.locale) }));
 const currentLocaleName = localeName(props.screen.currentLocale, bootstrap.locale);
@@ -63,9 +80,10 @@ const selectOptions = (field: Extract<FormField, { type: 'select' }>) =>
 </script>
 
 <template>
-  <template v-for="field in visible" :key="field.name">
+  <template v-for="field in visible" :key="keyOf(field)">
+    <template v-if="followers.has(field)" />
     <UiTabs
-      v-if="field.type === 'translations'"
+      v-else-if="field.type === 'translations'"
       v-model="activeLocale"
       :tabs="tabs"
       :label="t('admin_app.screen.translations_label')"
@@ -73,36 +91,38 @@ const selectOptions = (field: Extract<FormField, { type: 'select' }>) =>
     >
       <template v-for="tab in tabs" :key="tab.id" #[tab.id]>
         <UiField
-          :name="screen.translationPath(field, tab.id)"
-          :label="`${labelOf(field)} (${tab.label})`"
+          v-for="member in groupOf(field)"
+          :key="member.field"
+          :name="screen.translationPath(member, tab.id)"
+          :label="`${labelOf(member)} (${tab.label})`"
           :help="
-            screen.isCopied(field, tab.id)
+            screen.isCopied(member, tab.id)
               ? t('admin_app.screen.translations_copied', { locale: currentLocaleName })
-              : helpOf(field)
+              : helpOf(member)
           "
           required
         >
           <UiTextEditor
-            v-if="field.input === 'textEditor'"
-            :model-value="screen.translation(field, tab.id)"
-            :preset="field.preset"
-            :rows="field.rows"
-            :placeholder="placeholderOf(field)"
-            :keywords="keywordsOf(field)"
+            v-if="member.input === 'textEditor'"
+            :model-value="screen.translation(member, tab.id)"
+            :preset="member.preset"
+            :rows="member.rows"
+            :placeholder="placeholderOf(member)"
+            :keywords="keywordsOf(member)"
             :lang="tab.id"
             :readonly="!canEdit"
-            :disabled="canEdit && screen.isCopied(field, tab.id)"
-            @update:model-value="screen.setTranslation(field, tab.id, String($event ?? ''))"
+            :disabled="canEdit && screen.isCopied(member, tab.id)"
+            @update:model-value="screen.setTranslation(member, tab.id, String($event ?? ''))"
           />
           <UiInput
             v-else
-            :model-value="screen.translation(field, tab.id)"
-            :maxlength="field.maxlength"
-            :counter="field.maxlength !== undefined"
-            :disabled="!canEdit || screen.isCopied(field, tab.id)"
-            @update:model-value="screen.setTranslation(field, tab.id, String($event ?? ''))"
+            :model-value="screen.translation(member, tab.id)"
+            :maxlength="member.maxlength"
+            :counter="member.maxlength !== undefined"
+            :disabled="!canEdit || screen.isCopied(member, tab.id)"
+            @update:model-value="screen.setTranslation(member, tab.id, String($event ?? ''))"
           />
-          <template v-if="field.copyFromCurrent && canEdit" #below>
+          <template v-if="member.copyFromCurrent && canEdit" #below>
             <UiCheckbox
               :model-value="copying"
               :label="t('admin_app.screen.translations_copy', { locale: currentLocaleName })"

@@ -30,6 +30,9 @@ security:
             lazy: true
             provider: admin_provider
             custom_authenticator: App\Security\UserAuthenticator
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 604800 # 1 week in seconds
@@ -43,7 +46,7 @@ security:
                     - executionContexts
             login_link:
                 check_route: auth_login_check
-                signature_properties: [ 'id' ]
+                signature_properties: ['id']
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall

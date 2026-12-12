@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Service lier à l'objet mail
  */
 
@@ -13,26 +13,18 @@ use App\Entity\Admin\System\Mail;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Admin\AppAdminService;
-use App\Service\Admin\GridService;
 use App\Service\Global\MarkdownService;
 use App\Service\Admin\System\Mail\KeyWord;
 use App\Enum\Admin\System\Mail\MailTemplate;
-use Doctrine\ORM\Tools\Pagination\Paginator;
 use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
-use App\Enum\Admin\Global\SvgIcon;
 use App\Enum\Admin\System\Mail\MailKey;
 
 class MailService extends AppAdminService
 {
-    /**
-     * Identifiant du jeton CSRF pour l'envoi d'un email de démo
-     */
-    public const string CSRF_TOKEN_SEND_DEMO = 'mail_send_demo';
-
     /**
      * Clé FROM
      * @const string
@@ -94,154 +86,6 @@ class MailService extends AppAdminService
     public const LOCALE = 'locale';
 
     /**
-     * Retourne une liste de mail formaté pour vueJs et automatiquement traduit en fonction de langue par défaut
-     * @param string $locale
-     * @param Mail $mail
-     * @return array
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getMailFormat(string $locale, Mail $mail): array
-    {
-        $translator = $this->getTranslator();
-
-        $mailTranslation = $mail->getMailTranslationByLocale($locale);
-        return [
-            'id' => $mail->getId(),
-            // Change avec la langue pour forcer le re-rendu de l'éditeur markdown
-            'key' => $mail->getId() . '-' . $locale,
-            'title' => $translator->trans($mail->getTitle()),
-            'description' => $translator->trans($mail->getDescription()),
-            'keyWords' => $this->formatKeyWord($mail->getKeyWords()),
-            'titleTrans' => $mailTranslation?->getTitle() ?? '',
-            'contentTrans' => $mailTranslation?->getContent() ?? '',
-        ];
-    }
-
-    /**
-     * Format la string keyWord en tableau avec traduction
-     * @param string $keyWord
-     * @return array
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    private function formatKeyWord(string $keyWord): array
-    {
-        $translator = $this->getTranslator();
-
-        $tab = explode('|', $keyWord);
-
-        $return = [];
-        foreach ($tab as $keyWord) {
-            $return[$keyWord] = $translator->trans('mail.keyword.' . $keyWord);
-        }
-        return $return;
-    }
-
-    /**
-     * Retourne une liste de mail paginé
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams
-     * @return Paginator
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getAllPaginate(int $page, int $limit, array $queryParams): Paginator
-    {
-        $repo = $this->getRepository(Mail::class);
-        return $repo->getAllPaginate($page, $limit, $queryParams);
-    }
-
-    /**
-     * Construit le tableau de donnée à envoyer au tableau GRID
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams
-     * @return array
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getAllFormatToGrid(int $page, int $limit, array $queryParams): array
-    {
-        $translator = $this->getTranslator();
-        $gridService = $this->getGridService();
-
-        $labelId = $translator->trans('mail.grid.id', domain: 'mail');
-        $labelTitle = $translator->trans('mail.grid.title', domain: 'mail');
-        $labelDescription = $translator->trans('mail.grid.description', domain: 'mail');
-        $labelCreatedAt = $translator->trans('mail.grid.created_at', domain: 'mail');
-        $labelUpdateAt = $translator->trans('mail.grid.update_at', domain: 'mail');
-
-        $column = [$labelId, $labelTitle, $labelDescription, $labelCreatedAt, $labelUpdateAt, GridService::KEY_ACTION];
-
-        $dataPaginate = $this->getAllPaginate($page, $limit, $queryParams);
-        $csrfToken = $this->getCsrfTokenManager()->getToken(self::CSRF_TOKEN_SEND_DEMO)->getValue();
-
-        $nb = $dataPaginate->count();
-        $data = [];
-        foreach ($dataPaginate as $mail) {
-            /** @var Mail $mail */
-            $data[] = [
-                $labelId => $mail->getId(),
-                $labelTitle => $translator->trans($mail->getTitle()),
-                $labelDescription => $translator->trans($mail->getDescription()),
-                $labelCreatedAt => $mail->getCreatedAt()->format('d/m/y H:i'),
-                $labelUpdateAt => $mail->getUpdateAt()->format('d/m/y H:i'),
-                GridService::KEY_ACTION => $this->generateTabAction($mail, $csrfToken),
-            ];
-        }
-
-        $tabReturn = [
-            GridService::KEY_NB => $nb,
-            GridService::KEY_DATA => $data,
-            GridService::KEY_COLUMN => $column,
-            GridService::KEY_RAW_SQL => $gridService->getFormatedSQLQuery($dataPaginate),
-            GridService::KEY_LIST_ORDER_FIELD => [
-                'id' => $labelId,
-                'title' => $labelTitle,
-                'description' => $labelDescription,
-                'createdAt' => $labelCreatedAt,
-                'updateAt' => $labelUpdateAt,
-            ],
-        ];
-        return $gridService->addAllDataRequiredGrid($tabReturn);
-    }
-
-    /**
-     * Génère le tableau d'action pour le Grid des mails
-     * @param Mail $mail
-     * @param string $csrfToken jeton CSRF pour l'envoi de l'email de démo
-     * @return array[]
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    private function generateTabAction(Mail $mail, string $csrfToken): array
-    {
-        $router = $this->getRouter();
-
-        return [
-            [
-                'label' => [SvgIcon::MAIL->value],
-                'color' => 'success',
-                'type' => 'post',
-                'url' => $router->generate('admin_mail_send_demo_mail', ['id' => $mail->getId()]),
-                'ajax' => true,
-                'confirm' => false,
-                'csrf' => $csrfToken,
-            ],
-            [
-                'label' => [SvgIcon::PEN->value],
-                'color' => 'primary',
-                'type' => 'get',
-                'id' => $mail->getId(),
-                'url' => $router->generate('admin_mail_edit', ['id' => $mail->getId()]),
-                'ajax' => false,
-            ],
-        ];
-    }
-
-    /**
      * Permet d'envoyer un email avec le contenu présent dans Mail
      * @param array $params Tableau d'options contenant <br />
      *  title => string - titre de l'email <br />
@@ -263,7 +107,19 @@ class MailService extends AppAdminService
      */
     public function sendMail(array $params): void
     {
-        $mailer = $this->getMailer();
+        $this->getMailer()->send($this->buildEmail($params));
+    }
+
+    /**
+     * Construit l'email sans l'envoyer, paramètres décrits par sendMail()
+     * @param array $params
+     * @return TemplatedEmail
+     * @throws CommonMarkException
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function buildEmail(array $params): TemplatedEmail
+    {
         $systemOptions = $this->getSystemOptions();
 
         $to = $this->getParamsValue($params, self::TO);
@@ -283,9 +139,16 @@ class MailService extends AppAdminService
         );
         $markdown = new MarkdownService();
         $content = $markdown->convertMarkdownToMailHtml($content);
-        $content = $content . $signature;
+        $text = $markdown->convertMailHtmlToText(
+            '<p>' . htmlspecialchars((string) $title) . '</p>' . $content . $signature,
+        );
 
-        $body = array_merge((array) $body, ['content' => $content]);
+        $body = array_merge((array) $body, [
+            'content' => $content,
+            'signature' => $signature,
+            'title' => (string) $title,
+            'locale' => $params[self::LOCALE] ?? null,
+        ]);
 
         $email = (new TemplatedEmail())
             ->from(...$this->toAddresses($from))
@@ -293,6 +156,7 @@ class MailService extends AppAdminService
             ->replyTo(...$this->toAddresses($replyTo))
             ->subject((string) $title)
             ->htmlTemplate($template)
+            ->text($text)
             ->context($body);
 
         $cc = $this->getParamsValue($params, self::CC);
@@ -304,8 +168,7 @@ class MailService extends AppAdminService
         if ($bcc !== null) {
             $email->bcc(...$this->toAddresses($bcc));
         }
-
-        $mailer->send($email);
+        return $email;
     }
 
     /**
@@ -381,7 +244,7 @@ class MailService extends AppAdminService
         }
 
         return [
-            MailService::TITLE => $mailTranslation->getTitle(),
+            MailService::TITLE => $this->replaceKeyWordsInTitle((string) $mailTranslation->getTitle(), $tabKeyWord),
             MailService::CONTENT => $this->replaceKeyWords($mailTranslation->getContent(), $tabKeyWord),
             MailService::TO => '',
             MailService::TEMPLATE => MailTemplate::SIMPLE->value,
@@ -398,6 +261,17 @@ class MailService extends AppAdminService
     public function replaceKeyWords(string $content, array $tabKeyWord): string
     {
         return str_replace($tabKeyWord[KeyWord::KEY_SEARCH], $tabKeyWord[KeyWord::KEY_REPLACE], $content);
+    }
+
+    /**
+     * Remplace les mots clés [[...]] de l'objet d'un email par leurs valeurs sans échappement Markdown
+     * @param string $title
+     * @param array $tabKeyWord tableau issu de KeyWord (clés KeyWord::KEY_SEARCH et KeyWord::KEY_REPLACE_PLAIN)
+     * @return string
+     */
+    public function replaceKeyWordsInTitle(string $title, array $tabKeyWord): string
+    {
+        return str_replace($tabKeyWord[KeyWord::KEY_SEARCH], $tabKeyWord[KeyWord::KEY_REPLACE_PLAIN], $title);
     }
 
     /**
@@ -431,42 +305,8 @@ class MailService extends AppAdminService
             default => [
                 KeyWord::KEY_SEARCH => [],
                 KeyWord::KEY_REPLACE => [],
+                KeyWord::KEY_REPLACE_PLAIN => [],
             ],
         };
-    }
-
-    /**
-     * Envoi un email de démo à l'utilisateur.
-     * Si $title et $content sont renseignés, ils remplacent le contenu sauvegardé (test avant sauvegarde)
-     * @param Mail $mail
-     * @param User $user
-     * @param string|null $locale langue de l'email, langue par défaut du système si null
-     * @param string|null $title
-     * @param string|null $content
-     * @return void
-     * @throws CommonMarkException
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     * @throws TransportExceptionInterface
-     */
-    public function sendDemoMail(
-        Mail $mail,
-        User $user,
-        ?string $locale = null,
-        ?string $title = null,
-        ?string $content = null,
-    ): void {
-        $tabKeyWord = $this->getDemoKeyWords($mail, $user);
-        $params = $this->getDefaultParams($mail, $tabKeyWord, $locale);
-
-        if ($title !== null && $title !== '') {
-            $params[self::TITLE] = $title;
-        }
-        if ($content !== null && $content !== '') {
-            $params[self::CONTENT] = $this->replaceKeyWords($content, $tabKeyWord);
-        }
-        $params[self::TO] = $user->getEmail();
-
-        $this->sendMail($params);
     }
 }

@@ -55,10 +55,7 @@ final readonly class CreateUserSessionProcessor implements ProcessorInterface
 
         $result = $this->userSessionService->authenticate($data->email, $data->password, $clientIp);
         if ($result->isThrottled()) {
-            throw new TooManyRequestsException(
-                (int) $result->retryAfter,
-                $this->translator->trans('api_errors.too.many.requests', domain: 'api_errors'),
-            );
+            throw TooManyRequestsException::create((int) $result->retryAfter, $this->translator);
         }
         if ($result->user === null) {
             throw new InvalidGrantException(

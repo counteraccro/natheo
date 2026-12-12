@@ -1,33 +1,3 @@
-user.login.title: Autenticación
-user.login_user.title: Autenticación
-user.login.always_log: 'Ya ha iniciado sesión como {login}, ¿desea '
-user.login.logout: cerrar sesión?
-user.login_user.email: Correo electrónico
-user.login_user.forgot_password: ¿Ha olvidado su contraseña?
-user.login_user.remember_me: Recordarme
-user.login_user.button_login: Iniciar sesión
-user.change_password.input.password_1: Nueva contraseña
-user.change_password.input.password_2: Confirmar la nueva contraseña
-user.change_password.force: 'Seguridad de la contraseña, su contraseña debe tener:'
-user.change_password.force_nb_character: Al menos 8 caracteres
-user.change_password.force_uppercase: Al menos una letra mayúscula
-user.change_password.force_lowercase: Al menos una letra minúscula
-user.change_password.force_digit: Al menos una cifra
-user.change_password.force_character_special: Al menos un carácter especial
-user.error.password_2: La contraseña de confirmación es diferente de la contraseña
-user.reset_password.title: Cambio de contraseña
-user.change_password.error_404: ¡No, no, no, no ha dicho la palabra mágica!
-user.change_password.success: Su contraseña se ha cambiado correctamente, ya puede conectarse con su nueva contraseña
-user.change_password.title: Cambio de mi contraseña
-user.change_password.link_login: Conectarme
-user.change_password.link_home: Inicio del sitio
-user.change_password.new_title: Cree su contraseña
-user.reset_password.success: Se ha enviado un correo electrónico a la dirección indicada
-user.reset_password.submit: Cambiar mi contraseña
-user.login.always_log_title: Información importante
-user.change_password.button.submit: Modificar mi contraseña
-user.change_password.input.password_current: 'Contraseña actual'
-user.change_password.error.rule: 'La contraseña no cumple las reglas de seguridad'
 user.option.error.not_found: "Esta opción no existe."
 user.option.error.read_only: 'Esta opción es de solo lectura.'
 user.option.error.value: 'Este valor no se acepta.'
@@ -37,6 +7,7 @@ user.error.email_blank: "La dirección de correo es obligatoria."
 user.error.email_invalid: "Esta dirección de correo no es válida."
 user.error.email_used: "Esta dirección de correo ya pertenece a otra cuenta."
 user.error.length: "Este campo no puede superar los {max} caracteres."
+user.error.locale: "Idioma no admitido: {locale}."
 user.error.role_invalid: "Este rol no existe."
 user.error.role_founder_only: "Solo el fundador puede dar el rol de superadministrador."
 user.error.delete_closed: "La eliminación de cuentas está desactivada en las opciones del sitio."
@@ -146,8 +117,6 @@ user.account.profile_save: 'Guardar el perfil'
 user.account.password_current: 'Contraseña actual'
 user.account.password_new: 'Nueva contraseña'
 user.account.password_help: 'Al menos 8 caracteres, con una mayúscula, una minúscula, una cifra y un carácter especial entre # ? ! @ $ % ^ & * -'
-user.account.password_show: 'Mostrar la contraseña'
-user.account.password_hide: 'Ocultar la contraseña'
 user.account.password_sessions: 'Sus sesiones abiertas en otros navegadores se cerrarán.'
 user.account.password_save: 'Cambiar la contraseña'
 user.account.guide_title: 'Ayuda para configurar el sitio'

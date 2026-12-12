@@ -255,6 +255,7 @@ class ApiAdminUserService extends AppApiService
      * @param string|null $lastname
      * @param Role|null $role
      * @param bool|null $disabled
+     * @param User|null $admin administrateur à l'origine du changement, prévenu par email quand l'état change
      * @return User
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -267,7 +268,9 @@ class ApiAdminUserService extends AppApiService
         ?string $lastname = null,
         ?Role $role = null,
         ?bool $disabled = null,
+        ?User $admin = null,
     ): User {
+        $statusChanged = $disabled !== null && $disabled !== $user->isDisabled();
         if ($email !== null) {
             $user->setEmail(trim($email));
         }
@@ -287,6 +290,11 @@ class ApiAdminUserService extends AppApiService
             $user->setDisabled($disabled);
         }
         $this->save($user);
+        if ($statusChanged && $admin !== null) {
+            $disabled
+                ? $this->userMailService->sendAccountDisabled($user, $admin)
+                : $this->userMailService->sendAccountEnabled($user, $admin);
+        }
         return $user;
     }
 

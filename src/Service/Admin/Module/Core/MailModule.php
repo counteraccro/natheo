@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Admin\Module\Core;
 
+use App\Enum\Admin\Global\SvgIcon;
 use App\Enum\Admin\Module\CoreModuleId;
 use App\Service\Admin\Module\AdminMenuItem;
 use App\Service\Admin\Module\AdminModule;
@@ -36,7 +37,6 @@ final class MailModule implements AdminModuleInterface
             role: 'ROLE_ADMIN',
             label: t('admin_module.module.mail.label', domain: 'admin_module'),
             description: t('admin_module.module.mail.description', domain: 'admin_module'),
-            routePrefixes: ['admin_mail_'],
         );
     }
 
@@ -52,7 +52,16 @@ final class MailModule implements AdminModuleInterface
                 icon: 'm3.5 5.5 7.893 6.036a1 1 0 0 0 1.214 0L20.5 5.5M4 19h16a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z',
                 parent: CoreMenu::SYSTEM,
                 position: 50,
-                legacyRoute: 'admin_mail_index',
+            ),
+            new AdminMenuItem(
+                id: 'mail_index',
+                label: t('admin_module.menu.mail_index.label', domain: 'admin_module'),
+                icon: SvgIcon::LIST->value,
+                parent: self::ID,
+                position: 10,
+                route: 'mail_index',
+                path: 'mails',
+                operation: 'admin_mail_get_collection',
             ),
         ];
     }

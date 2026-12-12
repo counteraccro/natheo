@@ -152,7 +152,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertResponseStatusCodeSame(404);
         $this->client->request('POST', '/admin/fr/inconnu', server: self::HTML);
         $this->assertResponseStatusCodeSame(404);
-        $this->client->request('GET', $this->router->generate('admin_mail_save', ['id' => 1]));
+        $this->client->request('GET', $this->router->generate('admin_log_ajax_delete_file', ['file' => 'dev.log']));
         $this->assertResponseStatusCodeSame(405);
     }
 
@@ -163,7 +163,7 @@ class AdminAppControllerTest extends AppWebTestCase
     public function testTwigRoutesTakePriority(): void
     {
         $this->client->loginUser($this->createUserAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_mail_index'), server: self::HTML);
+        $this->client->request('GET', $this->router->generate('admin_translation_index'), server: self::HTML);
         $this->assertResponseIsSuccessful();
         $this->assertCount(0, $this->client->getCrawler()->filter('#admin-bootstrap'));
     }

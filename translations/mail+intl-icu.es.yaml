@@ -1,32 +1,33 @@
-mail.index.title: Gestión de los correos electrónicos
-mail.index.description: Gestión del contenido y del título de los correos electrónicos enviados desde el CMS
-mail.list.language: Selección del idioma
-mail.grid.id: ID
-mail.grid.title: Título
-mail.grid.description: Descripción
-mail.grid.created_at: Creación
-mail.grid.update_at: Actualización
-mail.edit.title: Edición de un correo electrónico
-mail.edit.description: Modificación del correo electrónico «<strong>{email}</strong>»
-mail.index.info: Puede probar los correos electrónicos haciendo clic en el botón {icon}, los recibirá en el buzón definido en su cuenta
-mail.message.success: Correo electrónico <strong>{email}</strong> guardado correctamente
-mail.input.trans.title: Asunto del correo electrónico
-mail.input.trans.title_empty: El asunto del correo electrónico no puede estar vacío
-mail.index.modal.help.title: Ayuda
-mail.index.modal.help.send: Recibir el correo electrónico de demostración
-mail.index.modal.help.edit: Modificar un correo electrónico
-mail.link.save: Guardar
-mail.link.send: Probar el correo electrónico
-mail.link.cant.save: No es posible guardar por el momento
-mail.content.title: Contenido del correo electrónico
-mail.content.subtitle: Recuerde que puede modificar el correo electrónico en todos los idiomas gestionados por el CMS
-mail.edit.not_found_title: No se ha encontrado ningún correo electrónico
-mail.edit.not_found_text: Este correo electrónico no existe o ha sido eliminado. Puede volver a la lista de correos electrónicos
-mail.edit.not_found_back: Volver
-mail.error.csrf: Token de seguridad no válido, vuelva a cargar la página
-mail.error.save: 'No se puede guardar el correo electrónico: el idioma, el asunto y el contenido son obligatorios'
-mail.error.locale: Este correo electrónico no existe en el idioma solicitado
-mail.error.load: Se ha producido un error al cargar el correo electrónico
-mail.demo.success: Correo electrónico de demostración <strong>{email}</strong> enviado correctamente a la dirección de su cuenta
-mail.demo.error: No se ha podido enviar el correo electrónico de demostración <strong>{email}</strong>, consulte los logs para más detalles
+mail.error.locale: 'Idioma no admitido: {locale}.'
 mail.template.footer: Este correo electrónico se ha enviado automáticamente desde {site}, por favor no responda directamente.
+mail.error.not_found: 'Este correo no existe.'
+mail.error.locale_duplicate: 'El idioma {locale} se envía dos veces.'
+mail.error.title_blank: 'El asunto del correo es obligatorio.'
+mail.error.title_length: 'El asunto no puede superar los {max} caracteres.'
+mail.error.content_blank: 'El texto del correo es obligatorio.'
+mail.error.keyword_unknown: 'La palabra clave {keyword} no existe para este correo.'
+mail.error.send: 'No se ha podido enviar el correo. Compruebe la configuración del envío de correos.'
+mail.collection.title: 'Correos electrónicos'
+mail.collection.description: 'Textos de los correos enviados por el sitio, en cada idioma.'
+mail.collection.column_title: 'Correo'
+mail.collection.column_recipients: 'Destinatarios'
+mail.collection.column_updated_at: 'Modificado el'
+mail.collection.action_test: 'Enviar una prueba'
+mail.recipient.user: 'La cuenta afectada'
+mail.recipient.super_admins: 'Superadministradores'
+mail.editor.title: 'Modificar el correo'
+mail.editor.description: 'Asunto y texto del correo en cada idioma. Los tres idiomas se guardan juntos.'
+mail.editor.section_text: 'Texto del correo'
+mail.editor.section_text_description: 'El menú Palabra clave inserta un valor que se sustituye al enviar, como el login del destinatario.'
+mail.editor.subject: 'Asunto'
+mail.editor.content: 'Texto'
+mail.editor.content_help: 'Un enlace solo en su párrafo se muestra como botón en el correo.'
+mail.editor.recipients: 'Destinatarios'
+mail.editor.action_preview: 'Vista previa'
+mail.editor.action_test: 'Enviar una prueba'
+mail.notify.saved: 'Correo «{label}» guardado.'
+mail.notify.test_sent: 'Prueba de «{label}» enviada a {userEmail}.'
+mail.preview.title: 'Vista previa en {locale}'
+mail.preview.subject: 'Asunto:'
+mail.preview.frame: 'Correo «{subject}»'
+mail.preview.close: 'Cerrar'

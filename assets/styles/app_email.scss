@@ -1,58 +1,66 @@
 /*!
  * Author : Gourdon Aymeric
- * Version : 3.0
+ * Version : 4.0
  * Point d'entrée pour le design mail
  * Styles inlinés dans les emails (filtre inline_css) : pas de Tailwind ni de variables CSS,
- * les clients mail ne les supportent pas.
+ * les clients mail ne les supportent pas. Couleurs du thème par défaut du back-office.
  */
 
-$primary: #8b5cf6;
-$primary-hover: #7c3aed;
-$primary-lighter: #ede9fe;
-$bg-main: #f3f4f6;
+$primary: #5b3fd1;
+$on-primary: #ffffff;
+$bg-page: #f2f2f4;
 $bg-card: #ffffff;
-$bg-hover: #f9fafb;
-$text-primary: #111827;
-$text-secondary: #6b7280;
-$text-light: #9ca3af;
-$border-color: #e5e7eb;
-$font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$bg-soft: #f7f7f8;
+$text: #18181b;
+$text-muted: #5f5f69;
+$line: #e7e7ea;
+$font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 $font-mono: SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
 body {
     margin: 0;
     padding: 0;
-    background-color: $bg-main;
+    background-color: $bg-page;
     font-family: $font-family;
-    color: $text-primary;
+    color: $text;
 }
 
 .email-wrapper {
     width: 100%;
-    background-color: $bg-main;
+    background-color: $bg-page;
     border-collapse: collapse;
+}
+
+.email-outer {
+    padding: 32px 16px;
 }
 
 .email-container {
-    width: 600px;
-    max-width: 100%;
-    border-collapse: collapse;
+    width: 100%;
+    max-width: 600px;
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
 .email-header {
-    padding: 0 8px 20px 8px;
+    padding: 0 4px 16px 4px;
     font-family: $font-family;
+}
+
+.email-site-name-link {
+    color: $text;
+    text-decoration: none;
 }
 
 .email-logo {
     display: inline-block;
-    width: 36px;
-    height: 36px;
-    line-height: 36px;
-    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    border-radius: 7px;
     background-color: $primary;
-    color: #ffffff;
-    font-size: 18px;
+    color: $on-primary;
+    font-size: 14px;
     font-weight: 700;
     text-align: center;
     vertical-align: middle;
@@ -61,52 +69,62 @@ body {
 .email-site-name {
     display: inline-block;
     margin-left: 10px;
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 700;
-    color: $text-primary;
-    text-decoration: none;
+    color: $text;
     vertical-align: middle;
 }
 
 .email-card {
+    padding: 36px 40px;
     background-color: $bg-card;
-    border: 1px solid $border-color;
-    border-top: 4px solid $primary;
+    border: 1px solid $line;
     border-radius: 12px;
+    font-family: $font-family;
 }
 
-.email-body {
-    padding: 32px;
-    font-family: $font-family;
-    font-size: 15px;
-    line-height: 24px;
-    color: $text-primary;
+.email-title {
+    margin: 0 0 20px 0;
+    font-size: 22px;
+    line-height: 29px;
+    font-weight: 700;
+    color: $text;
+}
+
+.email-signature {
+    font-size: 14px;
+    line-height: 22px;
+    color: $text-muted;
+
+    hr {
+        margin: 28px 0 16px 0;
+        border: 0;
+        border-top: 1px solid $line;
+    }
 }
 
 .email-footer {
-    padding: 24px 8px 0 8px;
+    padding: 18px 4px 0 4px;
     font-family: $font-family;
     font-size: 12px;
-    line-height: 18px;
-    color: $text-secondary;
-    text-align: center;
+    line-height: 19px;
+    color: $text-muted;
 
     p {
-        margin: 0 0 6px 0;
+        margin: 0 0 4px 0;
     }
 
     a {
-        color: $text-secondary;
+        color: $text-muted;
         text-decoration: underline;
     }
 }
 
-/* Contenu markdown converti en HTML */
-.markdown-editor-output {
-    font-family: $font-family;
+/* Contenu Markdown converti en HTML */
+.email-content {
     font-size: 15px;
     line-height: 24px;
-    color: $text-primary;
+    color: $text;
 
     h1,
     h2,
@@ -114,21 +132,22 @@ body {
     h4 {
         margin: 0 0 16px 0;
         font-weight: 700;
-        color: $text-primary;
+        color: $text;
     }
 
     h1 {
-        font-size: 24px;
-        line-height: 32px;
-    }
-
-    h2 {
         font-size: 20px;
         line-height: 28px;
     }
 
-    h3 {
-        font-size: 17px;
+    h2 {
+        font-size: 18px;
+        line-height: 26px;
+    }
+
+    h3,
+    h4 {
+        font-size: 16px;
         line-height: 24px;
     }
 
@@ -137,7 +156,7 @@ body {
     }
 
     a {
-        color: $primary-hover;
+        color: $primary;
         font-weight: 600;
         text-decoration: underline;
     }
@@ -156,17 +175,16 @@ body {
         margin: 0 0 16px 0;
         padding: 12px 16px;
         border-left: 4px solid $primary;
-        background-color: $primary-lighter;
-        border-radius: 4px;
-        color: $text-primary;
+        background-color: $bg-soft;
+        color: $text;
     }
 
     code {
         padding: 2px 6px;
         font-family: $font-mono;
         font-size: 13px;
-        background-color: $bg-hover;
-        border: 1px solid $border-color;
+        background-color: $bg-soft;
+        border: 1px solid $line;
         border-radius: 4px;
     }
 
@@ -175,8 +193,8 @@ body {
         padding: 12px 16px;
         font-family: $font-mono;
         font-size: 13px;
-        background-color: $bg-hover;
-        border: 1px solid $border-color;
+        background-color: $bg-soft;
+        border: 1px solid $line;
         border-radius: 6px;
         white-space: pre-wrap;
     }
@@ -190,7 +208,7 @@ body {
     hr {
         margin: 24px 0;
         border: 0;
-        border-top: 1px solid $border-color;
+        border-top: 1px solid $line;
     }
 
     table {
@@ -202,16 +220,39 @@ body {
     th,
     td {
         padding: 8px 12px;
-        border: 1px solid $border-color;
+        border: 1px solid $line;
         text-align: left;
     }
 
     th {
-        background-color: $bg-hover;
+        background-color: $bg-soft;
         font-weight: 600;
     }
 
     em {
-        color: $text-secondary;
+        color: $text-muted;
+    }
+
+    /* Lien seul dans son paragraphe, rendu en bouton d'action */
+    table.email-action {
+        width: auto;
+        margin: 24px 0;
+        border-collapse: separate;
+    }
+
+    td.email-action-cell {
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background-color: $primary;
+    }
+
+    a.email-action-link {
+        display: inline-block;
+        padding: 12px 22px;
+        color: $on-primary;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
     }
 }

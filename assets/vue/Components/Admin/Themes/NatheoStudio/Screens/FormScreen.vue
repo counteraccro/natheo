@@ -1,9 +1,10 @@
 <script setup lang="ts" generic="T extends ScreenItem">
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Rendu Natheo-Studio d'un écran de formulaire : sections, champs par langue en onglets, erreurs de l'API,
- * conflit d'enregistrement, panneau d'actions collé dans la colonne de droite (barre collée en bas sur écran étroit)
+ * conflit d'enregistrement, panneau d'actions collé dans la colonne de droite avec celles du module (barre collée en bas
+ * sur écran étroit)
  * et informations de l'élément ; sections wide sur toute la largeur, sous la grille
  */
 import { useId } from 'vue';
@@ -21,7 +22,20 @@ const props = defineProps<AdminScreenProps<FormScreenState<T>>>();
 const { t } = useAdminContext();
 const descriptor = props.screen.descriptor;
 const { data, errors, loading, saving, conflict } = props.screen.resource;
-const { isNew, title, description, sections, wideSections, canEdit, canDelete, deleteLabel, dirty } = props.screen;
+const {
+  isNew,
+  title,
+  description,
+  sections,
+  wideSections,
+  canEdit,
+  canDelete,
+  deleteLabel,
+  dirty,
+  actions,
+  running,
+  dialog,
+} = props.screen;
 
 const PANEL = 'rounded-lg border border-line bg-bg shadow-panel';
 const PANEL_HEAD = 'flex items-center gap-3 border-b border-line px-5 py-4';
@@ -92,6 +106,17 @@ const meta = useFormMeta(props.screen);
                 {{ isNew ? t('admin_app.screen.form_create') : t('admin_app.screen.form_save') }}
               </UiButton>
             </div>
+            <UiButton
+              v-for="action in actions"
+              :key="action.id"
+              size="sm"
+              :icon="action.icon"
+              class="w-full"
+              :loading="running === action.id"
+              @click="screen.runAction(action.id)"
+            >
+              {{ action.label }}
+            </UiButton>
             <template v-if="canDelete">
               <hr class="m-0 border-0 border-t border-line" />
               <UiButton
@@ -168,6 +193,16 @@ const meta = useFormMeta(props.screen);
         </UiButton>
         <UiButton size="sm" icon="chevron-left" @click="screen.back()">{{ t('admin_app.screen.form_back') }}</UiButton>
         <UiButton
+          v-for="action in actions"
+          :key="action.id"
+          size="sm"
+          :icon="action.icon"
+          :loading="running === action.id"
+          @click="screen.runAction(action.id)"
+        >
+          {{ action.label }}
+        </UiButton>
+        <UiButton
           v-if="canEdit"
           type="submit"
           size="sm"
@@ -181,4 +216,5 @@ const meta = useFormMeta(props.screen);
       </div>
     </div>
   </UiForm>
+  <component :is="dialog" v-if="dialog" :screen="screen" @close="screen.closeDialog()" />
 </template>

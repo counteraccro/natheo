@@ -29,13 +29,13 @@ class HeaderExtensionTest extends AppWebTestCase
         $this->createNotification($busy, ['read' => false]);
 
         $this->client->loginUser($quiet, 'admin');
-        $this->client->request('GET', $this->router->generate('admin_mail_index'));
+        $this->client->request('GET', $this->router->generate('admin_translation_index'));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists(self::BELL);
         $this->assertSelectorNotExists(self::BELL . ' span');
 
         $this->client->loginUser($busy, 'admin');
-        $this->client->request('GET', $this->router->generate('admin_mail_index'));
+        $this->client->request('GET', $this->router->generate('admin_translation_index'));
         $this->assertSelectorExists(self::BELL . ' span');
     }
 
@@ -48,7 +48,7 @@ class HeaderExtensionTest extends AppWebTestCase
         $this->setSystemOption(SystemOption::NOTIFICATIONS_ENABLED, false);
         $this->client->loginUser($this->createUserAdmin(), 'admin');
 
-        $this->client->request('GET', $this->router->generate('admin_mail_index'));
+        $this->client->request('GET', $this->router->generate('admin_translation_index'));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorNotExists(self::BELL);
     }

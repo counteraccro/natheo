@@ -1,9 +1,9 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.7
+ * @version 1.8
  * Description d'un écran de formulaire, état calculé par useFormScreen() et affiché par le thème
  */
-import type { Ref } from 'vue';
+import type { Component, Ref, ShallowRef } from 'vue';
 import type { LocationQuery } from 'vue-router';
 import type { AdminResource } from '@/vue/Composables/Admin/useAdminResource';
 import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
@@ -89,6 +89,50 @@ export interface FormSection {
   fields: FormField[];
 }
 
+interface FormActionBase {
+  /** Identifiant de l'action, unique dans le formulaire */
+  id: string;
+  /** Clé de traduction */
+  label: string;
+  icon: IconName;
+  /** Opération appelée : action masquée sans elle */
+  operation: string;
+}
+
+/** Ce que reçoit le corps d'une action */
+export interface FormActionContext {
+  /** IRI d'un élément (/api/v2/admin/mails/3) */
+  iri: (collection: string, id: number | string) => string;
+  /** Langue ouverte dans les onglets */
+  locale: string;
+}
+
+/** Envoi des données du formulaire, enregistrées ou non, à une opération du module (POST) */
+export interface FormPostAction<T extends ScreenItem = ScreenItem> extends FormActionBase {
+  type: 'post';
+  /** Chemin de la collection qui reçoit l'envoi */
+  path: string;
+  body: (data: T, context: FormActionContext) => Record<string, unknown>;
+  /** Clé de traduction de la notification après l'envoi, {label} */
+  success: string;
+}
+
+/** Dialogue du module, reçoit { screen } et émet close */
+export interface FormDialogAction extends FormActionBase {
+  type: 'dialog';
+  component: ScreenComponent;
+}
+
+/** Action d'un élément enregistré, à côté du bouton d'enregistrement */
+export type FormAction<T extends ScreenItem = ScreenItem> = FormPostAction<T> | FormDialogAction;
+
+/** Action affichée par le thème */
+export interface FormActionButton {
+  id: string;
+  label: string;
+  icon: IconName;
+}
+
 /** Information propre au module, lue dans l'élément */
 export interface FormMetaField<T extends ScreenItem = ScreenItem> {
   name: string;
@@ -100,6 +144,8 @@ export interface FormMetaField<T extends ScreenItem = ScreenItem> {
   href?: (item: T) => string | null;
   /** Valeur en date ISO 8601, affichée en date relative */
   date?: boolean;
+  /** Valeur donnée en clé de traduction */
+  translate?: boolean;
   /** Clé de traduction affichée à la place d'une valeur vide (« — » par défaut) */
   empty?: string;
 }
@@ -144,6 +190,8 @@ export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
     deleted?: string;
   };
   rowLabel: (item: T) => string;
+  /** Actions d'un élément enregistré, à côté de l'enregistrement */
+  actions?: FormAction<T>[];
   /** Appelé avec l'élément créé, avant l'ouverture de sa page d'édition (valeur rendue une seule fois…) */
   afterCreate?: (item: T) => void | Promise<void>;
 }
@@ -151,6 +199,8 @@ export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
 export interface FormScreenState<T extends ScreenItem = ScreenItem> {
   descriptor: FormScreenDescriptor<T>;
   resource: AdminResource<T>;
+  /** IRI d'un élément de l'API (/api/v2/admin/mails/3) */
+  iri(collection: string, id: number | string): string;
   /** Création pas encore enregistrée */
   isNew: Ref<boolean>;
   title: Ref<string>;
@@ -182,6 +232,14 @@ export interface FormScreenState<T extends ScreenItem = ScreenItem> {
   isCopied(field: TranslationsField, locale: string): boolean;
   /** Chemin d'erreur du champ d'une langue (translations[1].label) */
   translationPath(field: TranslationsField, locale: string): string;
+  /** Actions du module permises sur l'élément enregistré */
+  actions: Ref<FormActionButton[]>;
+  /** Action en cours */
+  running: Ref<string | null>;
+  runAction(id: string): Promise<void>;
+  /** Dialogue ouvert par une action, à afficher avec { screen } */
+  dialog: ShallowRef<Component | null>;
+  closeDialog(): void;
   save(): Promise<void>;
   remove(): Promise<void>;
   reload(): Promise<void>;

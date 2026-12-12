@@ -142,6 +142,19 @@ describe('ScreenFormFields : éditeur de texte', () => {
     leaveGuard.untrack('faq_fields_test');
   });
 
+  it('affiche les champs d’une même liste dans les mêmes onglets', async () => {
+    const { wrapper } = await mountFields([
+      { type: 'translations', name: 'translations', field: 'question', label: 'faq.form.question' },
+      { type: 'translations', name: 'translations', field: 'answer', label: 'faq.form.answer', input: 'textEditor' },
+    ]);
+    expect(wrapper.findAll('[role="tablist"]')).toHaveLength(1);
+    const fields = wrapper.findAll('label').map((label) => label.text());
+    expect(fields[0]).toContain('faq.form.question (Français)');
+    expect(fields[1]).toContain('faq.form.answer (Français)');
+    expect(propsOf(wrapper.get('.fake-editor'))).toMatchObject({ modelValue: 'Réponse', lang: 'fr' });
+    leaveGuard.untrack('faq_fields_test');
+  });
+
   it('passe l’éditeur en lecture seule quand l’élément n’est pas modifiable', async () => {
     const { wrapper } = await mountFields([{ type: 'textEditor', name: 'intro', label: 'faq.form.intro' }], false);
     expect(propsOf(wrapper.get('.fake-editor'))).toMatchObject({ readonly: true, preset: 'full', rows: 8 });
