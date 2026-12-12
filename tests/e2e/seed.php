@@ -3,9 +3,9 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.7
- * Données des tests de bout en bout : options du site, emails, comptes de accounts.json, tags, FAQ, commentaires,
- * médias, menus et notifications des parcours
+ * @version 1.8
+ * Données des tests de bout en bout : options du site, emails, comptes de accounts.json, compte et lien de
+ * password-reset.json, tags, FAQ, commentaires, médias, menus et notifications des parcours
  */
 
 use App\Entity\Admin\Content\Faq\Faq;
@@ -21,7 +21,9 @@ use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Global\Notification\Notification as NotificationKey;
 use App\Enum\Admin\Global\Notification\NotificationKeyConfig;
 use App\Enum\Admin\System\Option\SystemOption;
+use App\Enum\Admin\System\User\UserDataKey;
 use App\Kernel;
+use App\Service\Admin\System\User\UserDataService;
 use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
 use App\Tests\Helper\Fixtures\FixturesTrait;
@@ -56,9 +58,10 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
 
     /**
      * @param array<string, array{email: string, login: string, password: string, role: string}> $accounts
+     * @param array{email: string, login: string, password: string, role: string, key: string} $passwordReset
      * @return void
      */
-    public function run(array $accounts): void
+    public function run(array $accounts, array $passwordReset): void
     {
         $this->generateDefaultOptionSystem();
         $this->generateDefaultMails();
@@ -73,6 +76,8 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
                 'avatar' => null,
             ]);
         }
+
+        $this->createPasswordReset($passwordReset);
 
         $used = $this->createTagWithLabels($users['contributor'], '#1d6fa5', ['Actualité', 'News', 'Noticias']);
         $this->createPageTag($this->createPage($users['contributor'], ['disabled' => false]), $used);
@@ -98,6 +103,28 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         $this->createTitledPage($users['admin'], 'Archivage Studio', 'archivage-studio');
         $this->createTitledPage($users['admin'], 'Archivage Atelier', 'archivage-atelier');
         $this->createNotifications($users['admin']);
+    }
+
+    /**
+     * Compte qui a demandé un nouveau mot de passe, avec la clé connue de son lien
+     * @param array{email: string, login: string, password: string, role: string, key: string} $account
+     * @return void
+     */
+    private function createPasswordReset(array $account): void
+    {
+        $user = $this->createUser([
+            'email' => $account['email'],
+            'login' => $account['login'],
+            'password' => $account['password'],
+            'roles' => [$account['role']],
+            'avatar' => null,
+        ]);
+        $userData = $user->setUserDataValue(
+            UserDataKey::RESET_PASSWORD->value,
+            UserDataService::hashResetPasswordKey($account['key']),
+        );
+        $this->em->persist($userData);
+        $this->em->flush();
     }
 
     /**
@@ -324,5 +351,8 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
     }
 };
 
-$seeder->run(json_decode((string) file_get_contents(__DIR__ . '/accounts.json'), true, flags: JSON_THROW_ON_ERROR));
+$seeder->run(
+    json_decode((string) file_get_contents(__DIR__ . '/accounts.json'), true, flags: JSON_THROW_ON_ERROR),
+    json_decode((string) file_get_contents(__DIR__ . '/password-reset.json'), true, flags: JSON_THROW_ON_ERROR),
+);
 $kernel->shutdown();
