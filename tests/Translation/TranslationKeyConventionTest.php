@@ -52,7 +52,7 @@ class TranslationKeyConventionTest extends TestCase
         'page',
         'sql_manager',
         'tag',
-        'translate',
+        'translation',
         'user',
     ];
 
