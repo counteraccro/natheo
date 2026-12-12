@@ -63,6 +63,31 @@ class UserMailService extends AppAdminService
     }
 
     /**
+     * Envoie le lien de choix du mot de passe demandé par l'utilisateur lui-même
+     * @param User $user
+     * @param string $locale langue de l'email et de la page du lien
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function sendChangePassword(User $user, string $locale): bool
+    {
+        return $this->send(
+            function () use ($user, $locale): array {
+                $key = $this->getUserData()->generateResetPasswordKey($user);
+                $mail = $this->mailService->getByKey(MailKey::CHANGE_PASSWORD->value);
+                $tabKeyWord = (new KeyWord($mail->getKey()))->getMailChangePassword(
+                    $user,
+                    $this->getRouter()->generate('auth_change_password_user', ['key' => $key, '_locale' => $locale]),
+                    $this->getSystemOptions(),
+                );
+                return $this->mailService->getDefaultParams($mail, $tabKeyWord, $locale);
+            },
+            [(string) $user->getEmail()],
+        );
+    }
+
+    /**
      * Envoie à l'utilisateur le lien pour choisir un nouveau mot de passe
      * @param User $user compte dont le mot de passe est réinitialisé
      * @param User $sender utilisateur qui demande la réinitialisation

@@ -165,6 +165,9 @@ class ApiPlatformTest extends AppApiV2TestCase
         foreach ($nameFactory->create() as $resourceClass) {
             foreach ($metadataFactory->create($resourceClass) as $resource) {
                 foreach ($resource->getOperations() ?? [] as $name => $operation) {
+                    if ($operation instanceof NotExposed) {
+                        continue;
+                    }
                     $extra = $operation->getExtraProperties();
                     if (($extra[OperationSecurityMetadataFactory::ANONYMOUS] ?? false) === true) {
                         $anonymous[] = $name;
@@ -173,7 +176,7 @@ class ApiPlatformTest extends AppApiV2TestCase
             }
         }
         sort($anonymous);
-        $this->assertSame(['probe_anonymous_get'], $anonymous);
+        $this->assertSame(['password_reset_post', 'password_reset_request_post', 'probe_anonymous_get'], $anonymous);
     }
 
     /**
