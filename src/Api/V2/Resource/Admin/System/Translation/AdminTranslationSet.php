@@ -99,6 +99,13 @@ final class AdminTranslationSet implements VersionedResourceInterface
     public string $locale = '';
 
     /**
+     * Langue des fichiers d'origine : ses clés sont celles du domaine, ses valeurs servent de référence
+     */
+    #[ApiProperty(required: true)]
+    #[Groups(['admin_translation_set:read'])]
+    public string $referenceLocale = '';
+
+    /**
      * Clés du domaine
      */
     #[ApiProperty(required: true)]

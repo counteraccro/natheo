@@ -60,6 +60,7 @@ final readonly class AdminTranslationSetProvider implements ProviderInterface
         return (new AdminTranslationMapper())->mapSet(
             $domain,
             $locale,
+            $this->translationService->getReferenceLocale(),
             $this->translationService->getSetStatistics($domain, $locale),
         );
     }

@@ -104,7 +104,10 @@ class AdminTranslationTest extends AppApiV2TestCase
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertMatchesResourceItemJsonSchema(AdminTranslationSet::class);
         $content = $this->decode($response);
-        $this->assertSame([0, null], [$content['overridden'], $content['updatedAt']]);
+        $this->assertSame(
+            ['fr', 0, null],
+            [$content['referenceLocale'], $content['overridden'], $content['updatedAt']],
+        );
         $etag = $response->headers->get('ETag');
         $this->assertNotNull($etag);
 

@@ -42,15 +42,21 @@ final readonly class AdminTranslationMapper
     /**
      * @param string $domain
      * @param string $locale
+     * @param string $referenceLocale
      * @param array{total: int, untranslated: int, overridden: int, orphan: int, updatedAt: ?\DateTimeImmutable,
      *     version: string} $statistics
      * @return AdminTranslationSet
      */
-    public function mapSet(string $domain, string $locale, array $statistics): AdminTranslationSet
-    {
+    public function mapSet(
+        string $domain,
+        string $locale,
+        string $referenceLocale,
+        array $statistics,
+    ): AdminTranslationSet {
         $resource = new AdminTranslationSet();
         $resource->domain = $domain;
         $resource->locale = $locale;
+        $resource->referenceLocale = $referenceLocale;
         $resource->total = $statistics['total'];
         $resource->untranslated = $statistics['untranslated'];
         $resource->overridden = $statistics['overridden'];
