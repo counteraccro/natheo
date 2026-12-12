@@ -44,10 +44,7 @@ final readonly class CreatePasswordResetRequestProcessor implements ProcessorInt
         $request = $context['request'];
         $retryAfter = $this->passwordResetService->consumeRequestLimit((string) $request->getClientIp(), $data->email);
         if ($retryAfter !== null) {
-            throw new TooManyRequestsException(
-                $retryAfter,
-                $this->translator->trans('api_errors.too.many.requests', domain: 'api_errors'),
-            );
+            throw TooManyRequestsException::create($retryAfter, $this->translator);
         }
         $this->passwordResetService->request($data->email, $data->locale);
         return null;

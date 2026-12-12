@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\System\Auth;
 
+use App\Api\V2\Exception\TooManyRequestsException;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Module\CoreModuleId;
 use App\Enum\Admin\System\ActionLog\ActionLogAction;
@@ -81,7 +82,7 @@ class ApiPasswordResetService extends AppApiService
         foreach (['ip-' . $clientIp, 'email-' . $emailHash] as $key) {
             $limit = $this->requestLimiter->create($key)->consume();
             if (!$limit->isAccepted()) {
-                return max(0, $limit->getRetryAfter()->getTimestamp() - time());
+                return TooManyRequestsException::secondsBefore($limit);
             }
         }
         return null;
@@ -112,7 +113,7 @@ class ApiPasswordResetService extends AppApiService
     public function consumeResetLimit(string $clientIp): ?int
     {
         $limit = $this->resetLimiter->create($clientIp)->consume();
-        return $limit->isAccepted() ? null : max(0, $limit->getRetryAfter()->getTimestamp() - time());
+        return $limit->isAccepted() ? null : TooManyRequestsException::secondsBefore($limit);
     }
 
     /**
