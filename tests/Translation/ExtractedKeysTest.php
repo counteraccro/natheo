@@ -40,6 +40,7 @@ class ExtractedKeysTest extends KernelTestCase
         'option_system',
         'page',
         'tag',
+        'translation',
         'user',
     ];
 

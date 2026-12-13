@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Traductions de l'application du back-office : catalogues servis par l'API, messages ICU formatés par intl-messageformat
  */
 import { reactive } from 'vue';
@@ -15,6 +15,8 @@ export interface Translator {
   t(key: string, params?: TranslateParams): string;
   /** Charge le catalogue d'un domaine s'il est absent, une seule requête par domaine */
   loadDomain(domain: string): Promise<void>;
+  /** Relit le catalogue d'un domaine déjà chargé, après une modification de ses traductions */
+  reloadDomain(domain: string): Promise<void>;
   hasDomain(domain: string): boolean;
 }
 
@@ -90,6 +92,12 @@ export function createTranslator(
         );
       }
       return loads.get(domain) as Promise<void>;
+    },
+    async reloadDomain(domain: string): Promise<void> {
+      if (!(domain in catalogues)) return;
+      const loaded = await loader(domain);
+      formatters.forEach((_formatter, key) => key.startsWith(`${domain}.`) && formatters.delete(key));
+      catalogues[domain] = loaded;
     },
     hasDomain(domain: string): boolean {
       return domain in catalogues;
