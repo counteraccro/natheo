@@ -14,6 +14,7 @@ export default defineAdminModule({
     'translations.alt': t('media.detail.alt'),
     folderPath: t('media.detail.folder'),
     name: t('media.list.name'),
+    trashed: t('media.explorer.trash_title'),
   },
   routes: [
     {

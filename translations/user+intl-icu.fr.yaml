@@ -102,6 +102,7 @@ user.account.section_guide: 'Aide'
 user.account.section_guide_description: 'Les aides du back-office que vous avez masquées.'
 user.account.section_closure: 'Fermer mon compte'
 user.account.section_closure_description: 'Ces actions vous déconnectent aussitôt.'
+user.account.avatar: Avatar
 user.account.avatar_add: 'Ajouter un avatar'
 user.account.avatar_change: 'Changer l''avatar'
 user.account.avatar_remove: 'Retirer'

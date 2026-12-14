@@ -102,6 +102,7 @@ user.account.section_guide: 'Help'
 user.account.section_guide_description: 'Back-office help you have hidden.'
 user.account.section_closure: 'Close my account'
 user.account.section_closure_description: 'These actions sign you out right away.'
+user.account.avatar: Avatar
 user.account.avatar_add: 'Add an avatar'
 user.account.avatar_change: 'Change avatar'
 user.account.avatar_remove: 'Remove'

@@ -15,6 +15,7 @@ export default defineAdminModule({
     firstname: t('user.account.firstname'),
     lastname: t('user.account.lastname'),
     description: t('user.account.presentation'),
+    avatar: t('user.account.avatar'),
   },
   routes: [
     {
