@@ -325,8 +325,13 @@ class AdminTranslationTest extends AppApiV2TestCase
         );
         $this->assertSame(0, $this->em->getRepository(TranslationOverride::class)->count([]));
 
-        $log = $this->em->getRepository(ActionLog::class)->findOneBy(['module' => 'translation', 'action' => 'delete']);
-        $this->assertSame('tag.en.tag.error.not_found', $log?->getResourceId());
+        $logs = $this->em
+            ->getRepository(ActionLog::class)
+            ->findBy(['module' => 'translation', 'action' => 'delete'], ['id' => 'ASC']);
+        $this->assertSame(
+            ['tag.en.tag.error.not_found', 'tag.en.tag.removed.key'],
+            array_map(fn(ActionLog $log) => $log->getResourceId(), $logs),
+        );
     }
 
     /**
