@@ -20,10 +20,10 @@ final class KeywordFilter implements FilterInterface, JsonSchemaFilterInterface
     use BackwardCompatibleFilterDescriptionTrait;
 
     /**
-     * Caractères acceptés
+     * Caractères acceptés, (?!\n) refuse le saut de ligne final que $ laisse passer en PCRE
      * @var string
      */
-    private const string PATTERN = '^[A-Za-z0-9_.-]+$';
+    private const string PATTERN = '^[A-Za-z0-9_.-]+$(?!\n)';
 
     /**
      * @param Parameter $parameter

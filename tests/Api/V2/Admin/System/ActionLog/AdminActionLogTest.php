@@ -86,6 +86,7 @@ class AdminActionLogTest extends AppApiV2TestCase
 
         $this->assertProblem($this->get('/admin/action_logs?from=hier'), 422);
         $this->assertProblem($this->get('/admin/action_logs?module=tag%20OR%201'), 422);
+        $this->assertProblem($this->get('/admin/action_logs?module=tag%0A'), 422);
         $this->assertProblem($this->get('/admin/action_logs?user=0'), 422);
     }
 
