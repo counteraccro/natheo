@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Liste de l'établi Natheo-Atelier, gardée à gauche de l'élément ouvert : composant du module, recherche en deux
  * temps, filtres en pastilles, tri, sélection et actions groupées, lignes compactes avec leurs actions, requête SQL
  * en tête du volet
@@ -72,7 +72,8 @@ const components = new Map(
   metaColumns.filter((column) => column.component).map((column) => [column.key, toComponent(column.component!)])
 );
 const sortable = screen.columns.filter((column) => column.sortable);
-const editAction = descriptor.actions?.find((action) => action.type === 'edit');
+const editAction = descriptor.actions?.find((action) => action.type === 'edit' || action.type === 'view') as
+  { route: string } | undefined;
 const currentId = computed(() => (typeof route.params.id === 'string' ? route.params.id : null));
 const selectable = screen.bulkActions.length > 0;
 

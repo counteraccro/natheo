@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.8
+ * @version 1.9
  * État et actions d'un écran de formulaire décrit par des données : lecture, champs par langue (recopie de la
  * langue de l'interface, cochée par défaut à la création), enregistrement, suppression, retour à la liste avec sa
  * recherche et ses filtres, rappel du module après une création, suivi des écritures faites ailleurs, actions du module
@@ -135,7 +135,11 @@ export function createFormScreen<T extends ScreenItem>(
   const message = (key: keyof FormScreenDescriptor['messages'], value: string): string =>
     t(descriptor.messages[key] ?? '', { ...deps.messageParams, label: value });
 
-  const canEdit = computed(() => isNew.value || can.can('edit', descriptor.update.operation, resource.data.value));
+  const canEdit = computed(
+    () =>
+      isNew.value ||
+      (descriptor.update !== undefined && can.can('edit', descriptor.update.operation, resource.data.value))
+  );
   const mode = computed(() => (isNew.value ? 'create' : canEdit.value ? 'edit' : 'view'));
 
   const activeLocale = ref(currentLocale);
@@ -160,7 +164,9 @@ export function createFormScreen<T extends ScreenItem>(
     iri,
     deleteLabel,
     title: computed(() =>
-      isNew.value ? t(descriptor.title.create) : t(descriptor.title[mode.value], { id: String(resource.id.value) })
+      isNew.value
+        ? t(descriptor.title.create)
+        : t(descriptor.title[mode.value], { id: String(resource.id.value), label: label() })
     ),
     description: computed(() => {
       const key = descriptor.description?.[mode.value];

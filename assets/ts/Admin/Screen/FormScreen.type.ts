@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.8
+ * @version 1.9
  * Description d'un écran de formulaire, état calculé par useFormScreen() et affiché par le thème
  */
 import type { Component, Ref, ShallowRef } from 'vue';
@@ -157,7 +157,7 @@ export type FormMeta<T extends ScreenItem = ScreenItem> =
 export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
   /** Chemin de la collection (/admin/tags) */
   resource: string;
-  /** Clés de traduction, {id} dans celles de l'édition et de la consultation (élément non modifiable) */
+  /** Clés de traduction, {id} et {label} dans celles de l'édition et de la consultation (élément non modifiable) */
   title: { create: string; edit: string; view: string };
   /** Clés de traduction du texte sous le titre, aucun texte en consultation sans view */
   description?: { create: string; edit: string; view?: string };
@@ -175,12 +175,15 @@ export interface FormScreenDescriptor<T extends ScreenItem = ScreenItem> {
   read: { operation: string };
   /** Opération de création, exigée par une route de création : page introuvable sans elle */
   create?: { operation: string };
-  /** Opération de modification, pour savoir si l'élément est modifiable */
-  update: { operation: string };
+  /** Opération de modification, pour savoir si l'élément est modifiable ; sans elle, consultation seule */
+  update?: { operation: string };
   delete?: { operation: string };
-  /** Clés de traduction des notifications et de la suppression, {label} ; created avec create, les autres avec delete */
+  /**
+   * Clés de traduction des notifications et de la suppression, {label} ; saved avec update, created avec create,
+   * les autres avec delete
+   */
   messages: {
-    saved: string;
+    saved?: string;
     created?: string;
     confirmDelete?: string;
     /** Texte du dialogue de suppression ; « action définitive » sans lui */

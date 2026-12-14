@@ -108,6 +108,8 @@ export interface CollectionRowPostAction<T extends ScreenItem = ScreenItem> {
 
 export type CollectionRowAction<T extends ScreenItem = ScreenItem> =
   | { type: 'edit'; route: string; operation: string }
+  /** Ouverture d'un élément en consultation seule, pour une ressource sans modification */
+  | { type: 'view'; route: string; operation: string }
   | { type: 'toggle'; operation: string }
   | { type: 'delete'; operation: string }
   | CollectionRowPatchAction<T>

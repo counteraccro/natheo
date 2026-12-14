@@ -3,8 +3,8 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
- * Module des logs applicatifs
+ * @version 1.2
+ * Module des logs : fichiers de log de l'application et journal des actions du back-office
  */
 
 namespace App\Service\Admin\Module\Core;
@@ -36,7 +36,6 @@ final class LogModule implements AdminModuleInterface
             role: 'ROLE_SUPER_ADMIN',
             label: t('admin_module.module.log.label', domain: 'admin_module'),
             description: t('admin_module.module.log.description', domain: 'admin_module'),
-            routePrefixes: ['admin_log_'],
         );
     }
 
@@ -52,7 +51,26 @@ final class LogModule implements AdminModuleInterface
                 icon: 'M10 3v4a1 1 0 0 1-1 1H5m4 8h6m-6-4h6m4-8v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1Z',
                 parent: CoreMenu::SYSTEM,
                 position: 70,
-                legacyRoute: 'admin_log_index',
+            ),
+            new AdminMenuItem(
+                id: 'log_index',
+                label: t('admin_module.menu.log_index.label', domain: 'admin_module'),
+                icon: 'M10 3v4a1 1 0 0 1-1 1H5m4 8h6m-6-4h6m4-8v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1Z',
+                parent: self::ID,
+                position: 10,
+                route: 'log_index',
+                path: 'logs',
+                operation: 'admin_log_file_get_collection',
+            ),
+            new AdminMenuItem(
+                id: 'log_actions',
+                label: t('admin_module.menu.log_actions.label', domain: 'admin_module'),
+                icon: 'M12 8v4l3 3m6-3a9 9 0 1 1-9-9c2.5 0 4.8 1 6.4 2.6M21 3v5h-5',
+                parent: self::ID,
+                position: 20,
+                route: 'log_actions',
+                path: 'logs/actions',
+                operation: 'admin_action_log_get_collection',
             ),
         ];
     }

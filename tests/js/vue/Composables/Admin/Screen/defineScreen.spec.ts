@@ -73,4 +73,10 @@ describe('defineFormScreen', () => {
     );
     expect(() => defineFormScreen({ ...form, delete: { operation: 'x' } })).toThrow(/confirmDelete, deleted/);
   });
+
+  it('exige le texte d’enregistrement seulement avec update', () => {
+    expect(() => defineFormScreen({ ...form, messages: {} })).toThrow(/saved/);
+    const consultation = { ...form, update: undefined, messages: {} };
+    expect(defineFormScreen(consultation)).toBe(consultation);
+  });
 });

@@ -29,7 +29,7 @@ class SidebarExtensionTest extends AppWebTestCase
         $this->assertSelectorExists('#submenu-system #submenu-api_token');
         $this->assertSelectorExists('#submenu-system #submenu-mail a[href="/admin/fr/mails"]');
         $this->assertSelectorNotExists('#submenu-user');
-        $this->assertSelectorNotExists('#submenu-system a[href="' . $this->router->generate('admin_log_index') . '"]');
+        $this->assertSelectorNotExists('#submenu-system #submenu-log');
         $this->assertSelectorNotExists('#submenu-tools');
     }
 

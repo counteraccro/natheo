@@ -12,6 +12,7 @@ namespace App\Tests\Api\V2\Admin\Content\Page;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPageDraft;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageDraft;
+use App\Entity\Admin\System\ActionLog;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
 
@@ -69,6 +70,13 @@ class AdminPageDraftTest extends AdminPageTestCase
                 ['update', 'AdminPageDraft', $id, 'Deuxième version'],
             ],
             $this->logs(),
+        );
+        $this->assertSame(
+            [null, ['translations.fr.title']],
+            array_map(
+                fn(ActionLog $log) => $log->getChanges(),
+                $this->em->getRepository(ActionLog::class)->findBy(['module' => 'page'], ['id' => 'ASC']),
+            ),
         );
     }
 

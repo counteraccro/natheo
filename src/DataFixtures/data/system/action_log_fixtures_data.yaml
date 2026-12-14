@@ -1,0 +1,91 @@
+# Journal des actions de démonstration. item : référence de l'élément dans les autres fixtures, date relative
+action_log:
+    -   user: R-Admin
+        module: tag
+        action: create
+        resource: AdminTag
+        item: tag-database
+        label: 'Base de données'
+        date: '-9 days 10:12'
+    -   user: R-Contributeur
+        module: page
+        action: create
+        resource: AdminPage
+        item: blog-databases
+        label: 'Une base, deux plateformes'
+        date: '-8 days 14:40'
+    -   user: R-Contributeur
+        module: page
+        action: update
+        resource: AdminPageDraft
+        item: blog-databases
+        label: 'Une base, deux plateformes'
+        changes: ['translations.fr.title', 'blocks']
+        date: '-8 days 16:05'
+    -   user: R-Admin
+        module: page
+        action: approve
+        resource: AdminPageValidation
+        item: blog-databases
+        label: 'Une base, deux plateformes'
+        date: '-7 days 09:30'
+    -   user: R-Admin
+        module: tag
+        action: update
+        resource: AdminTag
+        item: tag-database
+        label: 'Base de données'
+        changes: ['color', 'translations.en.label', 'translations.es.label']
+        date: '-6 days 11:02'
+    -   user: R-Admin
+        module: faq
+        action: update
+        resource: AdminFaq
+        item: faq-api
+        label: 'Questions sur l''API v2'
+        changes: ['translations.fr.title', 'translations.en.title']
+        date: '-5 days 15:47'
+    -   user: R-Admin
+        module: comment
+        action: update
+        resource: AdminComment
+        item: comment-db-1
+        label: 'Marc Lefèvre'
+        changes: ['status', 'moderationComment']
+        date: '-4 days 08:55'
+    -   user: R-Contributeur
+        module: media
+        action: update
+        resource: AdminMedia
+        item: hdr-home
+        label: 'Accueil'
+        changes: ['translations.fr.alt']
+        date: '-3 days 17:20'
+    -   user: R-Contributeur
+        module: page
+        action: create
+        resource: AdminPage
+        item: blog-2-2-draft
+        label: 'Nathéo 2.2 : premières pistes'
+        date: '-2 days 10:15'
+    -   user: R-Admin
+        module: faq
+        action: disable
+        resource: AdminFaq
+        item: faq-api
+        label: 'Questions sur l''API v2'
+        date: '-1 day 18:03'
+    -   user: R-Admin
+        module: faq
+        action: enable
+        resource: AdminFaq
+        item: faq-api
+        label: 'Questions sur l''API v2'
+        date: '-1 day 18:04'
+    -   user: R-Admin
+        module: tag
+        action: delete
+        resource: AdminTag
+        resourceId: '42'
+        label: 'Bêta'
+        date: 'today 09:41'

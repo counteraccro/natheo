@@ -9,11 +9,10 @@ import { UiIcon } from '@ui';
 import MediaThumb from '@admin/Modules/Media/MediaThumb.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useMediaScreen } from '@/vue/Composables/Admin/Media/mediaScreen';
-import { formatDateTime } from '@/vue/Composables/Admin/Screen/screenFormat';
+import { formatDateTime, formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
 import {
   folderKey,
   formatDuration,
-  formatSize,
   mediaKey,
   pathLabel,
   type MediaKey,

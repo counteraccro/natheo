@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Formats et clés de la médiathèque : poids, durée, proportions et clés de sélection des dossiers et des médias
+ * Formats et clés de la médiathèque : durée, proportions et clés de sélection des dossiers et des médias
  */
 import type { AdminMedia, AdminMediaFolderPathItem } from '@/ts/Admin/Api/AdminMedia.type';
 
@@ -17,28 +17,6 @@ export const mediaKey = (id: number): MediaKey => `m:${id}`;
  */
 export function parseMediaKey(key: MediaKey): { folder: boolean; id: number } {
   return { folder: key.startsWith('f:'), id: Number(key.slice(2)) };
-}
-
-const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
-
-/**
- * Poids lisible dans la langue de l'interface (12 ko, 1,4 Mo)
- * @param bytes
- * @param locale
- */
-export function formatSize(bytes: number, locale: string): string {
-  let value = Math.max(0, bytes);
-  let unit = 0;
-  while (value >= 1024 && unit < UNITS.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit: UNITS[unit],
-    unitDisplay: 'short',
-    maximumFractionDigits: unit >= 2 ? 1 : 0,
-  }).format(value);
 }
 
 /**

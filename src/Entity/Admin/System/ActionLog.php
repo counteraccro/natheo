@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Écriture faite dans le back-office, avec son auteur, son module, son action et l'élément concerné
  */
 
@@ -67,13 +67,20 @@ class ActionLog
     #[ORM\Column(length: 45, nullable: true)]
     private ?string $ip = null;
 
+    /**
+     * Chemins des champs modifiés par une modification (color, translations.en.label), jamais leurs valeurs
+     * @var string[]|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $changes = null;
+
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $this->createdAt = new \DateTimeImmutable();
+        $this->createdAt ??= new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -180,5 +187,36 @@ class ActionLog
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    /**
+     * Date imposée avant l'enregistrement (jeu de démo), maintenant sinon
+     * @param \DateTimeImmutable $createdAt
+     * @return static
+     */
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    /**
+     * @return string[]|null
+     */
+    public function getChanges(): ?array
+    {
+        return $this->changes;
+    }
+
+    /**
+     * @param string[]|null $changes
+     * @return static
+     */
+    public function setChanges(?array $changes): static
+    {
+        $this->changes = $changes;
+
+        return $this;
     }
 }

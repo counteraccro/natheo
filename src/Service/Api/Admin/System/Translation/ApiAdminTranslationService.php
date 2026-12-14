@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Module Traductions : valeurs livrées et modifiées des domaines de l'interface, modifications enregistrées en base
  */
 
@@ -284,14 +284,15 @@ class ApiAdminTranslationService extends AppApiService
      * @param string $locale
      * @param array<string, string> $values valeur par clé
      * @param User|null $user auteur de la modification
-     * @return void
+     * @return string[] clés dont la valeur servie a changé
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function saveMessages(string $domain, string $locale, array $values, ?User $user): void
+    public function saveMessages(string $domain, string $locale, array $values, ?User $user): array
     {
         $repository = $this->getOverrideRepository();
         $shipped = $this->getShippedMessages($domain, $locale);
+        $changed = [];
 
         foreach ($values as $key => $value) {
             $key = (string) $key;
@@ -299,6 +300,7 @@ class ApiAdminTranslationService extends AppApiService
             if ($value === ($shipped[$key] ?? null)) {
                 if ($override !== null) {
                     $repository->remove($override);
+                    $changed[] = $key;
                 }
                 continue;
             }
@@ -308,10 +310,12 @@ class ApiAdminTranslationService extends AppApiService
                 continue;
             }
             $repository->save($override->setValue($value)->setUpdatedBy($user));
+            $changed[] = $key;
         }
 
         $this->getEntityManager()->flush();
         $this->clearTranslationCache();
+        return $changed;
     }
 
     /**

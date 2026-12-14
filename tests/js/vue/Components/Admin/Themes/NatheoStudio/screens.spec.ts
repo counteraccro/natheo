@@ -245,7 +245,7 @@ describe('FormScreen (Natheo-Studio)', () => {
       ...mountOptions(),
     });
     await flushPromises();
-    expect(wrapper.find('h1').text()).toBe('tag.form.title_edit {"id":"4"}');
+    expect(wrapper.find('h1').text()).toBe('tag.form.title_edit {"id":"4","label":"Tag 4"}');
     expect(wrapper.findAll('[role="tab"]')).toHaveLength(3);
     const [labelHead, styleHead] = wrapper.findAll('form section > header');
     expect(labelHead.find('[aria-hidden="true"] svg').exists()).toBe(false);
@@ -317,7 +317,7 @@ describe('FormScreen (Natheo-Studio)', () => {
       ...mountOptions(),
     });
     await flushPromises();
-    expect(wrapper.find('h1').text()).toBe('tag.form.title_view {"id":"4"}');
+    expect(wrapper.find('h1').text()).toBe('tag.form.title_view {"id":"4","label":"Tag 4"}');
     const controls = wrapper.findAll('form input, form [role="switch"]');
     expect(controls.length).toBeGreaterThan(2);
     expect(controls.every((control) => control.attributes('disabled') !== undefined)).toBe(true);

@@ -1,36 +1,121 @@
-log.select.file: Elección del archivo de log
-log.select.time_all: Todos los logs
-log.select.time_now: Hoy
-log.select.time_yesterday: Ayer
-log.file.name: Archivo
-log.file.size: Tamaño
-log.file.lines: líneas
-log.button.delete.file: Eliminar
-log.empty.file: Seleccione un archivo para leer su contenido o eliminarlo
-log.delete.file.confirm: ¿Confirma la eliminación del archivo
-log.delete.file.confirm_2: La eliminación es definitiva y no se puede deshacer
-log.delete.file.success: Archivo eliminado correctamente
-log.button.reload: Recargar
-log.auth.admin.success: Conexión de {user} - IP {ip}
-log.auth.admin.error: Intento de conexión de {user} - IP {ip}
-log.doctrine.persist: 'La entidad {entity} #{id} ha sido creada por {user} (#{id_user})'
-log.doctrine.remove: 'La entidad {entity} #{id} ha sido eliminada por {user} (#{id_user})'
-log.doctrine.update: 'La entidad {entity} #{id} ha sido modificada por {user} (#{id_user})'
-log.grid.level: Nivel
-log.grid.date: Fecha
-log.grid.message: Mensaje
-log.index.title: Gestión de los logs
-log.index.description: Consulte todos los logs de la aplicación, identifique un posible problema o rastree el historial de un recurso desde esta página. También puede liberar espacio eliminando los archivos de log antiguos.
-log.auth.admin.user.switch: El SUPER_ADMIN {user} ha tomado el control de la cuenta de {userToSwitch}
-log.button.download.file: Descargar
-log.load.success.file: Archivo <b>{file}</b> cargado correctamente
-log.block.search.title: Selección del archivo de log que se va a consultar
-log.block.search.sub.title: 'Elija el archivo de log que desea inspeccionar, atención: puede ser voluminoso'
-log.select.file_label: Archivos de log
-log.select.time_label: Periodo
-log.button.delete.ok: Eliminar el archivo
-log.button.delete.ko: Cancelar
-log.error.file: No se encuentra el archivo de log solicitado
-log.error.time: El periodo solicitado no es válido
-log.error.csrf: Token de seguridad no válido, vuelva a cargar la página
-log.error.request: Se ha producido un error durante la solicitud
+log.action.anonymize: 'Anonimización'
+log.action.approve: 'Aprobación'
+log.action.archive: 'Archivado'
+log.action.create: Creación
+log.action.delete: Eliminación
+log.action.disable: Desactivación
+log.action.enable: Activación
+log.action.moderate: 'Moderación'
+log.action.move: 'Traslado'
+log.action.publish: 'Publicación'
+log.action.refuse: 'Rechazo'
+log.action.regenerate: 'Regeneración'
+log.action.reset_password: 'Restablecimiento de la contraseña'
+log.action.restore: 'Restauración'
+log.action.submit: 'Envío a validación'
+log.action.trash: 'Envío a la papelera'
+log.action.update: Modificación
+log.action.validate: 'Validación'
+log.action.wait_validation: 'Puesta en espera'
+log.action.withdraw: 'Retirada de la validación'
+log.actions.column_action: Acción
+log.actions.column_date: Fecha
+log.actions.column_ip: 'Dirección IP'
+log.actions.column_item: Elemento
+log.actions.column_module: Módulo
+log.actions.column_user: Cuenta
+log.actions.description: 'Escrituras hechas desde el back-office y la API de administración, con la cuenta que las hizo. El registro se consulta sin poder modificarse.'
+log.actions.filter_action_all: 'Todas las acciones'
+log.actions.filter_action_label: Acción
+log.actions.filter_from_label: Desde
+log.actions.filter_module_all: 'Todos los módulos'
+log.actions.filter_module_label: Módulo
+log.actions.filter_resource_clear: 'Quitar el filtro sobre el elemento'
+log.actions.filter_to_label: Hasta
+log.actions.filter_to_separator: al
+log.actions.filter_user_all: 'Todas las cuentas'
+log.actions.filter_user_label: Cuenta
+log.actions.impersonated_by: 'por {login}'
+log.actions.title: 'Registro de acciones'
+log.actions.user_deleted: 'Cuenta eliminada'
+log.channel.app: Aplicación
+log.channel.auth: Conexiones
+log.channel.doctrine: Datos
+log.detail.action: Acción
+log.detail.changes: 'Campos modificados'
+log.detail.changes_none: 'No registrados para esta acción'
+log.detail.date: Fecha
+log.detail.description: 'Acción guardada en el registro, de solo lectura.'
+log.detail.impersonator: 'Conectado como'
+log.detail.impersonator_text: '{login} tomó el control de esta cuenta'
+log.detail.ip: 'Dirección IP'
+log.detail.item: Elemento
+log.detail.item_actions: 'Todas las acciones sobre este elemento'
+log.detail.label_note: 'La etiqueta es la que tenía el elemento en el momento de la acción.'
+log.detail.module: Módulo
+log.detail.section: 'Detalle de la acción'
+log.detail.section_description: 'Quién hizo qué, sobre qué elemento y desde qué dirección.'
+log.detail.title: '{label}'
+log.detail.user: Cuenta
+log.detail.user_actions: 'Todas sus acciones'
+log.dialog.confirm_delete: '¿Eliminar el archivo {path}?'
+log.dialog.delete_button: 'Eliminar el archivo'
+log.dialog.delete_detail: 'La eliminación es definitiva. Las nuevas líneas del día se escribirán en un archivo nuevo.'
+log.error.action_not_found: 'Esta acción no se encuentra en el registro.'
+log.error.file_not_found: 'No se encuentra este archivo de registro.'
+log.files.channel_all: 'Todos los canales'
+log.files.channel_label: Canal
+log.files.date_label: 'Fecha exacta'
+log.files.description: 'Archivos escritos por la aplicación en var/log: errores, conexiones al back-office y cambios de datos.'
+log.files.empty: 'Ningún archivo para estos criterios.'
+log.files.environment_all: Todos
+log.files.environment_label: Entorno
+log.files.environment_option: '{name} ({count})'
+log.files.group_undated: 'Sin fecha'
+log.files.list: Archivos
+log.files.period_all: 'Todas las fechas'
+log.files.period_label: Fecha
+log.files.period_today: Hoy
+log.files.period_yesterday: Ayer
+log.files.title: 'Archivos de registro'
+log.level.alert: Alerta
+log.level.critical: Crítico
+log.level.debug: Depuración
+log.level.emergency: Emergencia
+log.level.error: Error
+log.level.info: Info
+log.level.notice: Aviso
+log.level.warning: Advertencia
+log.level_group.debug: Depuración
+log.level_group.error: Errores
+log.level_group.info: Información
+log.level_group.warning: Advertencias
+log.message.entity_created: 'La entidad {entity} #{id} ha sido creada por {user} (#{id_user})'
+log.message.entity_removed: 'La entidad {entity} #{id} ha sido eliminada por {user} (#{id_user})'
+log.message.entity_updated: 'La entidad {entity} #{id} ha sido modificada por {user} (#{id_user})'
+log.message.login_failure: 'Intento de conexión de {user} - IP {ip}'
+log.message.login_success: 'Conexión de {user} - IP {ip}'
+log.message.switch_user: 'El SUPER_ADMIN {user} ha tomado el control de la cuenta de {userToSwitch}'
+log.notify.deleted: 'Archivo {path} eliminado.'
+log.viewer.context: Contexto
+log.viewer.delete: Eliminar
+log.viewer.details: Detalles
+log.viewer.download: Descargar
+log.viewer.empty: 'Elija un archivo para leer sus líneas.'
+log.viewer.empty_level: 'Ninguna línea de este nivel.'
+log.viewer.empty_search: 'Ninguna línea contiene este texto.'
+log.viewer.entries_label: 'Líneas del archivo, las más recientes primero'
+log.viewer.extra: 'Datos añadidos'
+log.viewer.fact_environment: 'Entorno {environment}'
+log.viewer.fact_lines: '{count, plural, one {# línea} other {# líneas}}'
+log.viewer.fact_updated: 'Escrito el {date}'
+log.viewer.label: 'Lectura del archivo'
+log.viewer.level_all: Todos
+log.viewer.level_label: Nivel
+log.viewer.level_option: '{name} ({count})'
+log.viewer.missing: 'Este archivo ya no existe.'
+log.viewer.newer: 'Más recientes'
+log.viewer.older: 'Más antiguas'
+log.viewer.pages_label: 'Páginas del archivo'
+log.viewer.range: '{from} a {to} de {count, plural, one {# línea} other {# líneas}}'
+log.viewer.search_label: 'Buscar en el archivo'

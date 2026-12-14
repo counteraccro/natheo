@@ -167,7 +167,7 @@ describe('createFormScreen', () => {
     });
     const { screen, resource } = screenWith(4, { getResource });
     await resource.load();
-    expect(screen.title.value).toBe('tag.form.title_edit {"id":"4"}');
+    expect(screen.title.value).toBe('tag.form.title_edit {"id":"4","label":"Été"}');
     expect(screen.copying.value).toBe(false);
     screen.setTranslation(labelField, 'fr', 'Automne');
     expect(screen.translation(labelField, 'en')).toBe('Summer');
@@ -184,7 +184,7 @@ describe('createFormScreen', () => {
     const { screen, resource } = screenWith(4, { getResource });
     await resource.load();
     expect(screen.canEdit.value).toBe(false);
-    expect(screen.title.value).toBe('tag.form.title_view {"id":"4"}');
+    expect(screen.title.value).toBe('tag.form.title_view {"id":"4","label":""}');
   });
 
   it('supprime après confirmation puis revient à la liste', async () => {
@@ -447,6 +447,25 @@ describe('createFormScreen', () => {
     await resource.load();
     expect(screen.canDelete.value).toBe(false);
     expect(screen.canEdit.value).toBe(true);
+  });
+
+  it('consulte sans modifier un élément d’un écran sans update', async () => {
+    const consultation = defineFormScreen<Tag>({
+      ...descriptor,
+      create: undefined,
+      update: undefined,
+      delete: undefined,
+      editRoute: undefined,
+      messages: {},
+    });
+    const getResource = vi.fn().mockResolvedValue({
+      data: { id: 4, color: '#112233', disabled: false, translations: [], permissions: { edit: true } },
+      etag: '"v1"',
+    });
+    const { screen, resource } = screenWith(4, { getResource }, consultation);
+    await resource.load();
+    expect(screen.canEdit.value).toBe(false);
+    expect(screen.title.value).toBe('tag.form.title_view {"id":"4","label":""}');
   });
 });
 

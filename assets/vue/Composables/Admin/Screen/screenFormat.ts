@@ -1,8 +1,11 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.2
- * Formats des écrans du back-office : date, date et heure, date relative, nom d'une langue, paramètres des textes
+ * @version 1.3
+ * Formats des écrans du back-office : date, date et heure, date relative, jour local, poids, nom d'une langue,
+ * paramètres des textes
  */
+
+const SIZE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['year', 31_536_000],
@@ -45,6 +48,36 @@ export function formatRelative(iso: string | null | undefined, locale: string, n
   const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const [unit, size] = UNITS.find(([, length]) => Math.abs(seconds) >= length) ?? ['second', 1];
   return format.format(Math.round(seconds / size), unit);
+}
+
+/**
+ * Jour local AAAA-MM-JJ, décalé de offset jours
+ * @param date
+ * @param offset nombre de jours ajoutés, -1 pour la veille
+ */
+export function dayOf(date: Date, offset: number = 0): string {
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+  return [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+}
+
+/**
+ * Poids lisible dans la langue de l'interface (12 ko, 1,4 Mo)
+ * @param bytes
+ * @param locale
+ */
+export function formatSize(bytes: number, locale: string): string {
+  let value = Math.max(0, bytes);
+  let unit = 0;
+  while (value >= 1024 && unit < SIZE_UNITS.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: SIZE_UNITS[unit],
+    unitDisplay: 'short',
+    maximumFractionDigits: unit >= 2 ? 1 : 0,
+  }).format(value);
 }
 
 /**

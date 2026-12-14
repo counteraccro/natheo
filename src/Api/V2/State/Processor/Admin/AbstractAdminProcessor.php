@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Base des processors d'administration, qui contrôle If-Match avant l'écriture puis trace l'action dans le journal
  */
 
@@ -18,6 +18,7 @@ use App\Api\V2\Input\Admin\StatusInputInterface;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
 use App\Api\V2\Security\CurrentUserResolver;
 use App\Enum\Admin\System\ActionLog\ActionLogAction;
+use App\Formatter\Admin\System\ActionLogChangeFormatter;
 use App\Security\Voter\ContentVoter;
 use App\Service\Api\Admin\ActionLogService;
 use Symfony\Component\HttpFoundation\Request;
@@ -77,12 +78,16 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
             return $result;
         }
         $resource = $result ?? $current;
+        $action = $this->getLogAction($operation, $data);
         $this->log(
             $operation,
-            $this->getLogAction($operation, $data),
+            $action,
             (string) $operation->getShortName(),
             $this->getLogResourceId($resource, $uriVariables),
             $this->getLogLabel($resource),
+            $action === ActionLogAction::UPDATE->value
+                ? $this->getLogChanges($context['previous_data'] ?? null, $result, $data)
+                : null,
         );
         return $result;
     }
@@ -103,6 +108,7 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
      * @param string $resource nom court de la ressource
      * @param string|null $resourceId
      * @param string|null $label
+     * @param string[]|null $changes champs modifiés d'une modification
      * @return void
      */
     protected function log(
@@ -111,6 +117,7 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
         string $resource,
         ?string $resourceId,
         ?string $label,
+        ?array $changes = null,
     ): void {
         $module = $operation->getExtraProperties()[OperationSecurityMetadataFactory::MODULE] ?? null;
         if (!is_string($module)) {
@@ -123,6 +130,7 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
             $resource,
             $resourceId,
             $label,
+            $changes,
         );
     }
 
@@ -168,6 +176,22 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
             return ($data->getDisabled() ? ActionLogAction::DISABLE : ActionLogAction::ENABLE)->value;
         }
         return ActionLogAction::fromMethod($operation->getMethod())->value;
+    }
+
+    /**
+     * Champs modifiés d'une modification, tracés sans leurs valeurs : différences entre la ressource lue avant
+     * l'écriture et celle renvoyée, null si l'une des deux manque
+     * @param mixed $previous ressource telle qu'avant l'écriture
+     * @param mixed $result ressource renvoyée par l'écriture
+     * @param mixed $data entrée de l'opération
+     * @return string[]|null
+     */
+    protected function getLogChanges(mixed $previous, mixed $result, mixed $data): ?array
+    {
+        if (!is_object($previous) || !is_object($result) || $previous::class !== $result::class) {
+            return null;
+        }
+        return ActionLogChangeFormatter::diff($previous, $result);
     }
 
     /**

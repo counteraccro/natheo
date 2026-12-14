@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Tests\Api\V2\Admin\Content\Tag;
 
 use App\Api\V2\Resource\Admin\Content\Tag\AdminTag;
+use App\Entity\Admin\System\ActionLog;
 
 class AdminTagPatchTest extends AdminTagTestCase
 {
@@ -37,6 +38,8 @@ class AdminTagPatchTest extends AdminTagTestCase
         $this->assertSame('#abcdef', $content['color']);
         $this->assertSame(['SYMFONY', 'Symfony en', 'Symfony es'], array_column($content['translations'], 'label'));
         $this->assertSame([['update', (string) $tag->getId(), 'SYMFONY']], $this->logs());
+        $log = $this->em->getRepository(ActionLog::class)->findOneBy(['module' => 'tag']);
+        $this->assertSame(['color', 'translations.fr.label'], $log?->getChanges());
 
         $this->createLabelledTag(null, 'Vue');
         $content = $this->assertProblem(
