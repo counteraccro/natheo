@@ -1,13 +1,21 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Module Mon compte : profil, avatar, mot de passe et fermeture du compte, options de l'utilisateur
  */
 import { defineAdminModule } from '@/vue/Composables/Admin/defineAdminModule';
+import { translationKey as t } from '@/vue/Composables/Admin/Screen/defineScreen';
 
 export default defineAdminModule({
   id: 'my_account',
   domains: ['user'],
+  changes: {
+    email: t('user.account.email'),
+    login: t('user.account.login'),
+    firstname: t('user.account.firstname'),
+    lastname: t('user.account.lastname'),
+    description: t('user.account.presentation'),
+  },
   routes: [
     {
       path: '/account',

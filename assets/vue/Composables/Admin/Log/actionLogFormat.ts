@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Libellés du journal des actions : actions, modules et champs modifiés
  */
 import { computed, watchEffect, type ComputedRef } from 'vue';
@@ -71,31 +71,32 @@ export interface ChangeLabels {
 }
 
 /**
- * Libellés des champs des formulaires d'un module, lus dans ses routes
+ * Libellés des champs d'un module : ceux de ses formulaires, puis ceux déclarés pour ses écrans propres
  * @param router
  * @param module
  */
 export function changeLabelsOf(router: Router, module: string): ChangeLabels {
   const fields = new Map<string, string>();
   const domains = new Set<string>();
-  router
-    .getRoutes()
-    .filter((route) => route.meta.module === module && route.meta.form !== undefined)
-    .forEach((route) => {
-      (route.meta.domains ?? []).forEach((domain) => domains.add(domain));
-      route.meta.form!.sections.forEach((section) =>
-        section.fields.forEach((field) => {
-          const name = field.type === 'translations' ? `${field.name}.${field.field}` : field.name;
-          if (field.label && !fields.has(name)) fields.set(name, field.label);
-        })
-      );
-    });
+  const routes = router.getRoutes().filter((route) => route.meta.module === module);
+  routes.forEach((route) => {
+    (route.meta.domains ?? []).forEach((domain) => domains.add(domain));
+    route.meta.form?.sections.forEach((section) =>
+      section.fields.forEach((field) => {
+        const name = field.type === 'translations' ? `${field.name}.${field.field}` : field.name;
+        if (field.label && !fields.has(name)) fields.set(name, field.label);
+      })
+    );
+  });
+  Object.entries(routes[0]?.meta.changes ?? {}).forEach(([name, label]) => {
+    if (!fields.has(name)) fields.set(name, label);
+  });
   return { fields, domains: [...domains] };
 }
 
 /**
- * Libellé d'un champ modifié : celui du formulaire, la langue ajoutée pour une traduction
- * (translations.en.label), le chemin lui-même sinon
+ * Libellé d'un champ modifié : celui du module, la langue ajoutée pour une traduction (translations.en.label) quand
+ * le libellé ne la contient pas déjà ({locale} ou {language}), le chemin lui-même sinon
  * @param path
  * @param labels
  * @param translate
@@ -105,7 +106,10 @@ export function changeLabel(path: string, labels: ChangeLabels, translate: Trans
   const translation = /^translations\.([a-z]{2}(?:[-_][A-Za-z]{2})?)\.(.+)$/.exec(path);
   const key = labels.fields.get(translation ? `translations.${translation[2]}` : path);
   if (key === undefined) return path;
-  return translation ? `${translate(key)} (${localeName(translation[1], locale)})` : translate(key);
+  if (!translation) return translate(key);
+  const language = localeName(translation[1], locale);
+  const label = translate(key, { locale: language, language });
+  return label.includes(language) ? label : `${label} (${language})`;
 }
 
 /**

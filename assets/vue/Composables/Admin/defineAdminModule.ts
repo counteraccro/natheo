@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.5
+ * @version 1.6
  * Déclaration des écrans d'un module dans l'application du back-office (module.ts du dossier du module)
  */
 import type { RouteRecordRaw } from 'vue-router';
@@ -27,6 +27,8 @@ declare module 'vue-router' {
     bench?: boolean;
     /** Formulaire de l'écran, lu par le journal des actions pour nommer les champs modifiés */
     form?: FormScreenDescriptor;
+    /** Libellés des champs écrits par les écrans propres du module, posés depuis sa définition */
+    changes?: Record<string, string>;
   }
 }
 
@@ -41,6 +43,11 @@ export interface AdminModuleDefinition {
   badges?: string[];
   /** Blocs du module sur le tableau de bord */
   dashboard?: DashboardBlockDefinition[];
+  /**
+   * Clé de traduction du libellé de chaque champ écrit par un écran propre du module, nommé comme dans le journal
+   * des actions (translations.<champ> pour un champ traduit)
+   */
+  changes?: Record<string, string>;
   routes: RouteRecordRaw[];
 }
 
@@ -152,6 +159,7 @@ export function routesOf(definitions: AdminModuleDefinition[], debug: boolean): 
             ...route.meta,
             module: definition.debug ? undefined : definition.id,
             domains: [...(definition.domains ?? []), ...(route.meta?.domains ?? [])],
+            changes: definition.changes,
           },
         }))
   );

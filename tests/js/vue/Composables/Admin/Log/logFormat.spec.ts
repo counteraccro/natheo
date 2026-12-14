@@ -42,6 +42,15 @@ function router() {
       { path: '/tags', name: 'tag_index', component, meta: { module: 'tag' } },
       { path: '/tags/:id', name: 'tag_edit', component, meta: { module: 'tag', domains: ['tag'], form: tagForm } },
       { path: '/faqs/:id', name: 'faq_edit', component, meta: { module: 'faq', form: tagForm } },
+      {
+        path: '/media',
+        name: 'media',
+        component,
+        meta: {
+          module: 'media',
+          changes: { 'translations.alt': 'media.detail.alt', folderPath: 'media.detail.folder' },
+        },
+      },
     ],
   });
 }
@@ -79,5 +88,14 @@ describe('libellés des logs', () => {
     expect(changeLabel('color', labels, translate, 'fr')).toBe('TAG.FORM.COLOR');
     expect(changeLabel('translations.en.label', labels, translate, 'fr')).toBe('TAG.FORM.LABEL (Anglais)');
     expect(changeLabel('blocks', labels, translate, 'fr')).toBe('blocks');
+  });
+
+  it('reprend les libellés déclarés par un module sans formulaire, la langue placée par le libellé', () => {
+    const labels = changeLabelsOf(router(), 'media');
+    expect(changeLabel('folderPath', labels, translate, 'fr')).toBe('MEDIA.DETAIL.FOLDER');
+    expect(changeLabel('translations.fr.alt', labels, translate, 'fr')).toBe('MEDIA.DETAIL.ALT (Français)');
+
+    const withLanguage = (_key: string, params?: Record<string, unknown>) => `Texte (${String(params?.language)})`;
+    expect(changeLabel('translations.en.alt', labels, withLanguage, 'fr')).toBe('Texte (Anglais)');
   });
 });
