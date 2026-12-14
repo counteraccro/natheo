@@ -1,11 +1,11 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Écran des fichiers de log : liste, fichier ouvert lu dans l'adresse (?file=, le premier fichier listé sinon)
  * et fichier suivant ouvert après une suppression
  */
 import { computed, type ComputedRef } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter, type RouteLocationNormalizedLoaded, type Router } from 'vue-router';
 import { useLogFiles, type LogFiles } from '@/vue/Composables/Admin/Log/useLogFiles';
 
 export interface LogFilesScreen {
@@ -16,10 +16,17 @@ export interface LogFilesScreen {
   deleted(id: string): Promise<void>;
 }
 
-export function useLogFilesScreen(): LogFilesScreen {
-  const route = useRoute();
-  const router = useRouter();
-  const state = useLogFiles();
+/**
+ * Crée l'état de l'écran
+ * @param state liste des fichiers
+ * @param route adresse courante
+ * @param router
+ */
+export function createLogFilesScreen(
+  state: LogFiles,
+  route: Pick<RouteLocationNormalizedLoaded, 'query'>,
+  router: Pick<Router, 'replace'>
+): LogFilesScreen {
   const current = computed(() =>
     typeof route.query.file === 'string' && route.query.file !== ''
       ? route.query.file
@@ -37,4 +44,11 @@ export function useLogFilesScreen(): LogFilesScreen {
       await router.replace({ query: { ...route.query, file: next?.id ?? undefined } });
     },
   };
+}
+
+/**
+ * Écran des fichiers de log, liste chargée à l'appel
+ */
+export function useLogFilesScreen(): LogFilesScreen {
+  return createLogFilesScreen(useLogFiles(), useRoute(), useRouter());
 }
