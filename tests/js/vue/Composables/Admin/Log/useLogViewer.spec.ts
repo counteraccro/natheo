@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { effectScope } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { createLogViewer, LOG_ENTRIES_PER_PAGE } from '@/vue/Composables/Admin/Log/useLogViewer';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
@@ -48,6 +49,19 @@ describe('createLogViewer', () => {
     vi.advanceTimersByTime(300);
     await flushPromises();
     expect(vi.mocked(deps.api.getCollection).mock.lastCall?.[1]).toMatchObject({ search: 'Doctrine' });
+    vi.useRealTimers();
+  });
+
+  it('abandonne la recherche en attente quand la lecture est fermée', async () => {
+    vi.useFakeTimers();
+    const scope = effectScope();
+    const { viewer } = scope.run(() => viewerWith({}))!;
+    await viewer.load();
+    viewer.term.value = 'Doctrine';
+    await flushPromises();
+    scope.stop();
+    vi.advanceTimersByTime(300);
+    expect(viewer.entries.search.value).toBe('');
     vi.useRealTimers();
   });
 

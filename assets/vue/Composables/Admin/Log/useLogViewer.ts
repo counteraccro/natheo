@@ -4,7 +4,7 @@
  * Lecture d'un fichier de log : informations et nombre de lignes par niveau, lignes paginées filtrées par niveau
  * et par texte, téléchargement et suppression
  */
-import { ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
+import { onScopeDispose, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { createAdminCollection, type AdminCollection } from '@/vue/Composables/Admin/useAdminCollection';
@@ -94,6 +94,7 @@ export function createLogViewer(id: string, deps: LogViewerDeps): LogViewer {
       entries.search.value = value;
     }, SEARCH_DELAY);
   });
+  onScopeDispose(() => window.clearTimeout(timer), true);
 
   return {
     file,
