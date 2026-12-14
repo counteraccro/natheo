@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Processor de PUT /admin/page_drafts/{id}
  */
 
@@ -15,6 +15,7 @@ use App\Api\V2\Resource\Admin\Content\Page\AdminPageDraft;
 use App\Api\V2\Security\CurrentUserResolver;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageDraftProvider;
 use App\Enum\Admin\System\ActionLog\ActionLogAction;
+use App\Formatter\Admin\System\ActionLogChangeFormatter;
 use App\Security\Voter\ContentVoter;
 use App\Service\Api\Admin\Content\Page\ApiAdminPageDraftService;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -31,6 +32,12 @@ final class PutAdminPageDraftProcessor extends AbstractAdminPageProcessor
     private CurrentUserResolver $currentUserResolver;
 
     private bool $created = false;
+
+    /**
+     * Contenu du brouillon avant l'écriture, null s'il n'existait pas
+     * @var array|null
+     */
+    private ?array $previousContent = null;
 
     /**
      * @param ApiAdminPageDraftService $draftService
@@ -60,6 +67,7 @@ final class PutAdminPageDraftProcessor extends AbstractAdminPageProcessor
     {
         $page = $this->findPage((int) ($uriVariables['id'] ?? 0));
         $this->denyUnlessGranted(ContentVoter::EDIT, $page);
+        $this->previousContent = $this->draftService->find($page)?->getData();
         [$draft, $this->created] = $this->draftService->write(
             $page,
             $data->toContent(),
@@ -77,5 +85,20 @@ final class PutAdminPageDraftProcessor extends AbstractAdminPageProcessor
     protected function getLogAction(Operation $operation, mixed $data): string
     {
         return ($this->created ? ActionLogAction::CREATE : ActionLogAction::UPDATE)->value;
+    }
+
+    /**
+     * Parties du contenu modifiées, la ressource renvoyée ne donnant que le titre
+     * @param mixed $previous
+     * @param mixed $result
+     * @param mixed $data
+     * @return string[]|null
+     */
+    protected function getLogChanges(mixed $previous, mixed $result, mixed $data): ?array
+    {
+        if ($this->previousContent === null || !($data instanceof PutPageDraftInput)) {
+            return null;
+        }
+        return ActionLogChangeFormatter::diff($this->previousContent, $data->toContent(), []);
     }
 }

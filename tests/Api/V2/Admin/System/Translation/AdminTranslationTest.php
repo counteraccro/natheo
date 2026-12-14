@@ -242,6 +242,7 @@ class AdminTranslationTest extends AppApiV2TestCase
 
         $log = $this->em->getRepository(ActionLog::class)->findOneBy(['module' => 'translation']);
         $this->assertSame(['update', 'tag.en'], [$log?->getAction(), $log?->getResourceId()]);
+        $this->assertSame(['tag.error.not_found', 'tag.error.delete_used', 'tag.error.color'], $log?->getChanges());
 
         $this->assertProblem(
             $this->patch(

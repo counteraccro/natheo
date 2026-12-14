@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Écriture du journal des actions du back-office
  */
 
@@ -26,6 +26,7 @@ class ActionLogService extends AppApiService
      * @param string $resource
      * @param string|null $resourceId
      * @param string|null $label libellé de l'élément au moment de l'action
+     * @param string[]|null $changes chemins des champs modifiés, sans leurs valeurs
      * @return ActionLog
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -37,9 +38,10 @@ class ActionLogService extends AppApiService
         string $resource,
         ?string $resourceId = null,
         ?string $label = null,
+        ?array $changes = null,
     ): ActionLog {
         $actionLog = $this->build($session?->getUser(), $module, $action, $resource, $resourceId, $label);
-        $actionLog->setImpersonator($session?->getImpersonator());
+        $actionLog->setImpersonator($session?->getImpersonator())->setChanges($changes);
         $this->save($actionLog);
         return $actionLog;
     }

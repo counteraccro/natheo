@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Processor API v2 : enregistre en un lot les traductions modifiées d'un domaine dans une langue
  */
 
@@ -31,6 +31,12 @@ final class UpdateAdminTranslationSetProcessor extends AbstractAdminProcessor
     ) {}
 
     /**
+     * Clés dont la valeur servie a changé lors de l'écriture
+     * @var string[]
+     */
+    private array $changedKeys = [];
+
+    /**
      * @param UpdateTranslationSetInput $data
      * @param Operation $operation
      * @param array $uriVariables
@@ -51,7 +57,12 @@ final class UpdateAdminTranslationSetProcessor extends AbstractAdminProcessor
         foreach ($data->messages as $message) {
             $values[$message->key] = $message->value;
         }
-        $this->translationService->saveMessages($domain, $locale, $values, $this->currentUserResolver->getUser());
+        $this->changedKeys = $this->translationService->saveMessages(
+            $domain,
+            $locale,
+            $values,
+            $this->currentUserResolver->getUser(),
+        );
         return $this->setProvider->find($domain, $locale);
     }
 
@@ -63,5 +74,17 @@ final class UpdateAdminTranslationSetProcessor extends AbstractAdminProcessor
     protected function getLogResourceId(mixed $resource, array $uriVariables): ?string
     {
         return ($uriVariables['domain'] ?? '') . '.' . ($uriVariables['locale'] ?? '');
+    }
+
+    /**
+     * Clés dont la valeur servie a changé
+     * @param mixed $previous
+     * @param mixed $result
+     * @param mixed $data
+     * @return string[]
+     */
+    protected function getLogChanges(mixed $previous, mixed $result, mixed $data): array
+    {
+        return $this->changedKeys;
     }
 }
