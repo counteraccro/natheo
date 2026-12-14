@@ -12,13 +12,28 @@ import type { BadgeTone } from '@/ts/Admin/Ui/Display/UiBadge.type';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type { AdminModule } from '@/ts/Admin/Api/AdminModule.type';
 
-/** Clé de traduction et couleur des actions communes ; une action propre à un module garde son nom */
+/** Clé de traduction et couleur de chaque action connue ; une action inconnue garde son nom */
 export const ACTION_LOG_ACTIONS: Record<string, { label: string; tone: BadgeTone }> = {
   create: { label: t('log.action.create'), tone: 'success' },
   update: { label: t('log.action.update'), tone: 'primary' },
   delete: { label: t('log.action.delete'), tone: 'danger' },
   enable: { label: t('log.action.enable'), tone: 'success' },
   disable: { label: t('log.action.disable'), tone: 'warning' },
+  archive: { label: t('log.action.archive'), tone: 'warning' },
+  publish: { label: t('log.action.publish'), tone: 'success' },
+  submit: { label: t('log.action.submit'), tone: 'primary' },
+  withdraw: { label: t('log.action.withdraw'), tone: 'neutral' },
+  approve: { label: t('log.action.approve'), tone: 'success' },
+  refuse: { label: t('log.action.refuse'), tone: 'danger' },
+  regenerate: { label: t('log.action.regenerate'), tone: 'warning' },
+  anonymize: { label: t('log.action.anonymize'), tone: 'danger' },
+  reset_password: { label: t('log.action.reset_password'), tone: 'warning' },
+  move: { label: t('log.action.move'), tone: 'neutral' },
+  trash: { label: t('log.action.trash'), tone: 'danger' },
+  restore: { label: t('log.action.restore'), tone: 'success' },
+  validate: { label: t('log.action.validate'), tone: 'success' },
+  moderate: { label: t('log.action.moderate'), tone: 'warning' },
+  wait_validation: { label: t('log.action.wait_validation'), tone: 'neutral' },
 };
 
 /**

@@ -1,8 +1,23 @@
+log.action.anonymize: 'Anonymisation'
+log.action.approve: 'Approbation'
+log.action.archive: 'Archivage'
 log.action.create: Création
 log.action.delete: Suppression
 log.action.disable: Désactivation
 log.action.enable: Activation
+log.action.moderate: 'Modération'
+log.action.move: 'Déplacement'
+log.action.publish: 'Publication'
+log.action.refuse: 'Refus'
+log.action.regenerate: 'Régénération'
+log.action.reset_password: 'Réinitialisation du mot de passe'
+log.action.restore: 'Restauration'
+log.action.submit: 'Envoi en validation'
+log.action.trash: 'Mise à la corbeille'
 log.action.update: Modification
+log.action.validate: 'Validation'
+log.action.wait_validation: 'Mise en attente'
+log.action.withdraw: 'Retrait de la validation'
 log.actions.column_action: Action
 log.actions.column_date: Date
 log.actions.column_ip: 'Adresse IP'
