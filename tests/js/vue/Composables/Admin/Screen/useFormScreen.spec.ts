@@ -167,7 +167,7 @@ describe('createFormScreen', () => {
     });
     const { screen, resource } = screenWith(4, { getResource });
     await resource.load();
-    expect(screen.title.value).toBe('tag.form.title_edit {"id":"4"}');
+    expect(screen.title.value).toBe('tag.form.title_edit {"id":"4","label":"Été"}');
     expect(screen.copying.value).toBe(false);
     screen.setTranslation(labelField, 'fr', 'Automne');
     expect(screen.translation(labelField, 'en')).toBe('Summer');
@@ -184,7 +184,7 @@ describe('createFormScreen', () => {
     const { screen, resource } = screenWith(4, { getResource });
     await resource.load();
     expect(screen.canEdit.value).toBe(false);
-    expect(screen.title.value).toBe('tag.form.title_view {"id":"4"}');
+    expect(screen.title.value).toBe('tag.form.title_view {"id":"4","label":""}');
   });
 
   it('supprime après confirmation puis revient à la liste', async () => {
