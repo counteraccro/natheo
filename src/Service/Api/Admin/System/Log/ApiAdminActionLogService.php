@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * @author Gourdon Aymeric
+ * @version 1.0
+ * Lecture du journal des actions du back-office pour l'API d'administration
+ */
+
+namespace App\Service\Api\Admin\System\Log;
+
+use App\Dto\Api\Admin\AdminCollectionQuery;
+use App\Dto\Api\Admin\System\ActionLogFilters;
+use App\Entity\Admin\System\ActionLog;
+use App\Repository\Admin\System\ActionLogRepository;
+use App\Service\Api\AppApiService;
+use Doctrine\ORM\Tools\Pagination\Paginator;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\NotFoundExceptionInterface;
+
+class ApiAdminActionLogService extends AppApiService
+{
+    /**
+     * @param AdminCollectionQuery $query
+     * @param ActionLogFilters $filters
+     * @return Paginator
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getCollection(AdminCollectionQuery $query, ActionLogFilters $filters): Paginator
+    {
+        return $this->getActionLogRepository()->getAdminCollection($query, $filters);
+    }
+
+    /**
+     * @param int $id
+     * @return array<string, mixed>|null
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function find(int $id): ?array
+    {
+        return $this->getActionLogRepository()->findAdminItem($id);
+    }
+
+    /**
+     * Comptes, modules et actions présents dans le journal
+     * @return array{users: list<array{id: int, login: string}>, modules: string[], actions: string[]}
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getFilterValues(): array
+    {
+        return $this->getActionLogRepository()->getFilterValues();
+    }
+
+    /**
+     * @return ActionLogRepository
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function getActionLogRepository(): ActionLogRepository
+    {
+        /** @var ActionLogRepository $repository */
+        $repository = $this->getRepository(ActionLog::class);
+        return $repository;
+    }
+}

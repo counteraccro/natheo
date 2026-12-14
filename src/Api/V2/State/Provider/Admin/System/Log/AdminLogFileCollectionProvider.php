@@ -11,9 +11,9 @@ namespace App\Api\V2\State\Provider\Admin\System\Log;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
+use App\Api\V2\Filter\Admin\DateFilter;
+use App\Api\V2\Filter\Admin\KeywordFilter;
 use App\Api\V2\Filter\Admin\LogChannelFilter;
-use App\Api\V2\Filter\Admin\LogDateFilter;
-use App\Api\V2\Filter\Admin\LogEnvironmentFilter;
 use App\Api\V2\Mapper\Admin\System\Log\AdminLogMapper;
 use App\Api\V2\Resource\Admin\System\Log\AdminLogFile;
 use App\Service\Api\Admin\System\Log\ApiAdminLogService;
@@ -41,8 +41,8 @@ final readonly class AdminLogFileCollectionProvider implements ProviderInterface
         return array_map(
             fn(array $file) => $mapper->mapFileSummary($file),
             $this->logService->getFiles(
-                LogDateFilter::getValue($operation),
-                LogEnvironmentFilter::getValue($operation),
+                DateFilter::getValue($operation, 'date'),
+                KeywordFilter::getValue($operation, 'environment'),
                 LogChannelFilter::getValue($operation),
             ),
         );

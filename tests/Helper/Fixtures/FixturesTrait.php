@@ -14,6 +14,7 @@ use App\Tests\Helper\Fixtures\Content\Media\MediaFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\MenuFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\PageFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\TagFixturesTrait;
+use App\Tests\Helper\Fixtures\System\ActionLogFixturesTrait;
 use App\Tests\Helper\Fixtures\System\ApiTokenFixturesTrait;
 use App\Tests\Helper\Fixtures\System\MailFixturesTrait;
 use App\Tests\Helper\Fixtures\System\NotificationFixturesTrait;
@@ -39,6 +40,7 @@ trait FixturesTrait
         TagFixturesTrait,
         ApiTokenFixturesTrait,
         TranslationOverrideFixturesTrait,
+        ActionLogFixturesTrait,
         SqlManagerFixturesTrait,
         FaqFixturesTrait,
         MediaFolderFixturesTrait,

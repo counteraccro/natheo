@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Filtre API v2 : date du nom d'un fichier de log
+ * Filtre API v2 d'administration : une date au format AAAA-MM-JJ
  */
 
 namespace App\Api\V2\Filter\Admin;
@@ -15,15 +15,9 @@ use ApiPlatform\Metadata\JsonSchemaFilterInterface;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Parameter;
 
-final class LogDateFilter implements FilterInterface, JsonSchemaFilterInterface
+final class DateFilter implements FilterInterface, JsonSchemaFilterInterface
 {
     use BackwardCompatibleFilterDescriptionTrait;
-
-    /**
-     * Nom du paramètre déclaré sur les opérations
-     * @var string
-     */
-    public const string PARAMETER = 'date';
 
     /**
      * @param Parameter $parameter
@@ -35,13 +29,14 @@ final class LogDateFilter implements FilterInterface, JsonSchemaFilterInterface
     }
 
     /**
-     * Date demandée, null sans filtre ou si elle n'est pas au format AAAA-MM-JJ
+     * Date demandée dans le paramètre $name, à minuit ; null sans filtre ou pour une date invalide
      * @param Operation $operation
+     * @param string $name
      * @return \DateTimeImmutable|null
      */
-    public static function getValue(Operation $operation): ?\DateTimeImmutable
+    public static function getValue(Operation $operation, string $name): ?\DateTimeImmutable
     {
-        $value = $operation->getParameters()?->get(self::PARAMETER)?->getValue(null);
+        $value = $operation->getParameters()?->get($name)?->getValue(null);
         if (!is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
             return null;
         }

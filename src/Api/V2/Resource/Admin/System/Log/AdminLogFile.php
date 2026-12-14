@@ -18,9 +18,9 @@ use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\Api\V2\Exception\NotFoundException;
+use App\Api\V2\Filter\Admin\DateFilter;
+use App\Api\V2\Filter\Admin\KeywordFilter;
 use App\Api\V2\Filter\Admin\LogChannelFilter;
-use App\Api\V2\Filter\Admin\LogDateFilter;
-use App\Api\V2\Filter\Admin\LogEnvironmentFilter;
 use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
 use App\Api\V2\Output\Admin\System\Log\AdminLogLevelCount;
@@ -49,13 +49,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ),
                 provider: AdminLogFileCollectionProvider::class,
                 parameters: [
-                    LogDateFilter::PARAMETER => new QueryParameter(
-                        filter: LogDateFilter::class,
+                    'date' => new QueryParameter(
+                        filter: DateFilter::class,
                         property: 'date',
                         description: 'Date du nom du fichier (AAAA-MM-JJ)',
                     ),
-                    LogEnvironmentFilter::PARAMETER => new QueryParameter(
-                        filter: LogEnvironmentFilter::class,
+                    'environment' => new QueryParameter(
+                        filter: KeywordFilter::class,
                         property: 'environment',
                         description: 'Environnement Symfony qui a écrit le fichier',
                     ),
