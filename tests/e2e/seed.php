@@ -118,7 +118,11 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
     {
         $lines = '';
         foreach (['INFO' => 'Import e2e terminé', 'ERROR' => 'Import e2e en échec'] as $level => $message) {
-            $lines .= json_encode(['message' => $message, 'level_name' => $level, 'datetime' => date('c')], JSON_UNESCAPED_UNICODE) . "\n";
+            $lines .=
+                json_encode(
+                    ['message' => $message, 'level_name' => $level, 'datetime' => date('c')],
+                    JSON_UNESCAPED_UNICODE,
+                ) . "\n";
         }
         foreach (['e2estudio', 'e2eatelier'] as $name) {
             (new Filesystem())->dumpFile($this->container->get('kernel')->getLogDir() . '/' . $name . '.log', $lines);
