@@ -243,14 +243,16 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testRender(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $html = $this->renderSidebar($builder, 'admin_log_index');
+        $html = $this->renderSidebar($builder, 'admin_advanced_options_index');
 
         $this->assertCount(1, $html->filter('#submenu-content.open'));
         $this->assertCount(0, $html->filter('#submenu-system.open'));
         $this->assertCount(
             1,
             $html->filter(
-                '.active > a[aria-current="page"][href="' . $this->router->generate('admin_log_index') . '"]',
+                '.active > a[aria-current="page"][href="' .
+                    $this->router->generate('admin_advanced_options_index') .
+                    '"]',
             ),
         );
         $this->assertCount(
@@ -307,7 +309,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
             array_map(fn(AdminMenuNode $node) => $node->url, $builder->getShortcuts()),
         );
 
-        $html = $this->renderSidebar($builder, 'admin_log_index');
+        $html = $this->renderSidebar($builder, 'admin_advanced_options_index');
         $this->assertCount(1, $html->filter('a[href="/admin/fr/faqs/new"]'));
         $this->assertCount(1, $html->filter('a[href="/admin/fr/faqs?status=disabled"]'));
     }
@@ -355,7 +357,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
             $this->createTestModule(
                 'tag',
                 items: [
-                    $this->createTestMenuItem('tag', 'content', 10, 'admin_log_index'),
+                    $this->createTestMenuItem('tag', 'content', 10, 'admin_advanced_options_index'),
                     $this->createTestMenuItem('tag_stats', 'tag', 10, 'admin_info_index'),
                 ],
                 badges: ['tag' => 4, 'page' => 2, 'tag_stats' => 0],

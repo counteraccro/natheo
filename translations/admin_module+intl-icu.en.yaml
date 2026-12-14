@@ -17,6 +17,8 @@ admin_module.menu.faq_index.label: 'FAQ management'
 admin_module.menu.faq_new.label: 'New FAQ'
 admin_module.menu.info.label: Information
 admin_module.menu.log.label: Logs
+admin_module.menu.log_index.label: 'Log files'
+admin_module.menu.log_actions.label: 'Action log'
 admin_module.menu.mail.label: Emails
 admin_module.menu.mail_index.label: 'Email management'
 admin_module.menu.media.label: 'Media library'
@@ -60,7 +62,7 @@ admin_module.module.global_search.description: 'Search in the contents the user 
 admin_module.module.global_search.label: 'Global search'
 admin_module.module.info.description: 'Information about the CMS'
 admin_module.module.info.label: Information
-admin_module.module.log.description: 'Management and viewing of the application logs'
+admin_module.module.log.description: 'Application log files and log of the actions made from the back-office'
 admin_module.module.log.label: Logs
 admin_module.module.mail.description: 'Management of the emails sent from the CMS'
 admin_module.module.mail.label: Emails

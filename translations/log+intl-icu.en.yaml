@@ -1,38 +1,106 @@
-log.select.file: Choose the log file
-log.select.time_all: All logs
-log.select.time_now: Today
-log.select.time_yesterday: Yesterday
-log.file.name: File
-log.file.size: Size
-log.file.lines: lines
-log.button.delete.file: Delete
-log.empty.file: Please select a file to read its content or delete it
-log.delete.file.confirm: Do you confirm the deletion of the file
-log.delete.file.confirm_2: The deletion is permanent and cannot be undone
-log.delete.file.success: File deleted successfully
-log.button.reload: Reload
-log.auth.admin.success: Login of {user} - IP {ip}
-log.auth.admin.error: Login attempt by {user} - IP {ip}
-log.doctrine.persist: 'The entity {entity} #{id} was created by {user} (#{id_user})'
-log.doctrine.remove: 'The entity {entity} #{id} was deleted by {user} (#{id_user})'
-log.doctrine.update: 'The entity {entity} #{id} was updated by {user} (#{id_user})'
-log.grid.level: Level
-log.grid.date: Date
-log.grid.message: Message
-log.index.title: Log management
-log.index.description: View all the application logs, identify a possible problem or trace the history of a resource from this page. You can also free up space by deleting old log files.
-log.auth.admin.user.switch: The SUPER_ADMIN {user} took control of the account of {userToSwitch}
-log.button.download.file: Download
-log.load.success.file: File <b>{file}</b> loaded successfully
-log.block.search.title: Select the log file to view
-log.block.search.sub.title: 'Choose the log file to inspect, be careful: it can be large'
-log.select.file_label: Log files
-log.select.time_label: Period
-log.button.delete.ok: Delete the file
-log.button.delete.ko: Cancel
-log.error.file: The requested log file cannot be found
-log.error.time: The requested period is invalid
-log.error.csrf: Invalid security token, please reload the page
-log.error.request: An error occurred during the request
-log.error.file_not_found: 'This log file cannot be found.'
+log.action.create: Creation
+log.action.delete: Deletion
+log.action.disable: Deactivation
+log.action.enable: Activation
+log.action.update: Update
+log.actions.column_action: Action
+log.actions.column_date: Date
+log.actions.column_ip: 'IP address'
+log.actions.column_item: Item
+log.actions.column_module: Module
+log.actions.column_user: Account
+log.actions.description: 'Writes made from the back-office and the administration API, with the account that made them. The log can be read but not changed.'
+log.actions.filter_action_all: 'All actions'
+log.actions.filter_action_label: Action
+log.actions.filter_from_label: From
+log.actions.filter_module_all: 'All modules'
+log.actions.filter_module_label: Module
+log.actions.filter_resource_clear: 'Remove the filter on the item'
+log.actions.filter_to_label: To
+log.actions.filter_to_separator: to
+log.actions.filter_user_all: 'All accounts'
+log.actions.filter_user_label: Account
+log.actions.impersonated_by: 'by {login}'
+log.actions.title: 'Action log'
+log.actions.user_deleted: 'Deleted account'
+log.channel.app: Application
+log.channel.auth: Logins
+log.channel.doctrine: Data
+log.detail.action: Action
+log.detail.changes: 'Changed fields'
+log.detail.changes_none: 'Not recorded for this action'
+log.detail.date: Date
+log.detail.description: 'Action recorded in the log, read only.'
+log.detail.impersonator: 'Logged in as'
+log.detail.impersonator_text: '{login} took control of this account'
+log.detail.ip: 'IP address'
+log.detail.item: Item
+log.detail.item_actions: 'All actions on this item'
+log.detail.label_note: 'The label is the one the item had at the time of the action.'
+log.detail.module: Module
+log.detail.section: 'Action details'
+log.detail.section_description: 'Who did what, on which item and from which address.'
+log.detail.title: '{label}'
+log.detail.user: Account
+log.detail.user_actions: 'All their actions'
+log.dialog.confirm_delete: 'Delete the file {path}?'
+log.dialog.delete_button: 'Delete the file'
+log.dialog.delete_detail: 'The deletion is permanent. New lines of the day will be written to a new file.'
 log.error.action_not_found: 'This action cannot be found in the log.'
+log.error.file_not_found: 'This log file cannot be found.'
+log.files.channel_all: 'All channels'
+log.files.channel_label: Channel
+log.files.date_label: 'Exact date'
+log.files.description: 'Files written by the application in var/log: errors, back-office logins and data changes.'
+log.files.empty: 'No file matches these criteria.'
+log.files.environment_all: All
+log.files.environment_label: Environment
+log.files.environment_option: '{name} ({count})'
+log.files.group_undated: 'Without date'
+log.files.list: Files
+log.files.period_all: 'All dates'
+log.files.period_label: Date
+log.files.period_today: Today
+log.files.period_yesterday: Yesterday
+log.files.title: 'Log files'
+log.level.alert: Alert
+log.level.critical: Critical
+log.level.debug: Debug
+log.level.emergency: Emergency
+log.level.error: Error
+log.level.info: Info
+log.level.notice: Notice
+log.level.warning: Warning
+log.level_group.debug: Debug
+log.level_group.error: Errors
+log.level_group.info: Information
+log.level_group.warning: Warnings
+log.message.entity_created: 'The entity {entity} #{id} was created by {user} (#{id_user})'
+log.message.entity_removed: 'The entity {entity} #{id} was deleted by {user} (#{id_user})'
+log.message.entity_updated: 'The entity {entity} #{id} was updated by {user} (#{id_user})'
+log.message.login_failure: 'Login attempt by {user} - IP {ip}'
+log.message.login_success: 'Login of {user} - IP {ip}'
+log.message.switch_user: 'The SUPER_ADMIN {user} took control of the account of {userToSwitch}'
+log.notify.deleted: 'File {path} deleted.'
+log.viewer.context: Context
+log.viewer.delete: Delete
+log.viewer.details: Details
+log.viewer.download: Download
+log.viewer.empty: 'Choose a file to read its lines.'
+log.viewer.empty_level: 'No line of this level.'
+log.viewer.empty_search: 'No line contains this text.'
+log.viewer.entries_label: 'Lines of the file, newest first'
+log.viewer.extra: 'Added data'
+log.viewer.fact_environment: 'Environment {environment}'
+log.viewer.fact_lines: '{count, plural, one {# line} other {# lines}}'
+log.viewer.fact_updated: 'Written on {date}'
+log.viewer.label: 'File reading'
+log.viewer.level_all: All
+log.viewer.level_label: Level
+log.viewer.level_option: '{name} ({count})'
+log.viewer.missing: 'This file no longer exists.'
+log.viewer.newer: Newer
+log.viewer.older: Older
+log.viewer.pages_label: 'Pages of the file'
+log.viewer.range: '{from} to {to} of {count, plural, one {# line} other {# lines}}'
+log.viewer.search_label: 'Search in the file'

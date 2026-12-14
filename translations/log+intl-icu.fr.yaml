@@ -1,38 +1,106 @@
-log.select.file: 'Choix du fichier de log'
-log.select.time_all: 'Tous les logs'
-log.select.time_now: "Aujourd'hui"
-log.select.time_yesterday: Hier
-log.file.name: Fichier
-log.file.size: Taille
-log.file.lines: lignes
-log.button.delete.file: Supprimer
-log.empty.file: 'Veuillez sélectionner un fichier pour pouvoir en lire le contenu ou le supprimer'
-log.delete.file.confirm: 'Confirmez-vous la suppression du fichier'
-log.delete.file.confirm_2: 'La suppression est définitive et sans retour possible'
-log.delete.file.success: 'Fichier supprimé avec succès'
-log.button.reload: Recharger
-log.auth.admin.success: 'Connexion de {user} - IP {ip}'
-log.auth.admin.error: Tentative de connexion de {user} - IP {ip}
-log.doctrine.persist: 'L''entité {entity} #{id} a été créée par {user} (#{id_user})'
-log.doctrine.remove: 'L''entité {entity} #{id} a été supprimée par {user} (#{id_user})'
-log.doctrine.update: 'L''entité {entity} #{id} a été modifiée par {user} (#{id_user})'
-log.index.title: 'Gestion des logs'
-log.index.description: "Consulter l'ensemble des logs applicatifs, identifier un éventuel problème ou tracer l'historique d'une ressource depuis cette page. Vous pouvez aussi libérer de la place en supprimant les anciens fichiers de logs."
-log.grid.level: Niveau
-log.grid.date: Date
-log.grid.message: Message
-log.auth.admin.user.switch: 'Le SUPER_ADMIN {user} a pris le contrôle du compte de {userToSwitch}'
-log.button.download.file: Télécharger
-log.load.success.file: 'Fichier <b>{file}</b> chargé avec succès'
-log.block.search.title: Sélection du fichier de log à consulter
-log.block.search.sub.title: 'Choisissez le fichier de log à inspecter, attention : il peut être volumineux'
-log.select.file_label: 'Fichiers de logs'
-log.select.time_label: Période
-log.button.delete.ok: 'Supprimer le fichier'
-log.button.delete.ko: Annuler
-log.error.file: 'Le fichier de log demandé est introuvable'
-log.error.time: 'La temporalité demandée est invalide'
-log.error.csrf: 'Jeton de sécurité invalide, veuillez recharger la page'
-log.error.request: 'Une erreur est survenue lors de la requête'
-log.error.file_not_found: 'Ce fichier de log est introuvable.'
+log.action.create: Création
+log.action.delete: Suppression
+log.action.disable: Désactivation
+log.action.enable: Activation
+log.action.update: Modification
+log.actions.column_action: Action
+log.actions.column_date: Date
+log.actions.column_ip: 'Adresse IP'
+log.actions.column_item: Élément
+log.actions.column_module: Module
+log.actions.column_user: Compte
+log.actions.description: 'Écritures faites depuis le back-office et l''API d''administration, avec le compte qui les a faites. Le journal se consulte sans pouvoir être modifié.'
+log.actions.filter_action_all: 'Toutes les actions'
+log.actions.filter_action_label: Action
+log.actions.filter_from_label: 'Du'
+log.actions.filter_module_all: 'Tous les modules'
+log.actions.filter_module_label: Module
+log.actions.filter_resource_clear: 'Retirer le filtre sur l''élément'
+log.actions.filter_to_label: 'Au'
+log.actions.filter_to_separator: au
+log.actions.filter_user_all: 'Tous les comptes'
+log.actions.filter_user_label: Compte
+log.actions.impersonated_by: 'par {login}'
+log.actions.title: 'Journal des actions'
+log.actions.user_deleted: 'Compte supprimé'
+log.channel.app: Application
+log.channel.auth: Connexions
+log.channel.doctrine: Données
+log.detail.action: Action
+log.detail.changes: 'Champs modifiés'
+log.detail.changes_none: 'Non enregistrés pour cette action'
+log.detail.date: Date
+log.detail.description: 'Action enregistrée dans le journal, en lecture seule.'
+log.detail.impersonator: 'Connecté en tant que'
+log.detail.impersonator_text: '{login} a pris le contrôle de ce compte'
+log.detail.ip: 'Adresse IP'
+log.detail.item: Élément
+log.detail.item_actions: 'Toutes les actions sur cet élément'
+log.detail.label_note: 'Le libellé est celui de l''élément au moment de l''action.'
+log.detail.module: Module
+log.detail.section: 'Détail de l''action'
+log.detail.section_description: 'Qui a fait quoi, sur quel élément et depuis quelle adresse.'
+log.detail.title: '{label}'
+log.detail.user: Compte
+log.detail.user_actions: 'Toutes ses actions'
+log.dialog.confirm_delete: 'Supprimer le fichier {path} ?'
+log.dialog.delete_button: 'Supprimer le fichier'
+log.dialog.delete_detail: 'La suppression est définitive. Les nouvelles lignes du jour seront écrites dans un nouveau fichier.'
 log.error.action_not_found: 'Cette action est introuvable dans le journal.'
+log.error.file_not_found: 'Ce fichier de log est introuvable.'
+log.files.channel_all: 'Tous les canaux'
+log.files.channel_label: Canal
+log.files.date_label: 'Date précise'
+log.files.description: 'Fichiers écrits par l''application dans var/log : erreurs, connexions au back-office et modifications de données.'
+log.files.empty: 'Aucun fichier pour ces critères.'
+log.files.environment_all: Tous
+log.files.environment_label: Environnement
+log.files.environment_option: '{name} ({count})'
+log.files.group_undated: 'Sans date'
+log.files.list: Fichiers
+log.files.period_all: 'Toutes les dates'
+log.files.period_label: Date
+log.files.period_today: 'Aujourd''hui'
+log.files.period_yesterday: Hier
+log.files.title: 'Fichiers de log'
+log.level.alert: Alerte
+log.level.critical: Critique
+log.level.debug: Débogage
+log.level.emergency: Urgence
+log.level.error: Erreur
+log.level.info: Info
+log.level.notice: Notice
+log.level.warning: Avertissement
+log.level_group.debug: Débogage
+log.level_group.error: Erreurs
+log.level_group.info: Informations
+log.level_group.warning: Avertissements
+log.message.entity_created: 'L''entité {entity} #{id} a été créée par {user} (#{id_user})'
+log.message.entity_removed: 'L''entité {entity} #{id} a été supprimée par {user} (#{id_user})'
+log.message.entity_updated: 'L''entité {entity} #{id} a été modifiée par {user} (#{id_user})'
+log.message.login_failure: 'Tentative de connexion de {user} - IP {ip}'
+log.message.login_success: 'Connexion de {user} - IP {ip}'
+log.message.switch_user: 'Le SUPER_ADMIN {user} a pris le contrôle du compte de {userToSwitch}'
+log.notify.deleted: 'Fichier {path} supprimé.'
+log.viewer.context: Contexte
+log.viewer.delete: Supprimer
+log.viewer.details: Détails
+log.viewer.download: Télécharger
+log.viewer.empty: 'Choisissez un fichier pour lire ses lignes.'
+log.viewer.empty_level: 'Aucune ligne de ce niveau.'
+log.viewer.empty_search: 'Aucune ligne ne contient ce texte.'
+log.viewer.entries_label: 'Lignes du fichier, plus récentes d''abord'
+log.viewer.extra: 'Données ajoutées'
+log.viewer.fact_environment: 'Environnement {environment}'
+log.viewer.fact_lines: '{count, plural, one {# ligne} other {# lignes}}'
+log.viewer.fact_updated: 'Écrit le {date}'
+log.viewer.label: 'Lecture du fichier'
+log.viewer.level_all: Tous
+log.viewer.level_label: Niveau
+log.viewer.level_option: '{name} ({count})'
+log.viewer.missing: 'Ce fichier n''existe plus.'
+log.viewer.newer: 'Plus récentes'
+log.viewer.older: 'Plus anciennes'
+log.viewer.pages_label: 'Pages du fichier'
+log.viewer.range: '{from} à {to} sur {count, plural, one {# ligne} other {# lignes}}'
+log.viewer.search_label: 'Rechercher dans le fichier'

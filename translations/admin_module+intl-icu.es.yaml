@@ -17,6 +17,8 @@ admin_module.menu.faq_index.label: 'Gestión de las FAQ'
 admin_module.menu.faq_new.label: 'Nueva FAQ'
 admin_module.menu.info.label: Información
 admin_module.menu.log.label: Logs
+admin_module.menu.log_index.label: 'Archivos de registro'
+admin_module.menu.log_actions.label: 'Registro de acciones'
 admin_module.menu.mail.label: 'Correos electrónicos'
 admin_module.menu.mail_index.label: 'Gestión de los correos'
 admin_module.menu.media.label: Mediateca
@@ -60,7 +62,7 @@ admin_module.module.global_search.description: 'Búsqueda en los contenidos que 
 admin_module.module.global_search.label: 'Búsqueda global'
 admin_module.module.info.description: 'Información sobre el CMS'
 admin_module.module.info.label: Información
-admin_module.module.log.description: 'Gestión y visualización de los logs de la aplicación'
+admin_module.module.log.description: 'Archivos de registro de la aplicación y registro de las acciones hechas desde el back-office'
 admin_module.module.log.label: Logs
 admin_module.module.mail.description: 'Gestión de los correos electrónicos enviados desde el CMS'
 admin_module.module.mail.label: 'Correos electrónicos'
