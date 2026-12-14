@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Détail d'une action du journal, en lecture seule, avec les liens vers les autres actions du compte et de l'élément
  */
 import { computed } from 'vue';
@@ -73,12 +73,9 @@ const LINK = 'ui-ring rounded-sm text-[12.5px] font-semibold text-primary underl
           <li
             v-for="change in changes"
             :key="change.path"
-            class="inline-flex items-baseline gap-1.5 rounded-md bg-surface px-2.5 py-0.5 text-[13px] shadow-[inset_0_0_0_1px_var(--line)]"
+            class="rounded-md bg-surface px-2.5 py-0.5 text-[13px] shadow-[inset_0_0_0_1px_var(--line)]"
           >
             {{ change.label }}
-            <span v-if="change.label !== change.path" class="font-mono text-[11.5px] text-fg-subtle">{{
-              change.path
-            }}</span>
           </li>
         </ul>
         <span v-else class="text-fg-subtle">{{ t('log.detail.changes_none') }}</span>

@@ -72,7 +72,7 @@ test.describe('super administrateur', () => {
     await openAction(page, 'Journal e2e modifié');
     await expect(page).toHaveURL(/\/admin\/fr\/logs\/actions\/\d+/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Journal e2e modifié');
-    await expect(page.getByText('Libellé (Anglais) translations.en.label')).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: /^Libellé \(Anglais\)$/ })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Toutes ses actions' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Toutes les actions sur cet élément' }).click();
