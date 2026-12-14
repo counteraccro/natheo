@@ -701,3 +701,32 @@ describe('envoi de ligne du module', () => {
     expect(api.patch).not.toHaveBeenCalled();
   });
 });
+
+describe('consultation de ligne', () => {
+  const readOnly = defineCollectionScreen<Tag>({
+    resource: '/admin/action_logs',
+    read: { operation: 'admin_action_log_get_collection' },
+    title: 'log.action.title',
+    columns: [{ key: 'id', label: 'log.action.column_id' }],
+    actions: [{ type: 'view', route: 'log_action_view', operation: 'admin_action_log_get' }],
+    rowLabel: (row) => String(row.id),
+    messages: {},
+  });
+
+  it('montre la consultation seulement si son opération est permise', () => {
+    const allowed = screenWith([], { descriptor: readOnly, operations: ['admin_action_log_get'] }).screen;
+    expect(allowed.actionsFor(tag(1)).map((action) => action.id)).toEqual(['view']);
+    const refused = screenWith([], { descriptor: readOnly, operations: [] }).screen;
+    expect(refused.actionsFor(tag(1))).toEqual([]);
+  });
+
+  it('ouvre la route de consultation avec l’adresse de la liste', async () => {
+    const { screen, router } = screenWith([], { descriptor: readOnly, operations: ['admin_action_log_get'] });
+    await screen.runAction('view', tag(4));
+    expect(router.push).toHaveBeenCalledExactlyOnceWith({
+      name: 'log_action_view',
+      params: { id: '4' },
+      query: LIST_QUERY,
+    });
+  });
+});

@@ -448,6 +448,25 @@ describe('createFormScreen', () => {
     expect(screen.canDelete.value).toBe(false);
     expect(screen.canEdit.value).toBe(true);
   });
+
+  it('consulte sans modifier un élément d’un écran sans update', async () => {
+    const consultation = defineFormScreen<Tag>({
+      ...descriptor,
+      create: undefined,
+      update: undefined,
+      delete: undefined,
+      editRoute: undefined,
+      messages: {},
+    });
+    const getResource = vi.fn().mockResolvedValue({
+      data: { id: 4, color: '#112233', disabled: false, translations: [], permissions: { edit: true } },
+      etag: '"v1"',
+    });
+    const { screen, resource } = screenWith(4, { getResource }, consultation);
+    await resource.load();
+    expect(screen.canEdit.value).toBe(false);
+    expect(screen.title.value).toBe('tag.form.title_view {"id":"4","label":""}');
+  });
 });
 
 describe('createFormScreen, plusieurs champs d’une liste et actions du module', () => {
