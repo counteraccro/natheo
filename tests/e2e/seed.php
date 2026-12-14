@@ -3,9 +3,9 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.8
+ * @version 1.9
  * Données des tests de bout en bout : options du site, emails, comptes de accounts.json, compte et lien de
- * password-reset.json, tags, FAQ, commentaires, médias, menus et notifications des parcours
+ * password-reset.json, tags, FAQ, commentaires, médias, menus, notifications et logs des parcours
  */
 
 use App\Entity\Admin\Content\Faq\Faq;
@@ -28,6 +28,7 @@ use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
 use App\Tests\Helper\Fixtures\FixturesTrait;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\Filesystem\Filesystem;
 
 // bootEnv() lit APP_ENV : sans lui, les variables de .env.local (base de dev) seraient chargées
 $_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = 'test';
@@ -103,6 +104,38 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         $this->createTitledPage($users['admin'], 'Archivage Studio', 'archivage-studio');
         $this->createTitledPage($users['admin'], 'Archivage Atelier', 'archivage-atelier');
         $this->createNotifications($users['admin']);
+        $this->createLogs($used, $users['admin'], $users['contributor']);
+    }
+
+    /**
+     * Un fichier de log par thème du back-office, deux actions dans le journal
+     * @param Tag $tag
+     * @param User $admin
+     * @param User $contributor
+     * @return void
+     */
+    private function createLogs(Tag $tag, User $admin, User $contributor): void
+    {
+        $lines = '';
+        foreach (['INFO' => 'Import e2e terminé', 'ERROR' => 'Import e2e en échec'] as $level => $message) {
+            $lines .= json_encode(['message' => $message, 'level_name' => $level, 'datetime' => date('c')], JSON_UNESCAPED_UNICODE) . "\n";
+        }
+        foreach (['e2estudio', 'e2eatelier'] as $name) {
+            (new Filesystem())->dumpFile($this->container->get('kernel')->getLogDir() . '/' . $name . '.log', $lines);
+        }
+
+        $this->createActionLog([
+            'user' => $admin,
+            'resourceId' => (string) $tag->getId(),
+            'label' => 'Journal e2e modifié',
+            'changes' => ['color', 'translations.en.label'],
+        ]);
+        $this->createActionLog([
+            'user' => $contributor,
+            'action' => 'delete',
+            'resourceId' => '999999',
+            'label' => 'Journal e2e supprimé',
+        ]);
     }
 
     /**
