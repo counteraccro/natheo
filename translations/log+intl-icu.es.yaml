@@ -34,3 +34,4 @@ log.error.file: No se encuentra el archivo de log solicitado
 log.error.time: El periodo solicitado no es válido
 log.error.csrf: Token de seguridad no válido, vuelva a cargar la página
 log.error.request: Se ha producido un error durante la solicitud
+log.error.file_not_found: 'No se encuentra este archivo de registro.'

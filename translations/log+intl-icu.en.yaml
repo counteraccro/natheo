@@ -34,3 +34,4 @@ log.error.file: The requested log file cannot be found
 log.error.time: The requested period is invalid
 log.error.csrf: Invalid security token, please reload the page
 log.error.request: An error occurred during the request
+log.error.file_not_found: 'This log file cannot be found.'
