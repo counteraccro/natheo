@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createLogFiles, dayOf } from '@/vue/Composables/Admin/Log/useLogFiles';
+import { createLogFiles } from '@/vue/Composables/Admin/Log/useLogFiles';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminLogFile } from '@/ts/Admin/Api/AdminLog.type';
 
@@ -23,8 +23,9 @@ async function loaded() {
 }
 
 describe('createLogFiles', () => {
-  it('écrit le jour local au format AAAA-MM-JJ', () => {
-    expect(dayOf(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+  it('donne les jours d’aujourd’hui et d’hier', () => {
+    const state = createLogFiles({} as ApiClient, () => new Date(2026, 0, 1, 10));
+    expect([state.today, state.yesterday]).toEqual(['2026-01-01', '2025-12-31']);
   });
 
   it('compte les fichiers par environnement', async () => {

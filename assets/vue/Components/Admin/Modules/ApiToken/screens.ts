@@ -8,6 +8,7 @@ import {
   defineFormScreen,
   translationKey as t,
 } from '@/vue/Composables/Admin/Screen/defineScreen';
+import { dayOf } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { pendingSecret } from '@admin/Modules/ApiToken/apiTokenSecret';
 import { scopeOf } from '@admin/Modules/ApiToken/apiTokenTypes';
 import type { AdminApiToken } from '@/ts/Admin/Api/AdminApiToken.type';
@@ -15,10 +16,7 @@ import type { AdminApiToken } from '@/ts/Admin/Api/AdminApiToken.type';
 const RESOURCE = '/admin/api_tokens';
 
 /** Date du jour AAAA-MM-JJ, première date d'expiration permise */
-const today = (): string => {
-  const now = new Date();
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
-};
+const today = (): string => dayOf(new Date());
 
 export const apiTokenCollection = defineCollectionScreen<AdminApiToken>({
   resource: RESOURCE,

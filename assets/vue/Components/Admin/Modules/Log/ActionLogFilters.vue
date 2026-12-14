@@ -7,7 +7,7 @@
 import { computed, onMounted, shallowRef } from 'vue';
 import { UiIcon, UiInput, UiSelect } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import { dayOf } from '@/vue/Composables/Admin/Log/useLogFiles';
+import { dayOf } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { actionLabel, moduleLabel } from '@/vue/Composables/Admin/Log/actionLogFormat';
 import type { CollectionScreenState } from '@/ts/Admin/Screen/CollectionScreen.type';
 import type { AdminActionLog, AdminActionLogFilterValues } from '@/ts/Admin/Api/AdminActionLog.type';

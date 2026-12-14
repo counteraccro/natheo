@@ -7,6 +7,7 @@ import { computed, reactive, ref, shallowRef, type ComputedRef, type Ref, type S
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { dayOf } from '@/vue/Composables/Admin/Screen/screenFormat';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminLogFile } from '@/ts/Admin/Api/AdminLog.type';
 
@@ -32,6 +33,10 @@ export interface LogFiles {
   files: ShallowRef<AdminLogFile[]>;
   loading: Ref<boolean>;
   filters: LogFileFilters;
+  /** Jour AAAA-MM-JJ d'aujourd'hui */
+  today: string;
+  /** Jour AAAA-MM-JJ d'hier */
+  yesterday: string;
   /** Environnements présents, par ordre alphabétique */
   environments: ComputedRef<string[]>;
   /** Nombre de fichiers par environnement, '' pour tous */
@@ -40,16 +45,6 @@ export interface LogFiles {
   visible: ComputedRef<AdminLogFile[]>;
   groups: ComputedRef<LogFileGroup[]>;
   load(): Promise<void>;
-}
-
-/**
- * Jour local AAAA-MM-JJ
- * @param date
- */
-export function dayOf(date: Date): string {
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
 }
 
 /**
@@ -62,12 +57,12 @@ export function createLogFiles(api: ApiClient, now: () => Date = () => new Date(
   const loading = ref(false);
   const filters = reactive<LogFileFilters>({ environment: '', channel: '', period: 'all', date: '' });
 
+  const today = dayOf(now());
+  const yesterday = dayOf(now(), -1);
+
   const day = computed((): string | null => {
-    const today = now();
-    if (filters.period === 'today') return dayOf(today);
-    if (filters.period === 'yesterday') {
-      return dayOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1));
-    }
+    if (filters.period === 'today') return today;
+    if (filters.period === 'yesterday') return yesterday;
     return filters.period === 'date' && filters.date !== '' ? filters.date : null;
   });
   const environments = computed(() =>
@@ -94,6 +89,8 @@ export function createLogFiles(api: ApiClient, now: () => Date = () => new Date(
     files,
     loading,
     filters,
+    today,
+    yesterday,
     environments,
     countOf: (environment) =>
       files.value.filter((file) => environment === '' || file.environment === environment).length,

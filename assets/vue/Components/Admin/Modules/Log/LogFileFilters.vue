@@ -7,14 +7,13 @@
 import { computed } from 'vue';
 import { UiInput, UiSegmentedControl, UiSelect } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import { dayOf, type LogFiles, type LogPeriod } from '@/vue/Composables/Admin/Log/useLogFiles';
+import type { LogFiles, LogPeriod } from '@/vue/Composables/Admin/Log/useLogFiles';
 import { LOG_CHANNELS } from '@/vue/Composables/Admin/Log/logFormat';
 
 const props = defineProps<{ state: LogFiles }>();
 
 const { t } = useAdminContext();
 const filters = props.state.filters;
-const today = dayOf(new Date());
 
 const environments = computed(() => [
   {
@@ -62,7 +61,7 @@ const date = computed({
       <UiInput
         v-model="date"
         type="date"
-        :max="today"
+        :max="state.today"
         class="h-8 w-[150px] text-[12.5px]"
         :aria-label="t('log.files.date_label')"
       />

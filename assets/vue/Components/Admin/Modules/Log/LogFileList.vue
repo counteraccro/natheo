@@ -7,18 +7,15 @@
 import { RouterLink, useRoute } from 'vue-router';
 import { UiBadge, UiSkeleton } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import { dayOf, type LogFiles } from '@/vue/Composables/Admin/Log/useLogFiles';
+import type { LogFiles } from '@/vue/Composables/Admin/Log/useLogFiles';
 import { LOG_CHANNELS } from '@/vue/Composables/Admin/Log/logFormat';
-import { formatSize } from '@/vue/Composables/Admin/Media/mediaFormat';
+import { formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
 
 /** bench : rendu dans la liste de l'établi Natheo-Atelier */
-defineProps<{ state: LogFiles; current: string | null; bench?: boolean }>();
+const props = defineProps<{ state: LogFiles; current: string | null; bench?: boolean }>();
 
 const { t, bootstrap } = useAdminContext();
 const route = useRoute();
-const now = new Date();
-const today = dayOf(now);
-const yesterday = dayOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
 const longDay = new Intl.DateTimeFormat(bootstrap.locale, {
   weekday: 'long',
   day: 'numeric',
@@ -28,8 +25,8 @@ const longDay = new Intl.DateTimeFormat(bootstrap.locale, {
 
 const dayLabel = (date: string | null): string => {
   if (date === null) return t('log.files.group_undated');
-  if (date === today) return t('log.files.period_today');
-  if (date === yesterday) return t('log.files.period_yesterday');
+  if (date === props.state.today) return t('log.files.period_today');
+  if (date === props.state.yesterday) return t('log.files.period_yesterday');
   const label = longDay.format(new Date(date + 'T12:00:00'));
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
