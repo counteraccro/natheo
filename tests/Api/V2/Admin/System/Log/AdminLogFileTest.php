@@ -129,6 +129,7 @@ class AdminLogFileTest extends AppApiV2TestCase
             $this->assertProblem($this->get('/admin/log_files/' . ApiAdminLogService::encodeId($path)), 404);
         }
         $this->assertEquals(404, $this->get('/admin/log_files/' . base64_encode('../../.env'))->getStatusCode());
+        $this->assertProblem($this->get('/admin/log_files/' . ApiAdminLogService::encodeId("a\0.log")), 404);
     }
 
     /**

@@ -214,7 +214,7 @@ class ApiAdminLogService extends AppApiService
     }
 
     /**
-     * Chemin relatif d'un identifiant, null s'il n'est pas du base64url
+     * Chemin relatif d'un identifiant, null s'il n'est pas du base64url ou contient un octet nul
      * @param string $id
      * @return string|null
      */
@@ -224,7 +224,7 @@ class ApiAdminLogService extends AppApiService
             return null;
         }
         $path = base64_decode(strtr($id, '-_', '+/'), true);
-        return $path === false ? null : $path;
+        return $path === false || str_contains($path, "\0") ? null : $path;
     }
 
     /**
