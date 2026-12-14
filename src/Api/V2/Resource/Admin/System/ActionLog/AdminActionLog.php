@@ -115,14 +115,14 @@ final class AdminActionLog
     /**
      * Auteur, null s'il a été supprimé depuis
      */
-    #[ApiProperty(required: true)]
+    #[ApiProperty(required: true, genId: false)]
     #[Groups(['admin_action_log:read'])]
     public ?AdminAuthor $user = null;
 
     /**
      * Compte d'origine quand l'action est faite en se faisant passer pour l'auteur
      */
-    #[ApiProperty(required: true)]
+    #[ApiProperty(required: true, genId: false)]
     #[Groups(['admin_action_log:read'])]
     public ?AdminAuthor $impersonator = null;
 

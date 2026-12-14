@@ -34,6 +34,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                         'remplir les listes des filtres.',
                 ),
                 provider: AdminActionLogFilterValuesProvider::class,
+                errors: [],
             ),
         ],
     ),
@@ -44,7 +45,7 @@ final class AdminActionLogFilterValues
      * Auteurs d'au moins une action, par login
      * @var AdminAuthor[]
      */
-    #[ApiProperty(required: true, identifier: false)]
+    #[ApiProperty(required: true, identifier: false, genId: false)]
     #[Groups(['admin_action_log_filter_values:read'])]
     public array $users = [];
 
