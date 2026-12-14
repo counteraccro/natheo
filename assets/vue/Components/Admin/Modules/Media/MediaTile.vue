@@ -10,14 +10,8 @@ import { UiIcon } from '@ui';
 import MediaThumb from '@admin/Modules/Media/MediaThumb.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useMediaScreen } from '@/vue/Composables/Admin/Media/mediaScreen';
-import {
-  formatDuration,
-  formatSize,
-  mediaKey,
-  mediaRatio,
-  missesAlt,
-  pathLabel,
-} from '@/vue/Composables/Admin/Media/mediaFormat';
+import { formatDuration, mediaKey, mediaRatio, missesAlt, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
+import { formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
 import type { AdminMedia } from '@/ts/Admin/Api/AdminMedia.type';
 
 const props = defineProps<{ media: AdminMedia }>();

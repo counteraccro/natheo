@@ -11,7 +11,7 @@ import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useMediaScreen } from '@/vue/Composables/Admin/Media/mediaScreen';
 import { CONTROL_CLASSES } from '@/vue/Composables/Admin/Ui/controlClasses';
 import { MEDIA_SORTS, type MediaSort, type MediaView } from '@/vue/Composables/Admin/Media/useMediaExplorer';
-import { formatSize } from '@/vue/Composables/Admin/Media/mediaFormat';
+import { formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
 import type { AdminMediaType } from '@/ts/Admin/Api/AdminMedia.type';
 
 const { t, bootstrap } = useAdminContext();

@@ -10,7 +10,8 @@ import { UiDropdown, UiDropdownItem, UiDropdownSeparator, UiIcon } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useMediaScreen } from '@/vue/Composables/Admin/Media/mediaScreen';
 import { dropTargetId } from '@/vue/Composables/Admin/Media/useMediaDrag';
-import { folderKey, formatSize, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
+import { folderKey, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
+import { formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
 import type { AdminMediaFolder } from '@/ts/Admin/Api/AdminMedia.type';
 
 const props = defineProps<{ folder: AdminMediaFolder }>();

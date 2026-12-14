@@ -7,7 +7,7 @@
 import { computed, reactive, type ComputedRef } from 'vue';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
-import { formatSize } from '@/vue/Composables/Admin/Media/mediaFormat';
+import { formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { readVideo, type VideoMetadata } from '@/vue/Composables/Admin/Media/videoFrame';
 import { MEDIA_COLLECTION } from '@/vue/Composables/Admin/Media/useMediaExplorer';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';

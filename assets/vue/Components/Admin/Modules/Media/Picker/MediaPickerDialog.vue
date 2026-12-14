@@ -10,7 +10,8 @@ import { UiButton, UiDialog, UiEmptyState, UiFileDrop, UiIcon, UiProgress, UiSke
 import MediaThumb from '@admin/Modules/Media/MediaThumb.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { CONTROL_CLASSES } from '@/vue/Composables/Admin/Ui/controlClasses';
-import { formatDuration, formatSize, mediaRatio, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
+import { formatDuration, mediaRatio, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
+import { formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { FOLDER_COLLECTION } from '@/vue/Composables/Admin/Media/useMediaExplorer';
 import {
   createMediaPicker,

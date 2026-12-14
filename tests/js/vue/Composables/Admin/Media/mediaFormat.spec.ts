@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   folderKey,
   formatDuration,
-  formatSize,
   mediaKey,
   mediaRatio,
   missesAlt,
@@ -11,12 +10,6 @@ import {
 } from '@/vue/Composables/Admin/Media/mediaFormat';
 
 describe('mediaFormat', () => {
-  it('écrit le poids dans l’unité adaptée', () => {
-    expect(formatSize(512, 'en')).toBe('512 byte');
-    expect(formatSize(2048, 'en')).toBe('2 kB');
-    expect(formatSize(1.5 * 1024 * 1024, 'en')).toBe('1.5 MB');
-  });
-
   it('écrit la durée en minutes ou en heures, vide sans durée', () => {
     expect(formatDuration(65)).toBe('1:05');
     expect(formatDuration(3729)).toBe('1:02:09');

@@ -11,8 +11,7 @@ import LogEntryRow from '@admin/Modules/Log/LogEntryRow.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useLogViewer } from '@/vue/Composables/Admin/Log/useLogViewer';
 import { LOG_CHANNELS, LOG_LEVEL_GROUPS } from '@/vue/Composables/Admin/Log/logFormat';
-import { formatSize } from '@/vue/Composables/Admin/Media/mediaFormat';
-import { formatDateTime } from '@/vue/Composables/Admin/Screen/screenFormat';
+import { formatDateTime, formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
 import type { AdminLogLevelGroup } from '@/ts/Admin/Api/AdminLog.type';
 
 /** bench : rendu dans le volet de l'établi Natheo-Atelier */
