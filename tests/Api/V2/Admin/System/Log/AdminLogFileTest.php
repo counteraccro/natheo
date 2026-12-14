@@ -159,6 +159,7 @@ class AdminLogFileTest extends AppApiV2TestCase
 
         $page = $this->decode($this->get($path . '?itemsPerPage=5&page=7'));
         $this->assertSame([1], array_column($page['member'], 'line'));
+        $this->assertSame([], $this->decode($this->get($path . '?itemsPerPage=5&page=8'))['member']);
 
         $errors = $this->decode($this->get($path . '?level=error'));
         $this->assertSame([30, 20, 10], array_column($errors['member'], 'line'));

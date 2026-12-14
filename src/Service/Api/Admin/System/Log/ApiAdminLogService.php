@@ -42,6 +42,24 @@ class ApiAdminLogService extends AppApiService
         '(?<env>[a-z]+)(?:-(?<date>\d{4}-\d{2}-\d{2}))?)\.log$#';
 
     /**
+     * Entrée de l'index des lignes retenues : position dans le fichier (64 bits) et numéro de ligne (32 bits)
+     * @var string
+     */
+    private const string INDEX_FORMAT = 'JN';
+
+    /**
+     * Lecture d'une entrée de l'index
+     * @var string
+     */
+    private const string INDEX_UNPACK = 'Jstart/Nnumber';
+
+    /**
+     * Taille en octets d'une entrée de l'index
+     * @var int
+     */
+    private const int INDEX_SIZE = 12;
+
+    /**
      * Fichiers de log, par date de leur nom décroissante, les fichiers sans date à la fin
      * @param \DateTimeImmutable|null $date date du nom du fichier
      * @param string|null $environment
@@ -144,7 +162,8 @@ class ApiAdminLogService extends AppApiService
     public function getEntries(array $file, ?LogLevelGroup $group, ?string $search, int $page, int $limit): array
     {
         $handle = $this->open($file);
-        $matches = [];
+        // Position et numéro de chaque ligne retenue, compactés pour tenir sur un gros fichier
+        $index = '';
         $number = 0;
         $offset = ftell($handle);
         while (($line = fgets($handle)) !== false) {
@@ -160,13 +179,18 @@ class ApiAdminLogService extends AppApiService
             if ($search !== null && !$this->matches($line, $number, $search)) {
                 continue;
             }
-            $matches[] = [$number, $start];
+            $index .= pack(self::INDEX_FORMAT, $start, $number);
         }
 
-        $total = count($matches);
-        $slice = array_slice(array_reverse($matches), max(0, ($page - 1) * $limit), $limit);
+        $total = intdiv(strlen($index), self::INDEX_SIZE);
+        $first = $total - 1 - max(0, ($page - 1) * $limit);
         $items = [];
-        foreach ($slice as [$lineNumber, $start]) {
+        for ($position = $first; $position >= 0 && $position > $first - $limit; $position--) {
+            ['start' => $start, 'number' => $lineNumber] = unpack(
+                self::INDEX_UNPACK,
+                $index,
+                $position * self::INDEX_SIZE,
+            );
             fseek($handle, $start);
             $items[] = $this->decode((string) fgets($handle), $lineNumber);
         }
