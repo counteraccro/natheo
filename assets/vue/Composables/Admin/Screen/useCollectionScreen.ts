@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.8
+ * @version 1.9
  * État et actions d'un écran de liste décrit par des données : colonnes, filtres, recherche, page et tri gardés dans
  * l'adresse et repris par les liens vers ses éléments, actions visibles selon les droits (dont les modifications de
  * ligne et liens du module), confirmations, requêtes, notifications et actions groupées (une requête par élément, quatre à la fois, dialogue du module)
@@ -340,12 +340,15 @@ export function createCollectionScreen<T extends ScreenItem>(
   const actionsFor = (row: T): DataTableAction[] => {
     const actions: DataTableAction[] = [];
     const edit = actionOf('edit');
+    const view = actionOf('view');
     if (edit) {
       actions.push(
         can.can('edit', edit.operation, row)
           ? { id: 'edit', label: t('admin_app.screen.action_edit'), icon: 'edit' }
           : { id: 'view', label: t('admin_app.screen.action_view'), icon: 'eye' }
       );
+    } else if (view && can.canOperation(view.operation)) {
+      actions.push({ id: 'view', label: t('admin_app.screen.action_view'), icon: 'eye' });
     }
     rowPatches
       .filter((action) => canPatch(action, row))
@@ -607,8 +610,8 @@ export function createCollectionScreen<T extends ScreenItem>(
     actionsFor,
     async runAction(id: string, row: T): Promise<void> {
       if (id === 'edit' || id === 'view') {
-        const edit = actionOf('edit');
-        if (edit) await router.push({ name: edit.route, params: { id: String(row.id) }, query: listQuery() });
+        const open = actionOf('edit') ?? actionOf('view');
+        if (open) await router.push({ name: open.route, params: { id: String(row.id) }, query: listQuery() });
       } else if (id === 'disable' || id === 'enable') {
         await setDisabled(row, id === 'disable');
       } else if (id === 'delete') {

@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Déclaration des écrans d'un module dans l'application du back-office (module.ts du dossier du module)
  */
 import type { RouteRecordRaw } from 'vue-router';
@@ -25,6 +25,8 @@ declare module 'vue-router' {
     operation?: string;
     /** Écran qui occupe tout l'établi (liste et volet) dans un thème qui en a un */
     bench?: boolean;
+    /** Formulaire de l'écran, lu par le journal des actions pour nommer les champs modifiés */
+    form?: FormScreenDescriptor;
   }
 }
 
@@ -105,6 +107,7 @@ export function formRoute<T extends ScreenItem>(
       breadcrumb,
       screenGroup: descriptor.back,
       operation: creation ? descriptor.create?.operation : descriptor.read.operation,
+      form: descriptor as unknown as FormScreenDescriptor,
     },
   };
 }

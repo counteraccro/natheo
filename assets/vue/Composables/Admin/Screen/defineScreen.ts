@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Déclaration des écrans d'un module décrits par des données (screens.ts du dossier du module)
  */
 import type { CollectionScreenDescriptor } from '@/ts/Admin/Screen/CollectionScreen.type';
@@ -72,6 +72,7 @@ export function defineFormScreen<T extends ScreenItem>(descriptor: FormScreenDes
     throw new Error(`Route d'édition absente de l'écran « ${descriptor.resource} »`);
   }
   requireMessages(descriptor.resource, descriptor.messages, [
+    ...(descriptor.update ? ['saved'] : []),
     ...(descriptor.create ? ['created'] : []),
     ...(descriptor.delete ? ['confirmDelete', 'deleted'] : []),
   ]);

@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 2.4
+ * @version 2.5
  * Client de l'API v2, commun au site public et au back-office
  */
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
@@ -123,6 +123,14 @@ export class ApiClient {
       contentType: 'application/ld+json',
       ifMatch: options.ifMatch,
     });
+  }
+
+  /**
+   * GET dont la réponse est un fichier (fichier de log…)
+   */
+  async getFile(path: string): Promise<ApiFile> {
+    const response = await this.send({ method: 'GET', url: this.buildUrl(path) });
+    return { blob: await response.blob(), filename: ApiClient.filenameOf(response.headers.get('Content-Disposition')) };
   }
 
   /**
