@@ -53,11 +53,11 @@ describe('libellés des logs', () => {
     expect(levelGroupOf(null).value).toBe('debug');
   });
 
-  it('nomme et colore les actions communes, garde le nom d’une action propre à un module', () => {
+  it('nomme et colore les actions connues, garde le nom d’une action inconnue', () => {
     expect(actionLabel('delete', translate)).toBe('LOG.ACTION.DELETE');
     expect(actionTone('delete')).toBe('danger');
-    expect(actionLabel('publish', translate)).toBe('publish');
-    expect(actionTone('publish')).toBe('neutral');
+    expect(actionLabel('export', translate)).toBe('export');
+    expect(actionTone('export')).toBe('neutral');
   });
 
   it('nomme un module visible, garde l’identifiant d’un module absent', () => {
