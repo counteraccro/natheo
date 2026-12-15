@@ -92,3 +92,8 @@ when@test:
             resource: '../tests/Api/V2/State/Overwrite/'
             autowire: true
             autoconfigure: true
+        # Public pour être remplacé par un double : les vraies actions détruiraient la base de test
+        App\Service\Api\Admin\Tools\AdvancedOption\AdvancedOptionRunner:
+            autowire: true
+            autoconfigure: true
+            public: true

@@ -58,3 +58,7 @@ advanced_options.error.csrf: 'Jeton de sécurité invalide, rechargez la page pu
 advanced_options.error.switch.env.not.editable: "APP_ENV est défini en dehors des fichiers .env (variable d'environnement serveur ou .env.local.php), le mode ne peut pas être changé depuis cette page."
 advanced_options.error.command: "L'action a échoué : {error}"
 advanced_options.error.generic: 'Une erreur inattendue est survenue.'
+advanced_options.validation.confirmation: "Saisissez le nom exact de la base pour confirmer."
+advanced_options.error.environment_not_editable: "APP_ENV est imposé par le serveur ou par .env.local.php, il ne peut pas être changé depuis le back-office."
+advanced_options.error.debug_required: "Les remises à zéro demandent le mode debug (APP_DEBUG=1)."
+advanced_options.error.action_failed: "L'action a échoué. Le détail est écrit dans les logs de l'application."

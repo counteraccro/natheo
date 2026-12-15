@@ -58,3 +58,7 @@ advanced_options.error.csrf: Token de seguridad no válido, vuelva a cargar la p
 advanced_options.error.switch.env.not.editable: APP_ENV está definido fuera de los archivos .env (variable de entorno del servidor o .env.local.php), el modo no se puede cambiar desde esta página.
 advanced_options.error.command: 'La acción ha fallado: {error}'
 advanced_options.error.generic: Se ha producido un error inesperado.
+advanced_options.validation.confirmation: "Escriba el nombre exacto de la base de datos para confirmar."
+advanced_options.error.environment_not_editable: "APP_ENV lo impone el servidor o .env.local.php, no se puede cambiar desde el back-office."
+advanced_options.error.debug_required: "Los reinicios requieren el modo debug (APP_DEBUG=1)."
+advanced_options.error.action_failed: "La acción ha fallado. El detalle está en los logs de la aplicación."

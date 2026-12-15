@@ -58,3 +58,7 @@ advanced_options.error.csrf: Invalid security token, reload the page and try aga
 advanced_options.error.switch.env.not.editable: APP_ENV is defined outside the .env files (server environment variable or .env.local.php), the mode cannot be changed from this page.
 advanced_options.error.command: 'The action failed: {error}'
 advanced_options.error.generic: An unexpected error occurred.
+advanced_options.validation.confirmation: "Type the exact database name to confirm."
+advanced_options.error.environment_not_editable: "APP_ENV is set by the server or by .env.local.php, it cannot be changed from the back office."
+advanced_options.error.debug_required: "Resets require debug mode (APP_DEBUG=1)."
+advanced_options.error.action_failed: "The action failed. The details are written to the application logs."
