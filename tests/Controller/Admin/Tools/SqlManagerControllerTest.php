@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller\Admin\Tools;
 
 use App\Entity\Admin\Tools\SqlManager;
-use App\Repository\Admin\Utils\SqlManagerRepository;
+use App\Repository\Admin\Tools\SqlManagerRepository;
 use App\Tests\AppWebTestCase;
 
 class SqlManagerControllerTest extends AppWebTestCase
@@ -208,7 +208,7 @@ class SqlManagerControllerTest extends AppWebTestCase
         $this->assertArrayHasKey('query', $content['sqlManager']);
         $this->assertArrayHasKey('disabled', $content['sqlManager']);
         $this->assertArrayHasKey('createdAt', $content['sqlManager']);
-        $this->assertArrayHasKey('updateAt', $content['sqlManager']);
+        $this->assertArrayHasKey('updatedAt', $content['sqlManager']);
 
         $sqlManager = $this->createSqlManager();
         $this->client->request(
@@ -227,7 +227,7 @@ class SqlManagerControllerTest extends AppWebTestCase
         $this->assertArrayHasKey('query', $content['sqlManager']);
         $this->assertArrayHasKey('disabled', $content['sqlManager']);
         $this->assertArrayHasKey('createdAt', $content['sqlManager']);
-        $this->assertArrayHasKey('updateAt', $content['sqlManager']);
+        $this->assertArrayHasKey('updatedAt', $content['sqlManager']);
         $this->assertEquals($content['sqlManager']['id'], $sqlManager->getId());
         $this->assertEquals($content['sqlManager']['name'], $sqlManager->getName());
         $this->assertEquals($content['sqlManager']['query'], $sqlManager->getQuery());

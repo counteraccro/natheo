@@ -6,9 +6,11 @@ declare(strict_types=1);
  * @version 2.0
  * Repository pour SQLManager
  */
-namespace App\Repository\Admin\Utils;
+namespace App\Repository\Admin\Tools;
 
+use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Tools\SqlManager;
+use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\OrderedQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -24,6 +26,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class SqlManagerRepository extends ServiceEntityRepository
 {
+    use AdminCollectionQueryTrait;
     use OrderedQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
@@ -86,5 +89,32 @@ class SqlManagerRepository extends ServiceEntityRepository
             ->setFirstResult($limit * ($page - 1))
             ->setMaxResults($limit);
         return $paginator;
+    }
+
+    /**
+     * Page de la collection d'administration : requête et auteur lu en scalaires (authorId, authorLogin)
+     * @param AdminCollectionQuery $query
+     * @return Paginator
+     */
+    public function getAdminCollection(AdminCollectionQuery $query): Paginator
+    {
+        $qb = $this->createQueryBuilder('sql_query')
+            ->addSelect('author.id AS authorId', 'author.login AS authorLogin')
+            ->leftJoin('sql_query.user', 'author');
+
+        return $this->paginateAdminCollection(
+            $qb,
+            $query,
+            [
+                'id' => 'sql_query.id',
+                'name' => 'sql_query.name',
+                'query' => 'sql_query.query',
+                'createdAt' => 'sql_query.createdAt',
+                'updatedAt' => 'sql_query.updatedAt',
+            ],
+            'sql_query.disabled',
+            'sql_query.id',
+            'sql_query.user',
+        );
     }
 }

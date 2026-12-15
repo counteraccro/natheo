@@ -26,7 +26,7 @@ final readonly class AdminSqlQueryMapper
         $resource->query = (string) $sqlManager->getQuery();
         $resource->disabled = (bool) $sqlManager->isDisabled();
         $resource->createdAt = $sqlManager->getCreatedAt()?->format(\DateTimeInterface::ATOM);
-        $resource->updatedAt = $sqlManager->getUpdateAt()?->format(\DateTimeInterface::ATOM);
+        $resource->updatedAt = $sqlManager->getUpdatedAt()?->format(\DateTimeInterface::ATOM);
         return $resource;
     }
 }

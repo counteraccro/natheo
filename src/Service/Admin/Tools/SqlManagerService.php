@@ -54,7 +54,7 @@ class SqlManagerService extends AppAdminService
                 $translator->trans('sql_manager.grid.name', domain: 'sql_manager') => $element->getName(),
                 $translator->trans('sql_manager.grid.query', domain: 'sql_manager') => $element->getQuery(),
                 $translator->trans('sql_manager.grid.update_at', domain: 'sql_manager') => $element
-                    ->getUpdateAt()
+                    ->getUpdatedAt()
                     ->format('d/m/y H:i'),
                 GridService::KEY_ACTION => $action,
                 'isDisabled' => $element->isDisabled(),
@@ -69,7 +69,7 @@ class SqlManagerService extends AppAdminService
             GridService::KEY_LIST_ORDER_FIELD => [
                 'id' => $translator->trans('sql_manager.grid.id', domain: 'sql_manager'),
                 'name' => $translator->trans('sql_manager.grid.name', domain: 'sql_manager'),
-                'updateAt' => $translator->trans('sql_manager.grid.update_at', domain: 'sql_manager'),
+                'updatedAt' => $translator->trans('sql_manager.grid.update_at', domain: 'sql_manager'),
             ],
         ];
         return $gridService->addAllDataRequiredGrid($tabReturn);
