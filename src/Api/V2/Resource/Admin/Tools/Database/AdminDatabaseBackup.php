@@ -36,7 +36,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 name: 'admin_database_backup_get_collection',
                 uriTemplate: '/admin/database_backups',
                 paginationEnabled: false,
-                normalizationContext: ['groups' => ['admin_database_backup:read']],
+                normalizationContext: ['groups' => ['admin_database_backup:list']],
                 errors: [],
                 openapi: new OpenApiOperation(
                     summary: 'Les sauvegardes de la base',
@@ -77,20 +77,20 @@ final class AdminDatabaseBackup
      * Nom du fichier (file_dump_2026-12-15-10-30-00.sql)
      */
     #[ApiProperty(required: true, identifier: true)]
-    #[Groups(['admin_database_backup:read'])]
+    #[Groups(['admin_database_backup:list'])]
     public string $id = '';
 
     /**
      * Taille en octets
      */
     #[ApiProperty(required: true)]
-    #[Groups(['admin_database_backup:read'])]
+    #[Groups(['admin_database_backup:list'])]
     public int $size = 0;
 
     /**
      * Date de la dernière écriture du fichier
      */
     #[ApiProperty(required: true)]
-    #[Groups(['admin_database_backup:read'])]
+    #[Groups(['admin_database_backup:list'])]
     public ?\DateTimeImmutable $createdAt = null;
 }
