@@ -49,7 +49,7 @@ test.describe('super administrateur', () => {
     await page.goto('/admin/fr/sql_manager/new');
     await typeQuery(page, 'DELETE FROM tag');
     await page.getByRole('button', { name: 'Exécuter' }).click();
-    await expect(page.getByText("DELETE n'est pas accepté.", { exact: false })).toBeVisible();
+    await expect(page.getByText("DELETE n'est pas une instruction de lecture", { exact: false })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Lignes du résultat' })).toHaveCount(0);
   });
 });
