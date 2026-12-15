@@ -60,7 +60,9 @@ final class SqlManagerModule implements AdminModuleInterface
                 icon: SvgIcon::LIST->value,
                 parent: self::ID,
                 position: 10,
-                legacyRoute: 'admin_sql_manager_index',
+                route: 'sql_manager_index',
+                path: 'sql_manager',
+                operation: 'admin_sql_query_get_collection',
             ),
             new AdminMenuItem(
                 id: 'sql_manager_new',
@@ -68,7 +70,9 @@ final class SqlManagerModule implements AdminModuleInterface
                 icon: SvgIcon::PLUS->value,
                 parent: self::ID,
                 position: 20,
-                legacyRoute: 'admin_sql_manager_add',
+                route: 'sql_manager_new',
+                path: 'sql_manager/new',
+                operation: 'admin_sql_query_execution_post',
             ),
         ];
     }
