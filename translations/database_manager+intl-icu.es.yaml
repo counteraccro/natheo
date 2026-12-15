@@ -53,3 +53,8 @@ database_manager.error.dump.options: Las opciones de copia de seguridad no son v
 database_manager.error.dump.filename: El nombre de la copia de seguridad solo puede contener letras, cifras, guiones y guiones bajos (100 caracteres como máximo)
 database_manager.error.dump.filename_exist: Ya existe una copia de seguridad llamada {fichier}
 database_manager.error.generic: Se ha producido un error, inténtelo de nuevo.
+database_manager.error.table_not_found: "La tabla {table} no existe en la base de datos."
+database_manager.error.backup_not_found: "Esta copia de seguridad no existe o ya no existe."
+database_manager.validation.backup_name: "El nombre admite letras, cifras, guiones y guiones bajos, 100 caracteres como máximo."
+database_manager.validation.backup_name_taken: "Ya existe una copia de seguridad llamada {name}."
+database_manager.validation.table_unknown: "La tabla {table} no existe en la base de datos."

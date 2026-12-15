@@ -53,3 +53,8 @@ database_manager.error.dump.options: 'Les options de sauvegarde sont invalides'
 database_manager.error.dump.filename: 'Le nom de la sauvegarde ne doit contenir que des lettres, chiffres, tirets et underscores (100 caractères maximum)'
 database_manager.error.dump.filename_exist: 'Une sauvegarde nommée {fichier} existe déjà'
 database_manager.error.generic: 'Une erreur est survenue, veuillez réessayer.'
+database_manager.error.table_not_found: "La table {table} n'existe pas dans la base."
+database_manager.error.backup_not_found: "Cette sauvegarde n'existe pas ou plus."
+database_manager.validation.backup_name: "Le nom accepte les lettres, chiffres, tirets et soulignés, 100 caractères au plus."
+database_manager.validation.backup_name_taken: "Une sauvegarde nommée {name} existe déjà."
+database_manager.validation.table_unknown: "La table {table} n'existe pas dans la base."

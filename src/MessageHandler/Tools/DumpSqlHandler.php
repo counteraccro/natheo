@@ -78,9 +78,10 @@ class DumpSqlHandler
 
         $this->notificationService->add($user, Notification::DUMP_SQL->value, [
             'file' => $fileName,
-            'url' => $this->router->generate('admin_database_manager_download_dump_file', [
+            'url' => $this->router->generate('admin_app', [
                 '_locale' => $dumpSql->getLocale() ?? $this->parameterBag->get('app.default_locale'),
-                'filename' => $fileName,
+                'path' => 'database_manager/backups',
+                'backup' => $fileName,
             ]),
         ]);
     }

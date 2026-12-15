@@ -53,3 +53,8 @@ database_manager.error.dump.options: The backup options are invalid
 database_manager.error.dump.filename: The backup name may only contain letters, digits, hyphens and underscores (100 characters maximum)
 database_manager.error.dump.filename_exist: A backup named {fichier} already exists
 database_manager.error.generic: An error occurred, please try again.
+database_manager.error.table_not_found: "Table {table} does not exist in the database."
+database_manager.error.backup_not_found: "This backup does not exist or no longer exists."
+database_manager.validation.backup_name: "The name accepts letters, digits, hyphens and underscores, 100 characters at most."
+database_manager.validation.backup_name_taken: "A backup named {name} already exists."
+database_manager.validation.table_unknown: "Table {table} does not exist in the database."
