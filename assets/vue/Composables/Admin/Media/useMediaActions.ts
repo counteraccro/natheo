@@ -6,6 +6,7 @@
  */
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { saveUrl } from '@/vue/Composables/Global/Api/saveBlob';
 import { notifyResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
 import {
   FOLDER_COLLECTION,
@@ -52,27 +53,12 @@ interface Outcome {
 }
 
 /**
- * Ouvre une adresse en téléchargement sous le nom donné
- * @param url
- * @param filename
- */
-function saveFile(url: string, filename: string): void {
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.rel = 'noopener';
-  document.body.append(link);
-  link.click();
-  link.remove();
-}
-
-/**
  * Crée les actions
  * @param deps
  */
 export function createMediaActions(deps: MediaActionsDeps): MediaActions {
   const { api, t, explorer } = deps;
-  const save = deps.save ?? saveFile;
+  const save = deps.save ?? saveUrl;
   const remembered = new Map<number, AdminMedia>();
 
   const folderIri = (id: number | null): string | null =>
