@@ -63,3 +63,9 @@ sql_manager.no.query.manager.text: Cette requête n'existe pas ou a été suppri
 sql_manager.button.back: Retour
 sql_manager.button.new: 'Créer une requête SQL'
 sql_manager.api.default_name: 'Requête générée depuis une grille'
+sql_manager.error.forbidden: "Vous n'avez pas le droit de modifier ou de supprimer cette requête."
+sql_manager.validation.executable_comment: 'Les commentaires exécutables /*! … */ sont refusés.'
+sql_manager.validation.multiple_statements: 'Plusieurs instructions détectées. Exécutez-les une par une.'
+sql_manager.validation.statement: "{statement} n'est pas accepté. Le gestionnaire SQL exécute les requêtes de lecture commençant par SELECT, WITH, SHOW, DESCRIBE, DESC ou EXPLAIN."
+sql_manager.validation.explain_analyze: 'EXPLAIN ANALYZE exécute la requête analysée, il est refusé.'
+sql_manager.validation.forbidden: '{keyword} agit sur les fichiers ou sur le serveur de base de données, la requête est refusée.'

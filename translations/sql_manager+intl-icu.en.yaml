@@ -63,3 +63,9 @@ sql_manager.no.query.manager.text: This query does not exist or has been deleted
 sql_manager.button.back: Back
 sql_manager.button.new: Create an SQL query
 sql_manager.api.default_name: 'Query generated from a grid'
+sql_manager.error.forbidden: 'You are not allowed to modify or delete this query.'
+sql_manager.validation.executable_comment: 'Executable comments /*! … */ are refused.'
+sql_manager.validation.multiple_statements: 'Several statements found. Run them one at a time.'
+sql_manager.validation.statement: '{statement} is not accepted. The SQL manager runs read queries starting with SELECT, WITH, SHOW, DESCRIBE, DESC or EXPLAIN.'
+sql_manager.validation.explain_analyze: 'EXPLAIN ANALYZE runs the analysed query, so it is refused.'
+sql_manager.validation.forbidden: '{keyword} acts on files or on the database server, the query is refused.'

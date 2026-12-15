@@ -63,7 +63,7 @@ class AdminSqlQueryTest extends AppApiV2TestCase
     }
 
     /**
-     * Requête vide refusée en 422, opération réservée au super administrateur
+     * Requête vide ou d'écriture refusée en 422, opération réservée au super administrateur
      * @return void
      */
     public function testPostErrors(): void
@@ -74,6 +74,13 @@ class AdminSqlQueryTest extends AppApiV2TestCase
             422,
         );
         $this->assertSame('query', $content['violations'][0]['propertyPath']);
+        foreach (['UPDATE page SET status = 1', 'SELECT 1; DROP TABLE page'] as $query) {
+            $content = $this->assertProblem(
+                $this->requestV2('POST', '/admin/sql_queries', body: ['query' => $query], headers: $headers),
+                422,
+            );
+            $this->assertSame('query', $content['violations'][0]['propertyPath']);
+        }
 
         $admin = $this->adminSessionHeaders($this->createUserAdmin(['disabled' => false, 'anonymous' => false]));
         $this->assertProblem(

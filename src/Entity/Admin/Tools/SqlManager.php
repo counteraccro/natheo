@@ -21,6 +21,18 @@ class SqlManager
 {
     public const string DEFAULT_ALIAS = 'sql_manager';
 
+    /**
+     * Longueur maximale du nom
+     * @var int
+     */
+    public const int NAME_MAX_LENGTH = 255;
+
+    /**
+     * Longueur maximale de la requête, celle d'un TEXT MySQL
+     * @var int
+     */
+    public const int QUERY_MAX_LENGTH = 65535;
+
     public const array ALLOWED_ORDER_FIELDS = ['id', 'name', 'createdAt', 'updatedAt'];
 
     #[ORM\Id]
@@ -32,7 +44,7 @@ class SqlManager
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $user = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: self::NAME_MAX_LENGTH)]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::TEXT)]

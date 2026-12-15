@@ -63,3 +63,9 @@ sql_manager.no.query.manager.text: Esta consulta no existe o ha sido eliminada. 
 sql_manager.button.back: Volver
 sql_manager.button.new: Crear una consulta SQL
 sql_manager.api.default_name: 'Consulta generada desde una tabla'
+sql_manager.error.forbidden: 'No tiene permiso para modificar o eliminar esta consulta.'
+sql_manager.validation.executable_comment: 'Los comentarios ejecutables /*! … */ no se aceptan.'
+sql_manager.validation.multiple_statements: 'Se han detectado varias instrucciones. Ejecútelas una por una.'
+sql_manager.validation.statement: '{statement} no se acepta. El gestor SQL ejecuta las consultas de lectura que empiezan por SELECT, WITH, SHOW, DESCRIBE, DESC o EXPLAIN.'
+sql_manager.validation.explain_analyze: 'EXPLAIN ANALYZE ejecuta la consulta analizada, por eso se rechaza.'
+sql_manager.validation.forbidden: '{keyword} actúa sobre los archivos o el servidor de base de datos, la consulta se rechaza.'
