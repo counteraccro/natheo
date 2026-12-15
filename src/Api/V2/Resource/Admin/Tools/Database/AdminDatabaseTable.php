@@ -61,6 +61,9 @@ final class AdminDatabaseTable
     #[Groups(['admin_database_table:list', 'admin_database_table:read'])]
     public string $name = '';
 
+    /**
+     * Nombre de lignes, exact jusqu'à 100 000 et estimé par la base au-delà
+     */
     #[ApiProperty(required: true)]
     #[Groups(['admin_database_table:list'])]
     public int $rowCount = 0;

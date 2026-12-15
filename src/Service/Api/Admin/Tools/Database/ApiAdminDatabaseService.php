@@ -22,19 +22,28 @@ use Symfony\Component\Filesystem\Filesystem;
 class ApiAdminDatabaseService extends AppApiService
 {
     /**
-     * Tables de la base (MySQL) avec leur taille en octets
+     * Au-delà de cette estimation, le nombre de lignes reste l'estimation de la base au lieu d'un COUNT(*)
+     * @var int
+     */
+    public const int EXACT_COUNT_LIMIT = 100_000;
+
+    /**
+     * Tables de la base (MySQL) avec leur taille en octets et leur nombre de lignes estimé
      * @var string
      */
-    private const string MYSQL_TABLES = 'SELECT table_name AS name, data_length + index_length AS size
+    private const string MYSQL_TABLES = 'SELECT table_name AS name, data_length + index_length AS size,
+            table_rows AS estimate
         FROM information_schema.tables
         WHERE table_schema = DATABASE() AND table_type = \'BASE TABLE\'
         ORDER BY table_name';
 
     /**
-     * Tables du schéma courant (PostgreSQL) avec leur taille en octets, index et TOAST compris
+     * Tables du schéma courant (PostgreSQL) avec leur taille en octets, index et TOAST compris, et leur nombre de
+     * lignes estimé (-1 avant la première analyse)
      * @var string
      */
-    private const string POSTGRESQL_TABLES = 'SELECT c.relname AS name, pg_total_relation_size(c.oid) AS size
+    private const string POSTGRESQL_TABLES = 'SELECT c.relname AS name, pg_total_relation_size(c.oid) AS size,
+            c.reltuples::bigint AS estimate
         FROM pg_class c
         JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = current_schema() AND c.relkind IN (\'r\', \'p\')
@@ -77,7 +86,8 @@ class ApiAdminDatabaseService extends AppApiService
     private const array KEYS = ['PRI' => 'primary', 'UNI' => 'unique', 'MUL' => 'index'];
 
     /**
-     * Tables triées par nom, avec leur nombre exact de lignes et leur taille en octets
+     * Tables triées par nom, avec leur taille en octets et leur nombre de lignes : exact jusqu'à EXACT_COUNT_LIMIT,
+     * estimé au-delà pour ne pas parcourir une grosse table
      * @return array<int, array{name: string, rowCount: int, size: int}>
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -90,9 +100,12 @@ class ApiAdminDatabaseService extends AppApiService
         return array_map(
             fn(array $row) => [
                 'name' => (string) $row['name'],
-                'rowCount' => (int) $connection->fetchOne(
-                    'SELECT COUNT(*) FROM ' . $connection->quoteSingleIdentifier((string) $row['name']),
-                ),
+                'rowCount' =>
+                    (int) $row['estimate'] > self::EXACT_COUNT_LIMIT
+                        ? (int) $row['estimate']
+                        : (int) $connection->fetchOne(
+                            'SELECT COUNT(*) FROM ' . $connection->quoteSingleIdentifier((string) $row['name']),
+                        ),
                 'size' => (int) $row['size'],
             ],
             $rows,
