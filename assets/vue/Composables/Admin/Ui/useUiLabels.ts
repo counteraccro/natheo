@@ -31,6 +31,10 @@ export function buildUiLabels(t: UiTranslator): UiLabels {
       loading: t('admin_ui.text_editor.loading'),
       loadError: t('admin_ui.text_editor.load_error'),
     },
+    codeEditor: {
+      loading: t('admin_ui.code_editor.loading'),
+      loadError: t('admin_ui.code_editor.load_error'),
+    },
     fileDrop: {
       drop: t('admin_ui.file_drop.drop'),
       zone: t('admin_ui.file_drop.zone'),

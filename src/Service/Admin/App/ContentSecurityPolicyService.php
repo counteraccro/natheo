@@ -63,8 +63,9 @@ final readonly class ContentSecurityPolicyService
         $viteServer = $this->entrypoints->getEntrypointsLookup()->getViteServer();
         $vite = $viteServer === null ? [] : [rtrim($viteServer, '/')];
         $viteSocket = array_map(fn(string $origin): string => preg_replace('#^http#', 'ws', $origin), $vite);
-        // Vite injecte les styles du serveur de dev dans des balises <style>
-        $styles = $viteServer === null ? ["'self'"] : ["'self'", "'unsafe-inline'"];
+        // Vite injecte les styles du serveur de dev dans des balises <style> ; hors Vite, seules celles qui portent
+        // le nonce passent (éditeur de code)
+        $styles = $viteServer === null ? ["'self'", "'nonce-" . $nonce . "'"] : ["'self'", "'unsafe-inline'"];
 
         $directives = [
             'default-src' => ["'self'"],

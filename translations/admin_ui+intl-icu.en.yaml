@@ -1,6 +1,8 @@
 admin_ui.alert.close: 'Dismiss alert'
 admin_ui.breadcrumb.nav: Breadcrumb
 admin_ui.button.loading: Loading…
+admin_ui.code_editor.load_error: "The code editor could not be loaded. The query can still be edited as plain text."
+admin_ui.code_editor.loading: "Loading the editor…"
 admin_ui.color_input.hex: 'Hex code'
 admin_ui.color_input.more: 'Other colors'
 admin_ui.color_input.picker: 'Pick a color'
