@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\Admin\Tools\Database;
 
+use App\Enum\Admin\Tools\DatabaseManager\DatabaseColumnKey;
 use App\Enum\Admin\Tools\DatabaseManager\DatabaseManagerData;
 use App\Service\Api\AppApiService;
 use Doctrine\DBAL\Connection;
@@ -80,12 +81,6 @@ class ApiAdminDatabaseService extends AppApiService
         ORDER BY c.table_name, c.ordinal_position';
 
     /**
-     * Clé d'une colonne, depuis le column_key de MySQL
-     * @var array<string, string>
-     */
-    private const array KEYS = ['PRI' => 'primary', 'UNI' => 'unique', 'MUL' => 'index'];
-
-    /**
      * Tables triées par nom, avec leur taille en octets et leur nombre de lignes : exact jusqu'à EXACT_COUNT_LIMIT,
      * estimé au-delà pour ne pas parcourir une grosse table
      * @return array<int, array{name: string, rowCount: int, size: int}>
@@ -154,7 +149,7 @@ class ApiAdminDatabaseService extends AppApiService
                 'type' => (string) $row['type'],
                 'nullable' => $row['nullable'] === 'YES',
                 'default' => $row['default_value'] === null ? null : (string) $row['default_value'],
-                'key' => self::KEYS[(string) $row['column_key']] ?? null,
+                'key' => DatabaseColumnKey::tryFrom((string) $row['column_key'])?->getSlug(),
             ];
         }
         return $columns;
