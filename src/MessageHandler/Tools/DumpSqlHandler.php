@@ -11,6 +11,7 @@ namespace App\MessageHandler\Tools;
 
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Global\Notification\Notification;
+use App\Enum\Admin\Tools\DatabaseManager\DatabaseBackupContent;
 use App\Enum\Admin\Tools\DatabaseManager\DatabaseManagerData;
 use App\Message\Tools\DumpSql;
 use App\Service\Admin\NotificationService;
@@ -117,17 +118,9 @@ class DumpSqlHandler
         $connection = $this->entityManager->getConnection();
         $platform = $connection->getDatabasePlatform();
         $isMysql = $platform instanceof AbstractMySQLPlatform;
-        $data = $options['data'] ?? DatabaseManagerData::DATA_TABLE_AND_DATA->value;
-        $withTables = in_array(
-            $data,
-            [DatabaseManagerData::DATA_TABLE->value, DatabaseManagerData::DATA_TABLE_AND_DATA->value],
-            true,
-        );
-        $withData = in_array(
-            $data,
-            [DatabaseManagerData::DATA_DATA->value, DatabaseManagerData::DATA_TABLE_AND_DATA->value],
-            true,
-        );
+        $content = DatabaseBackupContent::tryFrom((string) ($options['data'] ?? '')) ?? DatabaseBackupContent::ALL;
+        $withTables = $content !== DatabaseBackupContent::DATA;
+        $withData = $content !== DatabaseBackupContent::STRUCTURE;
         $tables = $this->sortTablesByDependencies($this->getListeTable($options));
         $foreignKeys = $this->getForeignKeysSQL($tables, $platform);
 
