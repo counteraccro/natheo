@@ -8,6 +8,7 @@ import NatheoAtelierLayout from '@admin/Themes/NatheoAtelier/NatheoAtelierLayout
 import '@admin/Themes/NatheoAtelier/atelier.css';
 
 const translationScreen = () => import('@admin/Themes/NatheoAtelier/Pages/TranslationScreen.vue');
+const databaseScreen = () => import('@admin/Themes/NatheoAtelier/Pages/DatabaseScreen.vue');
 const sqlQueryEditor = () => import('@admin/Themes/NatheoAtelier/Pages/SqlQueryEditorScreen.vue');
 
 export default defineAdminTheme({
@@ -31,5 +32,7 @@ export default defineAdminTheme({
     log_index: () => import('@admin/Themes/NatheoAtelier/Pages/LogFilesScreen.vue'),
     sql_manager_new: sqlQueryEditor,
     sql_manager_edit: sqlQueryEditor,
+    database_manager_index: databaseScreen,
+    database_manager_backups: databaseScreen,
   },
 });
