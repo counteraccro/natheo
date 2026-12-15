@@ -15,12 +15,6 @@ enum DatabaseManagerData: string
 
     case FILE_DUMP_EXTENSION = '.sql';
 
-    case DATA_TABLE = 'table';
-
-    case DATA_DATA = 'data';
-
-    case DATA_TABLE_AND_DATA = 'data_table';
-
     /**
      * Format autorisé pour un nom de dump (sans extension)
      */
@@ -47,14 +41,5 @@ enum DatabaseManagerData: string
             return false;
         }
         return self::isValidName(substr($filename, 0, -strlen(self::FILE_DUMP_EXTENSION->value)));
-    }
-
-    /**
-     * Liste des types de données possibles pour un dump
-     * @return string[]
-     */
-    static function getDataTypes(): array
-    {
-        return [self::DATA_TABLE->value, self::DATA_DATA->value, self::DATA_TABLE_AND_DATA->value];
     }
 }

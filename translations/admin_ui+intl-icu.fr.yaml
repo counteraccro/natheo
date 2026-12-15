@@ -1,6 +1,8 @@
 admin_ui.alert.close: "Fermer l'alerte"
 admin_ui.breadcrumb.nav: "Fil d'Ariane"
 admin_ui.button.loading: Chargement…
+admin_ui.code_editor.load_error: "Éditeur de code indisponible, la requête se modifie en texte simple."
+admin_ui.code_editor.loading: "Chargement de l'éditeur…"
 admin_ui.color_input.hex: 'Code hexadécimal'
 admin_ui.color_input.more: 'Autres couleurs'
 admin_ui.color_input.picker: 'Choisir une couleur'

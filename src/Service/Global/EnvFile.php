@@ -101,21 +101,16 @@ class EnvFile
     /**
      * Switch le APP_ENV de DEV vers PROD ou PROD vers DEV
      * en fonction de APP_ENV défini par le kernel
-     * @return void
+     * @return string nouvel environnement
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function switchAppEnv(): void
+    public function switchAppEnv(): string
     {
         $parameterBag = $this->handlers->get('parameterBag');
-        $env = $parameterBag->get('kernel.environment');
-
-        if ($env === Env::DEV->value) {
-            $value = KeyEnv::APP_ENV->value . '=' . Env::PROD->value;
-        } else {
-            $value = KeyEnv::APP_ENV->value . '=' . Env::DEV->value;
-        }
-        $this->updateValueByKey(KeyEnv::APP_ENV->value, $value);
+        $target = $parameterBag->get('kernel.environment') === Env::DEV->value ? Env::PROD->value : Env::DEV->value;
+        $this->updateValueByKey(KeyEnv::APP_ENV->value, KeyEnv::APP_ENV->value . '=' . $target);
+        return $target;
     }
 
     /**

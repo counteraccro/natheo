@@ -36,7 +36,6 @@ final class AdvancedOptionModule implements AdminModuleInterface
             role: 'ROLE_SUPER_ADMIN',
             label: t('admin_module.module.advanced_option.label', domain: 'admin_module'),
             description: t('admin_module.module.advanced_option.description', domain: 'admin_module'),
-            routePrefixes: ['admin_advanced_options_'],
         );
     }
 
@@ -52,7 +51,9 @@ final class AdvancedOptionModule implements AdminModuleInterface
                 icon: 'm8 8-4 4 4 4m8 0 4-4-4-4m-2-3-4 14',
                 parent: CoreMenu::TOOLS,
                 position: 10,
-                legacyRoute: 'admin_advanced_options_index',
+                route: 'advanced_options',
+                path: 'advanced_options',
+                operation: 'admin_advanced_options_get',
             ),
         ];
     }

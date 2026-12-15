@@ -19,6 +19,7 @@ parameters:
     app.default_database_prefix: '' # un "_" est ajouté par défaut, laissez vide si pas de prefix
     app.default_database_name: '%env(NATHEO_DBNAME)%' # nom de la base de données par défaut
     app.dump_directory: '%kernel.project_dir%/var/dump/' # dossier de stockage des dumps SQL, hors du dossier public
+    app.sql_manager.timeout: 10 # durée maximale d'une requête du gestionnaire SQL, en secondes
     app.version: '2.1.0-dev'
     # Fichiers des surcharges d'opérations d'API, lus à la construction du cache
     app.overwrite_files: ['%kernel.project_dir%/config/cms/overwrite.yaml']
@@ -91,3 +92,8 @@ when@test:
             resource: '../tests/Api/V2/State/Overwrite/'
             autowire: true
             autoconfigure: true
+        # Public pour être remplacé par un double : les vraies actions détruiraient la base de test
+        App\Service\Api\Admin\Tools\AdvancedOption\AdvancedOptionRunner:
+            autowire: true
+            autoconfigure: true
+            public: true

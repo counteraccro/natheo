@@ -65,7 +65,7 @@ class DumpSqlHandlerTest extends AppWebTestCase
         $parameters = $this->getNotificationParameters();
         $this->assertCount(1, $parameters);
         $this->assertEquals('test.sql', $parameters[0]['file']);
-        $this->assertStringContainsString('/download-dump-file/test.sql', $parameters[0]['url']);
+        $this->assertStringEndsWith('/database_manager/backups?backup=test.sql', $parameters[0]['url']);
         $this->assertStringStartsWith('/admin/fr/', $parameters[0]['url']);
 
         $platform = $this->em->getConnection()->getDatabasePlatform();

@@ -1,55 +1,66 @@
-database_manager.schema.all.bdd.error_row: datos no disponibles
-database_manager.schema.all.bdd.row.schema: Esquema
-database_manager.schema.all.bdd.row.table_name: Tabla
-database_manager.schema.all.bdd.row.row: Número de elementos
-database_manager.schema.all.bdd.row.size: Tamaño
-database_manager.schema.table.row.column_name: Nombre
-database_manager.schema.table.row.data_type: Tipo
-database_manager.schema.table.row.character_maximum_length: Longitud máxima
-database_manager.schema.table.row.is_nullable: Admite nulo
-database_manager.schema.table.row.column_default: Valor por defecto
-database_manager.index.loading: Cargando
-database_manager.index.button_generate_dump: Nueva copia de seguridad
-database_manager.index.button_schema_database: Esquema de la base de datos
-database_manager.index.button_schema_table: Esquema de la tabla
-database_manager.index.button_list_dump: Lista de copias de seguridad
-database_manager.stat.nb.table: Tablas en total
-database_manager.stat.nb.row: Elementos en total
-database_manager.stat.size: Tamaño de la base
-database_manager.index.action: Acción
-database_manager.dump.title: Crear una nueva copia de seguridad
-database_manager.dump.sub_title_1: Genere una copia de seguridad completa de su base de datos
-database_manager.dump.sub_title_2: Opciones sobre los datos
-database_manager.dump.select_all: Todas las tablas
-database_manager.dump.select_tables: O solo las tablas
-database_manager.dump.option_data: Solo los datos
-database_manager.dump.option_table: Solo los esquemas SQL
-database_manager.dump.option_table_data: Esquema SQL y datos
-database_manager.dump.help.body: La generación de un volcado SQL puede tardar, esta acción se realizará en segundo plano. <br />Recibirá una notificación cuando haya terminado
-database_manager.dump.warning.body: Utilice herramientas adecuadas en cuanto su sitio crezca. Una copia de seguridad de una base de datos demasiado grande puede bloquear su aplicación, ¡o incluso su servidor!
-database_manager.dump.button.generate: Generar la copia de seguridad
-database_manager.list.dump.title: Lista de sus copias de seguridad disponibles
-database_manager.list.dump.no.data: Ninguna copia de seguridad por el momento
-database_manager.list.dump.button.refresh: Actualizar
-database_manager.list.dump.button.download: Descargar
-database_manager.success.dump: Generación de la copia de seguridad registrada
-database_manager.index.title: Gestor de base de datos
-database_manager.index.description: Gestione / restaure / guarde su base de datos
-database_manager.dump.filename.label: Nombre de la copia de seguridad
-database_manager.dump.filename.help: Déjelo vacío o con el valor por defecto para generarlo automáticamente con la fecha
-database_manager.index.modal.help.title: Ayuda
-database_manager.index.modal.help.delete: Eliminar una copia de seguridad
-database_manager.index.modal.help.enable: Ver el esquema de una tabla
-database_manager.index.modal.help.download: Descargar una copia de seguridad
-database_manager.dump.option_data_label: Datos que se van a guardar
-database_manager.list.dump.confirm.delete.title: Confirmación de eliminación de la copia de seguridad SQL
-database_manager.list.dump.confirm.delete.texte: ¿Confirma la eliminación de la copia de seguridad SQL? Esta acción es definitiva e irreversible
-database_manager.list.dump.confirm.button.ok: Sí
-database_manager.list.dump.confirm.button.ko: 'No'
-database_manager.success.delete.file.dump: Archivo {fichier} eliminado correctamente
-database_manager.error.table.not.found: La tabla {table} no existe
-database_manager.error.delete.file.dump: No se puede eliminar el archivo {fichier}
-database_manager.error.dump.options: Las opciones de copia de seguridad no son válidas
-database_manager.error.dump.filename: El nombre de la copia de seguridad solo puede contener letras, cifras, guiones y guiones bajos (100 caracteres como máximo)
-database_manager.error.dump.filename_exist: Ya existe una copia de seguridad llamada {fichier}
-database_manager.error.generic: Se ha producido un error, inténtelo de nuevo.
+database_manager.error.table_not_found: "La tabla {table} no existe en la base de datos."
+database_manager.error.backup_not_found: "Esta copia de seguridad no existe o ya no existe."
+database_manager.validation.backup_name: "El nombre admite letras, cifras, guiones y guiones bajos, 100 caracteres como máximo."
+database_manager.validation.backup_name_taken: "Ya existe una copia de seguridad llamada {name}."
+database_manager.validation.table_unknown: "La tabla {table} no existe en la base de datos."
+database_manager.screen.title: "Base de datos"
+database_manager.screen.description: "Tablas de la base y copias de seguridad en formato SQL."
+database_manager.tabs.tables: "Tablas ({count})"
+database_manager.tabs.backups: "Copias de seguridad ({count})"
+database_manager.tabs.tables_label: "Tablas de la base"
+database_manager.tabs.backups_label: "Copias de seguridad"
+database_manager.totals.tables: "Tablas"
+database_manager.totals.rows: "Filas"
+database_manager.totals.size: "Tamaño"
+database_manager.totals.summary: "{tables, plural, one {# tabla} other {# tablas}}, {rows, plural, one {# fila} other {# filas}}, {size}."
+database_manager.tables.search: "Buscar una tabla"
+database_manager.tables.table_count: "{count, plural, one {# tabla} other {# tablas}}"
+database_manager.tables.loading: "Leyendo la base…"
+database_manager.tables.column_name: "Tabla"
+database_manager.tables.column_rows: "Filas"
+database_manager.tables.column_size: "Tamaño"
+database_manager.tables.empty: "Ninguna tabla coincide con esta búsqueda."
+database_manager.tables.choose: "Elija una tabla para ver sus columnas."
+database_manager.tables.column_count: "{count, plural, one {# columna} other {# columnas}}"
+database_manager.tables.row_count: "{count, plural, one {# fila} other {# filas}}"
+database_manager.tables.columns_of: "Columnas de {name}"
+database_manager.tables.key_primary: "Clave primaria"
+database_manager.tables.key_unique: "Única"
+database_manager.tables.key_index: "Índice"
+database_manager.tables.nullable: "NULL admitido"
+database_manager.tables.required: "Obligatoria"
+database_manager.tables.default: "por defecto"
+database_manager.backups.new: "Nueva copia de seguridad"
+database_manager.backups.new_short: "Nueva"
+database_manager.backups.note: "El archivo se prepara en segundo plano y una notificación avisa cuando está listo."
+database_manager.backups.loading: "Leyendo las copias de seguridad…"
+database_manager.backups.column_file: "Archivo"
+database_manager.backups.column_size: "Tamaño"
+database_manager.backups.column_created_at: "Creada el"
+database_manager.backups.column_actions: "Acciones"
+database_manager.backups.ready: "Lista"
+database_manager.backups.download: "Descargar {name}"
+database_manager.backups.delete: "Eliminar {name}"
+database_manager.backups.download_button: "Descargar"
+database_manager.backups.delete_button: "Eliminar"
+database_manager.backups.empty: "Todavía no hay copias de seguridad."
+database_manager.backups.byline: "{size}, creada el {date}"
+database_manager.backup_dialog.title: "Nueva copia de seguridad"
+database_manager.backup_dialog.scope: "Tablas"
+database_manager.backup_dialog.scope_all: "Todas las tablas"
+database_manager.backup_dialog.scope_selection: "Una selección"
+database_manager.backup_dialog.tables: "Tablas que guardar ({count})"
+database_manager.backup_dialog.tables_empty: "Marque al menos una tabla."
+database_manager.backup_dialog.content: "Contenido"
+database_manager.backup_dialog.content_all: "Estructura y datos"
+database_manager.backup_dialog.content_structure: "Solo la estructura"
+database_manager.backup_dialog.content_data: "Solo los datos"
+database_manager.backup_dialog.name: "Nombre del archivo"
+database_manager.backup_dialog.name_help: "Letras, cifras, guiones y guiones bajos, fecha del día si el campo queda vacío."
+database_manager.backup_dialog.cancel: "Cancelar"
+database_manager.backup_dialog.submit: "Iniciar la copia"
+database_manager.dialog.confirm_delete: "¿Eliminar la copia de seguridad {name}?"
+database_manager.dialog.delete_detail: "El archivo se elimina del servidor."
+database_manager.notify.deleted: "Copia de seguridad {name} eliminada"
+database_manager.notify.backup_started: "Copia de seguridad iniciada"
+database_manager.notify.backup_started_text: "Una notificación le avisará cuando el archivo esté listo."

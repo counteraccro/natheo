@@ -38,7 +38,6 @@ class TranslationKeyConventionTest extends TestCase
         'front_error',
         'global',
         'global_search',
-        'grid',
         'info',
         'installation',
         'log',

@@ -2,30 +2,35 @@
 
 declare(strict_types=1);
 /**
+ * Enregistrement d'une requête du gestionnaire SQL
  * @author Gourdon Aymeric
- * @version 1.0
- * Enregistre une requête dans le gestionnaire SQL
+ * @version 1.1
  */
 
 namespace App\Api\V2\State\Processor\Admin\Tools\SqlQuery;
 
 use ApiPlatform\Metadata\Operation;
 use App\Api\V2\Input\Admin\Tools\SqlQuery\CreateSqlQueryInput;
-use App\Api\V2\Mapper\Admin\Tools\SqlQuery\AdminSqlQueryMapper;
 use App\Api\V2\Resource\Admin\Tools\SqlQuery\AdminSqlQuery;
 use App\Api\V2\Security\CurrentUserResolver;
-use App\Api\V2\State\Processor\Admin\AbstractAdminProcessor;
-use App\Service\Api\Admin\Tools\SqlQuery\ApiAdminSqlQueryService;
+use Symfony\Contracts\Service\Attribute\Required;
 
 /**
- * @extends AbstractAdminProcessor<CreateSqlQueryInput, AdminSqlQuery>
+ * @extends AbstractAdminSqlQueryProcessor<CreateSqlQueryInput, AdminSqlQuery>
  */
-final class CreateAdminSqlQueryProcessor extends AbstractAdminProcessor
+final class CreateAdminSqlQueryProcessor extends AbstractAdminSqlQueryProcessor
 {
-    public function __construct(
-        private readonly ApiAdminSqlQueryService $sqlQueryService,
-        private readonly CurrentUserResolver $currentUser,
-    ) {}
+    private CurrentUserResolver $currentUser;
+
+    /**
+     * @param CurrentUserResolver $currentUser
+     * @return void
+     */
+    #[Required]
+    public function setCurrentUser(CurrentUserResolver $currentUser): void
+    {
+        $this->currentUser = $currentUser;
+    }
 
     /**
      * @param mixed $data
@@ -37,16 +42,7 @@ final class CreateAdminSqlQueryProcessor extends AbstractAdminProcessor
     protected function write(mixed $data, Operation $operation, array $uriVariables, array $context): AdminSqlQuery
     {
         $user = $this->currentUser->requireSession()->getUser();
-        $sqlManager = $this->sqlQueryService->create($user, $data->name, $data->query);
-        return (new AdminSqlQueryMapper())->map($sqlManager);
-    }
-
-    /**
-     * @param mixed $resource
-     * @return string|null
-     */
-    protected function getLogLabel(mixed $resource): ?string
-    {
-        return $resource instanceof AdminSqlQuery ? $resource->name : null;
+        $sqlManager = $this->sqlQueryService->create($user, $data->name, (string) $data->query);
+        return $this->sqlQueryProvider->map($sqlManager);
     }
 }

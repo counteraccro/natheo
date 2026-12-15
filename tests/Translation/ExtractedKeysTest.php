@@ -43,6 +43,9 @@ class ExtractedKeysTest extends KernelTestCase
         'tag',
         'translation',
         'user',
+        'sql_manager',
+        'database_manager',
+        'advanced_options',
     ];
 
     private static ?MessageCatalogue $extracted = null;

@@ -10,7 +10,7 @@ namespace App\Entity\Admin\Tools;
 
 use App\Entity\Admin\System\User;
 use App\Enum\Installation\DoctrineStrategy;
-use App\Repository\Admin\Utils\SqlManagerRepository;
+use App\Repository\Admin\Tools\SqlManagerRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -21,7 +21,17 @@ class SqlManager
 {
     public const string DEFAULT_ALIAS = 'sql_manager';
 
-    public const array ALLOWED_ORDER_FIELDS = ['id', 'name', 'createdAt', 'updateAt'];
+    /**
+     * Longueur maximale du nom
+     * @var int
+     */
+    public const int NAME_MAX_LENGTH = 255;
+
+    /**
+     * Longueur maximale de la requête, celle d'un TEXT MySQL
+     * @var int
+     */
+    public const int QUERY_MAX_LENGTH = 65535;
 
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
@@ -32,7 +42,7 @@ class SqlManager
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $user = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: self::NAME_MAX_LENGTH)]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::TEXT)]
@@ -44,20 +54,20 @@ class SqlManager
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(name: 'update_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $updateAt = null;
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
         $this->createdAt = new \DateTimeImmutable();
-        $this->updateAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
     }
 
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
-        $this->updateAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -125,14 +135,14 @@ class SqlManager
         return $this;
     }
 
-    public function getUpdateAt(): ?\DateTimeImmutable
+    public function getUpdatedAt(): ?\DateTimeImmutable
     {
-        return $this->updateAt;
+        return $this->updatedAt;
     }
 
-    public function setUpdateAt(\DateTimeImmutable $updateAt): static
+    public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
     {
-        $this->updateAt = $updateAt;
+        $this->updatedAt = $updatedAt;
 
         return $this;
     }

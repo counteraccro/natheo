@@ -6,6 +6,7 @@
  */
 import { onScopeDispose, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
 import { notify } from '@/vue/Composables/Global/toast';
+import { saveBlob } from '@/vue/Composables/Global/Api/saveBlob';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { createAdminCollection, type AdminCollection } from '@/vue/Composables/Admin/useAdminCollection';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
@@ -42,23 +43,6 @@ export interface LogViewer {
   download(): Promise<void>;
   /** Supprime le fichier après confirmation, vrai s'il est supprimé */
   remove(): Promise<boolean>;
-}
-
-/**
- * Enregistre un fichier reçu de l'API
- * @param blob
- * @param filename
- */
-function saveBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.rel = 'noopener';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /**

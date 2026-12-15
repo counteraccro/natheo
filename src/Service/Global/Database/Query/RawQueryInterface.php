@@ -11,20 +11,6 @@ namespace App\Service\Global\Database\Query;
 
 interface RawQueryInterface
 {
-    /**
-     * Requête SQL pour obtenir l'ensemble des tables de la base de données
-     * Paramètre attendu à l'exécution : schema
-     * @return string
-     */
-    public static function getQueryAllInformationSchema(): string;
-
-    /**
-     * Retourne la structure d'une table
-     * @param string $table
-     * @param string $schema
-     * @return string
-     */
-    public static function getQueryStructureTable(string $table, string $schema = ''): string;
 
     /**
      * Vérifie si une table existe dans la base de données

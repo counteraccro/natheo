@@ -18,7 +18,6 @@ use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -247,29 +246,6 @@ class DataBase
     }
 
     /**
-     * Retourne l'ensemble des tables ainsi que leurs colonnes respectives triées par ordre alphabétique
-     * @return array|array[]
-     */
-    public function getAllNameAndColumn(): array
-    {
-        $allMetadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
-        $array = array_map(function (ClassMetadata $meta) {
-            return [
-                'name' => $meta->getTableName(),
-                'columns' => $meta->getFieldNames(),
-                'assocationMapping' => $meta->getAssociationMappings(),
-            ];
-        }, $allMetadata);
-
-        $array = $this->mergeAssociationColumnsInColumns($array);
-        $array = $this->convertFieldCamelCaseToSnakeCase($array);
-
-        $tabName = array_column($array, 'name');
-        array_multisort($tabName, SORT_ASC, $array);
-        return $array;
-    }
-
-    /**
      * Merge les champs d'associations dans le tableau de champs
      * @param array $tables
      * @return array
@@ -304,30 +280,6 @@ class DataBase
             }
         }
         return $tables;
-    }
-
-    /**
-     * Retourne le nom et les columns de la table en fonction de son entity
-     * @param string $entity
-     * @return array|array[]|null[]
-     */
-    public function getNameAndColumByEntity(string $entity): array
-    {
-        $allMetadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
-        $array = array_map(function (ClassMetadata $meta) use ($entity) {
-            if ($entity === $meta->getName()) {
-                return [
-                    'name' => $meta->getTableName(),
-                    'column' => $meta->getFieldNames(),
-                ];
-            }
-            return null;
-        }, $allMetadata);
-
-        if (isset(array_values(array_filter($array))[0])) {
-            return array_values(array_filter($array))[0];
-        }
-        return [];
     }
 
     /**

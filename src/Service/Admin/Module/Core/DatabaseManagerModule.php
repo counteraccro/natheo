@@ -36,7 +36,6 @@ final class DatabaseManagerModule implements AdminModuleInterface
             role: 'ROLE_SUPER_ADMIN',
             label: t('admin_module.module.database_manager.label', domain: 'admin_module'),
             description: t('admin_module.module.database_manager.description', domain: 'admin_module'),
-            routePrefixes: ['admin_database_manager_'],
         );
     }
 
@@ -52,7 +51,9 @@ final class DatabaseManagerModule implements AdminModuleInterface
                 icon: 'M19 6c0 1.657-3.134 3-7 3S5 7.657 5 6m14 0c0-1.657-3.134-3-7-3S5 4.343 5 6m14 0v6M5 6v6m0 0c0 1.657 3.134 3 7 3s7-1.343 7-3M5 12v6c0 1.657 3.134 3 7 3s7-1.343 7-3v-6',
                 parent: CoreMenu::TOOLS,
                 position: 30,
-                legacyRoute: 'admin_database_manager_index',
+                route: 'database_manager_index',
+                path: 'database_manager',
+                operation: 'admin_database_table_get_collection',
             ),
         ];
     }

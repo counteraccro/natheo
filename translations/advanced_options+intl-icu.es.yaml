@@ -1,60 +1,45 @@
-advanced_options.index.title: Opciones avanzadas
-advanced_options.index.description: Gestione las opciones avanzadas del CMS, algunas opciones solo están disponibles si el CMS está configurado en un entorno de desarrollo
-advanced_options.success.switch.env: Modo cambiado correctamente, recargando la página...
-advanced_options.switch.env.title: Entorno
-advanced_options.switch.subtitle.env.prod: Su sitio está configurado actualmente en modo PRODUCCIÓN
-advanced_options.switch.subtitle.env.dev: Su sitio está configurado actualmente en modo DESARROLLO
-advanced_options.switch.define.env.dev: 'En modo DESARROLLO, puede:'
-advanced_options.switch.define.env.dev_1: Facilitar la depuración de la aplicación en caso de problema
-advanced_options.switch.define.env.dev_2: Reinstalar / reiniciar el sitio
-advanced_options.switch.define.env.dev_3: Acceder a las herramientas internas de depuración del CMS
-advanced_options.switch.define.env.dev_4: Este modo se utiliza para el desarrollo del CMS
-advanced_options.switch.define.env.dev_warning: 'Este modo solo debe usarse para depurar o desarrollar: en producción puede provocar ralentizaciones y revelar información crítica a personas malintencionadas'
-advanced_options.switch.define.env.prod: 'En modo PRODUCCIÓN, el sitio está optimizado para funcionar con la mayor fluidez posible gracias a:'
-advanced_options.switch.define.env.prod_1: Una gestión precisa de la caché de las vistas y de las consultas SQL
-advanced_options.switch.define.env.prod_2: La visualización únicamente de errores genéricos
-advanced_options.switch.define.env.prod_3: Logs limitados al mínimo estricto para maximizar la fluidez del sitio
-advanced_options.switch.define.env.prod_warning: Este modo no es adecuado para buscar o corregir errores, ya que no hay ninguna herramienta de depuración disponible aparte de los archivos de log
-advanced_options.switch.env.button.dev: Pasar al modo DESARROLLO
-advanced_options.switch.env.button.prod: Pasar al modo PRODUCCIÓN
-advanced_options.switch.env.message.info.switch: Cambio de modo en curso, puede tardar... No toque nada, el sitio se actualizará automáticamente cuando el modo haya cambiado
-advanced_options.switch.env.message.info.switch_end: Recargando la página...
-advanced_options.modal.confirm.env.title: Confirmación del cambio de modo
-advanced_options.modal.confirm.env.body.text.1: ¿Confirma el cambio de modo de su sitio? Esta acción no es trivial y puede tener graves consecuencias para su sitio. Puede tardar un poco y la página se actualizará cuando termine el script
-advanced_options.modal.confirm.env.body.text.2: Asegúrese de tener acceso al código fuente de su sitio en caso de fallo tras el cambio de modo
-advanced_options.modal.confirm.env.button.confirm: Sí, confirmo
-advanced_options.modal.confirm.env.button.undo: 'No'
-advanced_options.switch.env.message.info.title: Acción en curso, espere por favor...
-advanced_options.title.danger.zone: Zona de peligro
-advanced_options.warning.danger.zone: Un mal uso de las opciones de esta sección puede hacerle perder todos sus datos. Asegúrese de haber realizado una copia de seguridad de su base de datos antes de nada.
-advanced_options.reload.data.title: Reinstalación de los datos preinstalados
-advanced_options.reload.data.text_1: Permite reinstalar el sitio con los datos definidos durante su instalación. Úselo solo si desea reinstalar su sitio conservando únicamente esos datos
-advanced_options.reload.data.warning: Todos los datos que haya creado se eliminarán y se sustituirán por los datos preinstalados, sin vuelta atrás. Los volcados SQL no se eliminarán
-advanced_options.reload.data.button: Reinstalar los datos preinstalados
-advanced_options.reset.database.title: Reinicio del sitio
-advanced_options.reset.database.text_1: Permite volver a lanzar una instalación completa de su sitio para configurarlo de nuevo. Úselo solo para empezar un sitio desde cero
-advanced_options.reset.database.warning: Esta acción provocará la pérdida total de sus datos, sin vuelta atrás
-advanced_options.reset.database.button: Reiniciar mi sitio
-advanced_options.modal.confirm.reset.database.title: Confirmación del reinicio de su sitio
-advanced_options.modal.confirm.reset.database.body.text.1: ¿Confirma el borrado total de sus datos y la reinstalación de su sitio desde cero? No habrá posibilidad de volver atrás
-advanced_options.modal.confirm.reset.database.body.text.2: Asegúrese de haber realizado una copia de seguridad de su base de datos para poder volver atrás
-advanced_options.modal.confirm.reset.database.button.confirm: Sí, confirmo
-advanced_options.modal.confirm.reset.database.button.undo: 'No'
-advanced_options.modal.confirm.reset.data.title: Confirmación de la reinstalación de los datos
-advanced_options.modal.confirm.reset.data.body.text.1: ¿Confirma la reinstalación de su sitio con los datos definidos durante la instalación? No habrá posibilidad de volver atrás
-advanced_options.modal.confirm.reset.data.body.text.2: Asegúrese de haber realizado una copia de seguridad de su base de datos para poder volver atrás
-advanced_options.modal.confirm.reset.data.button.confirm: Sí, confirmo
-advanced_options.modal.confirm.reset.data.button.undo: 'No'
-advanced_options.reset.data.message.info.reset: Reinstalando los datos... puede tardar un poco
-advanced_options.reset.data.message.info.reset_end: Datos reiniciados, volviendo a la página de conexión...
-advanced_options.success.reset.data: Datos reiniciados correctamente, redirigiendo...
-advanced_options.success.reset.database: Base de datos eliminada correctamente, redirigiendo...
-advanced_options.reset.database.message.info.reset: Eliminando la base de datos...
-advanced_options.reset.database.message.info.reset_end: Base de datos eliminada, redirigiendo a la instalación...
-advanced_options.sub.title.danger.zone: Cuidado con las consecuencias de sus acciones
-advanced_options.error.reset.data.not.allowed: Acción disponible solo en modo dev.
-advanced_options.error.reset.database.not.allowed: Acción disponible solo en modo dev.
-advanced_options.error.csrf: Token de seguridad no válido, vuelva a cargar la página e inténtelo de nuevo.
-advanced_options.error.switch.env.not.editable: APP_ENV está definido fuera de los archivos .env (variable de entorno del servidor o .env.local.php), el modo no se puede cambiar desde esta página.
-advanced_options.error.command: 'La acción ha fallado: {error}'
-advanced_options.error.generic: Se ha producido un error inesperado.
+advanced_options.validation.confirmation: "Escriba el nombre exacto de la base de datos para confirmar."
+advanced_options.error.environment_not_editable: "APP_ENV lo fija el servidor o .env.local.php."
+advanced_options.error.debug_required: "Los reinicios requieren el modo debug (APP_DEBUG=1)."
+advanced_options.error.action_failed: "La acción ha fallado, detalle en los logs de la aplicación."
+advanced_options.screen.title: "Opciones avanzadas"
+advanced_options.screen.description: "Entorno de la aplicación y reinicios del sitio."
+advanced_options.environment.title: "Entorno"
+advanced_options.environment.description: "El modo de funcionamiento de la aplicación, leído en el archivo .env."
+advanced_options.environment.current: "Entorno actual"
+advanced_options.environment.dev: "Desarrollo"
+advanced_options.environment.prod: "Producción"
+advanced_options.environment.debug: "Depuración activa"
+advanced_options.environment.dev_errors: "Los errores se muestran en detalle y la barra de depuración de Symfony está disponible."
+advanced_options.environment.dev_logs: "Los registros lo guardan todo y los reinicios del sitio están permitidos."
+advanced_options.environment.dev_warning: "En línea, este modo ralentiza el sitio y muestra información sensible a los visitantes."
+advanced_options.environment.prod_cache: "Las vistas y las consultas se guardan en caché para un sitio más rápido."
+advanced_options.environment.prod_errors: "Los visitantes ven páginas de error genéricas."
+advanced_options.environment.prod_logs: "Los registros guardan lo esencial y los reinicios del sitio están bloqueados."
+advanced_options.environment.to_prod: "Pasar a producción"
+advanced_options.environment.to_dev: "Pasar a desarrollo"
+advanced_options.environment.locked: "APP_ENV lo fija el servidor o .env.local.php."
+advanced_options.resets.title: "Zona de peligro"
+advanced_options.resets.description: "Estas acciones borran datos sin vuelta atrás."
+advanced_options.resets.warning: "Haga una copia de seguridad de la base antes de cualquier reinicio."
+advanced_options.resets.backup_link: "Crear una copia de seguridad"
+advanced_options.resets.debug_only: "Requiere el modo debug (APP_DEBUG=1)."
+advanced_options.reset_data.title: "Reinstalar los datos de origen"
+advanced_options.reset_data.text: "Todo lo que ha creado se elimina y se sustituye por los datos incluidos en la instalación. Las copias SQL se conservan."
+advanced_options.reset_data.button: "Reinstalar los datos"
+advanced_options.reset_database.title: "Empezar de cero"
+advanced_options.reset_database.text: "La base se vacía y el sitio vuelve a pasar por la instalación."
+advanced_options.reset_database.button: "Borrar la base"
+advanced_options.dialog.switch_to_prod: "¿Pasar el sitio a producción?"
+advanced_options.dialog.switch_to_dev: "¿Pasar el sitio a desarrollo?"
+advanced_options.dialog.switch_detail: "Se reescribe el archivo .env y se vacía la caché antes de recargar la página."
+advanced_options.dialog.switch_confirm: "Cambiar de entorno"
+advanced_options.dialog.confirmation: "Para confirmar, escriba el nombre de la base: {name}"
+advanced_options.dialog.cancel: "Cancelar"
+advanced_options.facts.title: "Instalación"
+advanced_options.facts.database: "Base de datos"
+advanced_options.facts.environment: "APP_ENV"
+advanced_options.facts.debug: "APP_DEBUG"
+advanced_options.facts.yes: "Sí"
+advanced_options.facts.no: "No"
+advanced_options.facts.summary: "Base {name}."

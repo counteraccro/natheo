@@ -40,6 +40,7 @@ import {
   UiTabs,
   UiTextarea,
   UiTextEditor,
+  UiCodeEditor,
   UiTooltip,
   notify,
   useFormErrors,
@@ -79,6 +80,25 @@ const EDITOR_SAMPLE = [
 ].join('\n');
 const contents = reactive<Record<string, string>>({ fr: EDITOR_SAMPLE, en: '', es: '' });
 const comment = ref('Un commentaire **court** avec une [adresse](https://natheo.fr).');
+const sqlQuery = ref('SELECT login, email FROM user WHERE disabled = 0');
+const sqlTables = [
+  {
+    name: 'user',
+    columns: [
+      { name: 'id', type: 'int' },
+      { name: 'login', type: 'varchar(255)' },
+      { name: 'email', type: 'varchar(180)' },
+      { name: 'disabled', type: 'tinyint(1)' },
+    ],
+  },
+  {
+    name: 'page',
+    columns: [
+      { name: 'id', type: 'int' },
+      { name: 'status', type: 'int' },
+    ],
+  },
+];
 const color = ref('#6530e0');
 const password = ref('');
 const locale = ref<string | number | null>('fr');
@@ -410,6 +430,9 @@ const PANEL_TITLE = 'm-0 text-md font-[650]';
             </div>
           </template>
         </UiTabs>
+        <UiField label="Requête SQL" help="Complétion des tables et colonnes, Ctrl+Entrée pour lancer">
+          <UiCodeEditor v-model="sqlQuery" :tables="sqlTables" placeholder="SELECT …" @run="notify('info', sqlQuery)" />
+        </UiField>
         <UiField label="Mot de passe" help="Bouton Afficher pour relire la saisie">
           <UiPasswordInput v-model="password" autocomplete="new-password" />
         </UiField>

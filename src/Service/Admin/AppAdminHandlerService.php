@@ -15,11 +15,8 @@ use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\Option\UserOptions;
 use App\Service\Admin\System\User\UserDataService;
 use App\Service\Global\Database\DataBase;
-use App\Service\Global\Database\RawQueryManager;
-use App\Service\Global\Database\RawResultQueryManager;
 use App\Service\Global\EnvFile;
 use App\Service\Global\SupportedLocales;
-use App\Translation\Admin\Global\GridTranslate;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Container\ContainerExceptionInterface;
@@ -56,17 +53,13 @@ class AppAdminHandlerService
         'parameterBag' => ParameterBagInterface::class,
         'systemOptions' => SystemOptions::class,
         'userOptions' => UserOptions::class,
-        'gridService' => GridService::class,
         'markdownEditorService' => MarkdownEditorService::class,
         'userPasswordHasher' => UserPasswordHasherInterface::class,
         'mailer' => MailerInterface::class,
         'kernel' => KernelInterface::class,
-        'gridTranslate' => GridTranslate::class,
         'database' => Database::class,
         'envFile' => EnvFile::class,
         'userData' => UserDataService::class,
-        'rawQueryManager' => RawQueryManager::class,
-        'rawResultQueryManager' => RawResultQueryManager::class,
         'pageService' => PageService::class,
         'accessDecisionManager' => AccessDecisionManagerInterface::class,
         'csrfTokenManager' => CsrfTokenManagerInterface::class,
@@ -98,17 +91,6 @@ class AppAdminHandlerService
     protected function getEntityManager(): EntityManagerInterface
     {
         return $this->handlers->get('entityManager');
-    }
-
-    /**
-     * Retourne la class GridTranslate
-     * @return GridTranslate
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getGridTranslate(): GridTranslate
-    {
-        return $this->handlers->get('gridTranslate');
     }
 
     /**
@@ -199,17 +181,6 @@ class AppAdminHandlerService
     }
 
     /**
-     * Retourne la class GridService
-     * @return GridService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getGridService(): GridService
-    {
-        return $this->handlers->get('gridService');
-    }
-
-    /**
      * Récupère la class RequestStack
      * @return RequestStack
      * @throws ContainerExceptionInterface
@@ -273,28 +244,6 @@ class AppAdminHandlerService
     protected function getUserData(): UserDataService
     {
         return $this->handlers->get('userData');
-    }
-
-    /**
-     * Retourne un rawQueryManager
-     * @return RawQueryManager
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getRawQueryManager(): RawQueryManager
-    {
-        return $this->handlers->get('rawQueryManager');
-    }
-
-    /**
-     * Retourne un RawResultQueryManager
-     * @return RawResultQueryManager
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getRawResultQueryManager(): RawResultQueryManager
-    {
-        return $this->handlers->get('rawResultQueryManager');
     }
 
     /**

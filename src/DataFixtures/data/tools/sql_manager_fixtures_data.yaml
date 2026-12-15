@@ -2,50 +2,54 @@ sql_manager:
     sql-manager-1:
         user: User
         disabled: false
-        name: 'Liste des utilisateurs'
-        query: | 
-                SELECT email, login, firstname, lastname 
-                FROM natheo.user
+        name: 'Pages par statut'
+        query: |
+            SELECT CASE status WHEN 1 THEN 'Publiée' WHEN 2 THEN 'Brouillon' ELSE 'Archivée' END AS statut,
+                COUNT(id) AS pages
+            FROM page
+            GROUP BY status
+            ORDER BY status
     sql-manager1-2:
         user: User
         disabled: false
         name: 'Liste des requêtes SQL'
-        query: | 
-                SELECT name, query 
-                FROM natheo.sql_manager
+        query: |
+            SELECT name, disabled, created_at
+            FROM sql_manager
+            ORDER BY name
     sql-manager1-3:
         user: User
         disabled: false
-        name: 'Liste des FAQs avec nombres de categories et questions'
-        query: | 
-                SELECT nf.id, ft.title, ft.locale, count(fc.id) as categories, count(fq.id) as questions 
-                FROM natheo.faq AS nf 
-                LEFT JOIN natheo.faq_translation AS ft on nf.id = ft.faq_id 
-                LEFT JOIN natheo.faq_category AS fc on nf.id = fc.faq_id 
-                LEFT JOIN natheo.faq_question fq on fc.id = fq.faq_category_id 
-                GROUP BY nf.id, ft.title, ft.locale
+        name: 'FAQ avec leur nombre de catégories et de questions'
+        query: |
+            SELECT f.id, ft.title, ft.locale,
+                COUNT(DISTINCT fc.id) AS categories, COUNT(fq.id) AS questions
+            FROM faq f
+            LEFT JOIN faq_translation ft ON ft.faq_id = f.id
+            LEFT JOIN faq_category fc ON fc.faq_id = f.id
+            LEFT JOIN faq_question fq ON fq.faq_category_id = fc.id
+            GROUP BY f.id, ft.title, ft.locale
+            ORDER BY f.id, ft.locale
     sql-manager1-4:
         user: User
         disabled: false
-        name: 'Statistique du nombres de pages et vues par utilisateur'
-        query: | 
-                SELECT u.login,  count(p.id) as nbPage, SUM(ps.value) as nbVue 
-                FROM page as p 
-                LEFT JOIN natheo.page_statistique ps ON (p.id = ps.page_id)
-                JOIN natheo.user u ON (u.id = p.user_id)
-                AND ps.`key` = 'PAGE_NB_READ' 
-                GROUP BY u.login
+        name: 'Pages les plus commentées'
+        query: |
+            SELECT pt.titre, COUNT(c.id) AS commentaires
+            FROM page p
+            JOIN page_translation pt ON pt.page_id = p.id AND pt.locale = 'fr'
+            LEFT JOIN comment c ON c.page_id = p.id
+            GROUP BY p.id, pt.titre
+            ORDER BY commentaires DESC, pt.titre
+            LIMIT 10
     sql-manager1-5:
         user: User
         disabled: false
-        name: 'Liste des tables et nombre de colonnes par table'
-        query: | 
-                SELECT t.TABLE_NAME as table_nom,
-                COUNT(c.COLUMN_NAME) as nombre_colonnes
-                FROM INFORMATION_SCHEMA.TABLES t
-                         LEFT JOIN INFORMATION_SCHEMA.COLUMNS c
-                                   ON t.TABLE_NAME = c.TABLE_NAME
-                                       AND t.TABLE_SCHEMA = c.TABLE_SCHEMA
-                WHERE t.TABLE_SCHEMA = 'natheo'
-                GROUP BY t.TABLE_NAME
-                ORDER BY t.TABLE_NAME;
+        name: 'Médias par dossier'
+        query: |
+            SELECT mf.name AS dossier, COUNT(m.id) AS medias
+            FROM media_folder mf
+            LEFT JOIN media m ON m.media_folder_id = mf.id AND m.trashed_at IS NULL
+            WHERE mf.trashed_at IS NULL
+            GROUP BY mf.id, mf.name
+            ORDER BY mf.name
