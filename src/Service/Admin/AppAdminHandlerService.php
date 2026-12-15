@@ -15,7 +15,6 @@ use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\Option\UserOptions;
 use App\Service\Admin\System\User\UserDataService;
 use App\Service\Global\Database\DataBase;
-use App\Service\Global\Database\RawQueryManager;
 use App\Service\Global\EnvFile;
 use App\Service\Global\SupportedLocales;
 use Doctrine\ORM\EntityManagerInterface;
@@ -61,7 +60,6 @@ class AppAdminHandlerService
         'database' => Database::class,
         'envFile' => EnvFile::class,
         'userData' => UserDataService::class,
-        'rawQueryManager' => RawQueryManager::class,
         'pageService' => PageService::class,
         'accessDecisionManager' => AccessDecisionManagerInterface::class,
         'csrfTokenManager' => CsrfTokenManagerInterface::class,
@@ -246,17 +244,6 @@ class AppAdminHandlerService
     protected function getUserData(): UserDataService
     {
         return $this->handlers->get('userData');
-    }
-
-    /**
-     * Retourne un rawQueryManager
-     * @return RawQueryManager
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getRawQueryManager(): RawQueryManager
-    {
-        return $this->handlers->get('rawQueryManager');
     }
 
     /**

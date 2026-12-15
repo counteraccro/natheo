@@ -33,8 +33,6 @@ class SqlManager
      */
     public const int QUERY_MAX_LENGTH = 65535;
 
-    public const array ALLOWED_ORDER_FIELDS = ['id', 'name', 'createdAt', 'updatedAt'];
-
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]
