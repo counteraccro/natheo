@@ -4,6 +4,7 @@
  * Module Gestionnaire SQL : requêtes de lecture enregistrées, éditeur et exécution
  */
 import { collectionRoute, defineAdminModule } from '@/vue/Composables/Admin/defineAdminModule';
+import { translationKey as t } from '@/vue/Composables/Admin/Screen/defineScreen';
 import { sqlQueryCollection } from '@admin/Modules/SqlManager/screens';
 
 const editor = () => import('@admin/Modules/SqlManager/SqlQueryEditorScreen.vue');
@@ -12,9 +13,9 @@ export default defineAdminModule({
   id: 'sql_manager',
   domains: ['sql_manager'],
   changes: {
-    name: 'sql_manager.editor.name',
-    query: 'sql_manager.editor.query',
-    disabled: 'sql_manager.editor.disabled',
+    name: t('sql_manager.editor.name'),
+    query: t('sql_manager.editor.query'),
+    disabled: t('sql_manager.editor.disabled'),
   },
   routes: [
     collectionRoute('/sql_manager', 'sql_manager_index', sqlQueryCollection),

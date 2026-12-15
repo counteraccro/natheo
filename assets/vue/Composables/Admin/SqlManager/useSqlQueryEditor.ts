@@ -131,7 +131,9 @@ export function createSqlQueryEditor(resource: AdminResource<AdminSqlQuery>, dep
       announce();
       notify(
         'success',
-        t(creating ? 'sql_manager.notify.created' : 'sql_manager.notify.saved', { label: stored.name })
+        creating
+          ? t('sql_manager.notify.created', { label: stored.name })
+          : t('sql_manager.notify.saved', { label: stored.name })
       );
       if (creating) await router.replace({ name: 'sql_manager_edit', params: { id: String(stored.id) } });
     },
@@ -163,7 +165,9 @@ export function createSqlQueryEditor(resource: AdminResource<AdminSqlQuery>, dep
         announce();
         notify(
           'success',
-          t(disabled ? 'sql_manager.notify.disabled' : 'sql_manager.notify.enabled', { label: data.name })
+          disabled
+            ? t('sql_manager.notify.disabled', { label: data.name })
+            : t('sql_manager.notify.enabled', { label: data.name })
         );
       } catch (caught) {
         if (caught instanceof ApiError && caught.status === 412) resource.conflict.value = true;
