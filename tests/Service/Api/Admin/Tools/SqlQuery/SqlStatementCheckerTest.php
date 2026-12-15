@@ -84,7 +84,7 @@ class SqlStatementCheckerTest extends TestCase
 
     /**
      * Règles propres à MySQL : fichiers, commentaires « -- » et « # », commentaires exécutables, barre oblique
-     * inverse dans une chaîne
+     * inverse dans une chaîne lue avec et sans NO_BACKSLASH_ESCAPES
      * @return void
      */
     public function testMysql(): void
@@ -98,7 +98,9 @@ class SqlStatementCheckerTest extends TestCase
         $this->assertSame('executable_comment', $this->key('SELECT 1 /*M! ; COMMIT; DELETE FROM page */', false));
         $this->assertSame('executable_comment', $this->key('SELECT 1 /*m!100000 ; DELETE FROM page */', false));
         $this->assertSame('forbidden', $this->key("SELECT `LOAD_FILE`('/etc/passwd')", false));
-        $this->assertNull($this->key("SELECT 'a\\'; DELETE FROM page; --'", false));
+        $this->assertSame('multiple_statements', $this->key("SELECT 'a\\'; DELETE FROM page; --'", false));
+        $this->assertNull($this->key("SELECT 'C:\\dossier ; fichier'", false));
+        $this->assertNull($this->key("SELECT 'l''été ; ok'", false));
         $this->assertNull($this->key('SELECT `a;b` FROM page', false));
     }
 

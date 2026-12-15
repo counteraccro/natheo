@@ -51,14 +51,31 @@ final readonly class SqlStatementChecker
 
     /**
      * Une seule instruction, premier mot de lecture, ni EXPLAIN ANALYZE ni fonction refusée, chaînes et
-     * commentaires mis à part selon les règles de la plateforme
+     * commentaires mis à part selon les règles de la plateforme. MySQL est lu avec et sans l'échappement par barre
+     * oblique inverse (sql_mode NO_BACKSLASH_ESCAPES) : la requête doit passer les deux lectures
      * @param string $sql
      * @param bool $postgresql
      * @return TranslatableMessage|null
      */
     public static function analyse(string $sql, bool $postgresql): ?TranslatableMessage
     {
-        $code = self::stripLiterals($sql, $postgresql);
+        foreach ($postgresql ? [true] : [true, false] as $backslashEscapes) {
+            $refusal = self::analyseCode(self::stripLiterals($sql, $postgresql, $backslashEscapes), $postgresql);
+            if ($refusal !== null) {
+                return $refusal;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Motif du refus d'une requête déjà débarrassée de ses chaînes et commentaires
+     * @param string|null $code texte de stripLiterals()
+     * @param bool $postgresql
+     * @return TranslatableMessage|null
+     */
+    private static function analyseCode(?string $code, bool $postgresql): ?TranslatableMessage
+    {
         if ($code === null) {
             return t('sql_manager.validation.executable_comment', domain: 'sql_manager');
         }
@@ -99,9 +116,10 @@ final readonly class SqlStatementChecker
      * (« /*! … *\/ », « /*M! … *\/ »), que le serveur exécute
      * @param string $sql
      * @param bool $postgresql
+     * @param bool $backslashEscapes MySQL : la barre oblique inverse échappe dans une chaîne
      * @return string|null
      */
-    public static function stripLiterals(string $sql, bool $postgresql): ?string
+    public static function stripLiterals(string $sql, bool $postgresql, bool $backslashEscapes = true): ?string
     {
         $out = '';
         $length = strlen($sql);
@@ -132,7 +150,9 @@ final readonly class SqlStatementChecker
                 continue;
             }
             if ($char === '\'' || $char === '"' || ($char === '`' && !$postgresql)) {
-                $escapes = !$postgresql ? $char !== '`' : $char === '\'' && self::isEscapeString($sql, $i);
+                $escapes = !$postgresql
+                    ? $backslashEscapes && $char !== '`'
+                    : $char === '\'' && self::isEscapeString($sql, $i);
                 $end = self::skipQuoted($sql, $i, $char, $escapes);
                 $identifier = $char === '`' || ($char === '"' && $postgresql);
                 $out .= match (true) {
