@@ -33,11 +33,15 @@ const tabs = computed(() => [
     label: t('database_manager.tabs.tables', { count: screen.tables.value.length }),
     icon: 'table' as const,
   },
-  {
-    id: 'backups',
-    label: t('database_manager.tabs.backups', { count: screen.backups.value.length }),
-    icon: 'archive' as const,
-  },
+  ...(screen.rights.backups
+    ? [
+        {
+          id: 'backups',
+          label: t('database_manager.tabs.backups', { count: screen.backups.value.length }),
+          icon: 'archive' as const,
+        },
+      ]
+    : []),
 ]);
 const summary = computed(() => screen.tables.value.find((table) => table.name === screen.selected.value) ?? null);
 
@@ -50,7 +54,7 @@ usePageTitle(() => ({ title: t('database_manager.screen.title'), icon: 'database
     :description="t('database_manager.screen.description')"
     icon="database"
   >
-    <template v-if="tab === 'backups'" #actions>
+    <template v-if="tab === 'backups' && screen.rights.create" #actions>
       <UiButton variant="primary" icon="plus" @click="dialog = true">{{ t('database_manager.backups.new') }}</UiButton>
     </template>
   </AdminPageHeader>
@@ -122,7 +126,7 @@ usePageTitle(() => ({ title: t('database_manager.screen.title'), icon: 'database
                 :class="
                   screen.selected.value === table.name
                     ? 'bg-primary-soft'
-                    : 'hover:bg-[color-mix(in_srgb,var(--surface)_55%,transparent)]'
+                    : screen.rights.detail && 'hover:bg-[color-mix(in_srgb,var(--surface)_55%,transparent)]'
                 "
               >
                 <td
@@ -131,6 +135,7 @@ usePageTitle(() => ({ title: t('database_manager.screen.title'), icon: 'database
                 >
                   <!-- La zone cliquable du bouton couvre toute la ligne -->
                   <button
+                    v-if="screen.rights.detail"
                     type="button"
                     class="cursor-pointer border-0 bg-transparent p-0 font-mono font-semibold text-fg after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:shadow-[inset_0_0_0_2px_var(--focus)]"
                     :aria-pressed="screen.selected.value === table.name"
@@ -138,6 +143,7 @@ usePageTitle(() => ({ title: t('database_manager.screen.title'), icon: 'database
                   >
                     {{ table.name }}
                   </button>
+                  <span v-else class="font-mono font-semibold">{{ table.name }}</span>
                 </td>
                 <td class="px-4 py-2 text-right tabular-nums">{{ table.rowCount.toLocaleString(locale) }}</td>
                 <td class="px-4 py-2 text-right tabular-nums">{{ formatSize(table.size, locale) }}</td>
@@ -197,6 +203,7 @@ usePageTitle(() => ({ title: t('database_manager.screen.title'), icon: 'database
               <td class="px-4 py-2">
                 <span class="flex justify-end gap-1">
                   <UiButton
+                    v-if="screen.rights.download"
                     variant="ghost"
                     size="sm"
                     icon="download"
@@ -204,6 +211,7 @@ usePageTitle(() => ({ title: t('database_manager.screen.title'), icon: 'database
                     @click="screen.download(backup.id)"
                   />
                   <UiButton
+                    v-if="screen.rights.remove"
                     variant="ghost"
                     size="sm"
                     icon="trash"

@@ -12,7 +12,11 @@ const TABLES = [
 ];
 const BACKUPS = [{ id: 'file_dump_2026', size: 900, createdAt: '2026-12-15T10:00:00+00:00' }];
 
-function screenWith(api: Partial<Record<keyof ApiClient, unknown>> = {}, query: Record<string, string> = {}) {
+function screenWith(
+  api: Partial<Record<keyof ApiClient, unknown>> = {},
+  query: Record<string, string> = {},
+  denied: string[] = []
+) {
   const route = reactive({ query: { ...query } as Record<string, string | undefined> });
   const deps = {
     api: {
@@ -33,6 +37,7 @@ function screenWith(api: Partial<Record<keyof ApiClient, unknown>> = {}, query: 
       push: vi.fn(),
     },
     confirm: vi.fn().mockResolvedValue(true),
+    canOperation: (operation: string) => !denied.includes(operation),
     save: vi.fn(),
   };
   return { screen: createDatabaseScreen(deps as never), deps, route };
@@ -49,6 +54,22 @@ describe('createDatabaseScreen', () => {
     expect(screen.tables.value).toHaveLength(2);
     expect(screen.backups.value).toHaveLength(1);
     expect(screen.totals.value).toEqual({ rows: 15, size: 6144 });
+  });
+
+  it('ne lit pas les sauvegardes quand leur opération est désactivée', async () => {
+    const { screen, deps } = screenWith({}, {}, ['admin_database_backup_get_collection', 'admin_database_backup_post']);
+    await screen.load();
+    expect(deps.api.getCollection).toHaveBeenCalledTimes(1);
+    expect(screen.backups.value).toEqual([]);
+    expect(screen.rights).toMatchObject({ backups: false, create: false, download: true });
+    expect(toast.notify).not.toHaveBeenCalled();
+  });
+
+  it("ne lit pas les colonnes quand l'opération est désactivée", async () => {
+    const { screen, deps } = screenWith({}, {}, ['admin_database_table_get']);
+    await screen.select('page');
+    await flushPromises();
+    expect(deps.api.get).not.toHaveBeenCalled();
   });
 
   it('filtre les tables par leur nom', async () => {

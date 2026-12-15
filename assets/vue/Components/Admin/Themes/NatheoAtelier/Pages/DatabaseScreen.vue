@@ -41,12 +41,19 @@ usePageTitle(() => ({ title: t('database_manager.screen.title'), icon: 'database
       <h2 id="atelier-database-title" class="m-0 flex-1 text-[15px] font-[650]">
         {{ t('database_manager.screen.title') }}
       </h2>
-      <UiButton v-if="tab === 'backups'" variant="primary" size="sm" icon="plus" @click="dialog = true">
+      <UiButton
+        v-if="tab === 'backups' && screen.rights.create"
+        variant="primary"
+        size="sm"
+        icon="plus"
+        @click="dialog = true"
+      >
         {{ t('database_manager.backups.new_short') }}
       </UiButton>
     </div>
     <div class="flex flex-col gap-2.5 px-3.5 pb-3 pl-[18px]">
       <UiSegmentedControl
+        v-if="screen.rights.backups"
         v-model="active"
         :aria-label="t('database_manager.screen.title')"
         :options="[
@@ -149,11 +156,17 @@ usePageTitle(() => ({ title: t('database_manager.screen.title'), icon: 'database
               })
             }}
           </p>
-          <div class="my-5 flex flex-wrap gap-2">
-            <UiButton size="sm" icon="download" @click="screen.download(backup.id)">{{
+          <div v-if="screen.rights.download || screen.rights.remove" class="my-5 flex flex-wrap gap-2">
+            <UiButton v-if="screen.rights.download" size="sm" icon="download" @click="screen.download(backup.id)">{{
               t('database_manager.backups.download_button')
             }}</UiButton>
-            <UiButton size="sm" variant="danger-soft" icon="trash" @click="screen.remove(backup.id)">
+            <UiButton
+              v-if="screen.rights.remove"
+              size="sm"
+              variant="danger-soft"
+              icon="trash"
+              @click="screen.remove(backup.id)"
+            >
               {{ t('database_manager.backups.delete_button') }}
             </UiButton>
           </div>

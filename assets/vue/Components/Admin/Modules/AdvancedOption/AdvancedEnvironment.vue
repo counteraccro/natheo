@@ -37,7 +37,7 @@ const dev = computed(() => state.value?.environment === 'dev');
       </template>
     </ul>
     <UiAlert v-if="dev" variant="warning">{{ t('advanced_options.environment.dev_warning') }}</UiAlert>
-    <div>
+    <div v-if="options.canAct">
       <UiButton
         :variant="dev ? 'primary' : 'secondary'"
         icon="refresh"

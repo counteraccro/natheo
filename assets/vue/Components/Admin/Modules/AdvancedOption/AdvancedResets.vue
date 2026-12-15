@@ -56,6 +56,7 @@ const backups = computed(() => canOperation('admin_database_backup_post'));
         </p>
       </div>
       <UiButton
+        v-if="options.canAct"
         :variant="action === 'reset_database' ? 'danger' : 'danger-soft'"
         :disabled="!allowed"
         :aria-describedby="allowed ? undefined : `advanced-${action}-locked`"

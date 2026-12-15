@@ -11,6 +11,7 @@ import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { saveBlob } from '@/vue/Composables/Global/Api/saveBlob';
 import { violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { useCan } from '@/vue/Composables/Admin/useCan';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { ApiViolation } from '@/ts/Admin/Ui/Form/UiForm.type';
@@ -38,11 +39,22 @@ export interface DatabaseScreenDeps {
   route: Pick<RouteLocationNormalizedLoaded, 'query'>;
   router: Pick<Router, 'replace' | 'push'>;
   confirm: (request: ConfirmRequest) => Promise<boolean>;
+  canOperation: (operation: string) => boolean;
   /** Enregistre un fichier reçu, remplacé dans les tests */
   save?: (blob: Blob, filename: string) => void;
 }
 
+/** Actions permises par les modules visibles */
+export interface DatabaseRights {
+  detail: boolean;
+  backups: boolean;
+  create: boolean;
+  download: boolean;
+  remove: boolean;
+}
+
 export interface DatabaseScreen {
+  rights: DatabaseRights;
   tables: ShallowRef<AdminDatabaseTable[]>;
   loadingTables: Ref<boolean>;
   term: Ref<string>;
@@ -71,7 +83,14 @@ export interface DatabaseScreen {
  * @param deps
  */
 export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
-  const { api, t, route, router, confirm } = deps;
+  const { api, t, route, router, confirm, canOperation } = deps;
+  const rights: DatabaseRights = {
+    detail: canOperation('admin_database_table_get'),
+    backups: canOperation('admin_database_backup_get_collection'),
+    create: canOperation('admin_database_backup_post'),
+    download: canOperation('admin_database_backup_content_get'),
+    remove: canOperation('admin_database_backup_delete'),
+  };
   const tables = shallowRef<AdminDatabaseTable[]>([]);
   const loadingTables = ref(false);
   const term = ref('');
@@ -93,6 +112,7 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
   const backupPath = (id: string): string => '/admin/database_backups/' + encodeURIComponent(id);
 
   const loadBackups = async (): Promise<void> => {
+    if (!rights.backups) return;
     loadingBackups.value = true;
     try {
       backups.value = (await api.getCollection<AdminDatabaseBackup>('/admin/database_backups')).members;
@@ -107,7 +127,7 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
     selected,
     async (name) => {
       detail.value = null;
-      if (name === null) return;
+      if (name === null || !rights.detail) return;
       loadingDetail.value = true;
       try {
         const read = await api.get<AdminDatabaseTableDetail>('/admin/database_tables/' + encodeURIComponent(name));
@@ -122,6 +142,7 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
   );
 
   return {
+    rights,
     tables,
     loadingTables,
     term,
@@ -221,6 +242,7 @@ export function useDatabaseScreen(): DatabaseScreen {
     route: useRoute(),
     router: useRouter(),
     confirm: useConfirm().confirm,
+    canOperation: useCan().canOperation,
   });
   void screen.load();
   return screen;

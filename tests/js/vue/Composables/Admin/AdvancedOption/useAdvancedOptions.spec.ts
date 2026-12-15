@@ -12,7 +12,7 @@ const STATE = {
   databaseName: 'natheo',
 };
 
-function optionsWith(api: Partial<Record<keyof ApiClient, unknown>> = {}, confirmed = true) {
+function optionsWith(api: Partial<Record<keyof ApiClient, unknown>> = {}, confirmed = true, canAct = true) {
   const deps = {
     api: {
       get: vi.fn().mockResolvedValue(STATE),
@@ -21,6 +21,7 @@ function optionsWith(api: Partial<Record<keyof ApiClient, unknown>> = {}, confir
     } as unknown as ApiClient,
     t: (key: string) => key,
     confirm: vi.fn().mockResolvedValue(confirmed),
+    canOperation: (operation: string) => canAct || operation !== 'admin_advanced_option_action_post',
     navigate: vi.fn(),
   };
   return { options: createAdvancedOptions(deps), deps };
@@ -29,6 +30,11 @@ function optionsWith(api: Partial<Record<keyof ApiClient, unknown>> = {}, confir
 describe('createAdvancedOptions', () => {
   beforeEach(() => {
     vi.spyOn(toast, 'notify').mockImplementation(() => 0);
+  });
+
+  it("n'autorise les actions qu'avec leur opération", () => {
+    expect(optionsWith().options.canAct).toBe(true);
+    expect(optionsWith({}, true, false).options.canAct).toBe(false);
   });
 
   it("lit l'état de l'installation", async () => {

@@ -10,6 +10,7 @@ import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
+import { useCan } from '@/vue/Composables/Admin/useCan';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type {
@@ -24,12 +25,15 @@ export interface AdvancedOptionsDeps {
   api: ApiClient;
   t: Translator['t'];
   confirm: (request: ConfirmRequest) => Promise<boolean>;
+  canOperation: (operation: string) => boolean;
   /** Ouvre une adresse, null pour recharger la page ; remplacé dans les tests */
   navigate?: (url: string | null) => void;
 }
 
 export interface AdvancedOptions {
   state: ShallowRef<AdminAdvancedOptions | null>;
+  /** Changement d'environnement et remises à zéro permis par les modules visibles */
+  canAct: boolean;
   /** Action en cours */
   running: Ref<AdminAdvancedOptionActionName | null>;
   load(): Promise<void>;
@@ -52,7 +56,7 @@ function navigateTo(url: string | null): void {
  * @param deps
  */
 export function createAdvancedOptions(deps: AdvancedOptionsDeps): AdvancedOptions {
-  const { api, t, confirm } = deps;
+  const { api, t, confirm, canOperation } = deps;
   const navigate = deps.navigate ?? navigateTo;
   const state = shallowRef<AdminAdvancedOptions | null>(null);
   const running = ref<AdminAdvancedOptionActionName | null>(null);
@@ -67,6 +71,7 @@ export function createAdvancedOptions(deps: AdvancedOptionsDeps): AdvancedOption
 
   return {
     state,
+    canAct: canOperation('admin_advanced_option_action_post'),
     running,
     async load(): Promise<void> {
       try {
@@ -118,7 +123,12 @@ export function createAdvancedOptions(deps: AdvancedOptionsDeps): AdvancedOption
  */
 export function useAdvancedOptions(): AdvancedOptions {
   const { api, t } = useAdminContext();
-  const options = createAdvancedOptions({ api, t, confirm: useConfirm().confirm });
+  const options = createAdvancedOptions({
+    api,
+    t,
+    confirm: useConfirm().confirm,
+    canOperation: useCan().canOperation,
+  });
   void options.load();
   return options;
 }
