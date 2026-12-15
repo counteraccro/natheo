@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.9
+ * @version 1.10
  * Données des tests de bout en bout : options du site, emails, comptes de accounts.json, compte et lien de
  * password-reset.json, tags, FAQ, commentaires, médias, menus, notifications et logs des parcours
  */
@@ -105,6 +105,19 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         $this->createTitledPage($users['admin'], 'Archivage Atelier', 'archivage-atelier');
         $this->createNotifications($users['admin']);
         $this->createLogs($used, $users['admin'], $users['contributor']);
+        $this->createBackups();
+    }
+
+    /**
+     * Une sauvegarde SQL par thème du back-office, que chaque projet télécharge puis supprime
+     * @return void
+     */
+    private function createBackups(): void
+    {
+        $directory = $this->container->getParameter('app.dump_directory');
+        foreach (['e2e_studio', 'e2e_atelier'] as $name) {
+            (new Filesystem())->dumpFile($directory . $name . '.sql', "-- Sauvegarde e2e\n");
+        }
     }
 
     /**
