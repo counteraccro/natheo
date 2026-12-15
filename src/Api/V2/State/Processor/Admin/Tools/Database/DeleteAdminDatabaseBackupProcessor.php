@@ -10,20 +10,16 @@ declare(strict_types=1);
 namespace App\Api\V2\State\Processor\Admin\Tools\Database;
 
 use ApiPlatform\Metadata\Operation;
-use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Resource\Admin\Tools\Database\AdminDatabaseBackup;
 use App\Api\V2\State\Processor\Admin\AbstractAdminProcessor;
 use App\Service\Api\Admin\Tools\Database\ApiAdminDatabaseService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Filesystem\Exception\IOExceptionInterface;
 
 final class DeleteAdminDatabaseBackupProcessor extends AbstractAdminProcessor
 {
-    public function __construct(
-        private readonly ApiAdminDatabaseService $databaseService,
-        private readonly TranslatorInterface $databaseTranslator,
-    ) {}
+    public function __construct(private readonly ApiAdminDatabaseService $databaseService) {}
 
     /**
      * @param AdminDatabaseBackup $data
@@ -33,14 +29,11 @@ final class DeleteAdminDatabaseBackupProcessor extends AbstractAdminProcessor
      * @return null
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
+     * @throws IOExceptionInterface le système de fichiers refuse la suppression, réponse 500
      */
     protected function write(mixed $data, Operation $operation, array $uriVariables, array $context): null
     {
-        if (!$this->databaseService->deleteBackup($data->id)) {
-            throw new NotFoundException(
-                $this->databaseTranslator->trans('database_manager.error.backup_not_found', domain: 'database_manager'),
-            );
-        }
+        $this->databaseService->deleteBackup($data->id);
         return null;
     }
 

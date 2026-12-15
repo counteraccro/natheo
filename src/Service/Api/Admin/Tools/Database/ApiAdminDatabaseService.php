@@ -241,20 +241,16 @@ class ApiAdminDatabaseService extends AppApiService
     }
 
     /**
-     * Supprime une sauvegarde trouvée par findBackup(), false si le système de fichiers refuse
+     * Supprime une sauvegarde trouvée par findBackup()
      * @param string $name
-     * @return bool
+     * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
+     * @throws IOExceptionInterface le système de fichiers refuse la suppression
      */
-    public function deleteBackup(string $name): bool
+    public function deleteBackup(string $name): void
     {
-        try {
-            (new Filesystem())->remove($this->getBackupPath($name));
-        } catch (IOExceptionInterface) {
-            return false;
-        }
-        return true;
+        (new Filesystem())->remove($this->getBackupPath($name));
     }
 
     /**
