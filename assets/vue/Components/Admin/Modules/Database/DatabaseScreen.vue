@@ -118,13 +118,21 @@ usePageTitle(() => ({ title: t('database_manager.screen.title'), icon: 'database
               <tr
                 v-for="table in screen.visibleTables.value"
                 :key="table.name"
-                class="border-b border-line last:border-b-0"
-                :class="{ 'bg-primary-soft': screen.selected.value === table.name }"
+                class="relative border-b border-line transition-colors duration-100 last:border-b-0"
+                :class="
+                  screen.selected.value === table.name
+                    ? 'bg-primary-soft'
+                    : 'hover:bg-[color-mix(in_srgb,var(--surface)_55%,transparent)]'
+                "
               >
-                <td class="px-4 py-2">
+                <td
+                  class="px-4 py-2"
+                  :class="{ 'shadow-[inset_3px_0_0_var(--primary)]': screen.selected.value === table.name }"
+                >
+                  <!-- La zone cliquable du bouton couvre toute la ligne -->
                   <button
                     type="button"
-                    class="font-mono font-semibold text-primary hover:underline"
+                    class="cursor-pointer border-0 bg-transparent p-0 font-mono font-semibold text-fg after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:shadow-[inset_0_0_0_2px_var(--focus)]"
                     :aria-pressed="screen.selected.value === table.name"
                     @click="screen.select(table.name)"
                   >
