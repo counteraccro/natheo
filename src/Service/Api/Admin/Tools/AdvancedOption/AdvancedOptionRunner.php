@@ -14,10 +14,16 @@ use App\Service\Admin\CommandService;
 use App\Service\Global\EnvFile;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpKernel\KernelInterface;
 
 class AdvancedOptionRunner
 {
-    public function __construct(private readonly EnvFile $envFile, private readonly CommandService $commandService) {}
+    public function __construct(
+        private readonly EnvFile $envFile,
+        private readonly CommandService $commandService,
+        private readonly KernelInterface $kernel,
+    ) {}
 
     /**
      * Vrai si APP_ENV peut être changé depuis le back-office
@@ -46,13 +52,15 @@ class AdvancedOptionRunner
     }
 
     /**
+     * Réécrit APP_ENV et supprime le cache de l'environnement visé, reconstruit à la requête suivante. Un cache:clear
+     * relancerait le noyau de la requête en cours
      * @return void
      * @throws \Throwable
      */
     private function switchEnvironment(): void
     {
-        $this->envFile->switchAppEnv();
-        $this->commandService->reloadCache();
+        $target = $this->envFile->switchAppEnv();
+        (new Filesystem())->remove(dirname($this->kernel->getCacheDir()) . DIRECTORY_SEPARATOR . $target);
     }
 
     /**
