@@ -5,7 +5,6 @@
  * de la base, puis rechargement ou redirection
  */
 import { ref, shallowRef, type Ref, type ShallowRef } from 'vue';
-import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { notifyApiError, toApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
@@ -95,7 +94,6 @@ export function createAdvancedOptions(deps: AdvancedOptionsDeps): AdvancedOption
       running.value = 'switch_environment';
       try {
         const result = await send('switch_environment');
-        notify('success', t('advanced_options.notify.switched'));
         navigate(result.redirect);
       } catch (caught) {
         fail(caught);

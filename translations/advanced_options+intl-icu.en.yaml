@@ -36,7 +36,6 @@ advanced_options.dialog.switch_detail: "The .env file is rewritten and the cache
 advanced_options.dialog.switch_confirm: "Change environment"
 advanced_options.dialog.confirmation: "To confirm, type the database name: {name}"
 advanced_options.dialog.cancel: "Cancel"
-advanced_options.notify.switched: "Environment changed, reloading the page"
 advanced_options.facts.title: "Installation"
 advanced_options.facts.database: "Database"
 advanced_options.facts.environment: "APP_ENV"

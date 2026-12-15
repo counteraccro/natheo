@@ -36,7 +36,6 @@ advanced_options.dialog.switch_detail: "Le fichier .env est réécrit et le cach
 advanced_options.dialog.switch_confirm: "Changer d'environnement"
 advanced_options.dialog.confirmation: "Pour confirmer, saisissez le nom de la base : {name}"
 advanced_options.dialog.cancel: "Annuler"
-advanced_options.notify.switched: "Environnement changé, rechargement de la page"
 advanced_options.facts.title: "Installation"
 advanced_options.facts.database: "Base de données"
 advanced_options.facts.environment: "APP_ENV"

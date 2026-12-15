@@ -36,7 +36,6 @@ advanced_options.dialog.switch_detail: "Se reescribe el archivo .env y se vacía
 advanced_options.dialog.switch_confirm: "Cambiar de entorno"
 advanced_options.dialog.confirmation: "Para confirmar, escriba el nombre de la base: {name}"
 advanced_options.dialog.cancel: "Cancelar"
-advanced_options.notify.switched: "Entorno cambiado, recargando la página"
 advanced_options.facts.title: "Instalación"
 advanced_options.facts.database: "Base de datos"
 advanced_options.facts.environment: "APP_ENV"
