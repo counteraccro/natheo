@@ -26,7 +26,6 @@ use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
 use App\Service\Global\MarkdownService;
 use App\Service\Global\SupportedLocales;
-use App\Translation\Admin\Global\GridTranslate;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -108,17 +107,6 @@ class AppApiHandlerService
     protected function getEntityManager(): EntityManagerInterface
     {
         return $this->handlers->get('entityManager');
-    }
-
-    /**
-     * Retourne la class GridTranslate
-     * @return GridTranslate
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getGridTranslate(): GridTranslate
-    {
-        return $this->handlers->get('gridTranslate');
     }
 
     /**

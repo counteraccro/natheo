@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Service\Admin;
 
 use App\Service\Admin\GridService;
-use App\Service\Admin\Tools\SqlManagerService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -18,63 +17,6 @@ class GridServiceTest extends AppWebTestCase
     {
         parent::setUp();
         $this->gridService = $this->container->get(GridService::class);
-    }
-
-    /**
-     * Test méthode addAllDataRequiredGrid()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testAddAllDataRequiredGrid(): void
-    {
-        $result = $this->gridService->addAllDataRequiredGrid([]);
-        $this->assertIsArray($result);
-        $this->assertArrayHasKey(GridService::KEY_URL_SAVE_RAW_SQL, $result);
-        $this->assertArrayHasKey('listLimit', $result);
-        $this->assertArrayHasKey('translate', $result);
-    }
-
-    /**
-     * Test méthode addOptionsSelectLimit()
-     * @return void
-     */
-    public function testAddOptionsSelectLimit(): void
-    {
-        $result = $this->gridService->addOptionsSelectLimit([]);
-        $this->assertIsArray($result);
-        $this->assertArrayHasKey('listLimit', $result);
-    }
-
-    /**
-     * Test méthode getFormatedSQLQuery()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testGetFormatedSQLQuery(): void
-    {
-        /** @var SqlManagerService $sqlManagerService */
-        $sqlManagerService = $this->container->get(SqlManagerService::class);
-        $paginate = $sqlManagerService->getAllPaginate(1, 5, []);
-
-        $result = $this->gridService->getFormatedSQLQuery($paginate);
-        $this->assertIsString($result);
-        $this->assertStringContainsString('SELECT', $result);
-        $this->assertStringContainsString('FROM', $result);
-    }
-
-    /**
-     * Test méthode addTranslateGrid()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testAddTranslateGrid(): void
-    {
-        $result = $this->gridService->addTranslateGrid([]);
-        $this->assertIsArray($result);
-        $this->assertArrayHasKey('translate', $result);
     }
 
     /**

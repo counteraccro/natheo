@@ -85,40 +85,6 @@ class DataBaseTest extends AppWebTestCase
     }
 
     /**
-     * Test méthode getAllNameAndColumn()
-     * @return void
-     */
-    public function testGetAllNameAndColumn(): void
-    {
-        $result = $this->database->getAllNameAndColumn();
-        $this->assertIsArray($result);
-        $this->assertNotEmpty($result);
-        $this->assertArrayHasKey('name', $result[0]);
-        $this->assertIsString($result[0]['name']);
-        $this->assertArrayHasKey('columns', $result[0]);
-        $this->assertIsArray($result[0]['columns']);
-    }
-
-    /**
-     * Test méthode getNameAndColumByEntity()
-     * @return void
-     */
-    public function testGetNameAndColumByEntity(): void
-    {
-        $result = $this->database->getNameAndColumByEntity('toto');
-        $this->assertIsArray($result);
-        $this->assertEmpty($result);
-
-        $result = $this->database->getNameAndColumByEntity(User::class);
-        $this->assertIsArray($result);
-        $this->assertNotEmpty($result);
-        $this->assertArrayHasKey('name', $result);
-        $this->assertIsString($result['name']);
-        $this->assertArrayHasKey('column', $result);
-        $this->assertIsArray($result['column']);
-    }
-
-    /**
      * Test méthode executeRawQuery()
      * @return void
      */

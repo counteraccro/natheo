@@ -153,8 +153,6 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertResponseStatusCodeSame(404);
         $this->client->request('POST', '/admin/fr/inconnu', server: self::HTML);
         $this->assertResponseStatusCodeSame(404);
-        $this->client->request('GET', $this->router->generate('admin_sql_manager_delete', ['id' => 1]));
-        $this->assertResponseStatusCodeSame(405);
     }
 
     /**

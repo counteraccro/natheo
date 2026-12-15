@@ -12,7 +12,6 @@ namespace App\Service\Global\Database;
 use App\Enum\Installation\DoctrineStrategy;
 use App\Service\Global\Database\QueryResult\RawResultMysqlQuery;
 use App\Service\Global\Database\QueryResult\RawResultPostgresQuery;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class RawResultQueryManager
 {
@@ -27,28 +26,6 @@ class RawResultQueryManager
             DoctrineStrategy::MYSQL->value => RawResultMysqlQuery::class,
             DoctrineStrategy::POSTGRESQL->value => RawResultPostgresQuery::class,
         };
-    }
-
-    /**
-     * Retourne de façon formaté l'ensemble des informations de la bdd
-     * @param array $result
-     * @param TranslatorInterface $translator
-     * @return array
-     */
-    public function getResultAllInformationSchema(array $result, TranslatorInterface $translator): array
-    {
-        return $this->rawClass::getResultAllInformationSchema($result, $translator);
-    }
-
-    /**
-     * Retourne la structure d'une table
-     * @param array $result
-     * @param TranslatorInterface $translator
-     * @return array
-     */
-    public function getResultStructureTable(array $result, TranslatorInterface $translator): array
-    {
-        return $this->rawClass::getResultStructureTable($result, $translator);
     }
 
     /**

@@ -29,27 +29,6 @@ class RawQueryManager
     }
 
     /**
-     * Requête SQL pour obtenir l'ensemble des tables de la base de données
-     * Paramètre attendu à l'exécution : schema
-     * @return string
-     */
-    public function getQueryAllInformationSchema(): string
-    {
-        return $this->rawClass::getQueryAllInformationSchema();
-    }
-
-    /**
-     * Retourne la structure d'une table
-     * @param string $table
-     * @param string $schema
-     * @return string
-     */
-    public function getQueryStructureTable(string $table, string $schema = ''): string
-    {
-        return $this->rawClass::getQueryStructureTable($table, $schema);
-    }
-
-    /**
      * Vérifie si une table existe dans la base de données
      * Paramètres attendus à l'exécution : table, et schema si $withSchema vaut true
      * @param bool $withSchema

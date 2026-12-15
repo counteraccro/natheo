@@ -10,26 +10,6 @@ namespace App\Service\Global\Database\Query;
 
 class RawMysqlQuery implements RawQueryInterface
 {
-    /**
-     * @inheritDoc
-     */
-    public static function getQueryAllInformationSchema(): string
-    {
-        return "SELECT table_schema as 'schema', table_name AS 'table_name',
-                table_rows as 'row',
-                (data_length + index_length) AS 'size'
-                FROM information_schema.TABLES
-                WHERE table_schema = :schema
-                ORDER BY table_name ASC;";
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public static function getQueryStructureTable(string $table, string $schema = ''): string
-    {
-        return 'DESCRIBE `' . str_replace('`', '``', $table) . '`;';
-    }
 
     /**
      * @inheritDoc

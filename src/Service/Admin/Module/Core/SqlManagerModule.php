@@ -37,7 +37,6 @@ final class SqlManagerModule implements AdminModuleInterface
             role: 'ROLE_SUPER_ADMIN',
             label: t('admin_module.module.sql_manager.label', domain: 'admin_module'),
             description: t('admin_module.module.sql_manager.description', domain: 'admin_module'),
-            routePrefixes: ['admin_sql_manager_'],
         );
     }
 

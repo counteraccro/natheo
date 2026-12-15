@@ -29,38 +29,6 @@ class RawQueryManagerTest extends AppWebTestCase
     }
 
     /**
-     * Test méthode getQueryAllInformationSchema()
-     * @return void
-     */
-    public function testGetQueryAllInformationSchema(): void
-    {
-        $sql = $this->rawQueryManager->getQueryAllInformationSchema();
-        $this->assertNotEmpty($sql);
-        $this->assertIsString($sql);
-        $result = $this->database->executeRawQuery($sql, ['schema' => $this->database->getSchemaName()]);
-        $this->assertIsArray($result);
-        $this->assertNotEmpty($result['result']);
-        $this->assertNotEmpty($result['header']);
-        $this->assertEmpty($result['error']);
-    }
-
-    /**
-     * Test méthode getQueryStructureTable()
-     * @return void
-     */
-    public function testGetQueryStructureTable(): void
-    {
-        $sql = $this->rawQueryManager->getQueryStructureTable('user');
-        $this->assertNotEmpty($sql);
-        $this->assertIsString($sql);
-        $result = $this->database->executeRawQuery($sql);
-        $this->assertIsArray($result);
-        $this->assertNotEmpty($result['result']);
-        $this->assertNotEmpty($result['header']);
-        $this->assertEmpty($result['error']);
-    }
-
-    /**
      * Test méthode getQueryExistTable()
      * @return void
      */

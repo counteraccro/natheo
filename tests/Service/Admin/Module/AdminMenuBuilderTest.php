@@ -99,8 +99,8 @@ class AdminMenuBuilderTest extends AppWebTestCase
         $probe = fn() => $this->createTestModule(
             'probe',
             items: [
-                $this->createTestMenuItem('probe', 'content', 30, 'admin_sql_manager_index'),
-                $this->createTestMenuItem('probe_new', 'probe', 10, 'admin_sql_manager_index', [
+                $this->createTestMenuItem('probe', 'content', 30, 'admin_markdown_load-datas'),
+                $this->createTestMenuItem('probe_new', 'probe', 10, 'admin_markdown_load-datas', [
                     'shortcut' => true,
                     'operation' => 'admin_probe_post',
                 ]),
@@ -131,7 +131,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
         $tree = $builder->getTree();
-        $builder->markActive($tree, 'admin_sql_manager_add', [], [['admin_sql_manager_index', []]]);
+        $builder->markActive($tree, 'admin_markdown_internal_links', [], [['admin_markdown_load-datas', []]]);
 
         $active = array_filter($builder->getFlatList(), fn(AdminMenuNode $node) => $node->active);
         $this->assertSame(['page_new'], $this->ids($active));
@@ -156,7 +156,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
         $builder->reset();
         $builder->markActive(
             $builder->getTree(),
-            'admin_database_manager_index',
+            'admin_user_switch',
             ['id' => 3],
             [['admin_api_doc_index', ['scope' => 'back_office']]],
         );
@@ -172,9 +172,9 @@ class AdminMenuBuilderTest extends AppWebTestCase
         $builder = $this->createBuilder($this->createUserSuperAdmin());
         $builder->markActive(
             $builder->getTree(),
-            'admin_sql_manager_update',
+            'admin_user_switch',
             ['id' => 1],
-            [['admin_sql_manager_index', []]],
+            [['admin_markdown_load-datas', []]],
         );
 
         $this->assertSame(['page_index'], $this->activeIds($builder));
@@ -243,7 +243,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testRender(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $html = $this->renderSidebar($builder, 'admin_advanced_options_index');
+        $html = $this->renderSidebar($builder, 'admin_app_token');
 
         $this->assertCount(1, $html->filter('#submenu-content.open'));
         $this->assertCount(0, $html->filter('#submenu-system.open'));
@@ -251,7 +251,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
             1,
             $html->filter(
                 '.active > a[aria-current="page"][href="' .
-                    $this->router->generate('admin_advanced_options_index') .
+                    $this->router->generate('admin_app_token') .
                     '"]',
             ),
         );
@@ -309,7 +309,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
             array_map(fn(AdminMenuNode $node) => $node->url, $builder->getShortcuts()),
         );
 
-        $html = $this->renderSidebar($builder, 'admin_advanced_options_index');
+        $html = $this->renderSidebar($builder, 'admin_app_token');
         $this->assertCount(1, $html->filter('a[href="/admin/fr/faqs/new"]'));
         $this->assertCount(1, $html->filter('a[href="/admin/fr/faqs?status=disabled"]'));
     }
@@ -347,8 +347,8 @@ class AdminMenuBuilderTest extends AppWebTestCase
                 'page',
                 items: [
                     $this->createTestMenuItem('page', 'content', 10),
-                    $this->createTestMenuItem('page_index', 'page', 10, 'admin_sql_manager_index'),
-                    $this->createTestMenuItem('page_new', 'page', 20, 'admin_sql_manager_add', [
+                    $this->createTestMenuItem('page_index', 'page', 10, 'admin_markdown_load-datas'),
+                    $this->createTestMenuItem('page_new', 'page', 20, 'admin_markdown_internal_links', [
                         'role' => 'ROLE_ADMIN',
                         'shortcut' => true,
                     ]),
@@ -357,7 +357,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
             $this->createTestModule(
                 'tag',
                 items: [
-                    $this->createTestMenuItem('tag', 'content', 10, 'admin_advanced_options_index'),
+                    $this->createTestMenuItem('tag', 'content', 10, 'admin_app_token'),
                     $this->createTestMenuItem('tag_stats', 'tag', 10, 'admin_info_index'),
                 ],
                 badges: ['tag' => 4, 'page' => 2, 'tag_stats' => 0],

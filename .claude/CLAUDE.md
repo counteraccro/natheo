@@ -46,7 +46,7 @@ Read the matching file of `.claude/docs/` before working on its subject:
 | `pages.md` | Pages module: content, writes, editor, blocks, validation |
 | `front-themes.md` | Public site: shared base, composables, adding a theme |
 | `overwrite.md` | Project customization in `src/Overwrite/` and `assets/overwrite/` |
-| `twig-legacy.md` | Twig back-office not yet migrated: Vue islands, theme colors, page header, buttons, leave guard, grid security, CSRF |
+| `twig-legacy.md` | Twig back-office not yet migrated: Vue islands, theme colors, page header, buttons, leave guard, CSRF |
 | `translations.md` | Translation domains and key conventions, multilingual entities |
 | `database.md` | Migrations on MySQL / MariaDB and PostgreSQL |
 | `fixtures.md` | Demo fixtures in `src/DataFixtures/data/` |

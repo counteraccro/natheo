@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 2.0
+ * @version 2.1
  * Test SidebarExtension : entrées des modules du cœur selon le rôle, lien actif et sous-menus ouverts
  */
 namespace App\Tests\Twig\Extension\Admin\System;
@@ -34,39 +34,18 @@ class SidebarExtensionTest extends AppWebTestCase
     }
 
     /**
-     * Sur une page de création, seule son entrée est active, ses dossiers sont ouverts
+     * Sur une page du menu, seule son entrée est active et son dossier est ouvert
      * @return void
      */
-    public function testCreatePage(): void
+    public function testActivePage(): void
     {
         $this->client->loginUser($this->createUserSuperAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_sql_manager_add'));
+        $this->client->request('GET', $this->router->generate('admin_api_doc_index'));
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('#submenu-tools.open #submenu-sql_manager.open');
-        $this->assertSelectorExists(
-            '#sidebar a.active[href="' . $this->router->generate('admin_sql_manager_add') . '"]',
-        );
+        $this->assertSelectorExists('#submenu-system.open');
+        $this->assertSelectorExists('#sidebar a.active[href="' . $this->router->generate('admin_api_doc_index') . '"]');
         $this->assertCount(1, $this->client->getCrawler()->filter('#sidebar a.active'));
-    }
-
-    /**
-     * Sur une page d'édition, l'entrée de la liste citée par le fil d'Ariane est active
-     * @return void
-     */
-    public function testEditPage(): void
-    {
-        $superAdmin = $this->createUserSuperAdmin();
-        // L'édition d'une requête désactivée renvoie à la liste
-        $sqlManager = $this->createSqlManager($superAdmin, ['disabled' => false]);
-        $this->client->loginUser($superAdmin, 'admin');
-        $url = $this->router->generate('admin_sql_manager_update', ['id' => $sqlManager->getId()]);
-        $this->client->request('GET', $url);
-
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists(
-            '#submenu-sql_manager.open a.active[href="' . $this->router->generate('admin_sql_manager_index') . '"]',
-        );
     }
 
     /**
