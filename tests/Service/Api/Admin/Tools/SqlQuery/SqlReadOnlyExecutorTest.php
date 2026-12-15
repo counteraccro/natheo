@@ -28,6 +28,16 @@ class SqlReadOnlyExecutorTest extends KernelTestCase
     }
 
     /**
+     * Plusieurs instructions envoyées ensemble sont refusées par la connexion
+     * @return void
+     */
+    public function testSingleStatement(): void
+    {
+        $this->expectException(Exception::class);
+        $this->executor(10)->execute('SELECT 1; SELECT 2');
+    }
+
+    /**
      * Une requête plus longue que le délai est interrompue par la base
      * @return void
      */

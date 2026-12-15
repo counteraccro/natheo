@@ -33,8 +33,8 @@ final readonly class SqlStatementChecker
      * @var string[]
      */
     private const array POSTGRESQL_FORBIDDEN = [
-        '/\b(pg_terminate_backend|pg_cancel_backend|pg_reload_conf|pg_read_file|pg_read_binary_file|pg_ls_dir|' .
-        'lo_import|lo_export|set_config|dblink\w*)\s*\(/i',
+        '/\b(pg_terminate_backend|pg_cancel_backend|pg_reload_conf|pg_read_file|pg_read_binary_file|pg_stat_file|' .
+        'pg_ls_\w+|lo_import|lo_export|set_config|dblink\w*)\s*\(/i',
     ];
 
     public function __construct(private Connection $connection) {}
@@ -94,8 +94,9 @@ final readonly class SqlStatementChecker
 
     /**
      * Texte de la requête sans ses chaînes ni ses commentaires, chacun remplacé par une espace. Les règles suivent la
-     * plateforme : une chaîne mal lue pourrait cacher un « ; » ou un mot refusé. Null pour un commentaire exécutable
-     * MySQL (« /*! … *\/ »), que le serveur exécute
+     * plateforme : une chaîne mal lue pourrait cacher un « ; » ou un mot refusé. Un identifiant entre guillemets garde
+     * ses mots, qui peuvent nommer une fonction refusée. Null pour un commentaire exécutable MySQL ou MariaDB
+     * (« /*! … *\/ », « /*M! … *\/ »), que le serveur exécute
      * @param string $sql
      * @param bool $postgresql
      * @return string|null
@@ -122,7 +123,7 @@ final readonly class SqlStatementChecker
                 continue;
             }
             if ($char === '/' && $next === '*') {
-                if (!$postgresql && ($sql[$i + 2] ?? '') === '!') {
+                if (!$postgresql && self::isExecutableComment($sql, $i)) {
                     return null;
                 }
                 $end = strpos($sql, '*/', $i + 2);
@@ -132,11 +133,22 @@ final readonly class SqlStatementChecker
             }
             if ($char === '\'' || $char === '"' || ($char === '`' && !$postgresql)) {
                 $escapes = !$postgresql ? $char !== '`' : $char === '\'' && self::isEscapeString($sql, $i);
-                $i = self::skipQuoted($sql, $i, $char, $escapes);
-                $out .= $char === '\'' ? '\'\'' : ' ';
+                $end = self::skipQuoted($sql, $i, $char, $escapes);
+                $identifier = $char === '`' || ($char === '"' && $postgresql);
+                $out .= match (true) {
+                    $identifier => ' ' . preg_replace('/\W+/', ' ', substr($sql, $i + 1, $end - $i - 1)) . ' ',
+                    $char === '\'' => '\'\'',
+                    default => ' ',
+                };
+                $i = $end;
                 continue;
             }
-            if ($char === '$' && $postgresql && preg_match('/\G\$([A-Za-z_]\w*)?\$/', $sql, $tag, 0, $i) === 1) {
+            if (
+                $char === '$' &&
+                $postgresql &&
+                ($i === 0 || preg_match('/[\w$]/', $sql[$i - 1]) !== 1) &&
+                preg_match('/\G\$([A-Za-z_]\w*)?\$/', $sql, $tag, 0, $i) === 1
+            ) {
                 $end = strpos($sql, $tag[0], $i + strlen($tag[0]));
                 $i = $end === false ? $length : $end + strlen($tag[0]);
                 $out .= '\'\'';
@@ -146,6 +158,18 @@ final readonly class SqlStatementChecker
             $i++;
         }
         return $out;
+    }
+
+    /**
+     * Commentaire « /*! » de MySQL ou « /*M! » de MariaDB, dont le contenu est exécuté
+     * @param string $sql
+     * @param int $i position de la barre oblique
+     * @return bool
+     */
+    private static function isExecutableComment(string $sql, int $i): bool
+    {
+        $after = $sql[$i + 2] ?? '';
+        return $after === '!' || (strtoupper($after) === 'M' && ($sql[$i + 3] ?? '') === '!');
     }
 
     /**
@@ -168,8 +192,8 @@ final readonly class SqlStatementChecker
      */
     private static function isEscapeString(string $sql, int $i): bool
     {
-        $before = $sql[$i - 1] ?? '';
-        $beforePrefix = $sql[$i - 2] ?? '';
+        $before = $i >= 1 ? $sql[$i - 1] : '';
+        $beforePrefix = $i >= 2 ? $sql[$i - 2] : '';
         return ($before === 'E' || $before === 'e') && preg_match('/\w/', $beforePrefix) !== 1;
     }
 

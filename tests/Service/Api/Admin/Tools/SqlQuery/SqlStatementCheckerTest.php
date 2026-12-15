@@ -95,6 +95,9 @@ class SqlStatementCheckerTest extends TestCase
         $this->assertSame('multiple_statements', $this->key('SELECT 1--1;DELETE FROM page', false));
         $this->assertNull($this->key("SELECT 1 # ; DELETE FROM page\n", false));
         $this->assertSame('executable_comment', $this->key('SELECT 1 /*!50000 ; DELETE FROM page */', false));
+        $this->assertSame('executable_comment', $this->key('SELECT 1 /*M! ; COMMIT; DELETE FROM page */', false));
+        $this->assertSame('executable_comment', $this->key('SELECT 1 /*m!100000 ; DELETE FROM page */', false));
+        $this->assertSame('forbidden', $this->key("SELECT `LOAD_FILE`('/etc/passwd')", false));
         $this->assertNull($this->key("SELECT 'a\\'; DELETE FROM page; --'", false));
         $this->assertNull($this->key('SELECT `a;b` FROM page', false));
     }
@@ -115,6 +118,15 @@ class SqlStatementCheckerTest extends TestCase
         $this->assertNull($this->key("SELECT E'a\\'; DELETE'", true));
         $this->assertNull($this->key('SELECT 5 # 3', true));
         $this->assertNull($this->key('SELECT "a;b" FROM page', true));
+        $this->assertSame('forbidden', $this->key('SELECT "pg_terminate_backend"(1)', true));
+        $this->assertSame('forbidden', $this->key('SELECT pg_catalog."pg_read_file"(\'/etc/passwd\')', true));
+        $this->assertSame('forbidden', $this->key('SELECT "set_config"(\'a\', \'b\', false)', true));
+        $this->assertSame('forbidden', $this->key("SELECT pg_stat_file('/etc/passwd')", true));
+        $this->assertSame('forbidden', $this->key("SELECT pg_ls_logdir()", true));
+        $this->assertSame(
+            'multiple_statements',
+            $this->key('SELECT 1 AS a$x$ ; COMMIT; DELETE FROM page; SELECT 1 AS b$x$', true),
+        );
     }
 
     /**

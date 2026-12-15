@@ -43,7 +43,7 @@ class SqlReadOnlyExecutor
      */
     public function execute(string $sql): array
     {
-        $connection = DriverManager::getConnection($this->connection->getParams(), new Configuration());
+        $connection = DriverManager::getConnection($this->params(), new Configuration());
         try {
             $this->start($connection);
             $started = hrtime(true);
@@ -70,6 +70,19 @@ class SqlReadOnlyExecutor
             $connection->close();
         }
         return ['columns' => $columns, 'rows' => $rows, 'truncated' => $truncated, 'duration' => $duration];
+    }
+
+    /**
+     * Paramètres de la connexion de l'application, une seule instruction par envoi avec pdo_mysql
+     * @return array<string, mixed>
+     */
+    private function params(): array
+    {
+        $params = $this->connection->getParams();
+        if (($params['driver'] ?? null) === 'pdo_mysql') {
+            $params['driverOptions'] = [\Pdo\Mysql::ATTR_MULTI_STATEMENTS => false] + ($params['driverOptions'] ?? []);
+        }
+        return $params;
     }
 
     /**
