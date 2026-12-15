@@ -8,6 +8,7 @@ import { computed, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef 
 import { useRouter, type Router } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError, toApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
 import { notifyResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
@@ -72,10 +73,6 @@ export function createSqlQueryEditor(resource: AdminResource<AdminSqlQuery>, dep
   const allowed = (action: 'edit' | 'disable' | 'delete', operation: string): boolean =>
     canOperation(operation) && item.value?.permissions?.[action] !== false;
 
-  const fail = (caught: unknown): void => {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
-  };
   const announce = (deleted: boolean = false): void =>
     notifyResourceChange(SQL_QUERY_RESOURCE, {
       ids: resource.id.value === null ? undefined : [resource.id.value],
@@ -114,10 +111,10 @@ export function createSqlQueryEditor(resource: AdminResource<AdminSqlQuery>, dep
         result.value = await api.post<AdminSqlQueryExecution>('/admin/sql_query_executions', { query });
       } catch (caught) {
         result.value = null;
-        const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+        const error = toApiError(caught);
         const violations = violationsFrom(error.body);
         if (error.status === 422 && violations.length > 0) runError.value = violations[0].message;
-        else fail(error);
+        else notifyApiError(error);
       } finally {
         running.value = false;
       }
@@ -171,7 +168,7 @@ export function createSqlQueryEditor(resource: AdminResource<AdminSqlQuery>, dep
         );
       } catch (caught) {
         if (caught instanceof ApiError && caught.status === 412) resource.conflict.value = true;
-        fail(caught);
+        notifyApiError(caught);
       }
     },
     async remove(): Promise<void> {

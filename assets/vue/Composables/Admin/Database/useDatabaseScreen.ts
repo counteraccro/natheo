@@ -7,7 +7,7 @@
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import { useRoute, useRouter, type RouteLocationNormalizedLoaded, type Router } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError, toApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { saveBlob } from '@/vue/Composables/Global/Api/saveBlob';
 import { violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
@@ -104,11 +104,6 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
   const selected = computed(() => queryValue('table'));
   const highlight = computed(() => queryValue('backup'));
 
-  const fail = (caught: unknown): ApiError => {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
-    return error;
-  };
   const backupPath = (id: string): string => '/admin/database_backups/' + encodeURIComponent(id);
 
   const loadBackups = async (): Promise<void> => {
@@ -117,7 +112,7 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
     try {
       backups.value = (await api.getCollection<AdminDatabaseBackup>('/admin/database_backups')).members;
     } catch (caught) {
-      fail(caught);
+      notifyApiError(caught);
     } finally {
       loadingBackups.value = false;
     }
@@ -133,7 +128,7 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
         const read = await api.get<AdminDatabaseTableDetail>('/admin/database_tables/' + encodeURIComponent(name));
         if (selected.value === name) detail.value = read;
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
       } finally {
         loadingDetail.value = false;
       }
@@ -166,7 +161,7 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
       try {
         tables.value = (await api.getCollection<AdminDatabaseTable>('/admin/database_tables')).members;
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
       } finally {
         loadingTables.value = false;
       }
@@ -184,7 +179,7 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
         const received = await api.getFile(backupPath(id) + '/content');
         (deps.save ?? saveBlob)(received.blob, received.filename ?? id);
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
       }
     },
     async remove(id: string): Promise<boolean> {
@@ -203,7 +198,7 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
         if (highlight.value === id) await router.replace({ query: { ...route.query, backup: undefined } });
         return true;
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
         await loadBackups();
         return false;
       }
@@ -222,9 +217,9 @@ export function createDatabaseScreen(deps: DatabaseScreenDeps): DatabaseScreen {
         );
         return [];
       } catch (caught) {
-        const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+        const error = toApiError(caught);
         if (error.status === 422) return violationsFrom(error.body);
-        fail(error);
+        notifyApiError(error);
         return null;
       }
     },

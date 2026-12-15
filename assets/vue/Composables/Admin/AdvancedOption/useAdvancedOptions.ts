@@ -7,6 +7,7 @@
 import { ref, shallowRef, type Ref, type ShallowRef } from 'vue';
 import { notify } from '@/vue/Composables/Global/toast';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError, toApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
@@ -62,9 +63,8 @@ export function createAdvancedOptions(deps: AdvancedOptionsDeps): AdvancedOption
   const running = ref<AdminAdvancedOptionActionName | null>(null);
 
   const fail = (caught: unknown): ApiError => {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    if (error.status !== 422) notify('danger', error.title, error.detail ?? undefined);
-    return error;
+    const error = toApiError(caught);
+    return error.status === 422 ? error : notifyApiError(error);
   };
   const send = async (action: AdminAdvancedOptionActionName, confirmation?: string) =>
     api.post<AdminAdvancedOptionAction>('/admin/advanced_option_actions', { action, confirmation });
