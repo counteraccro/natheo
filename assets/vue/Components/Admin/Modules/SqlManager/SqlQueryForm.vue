@@ -7,12 +7,14 @@
 import { ref, useId } from 'vue';
 import { UiAlert, UiButton, UiCodeEditor, UiField, UiForm, UiInput } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { isMac } from '@/vue/Composables/Global/isMac';
 import type { SqlQueryEditor } from '@/vue/Composables/Admin/SqlManager/useSqlQueryEditor';
 
 const props = defineProps<{ editor: SqlQueryEditor }>();
 
 const { t } = useAdminContext();
 const formId = `sql-query-${useId()}`;
+const modifier = isMac() ? '⌘' : 'Ctrl';
 const code = ref<InstanceType<typeof UiCodeEditor> | null>(null);
 
 defineExpose({
@@ -52,7 +54,7 @@ const data = props.editor.resource.data;
         {{ t('sql_manager.editor.run') }}
       </UiButton>
       <span class="text-[13px] text-fg-subtle">
-        <kbd class="rounded-sm border border-line bg-surface px-1.5 font-sans">Ctrl</kbd>
+        <kbd class="rounded-sm border border-line bg-surface px-1.5 font-sans">{{ modifier }}</kbd>
         +
         <kbd class="rounded-sm border border-line bg-surface px-1.5 font-sans">{{
           t('sql_manager.editor.enter_key')

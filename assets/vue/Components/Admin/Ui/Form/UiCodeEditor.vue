@@ -2,7 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Éditeur de code SQL : coloration, complétion des tables et colonnes, Ctrl+Entrée pour lancer ; CodeMirror est
+ * Éditeur de code SQL : coloration, complétion des tables et colonnes, Ctrl+Entrée ou Cmd+Entrée pour lancer ; CodeMirror est
  * chargé à la demande, une zone de texte le remplace s'il ne se charge pas
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
