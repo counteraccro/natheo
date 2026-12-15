@@ -52,7 +52,9 @@ final class AdvancedOptionModule implements AdminModuleInterface
                 icon: 'm8 8-4 4 4 4m8 0 4-4-4-4m-2-3-4 14',
                 parent: CoreMenu::TOOLS,
                 position: 10,
-                legacyRoute: 'admin_advanced_options_index',
+                route: 'advanced_options',
+                path: 'advanced_options',
+                operation: 'admin_advanced_options_get',
             ),
         ];
     }

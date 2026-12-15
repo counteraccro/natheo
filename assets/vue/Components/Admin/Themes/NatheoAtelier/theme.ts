@@ -34,5 +34,6 @@ export default defineAdminTheme({
     sql_manager_edit: sqlQueryEditor,
     database_manager_index: databaseScreen,
     database_manager_backups: databaseScreen,
+    advanced_options: () => import('@admin/Themes/NatheoAtelier/Pages/AdvancedOptionsScreen.vue'),
   },
 });
