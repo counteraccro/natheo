@@ -1,17 +1,48 @@
 info.index.title: Information
 info.index.description: "Informations sur l'environnement web de votre application"
-info.server.title: 'Le serveur'
 info.cms.title: 'Mon site'
-info.database.title: 'La base de données'
 info.browser.title: 'Mon navigateur'
 info.server.software_version: Serveur
-info.server.php_version: 'Version PHP'
-info.server.memory_limit: 'Limite mémoire'
 info.server.upload_max_file: Taille max. d'upload
 info.cms.version: Version
 info.cms.url: URL
 info.database.type: Type
-info.database.server: Serveur
 info.database.user: Utilisateur
-info.database.name: 'Base de données'
 info.browser.info: Navigateur
+info.screen.title: "Informations"
+info.screen.description: "Versions et réglages du serveur qui fait tourner le site."
+info.screen.button_copy: "Copier le rapport"
+info.screen.copied: "Rapport copié dans le presse-papiers."
+info.screen.new_tab: "(nouvel onglet)"
+info.report.line: "{label} : {value}"
+info.natheo.title: "Nathéo"
+info.natheo.version: "Version"
+info.natheo.environment: "Environnement"
+info.natheo.environment_value: "{environment, select, dev {Développement} prod {Production} other {{environment}}}"
+info.natheo.debug: "Mode debug"
+info.natheo.debug_value: "{debug, select, true {Activé} other {Désactivé}}"
+info.natheo.site_url: "Adresse du site"
+info.natheo.symfony: "Symfony"
+info.server.title: "Serveur"
+info.server.web_server: "Serveur web"
+info.server.php_version: "Version de PHP"
+info.server.memory_limit: "Mémoire par requête"
+info.server.max_execution_time: "Durée d'exécution"
+info.server.max_execution_time_value: "{seconds, plural, one {# seconde} other {# secondes}}"
+info.server.upload_max_filesize: "Taille d'un fichier"
+info.server.post_max_size: "Taille d'une requête"
+info.server.upload_note: "Un fichier envoyé au site ne peut pas dépasser {size}, la plus petite de ces deux tailles."
+info.database.title: "Base de données"
+info.database.platform: "Type"
+info.database.platform_value: "{platform, select, mysql {MySQL} mariadb {MariaDB} postgresql {PostgreSQL} other {{platform}}}"
+info.database.version: "Version"
+info.database.server: "Serveur"
+info.database.name: "Nom de la base"
+info.extensions.title: "Extensions PHP"
+info.extensions.description: "Extensions chargées par PHP pour ce site."
+info.extensions.search: "Rechercher une extension"
+info.extensions.count: "{count, plural, one {# extension} other {# extensions}}"
+info.extensions.count_filtered: "{shown} sur {total}"
+info.extensions.empty: "Aucune extension chargée ne contient « {term} »."
+info.value.unset: "Non renseigné"
+info.value.unlimited: "Illimitée"

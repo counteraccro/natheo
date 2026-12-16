@@ -25,6 +25,7 @@ class TranslationKeyConventionTest extends TestCase
         'admin_ui',
         'advanced_options',
         'api_errors',
+        'api_doc',
         'api_token',
         'command',
         'comment',
