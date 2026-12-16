@@ -4,7 +4,7 @@ import {
   filterExtensions,
   informationReport,
   informationSections,
-} from '@/vue/Composables/Admin/Information/useSystemInformation';
+} from '@/vue/Composables/Admin/Info/useSystemInformation';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import * as toast from '@/vue/Composables/Global/toast';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';

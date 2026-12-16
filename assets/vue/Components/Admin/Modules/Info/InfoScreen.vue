@@ -6,7 +6,7 @@
  */
 import { AdminPageHeader, UiBadge, UiButton, UiIcon, UiInput, UiSkeleton } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import { useSystemInformation } from '@/vue/Composables/Admin/Information/useSystemInformation';
+import { useSystemInformation } from '@/vue/Composables/Admin/Info/useSystemInformation';
 import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 
 const { t } = useAdminContext();
