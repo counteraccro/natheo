@@ -47,6 +47,15 @@ describe('ApiClient', () => {
     expect(headersOf(fetchMock, 1).Authorization).toBe('Bearer token-2');
   });
 
+  it('donne l’en-tête Authorization courant, null sans token', async () => {
+    let token = 'token-1';
+    const api = client({ token: async () => token });
+    expect(await api.authorization()).toBe('Bearer token-1');
+    token = 'token-2';
+    expect(await api.authorization()).toBe('Bearer token-2');
+    expect(await new ApiClient({ baseUrl: '/api/v2', locale: 'fr' }).authorization()).toBeNull();
+  });
+
   it('lit une collection Hydra et sa pagination', async () => {
     mockFetch(json({ member: [{ id: 1 }], totalItems: 45, view: { '@id': '/x', last: '/api/v2/tags?page=3' } }));
     const page = await client().getCollection('/tags', { page: 2 });

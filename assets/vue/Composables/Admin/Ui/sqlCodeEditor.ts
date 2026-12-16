@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Éditeur SQL CodeMirror 6 de UiCodeEditor : coloration, complétion des tables et colonnes, couleurs des jetons
  * du back-office ; chargé à la demande
  */
@@ -11,6 +11,7 @@ import { HighlightStyle, bracketMatching, syntaxHighlighting } from '@codemirror
 import { acceptCompletion, autocompletion, closeBrackets, completionKeymap } from '@codemirror/autocomplete';
 import { MySQL, PostgreSQL, sql } from '@codemirror/lang-sql';
 import { tags } from '@lezer/highlight';
+import { pageNonce } from '@/vue/Composables/Admin/pageNonce';
 import type {
   CodeEditorDialect,
   CodeEditorHandle,
@@ -103,13 +104,6 @@ function language(dialect: CodeEditorDialect, tables: CodeEditorTable[]) {
       ])
     ),
   });
-}
-
-/**
- * Nonce de la page (script theme-init), exigé par la CSP pour les styles que l'éditeur injecte
- */
-function pageNonce(): string {
-  return document.querySelector<HTMLScriptElement>('script#theme-init')?.nonce ?? '';
 }
 
 /**
