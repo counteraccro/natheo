@@ -3,8 +3,7 @@
  * @version 1.0
  * Choix du thème du back-office depuis le menu Apparence : option de l'utilisateur enregistrée, puis rechargement
  */
-import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminLeave } from '@/vue/Composables/Admin/adminLeave';
@@ -41,8 +40,7 @@ export function createAdminThemeChoice(deps: AdminThemeChoiceDeps): AdminThemeCh
         const option = await deps.api.getResource<{ value: string }>(ADMIN_THEME_OPTION);
         await deps.api.patch(ADMIN_THEME_OPTION, { value: id }, { ifMatch: option.etag });
       } catch (caught) {
-        const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-        notify('danger', error.title, error.detail ?? undefined);
+        notifyApiError(caught);
         return false;
       }
       deps.leave.allowUnload();
