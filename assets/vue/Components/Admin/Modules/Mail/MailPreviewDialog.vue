@@ -8,7 +8,7 @@ import { onMounted, ref, watch } from 'vue';
 import { UiAlert, UiButton, UiDialog, UiSkeleton } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { localeName } from '@/vue/Composables/Admin/Screen/screenFormat';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { mailTestBody } from '@admin/Modules/Mail/screens';
 import { writeMailPreview } from '@/vue/Composables/Admin/Mail/mailPreviewFrame';
 import type { AdminMail, AdminMailPreview } from '@/ts/Admin/Api/AdminMail.type';
@@ -39,7 +39,7 @@ onMounted(async () => {
       mailTestBody(mail, { iri: props.screen.iri, locale })
     );
   } catch (caught) {
-    const failure = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+    const failure = toApiError(caught);
     error.value = failure.detail ?? failure.title;
   }
 });

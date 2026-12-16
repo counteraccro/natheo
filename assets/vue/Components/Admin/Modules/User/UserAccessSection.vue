@@ -8,7 +8,7 @@
 import { computed, ref } from 'vue';
 import { UiButton, UiIcon } from '@ui';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { urlWithId } from '@/vue/Composables/Admin/urlWithId';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
@@ -35,8 +35,7 @@ const resetPassword = async (): Promise<void> => {
       notify('danger', t('user.notify.reset_failed'));
     }
   } catch (caught) {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
+    notifyApiError(caught);
   } finally {
     sending.value = false;
   }

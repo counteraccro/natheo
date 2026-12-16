@@ -9,8 +9,7 @@ import { computed, ref } from 'vue';
 import { UiButton } from '@ui';
 import ApiTokenSecretDialog from '@admin/Modules/ApiToken/ApiTokenSecretDialog.vue';
 import { pendingSecret, secretOf } from '@admin/Modules/ApiToken/apiTokenSecret';
-import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm } from '@/vue/Composables/Admin/useConfirm';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
@@ -44,8 +43,7 @@ const regenerate = async (): Promise<void> => {
     // La régénération change la date du token, donc sa version
     props.screen.resource.etag.value = (await api.getResource<AdminApiToken>(path)).etag;
   } catch (caught) {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
+    notifyApiError(caught);
   } finally {
     regenerating.value = false;
   }
