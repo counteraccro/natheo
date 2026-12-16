@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * Tests des informations système
+ * @author Gourdon Aymeric
+ * @version 1.0
+ */
+
+namespace App\Tests\Api\V2\Admin\System\Information;
+
+use App\Api\V2\Resource\Admin\System\Information\AdminSystemInformation;
+use App\Enum\Admin\System\Information\DatabasePlatform;
+use App\Tests\Api\V2\AppApiV2TestCase;
+use Doctrine\DBAL\Connection;
+
+class AdminSystemInformationTest extends AppApiV2TestCase
+{
+    /**
+     * Informations lues sur l'installation et la connexion Doctrine, sans identifiants de la base
+     * @return void
+     */
+    public function testGet(): void
+    {
+        $headers = $this->adminSessionHeaders($this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]));
+        $response = $this->requestV2('GET', '/admin/system_information', headers: $headers);
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertMatchesResourceItemJsonSchema(AdminSystemInformation::class);
+        $content = $this->decode($response);
+
+        $container = static::getContainer();
+        $this->assertSame($container->getParameter('app.version'), $content['natheo']['version']);
+        $this->assertSame($container->getParameter('kernel.environment'), $content['natheo']['environment']);
+        $this->assertSame('http://localhost', $content['natheo']['siteUrl']);
+        $this->assertSame(PHP_VERSION, $content['php']['version']);
+        $this->assertContains('Core', $content['php']['extensions']);
+        $this->assertSame((int) ini_get('upload_max_filesize') > 0, $content['php']['uploadMaxFilesize'] !== null);
+
+        $connection = $container->get(Connection::class);
+        $this->assertSame(
+            DatabasePlatform::fromPlatform($connection->getDatabasePlatform())->getSlug(),
+            $content['database']['platform'],
+        );
+        $this->assertSame($connection->getServerVersion(), $content['database']['serverVersion']);
+        $this->assertSame($connection->getDatabase(), $content['database']['name']);
+        $this->assertSame(
+            ['platform', 'serverVersion', 'host', 'port', 'name'],
+            array_values(array_filter(array_keys($content['database']), fn(string $key) => $key[0] !== '@')),
+        );
+    }
+
+    /**
+     * Module réservé au super administrateur ; refus sans jeton
+     * @return void
+     */
+    public function testAccess(): void
+    {
+        $admin = $this->adminSessionHeaders($this->createUserAdmin(['disabled' => false, 'anonymous' => false]));
+        $this->assertProblem($this->requestV2('GET', '/admin/system_information', headers: $admin), 403);
+        $this->assertProblem($this->requestV2('GET', '/admin/system_information', self::HEADER_NONE), 401);
+    }
+}
