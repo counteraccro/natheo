@@ -105,12 +105,8 @@ usePageTitle(() => ({ title: t('info.screen.title'), icon: 'info' }));
           </span>
         </div>
         <ul v-if="screen.extensions.value.length" class="m-0 flex list-none flex-wrap gap-1.5 p-0">
-          <li
-            v-for="name in screen.extensions.value"
-            :key="name"
-            class="rounded-full bg-surface px-2.5 py-0.5 font-mono text-[12px] text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]"
-          >
-            {{ name }}
+          <li v-for="name in screen.extensions.value" :key="name">
+            <UiBadge :dot="false" class="font-mono">{{ name }}</UiBadge>
           </li>
         </ul>
         <p v-else class="m-0 text-[13px] text-fg-subtle">

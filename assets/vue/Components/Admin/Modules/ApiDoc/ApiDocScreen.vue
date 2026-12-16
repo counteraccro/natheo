@@ -5,7 +5,7 @@
  * Documentation de l'API : Swagger UI sur la spécification complète, appels faits avec la session
  */
 import { computed, onMounted, ref, shallowRef } from 'vue';
-import { AdminPageHeader, UiAlert, UiButton } from '@ui';
+import { AdminPageHeader, UiAlert, UiBadge, UiButton } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import { pageNonce } from '@/vue/Composables/Admin/pageNonce';
@@ -54,15 +54,15 @@ onMounted(async () => {
     </template>
   </AdminPageHeader>
 
-  <ul v-if="spec" class="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0 text-[12px] font-semibold text-fg-muted">
-    <li class="rounded-full bg-surface px-2.5 py-0.5 shadow-[inset_0_0_0_1px_var(--line)]">
-      {{ t('api_doc.screen.api_version', { version: spec.info.version }) }}
+  <ul v-if="spec" class="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
+    <li>
+      <UiBadge :dot="false">{{ t('api_doc.screen.api_version', { version: spec.info.version }) }}</UiBadge>
     </li>
-    <li class="rounded-full bg-surface px-2.5 py-0.5 shadow-[inset_0_0_0_1px_var(--line)]">
-      {{ t('api_doc.screen.openapi_version', { version: spec.openapi }) }}
+    <li>
+      <UiBadge :dot="false">{{ t('api_doc.screen.openapi_version', { version: spec.openapi }) }}</UiBadge>
     </li>
-    <li class="rounded-full bg-surface px-2.5 py-0.5 shadow-[inset_0_0_0_1px_var(--line)]">
-      {{ t('api_doc.screen.path_count', { count: pathCount }) }}
+    <li>
+      <UiBadge :dot="false">{{ t('api_doc.screen.path_count', { count: pathCount }) }}</UiBadge>
     </li>
   </ul>
 
