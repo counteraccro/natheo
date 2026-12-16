@@ -22,10 +22,8 @@ export default defineConfig(({ command }) => ({
         assetsDir: '',
         rolldownOptions: {
             input: {
-                admin_css: './assets/styles/app_admin.scss',
                 install_css: './assets/styles/app_install.scss',
                 email: './assets/styles/app_email.scss',
-                admin: './assets/app_admin.js',
                 admin_app: './assets/admin_app.ts',
                 admin_auth: './assets/admin_auth.ts',
                 front_natheo_horizon: './assets/front_natheo_horizon.ts',

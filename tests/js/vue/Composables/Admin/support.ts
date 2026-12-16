@@ -82,6 +82,8 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
       impersonationExit: null,
       pageEdit: '/admin/fr/pages/0',
       impersonate: null,
+      swaggerUi: null,
+      apiDocs: null,
     },
     options: {
       notifications: true,

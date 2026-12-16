@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Icônes SVG (outline 24x24) de l'administration, la valeur correspond au tracé (attribut d)
  */
 
@@ -70,30 +70,4 @@ enum SvgIcon: string
      * Curseurs de réglage
      */
     case SLIDERS = 'M6 4v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2m6-16v2m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v10m6-16v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2';
-
-    /**
-     * Génère le SVG de l'icône
-     * @param string $class classes CSS du SVG
-     * @return string
-     */
-    public function render(string $class = 'w-4 h-4'): string
-    {
-        return self::renderPath($this->value, $class);
-    }
-
-    /**
-     * Génère le SVG d'un tracé quelconque (ex : icône stockée en base)
-     * @param string|null $path tracé SVG (attribut d)
-     * @param string $class classes CSS du SVG
-     * @return string
-     */
-    public static function renderPath(?string $path, string $class = 'w-4 h-4'): string
-    {
-        return '<svg class="' .
-            htmlspecialchars($class, ENT_QUOTES) .
-            '" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">' .
-            '<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="' .
-            htmlspecialchars((string) $path, ENT_QUOTES) .
-            '"/></svg>';
-    }
 }

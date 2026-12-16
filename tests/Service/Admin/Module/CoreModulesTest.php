@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Cohérence des modules du back-office avec les routes, les rôles des contrôleurs et les traductions
  */
 
@@ -50,19 +50,13 @@ class CoreModulesTest extends AppWebTestCase
     ];
 
     /**
-     * Chaque entrée de menu mène à une route existante
+     * Aucune entrée du menu ne mène à une page Twig : chaque page est un écran de l'application
      * @return void
      */
-    public function testLegacyRoutesExist(): void
+    public function testNoLegacyRoute(): void
     {
-        foreach ($this->getMenuRegistry()->all() as $item) {
-            if ($item->legacyRoute !== null) {
-                $this->assertNotNull(
-                    $this->router->getRouteCollection()->get($item->legacyRoute),
-                    sprintf('Route « %s » de l\'entrée « %s » inconnue', $item->legacyRoute, $item->id),
-                );
-            }
-        }
+        $legacy = array_filter($this->getMenuRegistry()->all(), fn($item) => $item->legacyRoute !== null);
+        $this->assertSame([], array_map(fn($item) => $item->id, array_values($legacy)));
     }
 
     /**
@@ -160,34 +154,6 @@ class CoreModulesTest extends AppWebTestCase
                 $this->assertTrue(
                     $catalogue->defines($key, $domain),
                     sprintf('« %s » non traduit en %s', $key, $locale),
-                );
-            }
-        }
-    }
-
-    /**
-     * Chaque page du menu exige exactement le rôle de son entrée : ni plus ouverte, ni plus fermée
-     * @return void
-     */
-    public function testPageRoleMatchesMenuItem(): void
-    {
-        $registry = $this->getMenuRegistry();
-        foreach ($registry->all() as $item) {
-            if ($item->legacyRoute === null) {
-                continue;
-            }
-            $required = $this->getRouteRoles($this->router->getRouteCollection()->get($item->legacyRoute));
-            $itemRoles = $registry->getRoles($item->id);
-            foreach (self::ROLES as $role) {
-                $this->assertSame(
-                    $this->grants($role, $itemRoles),
-                    $this->grants($role, $required),
-                    sprintf(
-                        'Page « %s » et entrée « %s » ne concordent pas pour %s',
-                        $item->legacyRoute,
-                        $item->id,
-                        $role,
-                    ),
                 );
             }
         }

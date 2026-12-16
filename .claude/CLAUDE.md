@@ -46,7 +46,7 @@ Read the matching file of `.claude/docs/` before working on its subject:
 | `pages.md` | Pages module: content, writes, editor, blocks, validation |
 | `front-themes.md` | Public site: shared base, composables, adding a theme |
 | `overwrite.md` | Project customization in `src/Overwrite/` and `assets/overwrite/` |
-| `twig-legacy.md` | Twig back-office not yet migrated: Vue islands, theme colors, page header, buttons, leave guard, CSRF |
+| `twig-legacy.md` | Remaining Twig pages (installation, previews): Vue islands, theme colors, buttons, CSRF of admin controllers |
 | `translations.md` | Translation domains and key conventions, multilingual entities |
 | `database.md` | Migrations on MySQL / MariaDB and PostgreSQL |
 | `fixtures.md` | Demo fixtures in `src/DataFixtures/data/` |
@@ -56,7 +56,7 @@ Read the matching file of `.claude/docs/` before working on its subject:
 
 - **Backend layering**: thin controllers, logic in services extending `AppAdminService` (admin), `AppApiService` (API) or `AppFrontService` (front). Sub-dependencies come through the `#[AutowireLocator(self::HANDLERS)]` lazy locator: check `HANDLERS` on the base class before adding a collaborator; controllers (`AppAdminController`…) use the same pattern for their cross-cutting deps. `src/` mirrors the domain across `Controller/`, `Service/`, `Repository/`, `Entity/`, `Enum/` (`Admin/Content/<Domain>/…`, `Admin/System/…`, `Admin/Tools/…`, plus `Api/` and `Front/`). `Translation/<Layer>/<Section>/<Domain>Translate.php` builds the translation arrays given to Twig/Vue.
 - **Where non-service code goes** (`src/Utils/` and `assets/utils/` were removed, never recreate them): constants as backed enums in `src/Enum/`; `src/Factory/`, `src/Populate/`, `src/Formatter/` `<Layer>/<Domain>/` and route requirements in `src/Routing/Requirement/` (excluded from autowiring); traits in `src/Entity/Trait/`, `src/Repository/Trait/`, `src/Enum/Trait/`; front runtime helpers in `assets/vue/Composables/` (`Admin/`, `Front/`, `Global/`).
-- **Back-office**: migrated screens are one Vue application with Vue Router (`assets/admin_app.ts`, `admin-app.md`); the other screens stay Twig with Vue islands (`twig-legacy.md`) until their module is migrated. Modules and themes import the design system from `@ui` only; inside `Components/Admin/` a file is imported with `@admin/<path>` so its override is seen.
+- **Back-office**: every screen is in one Vue application with Vue Router (`assets/admin_app.ts`, `admin-app.md`); the old Twig back-office is removed and only previews (`admin_menu_preview`, `admin_tag_preview`) stay Twig. Modules and themes import the design system from `@ui` only; inside `Components/Admin/` a file is imported with `@admin/<path>` so its override is seen.
 - **Public site**: several themes on one shared base; only the base calls the API (`front-themes.md`).
 - **TypeScript types**: `assets/ts/` holds type definitions only, one domain per folder, named `<ComponentOrDomainName>.type.ts` after the component or domain it types, imported with `@/ts/...`. Files mixing logic and types keep plain `.ts` names; ambient declarations stay `.d.ts`.
 

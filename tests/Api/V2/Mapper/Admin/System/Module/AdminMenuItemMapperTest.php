@@ -23,12 +23,7 @@ class AdminMenuItemMapperTest extends TestCase
      */
     public function testMapLegacyRoute(): void
     {
-        $item = new AdminMenuItem(
-            'tag_index',
-            new TranslatableMessage('tag'),
-            'M0 0',
-            legacyRoute: 'admin_api_doc_index',
-        );
+        $item = new AdminMenuItem('tag_index', new TranslatableMessage('tag'), 'M0 0', legacyRoute: 'front_sitemap');
         $resource = (new AdminMenuItemMapper())->map(new AdminMenuNode($item, 'tag', 'Tags', '/admin/fr/tag/'));
 
         $this->assertSame('/admin/fr/tag/', $resource->legacyUrl);

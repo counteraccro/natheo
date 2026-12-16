@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Schéma réel de la base connectée (tables, nombre de lignes, taille, colonnes) et fichiers de sauvegarde
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  */
 
 namespace App\Service\Api\Admin\Tools\Database;
@@ -105,6 +105,23 @@ class ApiAdminDatabaseService extends AppApiService
             ],
             $rows,
         );
+    }
+
+    /**
+     * Nombre de tables, lignes et taille en octets de la base, avec les mêmes comptes que getTables()
+     * @return array{tableCount: int, rowCount: int, size: int}
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws Exception
+     */
+    public function getTotals(): array
+    {
+        $tables = $this->getTables();
+        return [
+            'tableCount' => count($tables),
+            'rowCount' => array_sum(array_column($tables, 'rowCount')),
+            'size' => array_sum(array_column($tables, 'size')),
+        ];
     }
 
     /**

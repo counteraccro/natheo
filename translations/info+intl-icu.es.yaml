@@ -1,17 +1,41 @@
-info.index.title: Información
-info.index.description: Información sobre el entorno web de su aplicación
-info.server.title: El servidor
-info.cms.title: Mi sitio
-info.database.title: La base de datos
-info.browser.title: Mi navegador
-info.server.software_version: Servidor
-info.server.php_version: Versión de PHP
-info.server.memory_limit: Límite de memoria
-info.server.upload_max_file: Tamaño máx. de subida
-info.cms.version: Versión
-info.cms.url: URL
-info.database.type: Tipo
-info.database.server: Servidor
-info.database.user: Usuario
-info.database.name: Base de datos
-info.browser.info: Navegador
+info.screen.title: "Información"
+info.screen.description: "Versiones y ajustes del servidor que ejecuta el sitio."
+info.screen.button_copy: "Copiar el informe"
+info.screen.copy_failed: "El navegador rechazó la copia."
+info.screen.copied: "Informe copiado en el portapapeles."
+info.screen.new_tab: "(nueva pestaña)"
+info.report.line: "{label}: {value}"
+info.natheo.title: "Nathéo"
+info.natheo.version: "Versión"
+info.natheo.environment: "Entorno"
+info.natheo.environment_value: "{environment, select, dev {Desarrollo} prod {Producción} other {{environment}}}"
+info.natheo.debug: "Modo de depuración"
+info.natheo.debug_value: "{debug, select, true {Activado} other {Desactivado}}"
+info.natheo.site_url: "Dirección del sitio"
+info.natheo.symfony: "Symfony"
+info.server.title: "Servidor"
+info.server.web_server: "Servidor web"
+info.server.php_version: "Versión de PHP"
+info.server.memory_limit: "Memoria por petición"
+info.server.max_execution_time: "Tiempo de ejecución"
+info.server.max_execution_time_value: "{seconds, plural, one {# segundo} other {# segundos}}"
+info.server.upload_max_filesize: "Tamaño de un archivo"
+info.server.post_max_size: "Tamaño de una petición"
+info.server.upload_note: "El sitio acepta archivos de hasta {size}."
+info.database.title: "Base de datos"
+info.database.platform: "Tipo"
+info.database.platform_value: "{platform, select, mysql {MySQL} mariadb {MariaDB} postgresql {PostgreSQL} other {{platform}}}"
+info.database.version: "Versión"
+info.database.server: "Servidor"
+info.database.name: "Nombre de la base"
+info.database.table_count: "Tablas"
+info.database.row_count: "Filas"
+info.database.size: "Tamaño"
+info.extensions.title: "Extensiones PHP"
+info.extensions.description: "Extensiones cargadas por PHP para este sitio."
+info.extensions.search: "Buscar una extensión"
+info.extensions.count: "{count, plural, one {# extensión} other {# extensiones}}"
+info.extensions.count_filtered: "{shown} de {total}"
+info.extensions.empty: "Ninguna extensión cargada contiene «{term}»."
+info.value.unset: "No indicado"
+info.value.unlimited: "Ilimitada"

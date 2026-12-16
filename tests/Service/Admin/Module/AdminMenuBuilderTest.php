@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace App\Tests\Service\Admin\Module;
 
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\Global\Breadcrumb;
 use App\Service\Admin\Module\AdminMenuBuilder;
 use App\Service\Admin\Module\AdminMenuNode;
 use App\Service\Admin\Module\AdminMenuRegistry;
@@ -18,13 +17,8 @@ use App\Service\Admin\Module\AdminModuleInterface;
 use App\Service\Admin\Module\AdminModuleRegistry;
 use App\Service\Admin\Module\ModuleActivationService;
 use App\Tests\AppWebTestCase;
-use App\Twig\Extension\Admin\System\SidebarExtension;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
-use Twig\Environment;
 
 class AdminMenuBuilderTest extends AppWebTestCase
 {
@@ -124,75 +118,17 @@ class AdminMenuBuilderTest extends AppWebTestCase
     }
 
     /**
-     * L'entrée de la page courante est la seule active, ses ancêtres sont ouverts
-     * @return void
-     */
-    public function testActiveByRoute(): void
-    {
-        $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $tree = $builder->getTree();
-        $builder->markActive($tree, 'admin_markdown_internal_links', [], [['admin_markdown_load-datas', []]]);
-
-        $active = array_filter($builder->getFlatList(), fn(AdminMenuNode $node) => $node->active);
-        $this->assertSame(['page_new'], $this->ids($active));
-        $open = array_filter($builder->getFlatList(), fn(AdminMenuNode $node) => $node->open);
-        $this->assertSame(['content', 'page'], $this->ids($open));
-    }
-
-    /**
-     * Deux entrées sur la même route se distinguent par leurs paramètres, dans la requête ou dans le fil d'Ariane
-     * @return void
-     */
-    public function testActiveByParameters(): void
-    {
-        $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $builder->markActive($builder->getTree(), 'admin_api_doc_index', ['scope' => 'public']);
-        $this->assertSame(['token_public'], $this->activeIds($builder));
-
-        $builder->reset();
-        $builder->markActive($builder->getTree(), 'admin_api_doc_index', []);
-        $this->assertSame([], $this->activeIds($builder));
-
-        $builder->reset();
-        $builder->markActive(
-            $builder->getTree(),
-            'admin_user_switch',
-            ['id' => 3],
-            [['admin_api_doc_index', ['scope' => 'back_office']]],
-        );
-        $this->assertSame(['token_back'], $this->activeIds($builder));
-    }
-
-    /**
-     * Sans entrée pour la page, l'entrée active est celle du fil d'Ariane
-     * @return void
-     */
-    public function testActiveByBreadcrumb(): void
-    {
-        $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $builder->markActive(
-            $builder->getTree(),
-            'admin_user_switch',
-            ['id' => 1],
-            [['admin_markdown_load-datas', []]],
-        );
-
-        $this->assertSame(['page_index'], $this->activeIds($builder));
-    }
-
-    /**
-     * Une entrée masquée n'est pas affichée mais garde son dossier ouvert sur sa page, et reste un raccourci
+     * Une entrée masquée n'est pas affichée mais reste un raccourci
      * @return void
      */
     public function testHiddenItem(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $html = $this->renderSidebar($builder, 'admin_info_phpinfo');
+        $hidden = array_values(
+            array_filter($builder->getFlatList(), fn(AdminMenuNode $node) => $node->item->id === 'token_new'),
+        );
 
-        $this->assertCount(0, $html->filter('a[href="' . $this->router->generate('admin_info_phpinfo') . '"]'));
-        $this->assertCount(1, $html->filter('#submenu-token.open'));
-        $this->assertCount(1, $html->filter('#submenu-system.open'));
-        $this->assertCount(0, $html->filter('a.active'));
+        $this->assertFalse($hidden[0]->isDisplayed());
         $this->assertContains('token_new', array_map(fn($node) => $node->item->id, $builder->getShortcuts()));
     }
 
@@ -207,7 +143,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
                 'archive',
                 items: [
                     $this->createTestMenuItem('archive', 'content', 30, options: ['hidden' => true]),
-                    $this->createTestMenuItem('archive_new', 'archive', 10, 'admin_info_index', ['shortcut' => true]),
+                    $this->createTestMenuItem('archive_new', 'archive', 10, 'front_no_local', ['shortcut' => true]),
                 ],
             ),
         ]);
@@ -237,35 +173,8 @@ class AdminMenuBuilderTest extends AppWebTestCase
     }
 
     /**
-     * Rendu de la sidebar : liens, dossier ouvert, entrée avec lien et enfants, badge du module
-     * @return void
-     */
-    public function testRender(): void
-    {
-        $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $html = $this->renderSidebar($builder, 'admin_app_token');
-
-        $this->assertCount(1, $html->filter('#submenu-content.open'));
-        $this->assertCount(0, $html->filter('#submenu-system.open'));
-        $this->assertCount(
-            1,
-            $html->filter(
-                '.active > a[aria-current="page"][href="' .
-                    $this->router->generate('admin_app_token') .
-                    '"]',
-            ),
-        );
-        $this->assertCount(
-            1,
-            $html->filter('#submenu-tag a[href="' . $this->router->generate('admin_info_index') . '"]'),
-        );
-        $this->assertSame('4', trim($html->filter('#submenu-content span.rounded-full')->text()));
-        $this->assertCount(1, $html->filter('span.rounded-full'));
-    }
-
-    /**
-     * Une entrée de l'application mène à son écran sous /admin/<langue>/, requête comprise, dans l'arbre, le bouton
-     * « Nouveau » et la sidebar des pages Twig
+     * Une entrée de l'application mène à son écran sous /admin/<langue>/, requête comprise, dans l'arbre et le bouton
+     * « Nouveau »
      * @return void
      */
     public function testAppRouteItem(): void
@@ -308,26 +217,10 @@ class AdminMenuBuilderTest extends AppWebTestCase
             '/admin/fr/faqs/new',
             array_map(fn(AdminMenuNode $node) => $node->url, $builder->getShortcuts()),
         );
-
-        $html = $this->renderSidebar($builder, 'admin_app_token');
-        $this->assertCount(1, $html->filter('a[href="/admin/fr/faqs/new"]'));
-        $this->assertCount(1, $html->filter('a[href="/admin/fr/faqs?status=disabled"]'));
-    }
-
-    /**
-     * @param AdminMenuBuilder $builder
-     * @param string $route
-     * @return Crawler
-     */
-    private function renderSidebar(AdminMenuBuilder $builder, string $route): Crawler
-    {
-        $requestStack = new RequestStack();
-        $requestStack->push(new Request());
-        $extension = new SidebarExtension($builder, $requestStack);
-        $html = $extension->getSidebar($this->container->get(Environment::class), $route, [
-            Breadcrumb::BREADCRUMB->value => [],
-        ]);
-        return new Crawler('<div>' . $html . '</div>');
+        $this->assertContains(
+            '/admin/fr/faqs?status=disabled',
+            array_map(fn(AdminMenuNode $node) => $node->url, $builder->getFlatList()),
+        );
     }
 
     /**
@@ -358,19 +251,19 @@ class AdminMenuBuilderTest extends AppWebTestCase
                 'tag',
                 items: [
                     $this->createTestMenuItem('tag', 'content', 10, 'admin_app_token'),
-                    $this->createTestMenuItem('tag_stats', 'tag', 10, 'admin_info_index'),
+                    $this->createTestMenuItem('tag_stats', 'tag', 10, 'front_no_local'),
                 ],
                 badges: ['tag' => 4, 'page' => 2, 'tag_stats' => 0],
             ),
             $this->createTestModule('token', 'ROLE_SUPER_ADMIN', [
                 $this->createTestMenuItem('token', 'system', 10),
-                $this->createTestMenuItem('token_public', 'token', 10, 'admin_api_doc_index', [
+                $this->createTestMenuItem('token_public', 'token', 10, 'front_sitemap', [
                     'routeParameters' => ['scope' => 'public'],
                 ]),
-                $this->createTestMenuItem('token_back', 'token', 10, 'admin_api_doc_index', [
+                $this->createTestMenuItem('token_back', 'token', 10, 'front_sitemap', [
                     'routeParameters' => ['scope' => 'back_office'],
                 ]),
-                $this->createTestMenuItem('token_new', 'token', 30, 'admin_info_phpinfo', [
+                $this->createTestMenuItem('token_new', 'token', 30, 'auth_reset_password_user', [
                     'hidden' => true,
                     'shortcut' => true,
                 ]),
@@ -393,15 +286,6 @@ class AdminMenuBuilderTest extends AppWebTestCase
             $this->router,
             $this->container->get(ModuleActivationService::class),
         );
-    }
-
-    /**
-     * @param AdminMenuBuilder $builder
-     * @return string[]
-     */
-    private function activeIds(AdminMenuBuilder $builder): array
-    {
-        return $this->ids(array_filter($builder->getFlatList(), fn(AdminMenuNode $node) => $node->active));
     }
 
     /**

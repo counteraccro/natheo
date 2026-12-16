@@ -101,6 +101,8 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertIsBool($bootstrap['options']['commentWaitValidation']);
         $this->assertSame('/admin/fr/pages/0', $bootstrap['urls']['pageEdit']);
         $this->assertNull($bootstrap['urls']['impersonate']);
+        $this->assertNull($bootstrap['urls']['swaggerUi']);
+        $this->assertNull($bootstrap['urls']['apiDocs']);
         $this->assertFalse($bootstrap['user']['founder']);
         $this->assertContains($bootstrap['options']['userDeletion'], ['anonymize', 'delete', null]);
         $this->assertContains('png', $bootstrap['options']['media']['extensions']);
@@ -133,6 +135,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $founder = $this->createUserFounder(['disabled' => false, 'anonymous' => false]);
         $this->setSystemOption(SystemOption::DATA_DELETION, true);
         $this->setSystemOption(SystemOption::USER_DELETION_ANONYMIZE, true);
+        $this->setSystemOption(SystemOption::API_OPEN, true);
         $this->client->loginUser($founder, 'admin');
         $this->client->request('GET', '/admin/fr/dashboard', server: self::HTML);
 
@@ -140,6 +143,23 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertTrue($bootstrap['user']['founder']);
         $this->assertSame('anonymize', $bootstrap['options']['userDeletion']);
         $this->assertSame($this->router->generate('admin_user_switch', ['id' => 0]), $bootstrap['urls']['impersonate']);
+        $this->assertSame('/bundles/apiplatform/swagger-ui/', $bootstrap['urls']['swaggerUi']);
+        $this->assertSame('/api/v2/docs', $bootstrap['urls']['apiDocs']);
+    }
+
+    /**
+     * API fermée : pas de lien vers la documentation publique, qui répond 404
+     * @return void
+     */
+    public function testIndexApiClosed(): void
+    {
+        $this->setSystemOption(SystemOption::API_OPEN, false);
+        $this->client->loginUser($this->createUserFounder(['disabled' => false, 'anonymous' => false]), 'admin');
+        $this->client->request('GET', '/admin/fr/dashboard', server: self::HTML);
+
+        $bootstrap = $this->getBootstrap();
+        $this->assertSame('/bundles/apiplatform/swagger-ui/', $bootstrap['urls']['swaggerUi']);
+        $this->assertNull($bootstrap['urls']['apiDocs']);
     }
 
     /**
@@ -162,7 +182,11 @@ class AdminAppControllerTest extends AppWebTestCase
     public function testTwigRoutesTakePriority(): void
     {
         $this->client->loginUser($this->createUserAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_api_doc_index'), server: self::HTML);
+        $this->client->request(
+            'GET',
+            $this->router->generate('admin_tag_preview', ['locale' => 'fr']),
+            server: self::HTML,
+        );
         $this->assertResponseIsSuccessful();
         $this->assertCount(0, $this->client->getCrawler()->filter('#admin-bootstrap'));
     }

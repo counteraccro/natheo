@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 2.5
+ * @version 2.6
  * Client de l'API v2, commun au site public et au back-office
  */
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
@@ -55,6 +55,13 @@ export class ApiClient {
 
   get locale(): string {
     return this.options.locale;
+  }
+
+  /**
+   * En-tête Authorization d'une requête faite hors du client (Swagger UI), null sans token
+   */
+  async authorization(): Promise<string | null> {
+    return this.options.token ? 'Bearer ' + (await this.options.token()) : null;
   }
 
   /**
@@ -200,7 +207,7 @@ export class ApiClient {
     perform: (authorization: string | null) => Promise<Response>,
     retried: boolean = false
   ): Promise<Response> {
-    const response = await perform(this.options.token ? 'Bearer ' + (await this.options.token()) : null);
+    const response = await perform(await this.authorization());
     if (response.status === 401 && !retried && this.options.onUnauthorized && (await this.options.onUnauthorized())) {
       return this.authorized(perform, true);
     }

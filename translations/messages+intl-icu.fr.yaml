@@ -13,10 +13,6 @@ global.color.blue: Bleu
 global.color.green: Vert
 global.color.purple: Violet
 global.color.red: Rouge
-global.leave_form.body: <b>Des modifications non sauvegardées</b> ont été détectées, confirmez-vous vouloir <b>quitter la page</b> ? Toutes les modifications non sauvegardées seront perdues
-global.leave_form.button_no: Non, je souhaite rester
-global.leave_form.button_yes: Oui, je souhaite quitter la page
-global.leave_form.title: Modifications non sauvegardées détectées
 global.locale.en: Anglais
 global.locale.es: Espagnol
 global.locale.fr: Français

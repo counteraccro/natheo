@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Construit le menu du back-office visible par l'utilisateur courant, pour la sidebar, le header et l'API
  */
 
@@ -171,72 +171,6 @@ final class AdminMenuBuilder implements ResetInterface
             ],
         );
         return array_values($modules);
-    }
-
-    /**
-     * Marque l'entrée de la page courante et ouvre ses ancêtres. Sans entrée pour la page, l'entrée active est la
-     * dernière citée par le fil d'Ariane
-     * @param AdminMenuNode[] $tree
-     * @param string $route route courante
-     * @param array<string, mixed> $parameters paramètres de la requête courante
-     * @param array<int, array{0: string, 1: array<string, mixed>}> $breadcrumb routes du fil d'Ariane et leurs paramètres
-     * @return void
-     */
-    public function markActive(array $tree, string $route, array $parameters, array $breadcrumb = []): void
-    {
-        $candidates = [[$route, $parameters], ...array_reverse($breadcrumb)];
-        foreach ($candidates as [$candidateRoute, $candidateParameters]) {
-            $path = $this->findPath($tree, $candidateRoute, $candidateParameters);
-            if ($path !== []) {
-                $active = array_pop($path);
-                $active->active = true;
-                foreach ($path as $ancestor) {
-                    $ancestor->open = true;
-                }
-                return;
-            }
-        }
-    }
-
-    /**
-     * Chemin vers la première entrée qui mène à la route avec ces paramètres
-     * @param AdminMenuNode[] $nodes
-     * @param string $route
-     * @param array<string, mixed> $parameters
-     * @return AdminMenuNode[] ancêtres puis entrée trouvée, vide si aucune
-     */
-    private function findPath(array $nodes, string $route, array $parameters): array
-    {
-        foreach ($nodes as $node) {
-            if ($this->matches($node->item, $route, $parameters)) {
-                return [$node];
-            }
-            $path = $this->findPath($node->children, $route, $parameters);
-            if ($path !== []) {
-                return [$node, ...$path];
-            }
-        }
-        return [];
-    }
-
-    /**
-     * Une entrée correspond quand sa route est la route demandée et que ses paramètres y ont la même valeur
-     * @param AdminMenuItem $item
-     * @param string $route
-     * @param array<string, mixed> $parameters
-     * @return bool
-     */
-    private function matches(AdminMenuItem $item, string $route, array $parameters): bool
-    {
-        if ($item->legacyRoute !== $route) {
-            return false;
-        }
-        foreach ($item->routeParameters as $name => $value) {
-            if (!isset($parameters[$name]) || (string) $parameters[$name] !== (string) $value) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /**
