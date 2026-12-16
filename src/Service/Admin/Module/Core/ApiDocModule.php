@@ -36,7 +36,6 @@ final class ApiDocModule implements AdminModuleInterface
             role: 'ROLE_ADMIN',
             label: t('admin_module.module.api_doc.label', domain: 'admin_module'),
             description: t('admin_module.module.api_doc.description', domain: 'admin_module'),
-            routePrefixes: ['admin_api_doc_'],
         );
     }
 

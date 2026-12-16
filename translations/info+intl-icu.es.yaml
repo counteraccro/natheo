@@ -1,14 +1,3 @@
-info.index.title: Información
-info.index.description: Información sobre el entorno web de su aplicación
-info.cms.title: Mi sitio
-info.browser.title: Mi navegador
-info.server.software_version: Servidor
-info.server.upload_max_file: Tamaño máx. de subida
-info.cms.version: Versión
-info.cms.url: URL
-info.database.type: Tipo
-info.database.user: Usuario
-info.browser.info: Navegador
 info.screen.title: "Información"
 info.screen.description: "Versiones y ajustes del servidor que ejecuta el sitio."
 info.screen.button_copy: "Copiar el informe"

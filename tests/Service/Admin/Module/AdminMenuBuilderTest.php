@@ -146,11 +146,11 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testActiveByParameters(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $builder->markActive($builder->getTree(), 'admin_api_doc_index', ['scope' => 'public']);
+        $builder->markActive($builder->getTree(), 'front_sitemap', ['scope' => 'public']);
         $this->assertSame(['token_public'], $this->activeIds($builder));
 
         $builder->reset();
-        $builder->markActive($builder->getTree(), 'admin_api_doc_index', []);
+        $builder->markActive($builder->getTree(), 'front_sitemap', []);
         $this->assertSame([], $this->activeIds($builder));
 
         $builder->reset();
@@ -158,7 +158,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
             $builder->getTree(),
             'admin_user_switch',
             ['id' => 3],
-            [['admin_api_doc_index', ['scope' => 'back_office']]],
+            [['front_sitemap', ['scope' => 'back_office']]],
         );
         $this->assertSame(['token_back'], $this->activeIds($builder));
     }
@@ -187,9 +187,9 @@ class AdminMenuBuilderTest extends AppWebTestCase
     public function testHiddenItem(): void
     {
         $builder = $this->createBuilder($this->createUserSuperAdmin());
-        $html = $this->renderSidebar($builder, 'admin_info_phpinfo');
+        $html = $this->renderSidebar($builder, 'auth_reset_password_user');
 
-        $this->assertCount(0, $html->filter('a[href="' . $this->router->generate('admin_info_phpinfo') . '"]'));
+        $this->assertCount(0, $html->filter('a[href="' . $this->router->generate('auth_reset_password_user') . '"]'));
         $this->assertCount(1, $html->filter('#submenu-token.open'));
         $this->assertCount(1, $html->filter('#submenu-system.open'));
         $this->assertCount(0, $html->filter('a.active'));
@@ -207,7 +207,7 @@ class AdminMenuBuilderTest extends AppWebTestCase
                 'archive',
                 items: [
                     $this->createTestMenuItem('archive', 'content', 30, options: ['hidden' => true]),
-                    $this->createTestMenuItem('archive_new', 'archive', 10, 'admin_info_index', ['shortcut' => true]),
+                    $this->createTestMenuItem('archive_new', 'archive', 10, 'front_no_local', ['shortcut' => true]),
                 ],
             ),
         ]);
@@ -250,14 +250,12 @@ class AdminMenuBuilderTest extends AppWebTestCase
         $this->assertCount(
             1,
             $html->filter(
-                '.active > a[aria-current="page"][href="' .
-                    $this->router->generate('admin_app_token') .
-                    '"]',
+                '.active > a[aria-current="page"][href="' . $this->router->generate('admin_app_token') . '"]',
             ),
         );
         $this->assertCount(
             1,
-            $html->filter('#submenu-tag a[href="' . $this->router->generate('admin_info_index') . '"]'),
+            $html->filter('#submenu-tag a[href="' . $this->router->generate('front_no_local') . '"]'),
         );
         $this->assertSame('4', trim($html->filter('#submenu-content span.rounded-full')->text()));
         $this->assertCount(1, $html->filter('span.rounded-full'));
@@ -358,19 +356,19 @@ class AdminMenuBuilderTest extends AppWebTestCase
                 'tag',
                 items: [
                     $this->createTestMenuItem('tag', 'content', 10, 'admin_app_token'),
-                    $this->createTestMenuItem('tag_stats', 'tag', 10, 'admin_info_index'),
+                    $this->createTestMenuItem('tag_stats', 'tag', 10, 'front_no_local'),
                 ],
                 badges: ['tag' => 4, 'page' => 2, 'tag_stats' => 0],
             ),
             $this->createTestModule('token', 'ROLE_SUPER_ADMIN', [
                 $this->createTestMenuItem('token', 'system', 10),
-                $this->createTestMenuItem('token_public', 'token', 10, 'admin_api_doc_index', [
+                $this->createTestMenuItem('token_public', 'token', 10, 'front_sitemap', [
                     'routeParameters' => ['scope' => 'public'],
                 ]),
-                $this->createTestMenuItem('token_back', 'token', 10, 'admin_api_doc_index', [
+                $this->createTestMenuItem('token_back', 'token', 10, 'front_sitemap', [
                     'routeParameters' => ['scope' => 'back_office'],
                 ]),
-                $this->createTestMenuItem('token_new', 'token', 30, 'admin_info_phpinfo', [
+                $this->createTestMenuItem('token_new', 'token', 30, 'auth_reset_password_user', [
                     'hidden' => true,
                     'shortcut' => true,
                 ]),

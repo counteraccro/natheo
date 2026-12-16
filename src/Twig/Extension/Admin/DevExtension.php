@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 2.1
+ * @version 2.2
  * Retourne des infos pour le développement
  */
 
@@ -60,16 +60,6 @@ class DevExtension extends AppAdminExtension
             'env' => $info['env'],
             'database' => $info['database'],
         ];
-    }
-
-    /**
-     * Retourne les informations PHP
-     * @return void
-     */
-    #[AsTwigFunction('getPhpInfo', isSafe: ['html'])]
-    public function getPhpInfo(): void
-    {
-        phpinfo();
     }
 
     #[AsTwigFunction('listeUsersToLogin', isSafe: ['html'])]

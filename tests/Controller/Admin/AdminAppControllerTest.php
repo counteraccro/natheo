@@ -164,7 +164,11 @@ class AdminAppControllerTest extends AppWebTestCase
     public function testTwigRoutesTakePriority(): void
     {
         $this->client->loginUser($this->createUserAdmin(), 'admin');
-        $this->client->request('GET', $this->router->generate('admin_api_doc_index'), server: self::HTML);
+        $this->client->request(
+            'GET',
+            $this->router->generate('admin_tag_preview', ['locale' => 'fr']),
+            server: self::HTML,
+        );
         $this->assertResponseIsSuccessful();
         $this->assertCount(0, $this->client->getCrawler()->filter('#admin-bootstrap'));
     }

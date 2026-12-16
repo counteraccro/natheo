@@ -42,7 +42,7 @@ class AdminMenuRegistryTest extends TestCase
             [
                 $this->createTestMenu([
                     $this->createTestMenuItem('content', null, 10),
-                    $this->createTestMenuItem('home', null, 5, 'admin_api_doc_index'),
+                    $this->createTestMenuItem('home', null, 5, 'front_sitemap'),
                 ]),
             ],
         );
@@ -70,7 +70,7 @@ class AdminMenuRegistryTest extends TestCase
             [
                 $this->createTestModule('token', 'ROLE_ADMIN', [
                     $this->createTestMenuItem('token', 'system'),
-                    $this->createTestMenuItem('token_new', 'token', 10, 'admin_info_phpinfo', [
+                    $this->createTestMenuItem('token_new', 'token', 10, 'auth_reset_password_user', [
                         'role' => 'ROLE_SUPER_ADMIN',
                     ]),
                 ]),
