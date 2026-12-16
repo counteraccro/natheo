@@ -1,5 +1,5 @@
 api_doc.screen.title: "Documentación de la API"
-api_doc.screen.description: "Esta página describe todas las operaciones de la API v2. Las operaciones de administración no aparecen en la documentación pública y todavía pueden cambiar antes de la versión 2.2."
+api_doc.screen.description: "Operaciones de la API v2, incluidas las de administración, que todavía pueden cambiar antes de la versión 2.2."
 api_doc.screen.api_version: "API {version}"
 api_doc.screen.openapi_version: "OpenAPI {version}"
 api_doc.screen.path_count: "{count, plural, one {# ruta} other {# rutas}}"
