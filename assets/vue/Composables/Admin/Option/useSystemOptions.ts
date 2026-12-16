@@ -8,7 +8,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toApiError, notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { useConfirm } from '@/vue/Composables/Admin/useConfirm';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
@@ -113,7 +113,6 @@ export function useSystemOptions(): SystemOptions {
   const replace = (option: AdminOption): void => {
     all.value = all.value.map((candidate) => (candidate.id === option.id ? option : candidate));
   };
-  const failure = (caught: unknown): ApiError => (caught instanceof ApiError ? caught : ApiError.fromNetwork(caught));
   const path = (option: AdminOption): string => `${RESOURCE}/${option.id}`;
   // Lu hors du flot de contrôle : write() le renseigne pendant un await
   const conflictId = (): string | null => conflict.value?.id ?? null;
@@ -134,7 +133,7 @@ export function useSystemOptions(): SystemOptions {
       draft.value = { ...draft.value, [option.id]: storedValue(updated) };
       return [];
     } catch (caught) {
-      const error = failure(caught);
+      const error = toApiError(caught);
       if (error.status === 412) {
         conflict.value = (await api.getResource<AdminOption>(path(option))).data;
         return [];
@@ -156,8 +155,7 @@ export function useSystemOptions(): SystemOptions {
       if (violations.length > 0) errors.set(violations);
       else if (conflictId() === null) saved.value = option.id;
     } catch (caught) {
-      const error = failure(caught);
-      notify('danger', error.title, error.detail ?? undefined);
+      notifyApiError(caught);
     } finally {
       // Une valeur refusée revient à la valeur enregistrée
       if (saved.value !== option.id && conflictId() === null) {
@@ -181,8 +179,7 @@ export function useSystemOptions(): SystemOptions {
         if (found.length === 0 && conflictId() !== option.id) count++;
       }
     } catch (caught) {
-      const error = failure(caught);
-      notify('danger', error.title, error.detail ?? undefined);
+      notifyApiError(caught);
     } finally {
       saving.value = false;
     }
@@ -196,8 +193,7 @@ export function useSystemOptions(): SystemOptions {
       all.value = (await api.getCollection<AdminOption>(RESOURCE)).members;
       loadDraft();
     } catch (caught) {
-      const error = failure(caught);
-      notify('danger', error.title, error.detail ?? undefined);
+      notifyApiError(caught);
     } finally {
       loading.value = false;
     }
@@ -244,8 +240,7 @@ export function useSystemOptions(): SystemOptions {
         errors.set(violations);
         if (violations.length === 0) notify('success', t('option_system.screen.saved_count', { count: 1 }));
       } catch (caught) {
-        const error = failure(caught);
-        notify('danger', error.title, error.detail ?? undefined);
+        notifyApiError(caught);
       } finally {
         saving.value = false;
       }
@@ -272,8 +267,7 @@ export function useSystemOptions(): SystemOptions {
         if (option) replace({ ...option, value: resetAt });
         notify('success', t('option_system.consent_reset.done'));
       } catch (caught) {
-        const error = failure(caught);
-        notify('danger', error.title, error.detail ?? undefined);
+        notifyApiError(caught);
       }
     },
   };

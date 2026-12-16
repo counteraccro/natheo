@@ -6,7 +6,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toApiError, notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { useConfirm } from '@/vue/Composables/Admin/useConfirm';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
@@ -121,11 +121,6 @@ export function useTranslationEditor(): TranslationEditor {
 
   const setPath = (): string =>
     `/admin/translation_sets/${encodeURIComponent(domain.value)}/${encodeURIComponent(locale.value)}`;
-  const failure = (caught: unknown): ApiError => (caught instanceof ApiError ? caught : ApiError.fromNetwork(caught));
-  const report = (caught: unknown): void => {
-    const error = failure(caught);
-    notify('danger', error.title, error.detail ?? undefined);
-  };
 
   let messagesRequest: AbortController | null = null;
   const loadMessages = async (): Promise<void> => {
@@ -146,7 +141,7 @@ export function useTranslationEditor(): TranslationEditor {
       messages.value = result.members;
       total.value = result.total;
     } catch (caught) {
-      if (!request.signal.aborted) report(caught);
+      if (!request.signal.aborted) notifyApiError(caught);
     }
   };
 
@@ -182,7 +177,7 @@ export function useTranslationEditor(): TranslationEditor {
       );
       await refresh();
     } catch (caught) {
-      report(caught);
+      notifyApiError(caught);
     } finally {
       loading.value = false;
     }
@@ -211,7 +206,7 @@ export function useTranslationEditor(): TranslationEditor {
       announce();
       notify('success', t('translation.edit.saved', { count: keys.length }));
     } catch (caught) {
-      const error = failure(caught);
+      const error = toApiError(caught);
       if (error.status === 412) {
         conflict.value = true;
         await refresh();
@@ -223,7 +218,7 @@ export function useTranslationEditor(): TranslationEditor {
           }))
         );
       } else {
-        report(error);
+        notifyApiError(error);
       }
     } finally {
       saving.value = false;
@@ -262,7 +257,7 @@ export function useTranslationEditor(): TranslationEditor {
       announce();
       notify('success', message.orphan ? t('translation.orphan.deleted') : t('translation.revert.done'));
     } catch (caught) {
-      report(caught);
+      notifyApiError(caught);
     }
   };
 

@@ -7,7 +7,7 @@
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm } from '@/vue/Composables/Admin/useConfirm';
 import { notifyResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
@@ -66,11 +66,6 @@ export function useNotificationFeed(): NotificationFeed {
   const selected = ref<number[]>([]);
   let request = 0;
 
-  const fail = (caught: unknown): void => {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
-  };
-
   /** Faux si la requête a échoué */
   const load = async (append = false): Promise<boolean> => {
     const current = ++request;
@@ -90,7 +85,7 @@ export function useNotificationFeed(): NotificationFeed {
       total.value = all?.total ?? list.total;
       return true;
     } catch (caught) {
-      if (current === request) fail(caught);
+      if (current === request) notifyApiError(caught);
       return false;
     } finally {
       if (current === request) loading.value = false;
@@ -127,7 +122,7 @@ export function useNotificationFeed(): NotificationFeed {
       targets.map((id) => api.patch(`${NOTIFICATIONS_RESOURCE}/${id}`, { read }))
     );
     const failure = results.find((result) => result.status === 'rejected');
-    if (failure) fail(failure.reason);
+    if (failure) notifyApiError(failure.reason);
     await reload();
     return failure ? null : targets.length;
   };
@@ -182,7 +177,7 @@ export function useNotificationFeed(): NotificationFeed {
       const results = await Promise.allSettled(ids.map((id) => api.delete(`${NOTIFICATIONS_RESOURCE}/${id}`)));
       const failure = results.find((result) => result.status === 'rejected');
       if (failure) {
-        fail(failure.reason);
+        notifyApiError(failure.reason);
       } else {
         notify('success', t('notification.screen.deleted', { count: ids.length }));
       }
@@ -195,7 +190,7 @@ export function useNotificationFeed(): NotificationFeed {
         const result = await api.post<AdminNotificationReading>('/admin/notification_readings', {});
         notify('success', t('notification.screen.read_all_done', { count: result.updated }));
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
       }
       await reload();
     },

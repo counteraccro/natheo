@@ -6,7 +6,7 @@
  */
 import { onMounted, ref, type Ref } from 'vue';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toApiError, notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useAdminResource, type AdminResource } from '@/vue/Composables/Admin/useAdminResource';
 import { useConfirm } from '@/vue/Composables/Admin/useConfirm';
@@ -71,12 +71,12 @@ export function useAccount(): Account {
   const closing = ref(false);
 
   const fail = (caught: unknown, errors?: FormErrors): void => {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+    const error = toApiError(caught);
     if (error.status === 422 && errors) {
       errors.set(violationsFrom(error.body));
       return;
     }
-    notify('danger', error.title, error.detail ?? undefined);
+    notifyApiError(error);
   };
 
   /** L'avatar et le mot de passe changent la date du compte, donc son ETag : relu sans toucher au formulaire */

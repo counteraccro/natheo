@@ -5,8 +5,7 @@
  * enregistrement de traductions
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, type ComputedRef, type Ref } from 'vue';
-import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { onResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
 import type { AdminTranslationDomain } from '@/ts/Admin/Api/AdminTranslation.type';
@@ -62,8 +61,7 @@ export function useTranslationDomains(): TranslationDomains {
     try {
       domains.value = (await api.getCollection<AdminTranslationDomain>('/admin/translation_domains')).members;
     } catch (caught) {
-      const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-      notify('danger', error.title, error.detail ?? undefined);
+      notifyApiError(caught);
     } finally {
       loading.value = false;
     }
