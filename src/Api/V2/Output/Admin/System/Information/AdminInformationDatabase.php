@@ -22,6 +22,9 @@ final readonly class AdminInformationDatabase
      * @param string|null $host null pour une connexion par socket
      * @param int|null $port
      * @param string $name
+     * @param int $tableCount
+     * @param int $rowCount lignes de toutes les tables, estimées par la base au-delà de 100 000 par table
+     * @param int $size taille des tables et de leurs index en octets
      */
     public function __construct(
         #[
@@ -36,5 +39,8 @@ final readonly class AdminInformationDatabase
         #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public ?string $host,
         #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public ?int $port,
         #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public string $name,
+        #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public int $tableCount,
+        #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public int $rowCount,
+        #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public int $size,
     ) {}
 }

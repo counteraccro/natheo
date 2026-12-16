@@ -33,7 +33,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 openapi: new OpenApiOperation(
                     summary: 'Versions et réglages du serveur qui fait tourner le site',
                     description: 'Nathéo, PHP, serveur web et base de données. La base est lue sur la connexion ' .
-                        'Doctrine, sans l\'utilisateur ni le mot de passe. Une limite vaut null quand elle est ' .
+                        'Doctrine, sans l\'utilisateur ni le mot de passe, avec ses totaux comptés comme dans GET ' .
+                        '/admin/database_tables. Une limite vaut null quand elle est ' .
                         'retirée, les tailles sont en octets.',
                 ),
                 normalizationContext: ['groups' => ['admin_system_information:read']],

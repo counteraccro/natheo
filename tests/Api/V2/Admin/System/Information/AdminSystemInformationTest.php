@@ -11,6 +11,7 @@ namespace App\Tests\Api\V2\Admin\System\Information;
 
 use App\Api\V2\Resource\Admin\System\Information\AdminSystemInformation;
 use App\Enum\Admin\System\Information\DatabasePlatform;
+use App\Service\Api\Admin\Tools\Database\ApiAdminDatabaseService;
 use App\Tests\Api\V2\AppApiV2TestCase;
 use Doctrine\DBAL\Connection;
 
@@ -44,7 +45,12 @@ class AdminSystemInformationTest extends AppApiV2TestCase
         $this->assertSame($connection->getServerVersion(), $content['database']['serverVersion']);
         $this->assertSame($connection->getDatabase(), $content['database']['name']);
         $this->assertSame(
-            ['platform', 'serverVersion', 'host', 'port', 'name'],
+            $container->get(ApiAdminDatabaseService::class)->getTotals(),
+            array_intersect_key($content['database'], ['tableCount' => 0, 'rowCount' => 0, 'size' => 0]),
+        );
+        $this->assertGreaterThan(0, $content['database']['tableCount']);
+        $this->assertSame(
+            ['platform', 'serverVersion', 'host', 'port', 'name', 'tableCount', 'rowCount', 'size'],
             array_values(array_filter(array_keys($content['database']), fn(string $key) => $key[0] !== '@')),
         );
     }

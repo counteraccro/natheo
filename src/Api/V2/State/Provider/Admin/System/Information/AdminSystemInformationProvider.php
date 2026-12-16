@@ -16,6 +16,7 @@ use App\Api\V2\Output\Admin\System\Information\AdminInformationNatheo;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationPhp;
 use App\Api\V2\Resource\Admin\System\Information\AdminSystemInformation;
 use App\Service\Api\Admin\System\Information\ApiAdminInformationService;
+use App\Service\Api\Admin\Tools\Database\ApiAdminDatabaseService;
 use Doctrine\DBAL\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -25,7 +26,10 @@ use Psr\Container\NotFoundExceptionInterface;
  */
 final readonly class AdminSystemInformationProvider implements ProviderInterface
 {
-    public function __construct(private ApiAdminInformationService $informationService) {}
+    public function __construct(
+        private ApiAdminInformationService $informationService,
+        private ApiAdminDatabaseService $databaseService,
+    ) {}
 
     /**
      * @param Operation $operation
@@ -45,7 +49,7 @@ final readonly class AdminSystemInformationProvider implements ProviderInterface
         $information->php = new AdminInformationPhp(...$this->informationService->getPhp());
         $information->webServer = $this->informationService->getWebServer();
         $information->database = new AdminInformationDatabase(
-            ...[...$database, 'platform' => $database['platform']->getSlug()],
+            ...[...$database, ...$this->databaseService->getTotals(), 'platform' => $database['platform']->getSlug()],
         );
         return $information;
     }
