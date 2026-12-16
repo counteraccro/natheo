@@ -59,6 +59,25 @@ class AdminSystemInformationTest extends AppApiV2TestCase
     }
 
     /**
+     * Taille lue dans php.ini : unité convertie en octets, -1 donné comme illimité
+     * @return void
+     */
+    public function testMemoryLimit(): void
+    {
+        $headers = $this->adminSessionHeaders($this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]));
+        $initial = (string) ini_get('memory_limit');
+        try {
+            foreach (['1G' => 1024 ** 3, '-1' => null] as $value => $expected) {
+                ini_set('memory_limit', (string) $value);
+                $content = $this->decode($this->requestV2('GET', '/admin/system_information', headers: $headers));
+                $this->assertSame($expected, $content['php']['memoryLimit'], (string) $value);
+            }
+        } finally {
+            ini_set('memory_limit', $initial);
+        }
+    }
+
+    /**
      * Module réservé au super administrateur ; refus sans jeton
      * @return void
      */
