@@ -42,6 +42,8 @@ export interface AdminBootstrapUrls {
   pageEdit: string | null;
   /** Connexion en tant qu'un utilisateur, identifiant 0 à remplacer ; null quand le module Utilisateurs est masqué */
   impersonate: string | null;
+  /** Dossier des fichiers de Swagger UI servis par API Platform ; null quand le module Documentation API est masqué */
+  swaggerUi: string | null;
 }
 
 export interface AdminBootstrapOptions {

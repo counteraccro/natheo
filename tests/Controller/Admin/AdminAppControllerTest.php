@@ -101,6 +101,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertIsBool($bootstrap['options']['commentWaitValidation']);
         $this->assertSame('/admin/fr/pages/0', $bootstrap['urls']['pageEdit']);
         $this->assertNull($bootstrap['urls']['impersonate']);
+        $this->assertNull($bootstrap['urls']['swaggerUi']);
         $this->assertFalse($bootstrap['user']['founder']);
         $this->assertContains($bootstrap['options']['userDeletion'], ['anonymize', 'delete', null]);
         $this->assertContains('png', $bootstrap['options']['media']['extensions']);
@@ -140,6 +141,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertTrue($bootstrap['user']['founder']);
         $this->assertSame('anonymize', $bootstrap['options']['userDeletion']);
         $this->assertSame($this->router->generate('admin_user_switch', ['id' => 0]), $bootstrap['urls']['impersonate']);
+        $this->assertSame('/bundles/apiplatform/swagger-ui/', $bootstrap['urls']['swaggerUi']);
     }
 
     /**

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Module de la documentation de l'API avec les opérations d'administration
  */
 
@@ -52,7 +52,9 @@ final class ApiDocModule implements AdminModuleInterface
                 icon: 'M10 3v4a1 1 0 0 1-1 1H5m5 4-2 2 2 2m4-4 2 2-2 2m5-12v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1Z',
                 parent: CoreMenu::SYSTEM,
                 position: 40,
-                legacyRoute: 'admin_api_doc_index',
+                route: 'api_documentation',
+                path: 'api_documentation',
+                operation: 'admin_api_documentation_get',
             ),
         ];
     }

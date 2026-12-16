@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Données de démarrage de l'application Vue du back-office : session API, utilisateur, site, liens, options et textes
  */
 
@@ -32,6 +32,7 @@ use Pentatrion\ViteBundle\Service\EntrypointsLookupCollection;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Component\Asset\Packages;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\HttpFoundation\Request;
@@ -62,6 +63,7 @@ class AdminAppBootstrapService extends AppAdminService
         private readonly AdminMenuBuilder $menuBuilder,
         private readonly ApiAdminNotificationService $notificationService,
         private readonly ApiAdminUserService $adminUserService,
+        private readonly Packages $packages,
     ) {
         parent::__construct($handlers);
     }
@@ -125,6 +127,9 @@ class AdminAppBootstrapService extends AppAdminService
                     : null,
                 'impersonate' => $this->menuBuilder->isModuleVisible(CoreModuleId::USER->value)
                     ? $router->generate('admin_user_switch', [...$parameters, 'id' => 0])
+                    : null,
+                'swaggerUi' => $this->menuBuilder->isModuleVisible(CoreModuleId::API_DOC->value)
+                    ? $this->packages->getUrl('bundles/apiplatform/swagger-ui/')
                     : null,
             ],
             'options' => [
