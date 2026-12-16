@@ -5,7 +5,8 @@
  * proposés à l'utilisateur, erreurs du serveur web traduites et envoi à refaire
  */
 import { computed, reactive, type ComputedRef } from 'vue';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import type { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
 import { formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { readVideo, type VideoMetadata } from '@/vue/Composables/Admin/Media/videoFrame';
@@ -131,7 +132,7 @@ export function createMediaUpload(deps: MediaUploadDeps): MediaUpload {
       Object.assign(item, { status: 'done', progress: 100, media });
       deps.onUploaded?.(media, item);
     } catch (caught) {
-      const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+      const error = toApiError(caught);
       const instance = (error.body as { instance?: unknown } | null)?.instance;
       if (error.status === 409 && typeof instance === 'string') {
         item.status = 'duplicate';

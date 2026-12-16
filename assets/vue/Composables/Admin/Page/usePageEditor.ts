@@ -15,7 +15,8 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import type { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toApiError, notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { notify } from '@/vue/Composables/Global/toast';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { useFormErrors, violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
@@ -153,14 +154,14 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
    * @param caught
    */
   const fail = (caught: unknown): void => {
-    const apiError = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+    const apiError = toApiError(caught);
     if (apiError.status === 412) {
       conflict.value = true;
       notify('warning', t('admin_app.resource.conflict_title'), t('admin_app.resource.conflict_text'));
     } else if (apiError.status === 422) {
       errors.set(violationsFrom(apiError.body));
     } else {
-      notify('danger', apiError.title, apiError.detail ?? undefined);
+      notifyApiError(apiError);
     }
   };
 
@@ -268,7 +269,7 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
       track();
       await findNewerRevision();
     } catch (caught) {
-      error.value = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+      error.value = toApiError(caught);
       form.value = null;
     } finally {
       loading.value = false;

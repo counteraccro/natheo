@@ -7,7 +7,7 @@
 import { computed } from 'vue';
 import { randomHexColor, UiCombobox, UiField, UiIcon } from '@ui';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useCan } from '@/vue/Composables/Admin/useCan';
 import { TAG_COLLECTION } from '@/vue/Composables/Admin/Page/pageContent';
@@ -58,8 +58,7 @@ const create = async (label: string): Promise<void> => {
     form.value.tags.push({ id: tag.id, label: tag.label, color: tag.color, disabled: tag.disabled });
     notify('success', t('page.tags.created', { label: tag.label }));
   } catch (caught) {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
+    notifyApiError(caught);
   }
 };
 
