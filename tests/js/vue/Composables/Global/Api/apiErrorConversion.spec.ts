@@ -12,13 +12,16 @@ const ALLOWED = [
   '/assets/vue/Composables/Global/Api/notifyApiError.ts',
 ];
 
+/** Notification du titre et du détail d'une erreur, propre à notifyApiError() */
+const HAND_NOTIFY = /notify\(\s*'danger',\s*[\w.]+\.title,\s*[\w.]+\.detail\b/;
+
 /**
- * Lignes qui convertissent une exception en ApiError sans passer par toApiError()
+ * Lignes qui convertissent ou notifient une erreur de l'API sans passer par les helpers
  */
 const conversions = (source: string): string[] =>
   source
     .split('\n')
-    .filter((line) => line.includes('ApiError.fromNetwork('))
+    .filter((line) => line.includes('ApiError.fromNetwork(') || HAND_NOTIFY.test(line))
     .map((line) => line.trim());
 
 describe("Conversion des erreurs de l'API", () => {
@@ -37,5 +40,14 @@ describe("Conversion des erreurs de l'API", () => {
     expect(
       conversions('const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);\nnotify(x);')
     ).toEqual(['const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);']);
+  });
+
+  it("repère une notification de l'erreur écrite à la main", () => {
+    expect(conversions("notify('danger', error.title, error.detail ?? undefined);")).toEqual([
+      "notify('danger', error.title, error.detail ?? undefined);",
+    ]);
+    expect(conversions("notify('danger', t('media.notify.download_failed'), error.detail ?? error.title);")).toEqual(
+      []
+    );
   });
 });
