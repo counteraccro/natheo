@@ -30,5 +30,10 @@ export interface AdminSystemInformation {
     host: string | null;
     port: number | null;
     name: string;
+    tableCount: number;
+    /** Lignes de toutes les tables, estimées par la base au-delà de 100 000 par table */
+    rowCount: number;
+    /** Taille des tables et de leurs index en octets */
+    size: number;
   };
 }

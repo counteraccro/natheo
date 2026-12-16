@@ -27,7 +27,16 @@ const INFO: AdminSystemInformation = {
     extensions: ['Core', 'intl', 'pdo_mysql', 'Zend OPcache'],
   },
   webServer: 'nginx/1.27.3',
-  database: { platform: 'postgresql', serverVersion: '16.6', host: 'db', port: 5432, name: 'natheo' },
+  database: {
+    platform: 'postgresql',
+    serverVersion: '16.6',
+    host: 'db',
+    port: 5432,
+    name: 'natheo',
+    tableCount: 31,
+    rowCount: 12480,
+    size: 3145728,
+  },
 };
 
 /** Traducteur de test : la clé suivie de ses paramètres */
@@ -74,6 +83,11 @@ describe('informationSections', () => {
   it("écrit l'hôte de la base avec son port", () => {
     expect(rowOf(INFO, 'info.database.server')?.value).toBe('db:5432');
     expect(rowOf({ ...INFO, database: { ...INFO.database, port: null } }, 'info.database.server')?.value).toBe('db');
+  });
+  it('totalise les tables, les lignes et la taille de la base', () => {
+    expect(rowOf(INFO, 'info.database.table_count')?.value).toBe('31');
+    expect(rowOf(INFO, 'info.database.row_count')?.value).toBe((12480).toLocaleString('fr'));
+    expect(rowOf(INFO, 'info.database.size')?.value).toMatch(/^3/);
   });
 });
 

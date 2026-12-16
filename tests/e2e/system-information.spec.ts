@@ -19,6 +19,7 @@ test.describe('super administrateur', () => {
     const database = page.getByRole('region', { name: 'Base de données' });
     await expect(database.getByText(/^(MySQL|MariaDB|PostgreSQL)$/)).toBeVisible();
     await expect(database.getByText(/_test$/)).toBeVisible();
+    await expect(database.getByText('Tables', { exact: true })).toBeVisible();
 
     const extensions = page.getByRole('region', { name: 'Extensions PHP' });
     await extensions.getByRole('searchbox', { name: 'Rechercher une extension' }).fill('INTL');

@@ -125,6 +125,9 @@ export function informationSections(
           ? { ...unset, label: t('info.database.server') }
           : { label: t('info.database.server'), value: port === null ? host : `${host}:${port}`, mono: true },
         { label: t('info.database.name'), value: info.database.name, mono: true },
+        { label: t('info.database.table_count'), value: info.database.tableCount.toLocaleString(locale) },
+        { label: t('info.database.row_count'), value: info.database.rowCount.toLocaleString(locale) },
+        { label: t('info.database.size'), value: formatSize(info.database.size, locale) },
       ],
       note: null,
     },
