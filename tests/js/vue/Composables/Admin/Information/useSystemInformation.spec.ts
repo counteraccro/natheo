@@ -115,6 +115,15 @@ describe('createSystemInformation', () => {
     expect(toast.notify).toHaveBeenCalledWith('success', 'info.screen.copied');
   });
 
+  it('signale une copie refusée par le navigateur', async () => {
+    const copy = vi.fn().mockRejectedValue(new DOMException('refus', 'NotAllowedError'));
+    const api = { get: vi.fn().mockResolvedValue(INFO) } as unknown as ApiClient;
+    const screen = createSystemInformation({ api, t, locale: 'fr', copy });
+    await screen.load();
+    await screen.copyReport();
+    expect(toast.notify).toHaveBeenCalledWith('danger', 'info.screen.copy_failed');
+  });
+
   it("signale une erreur de l'API", async () => {
     const api = { get: vi.fn().mockRejectedValue(new ApiError(500, 'Erreur')) } as unknown as ApiClient;
     const screen = createSystemInformation({ api, t, locale: 'fr' });

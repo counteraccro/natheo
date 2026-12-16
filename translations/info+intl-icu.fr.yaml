@@ -1,6 +1,7 @@
 info.screen.title: "Informations"
 info.screen.description: "Versions et réglages du serveur qui fait tourner le site."
 info.screen.button_copy: "Copier le rapport"
+info.screen.copy_failed: "La copie a été refusée par le navigateur."
 info.screen.copied: "Rapport copié dans le presse-papiers."
 info.screen.new_tab: "(nouvel onglet)"
 info.report.line: "{label} : {value}"

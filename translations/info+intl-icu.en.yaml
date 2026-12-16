@@ -1,6 +1,7 @@
 info.screen.title: "Information"
 info.screen.description: "Versions and settings of the server that runs the site."
 info.screen.button_copy: "Copy the report"
+info.screen.copy_failed: "The browser refused the copy."
 info.screen.copied: "Report copied to the clipboard."
 info.screen.new_tab: "(new tab)"
 info.report.line: "{label}: {value}"

@@ -185,8 +185,12 @@ export function createSystemInformation(deps: SystemInformationDeps): SystemInfo
     },
     async copyReport(): Promise<void> {
       if (information.value === null) return;
-      await copy(informationReport(sections.value, information.value.php.extensions, t));
-      notify('success', t('info.screen.copied'));
+      try {
+        await copy(informationReport(sections.value, information.value.php.extensions, t));
+        notify('success', t('info.screen.copied'));
+      } catch {
+        notify('danger', t('info.screen.copy_failed'));
+      }
     },
   };
 }
