@@ -19,7 +19,7 @@ const host = ref<HTMLElement | null>(null);
 const spec = shallowRef<OpenApiSpec | null>(null);
 const state = ref<'loading' | 'ready' | 'error'>('loading');
 const pathCount = computed(() => Object.keys(spec.value?.paths ?? {}).length);
-const publicUrl = `${bootstrap.api.prefix}/docs`;
+const publicUrl = bootstrap.urls.apiDocs;
 
 usePageTitle(() => ({ title: t('api_doc.screen.title'), icon: 'file-code' }));
 
@@ -44,7 +44,7 @@ onMounted(async () => {
     <template #description>
       {{ t('api_doc.screen.description') }}
     </template>
-    <template #actions>
+    <template v-if="publicUrl" #actions>
       <UiButton :href="publicUrl" icon="external" target="_blank" rel="noopener">
         {{ t('api_doc.screen.public_link') }}
         <span class="sr-only">{{ t('api_doc.screen.new_tab') }}</span>

@@ -44,6 +44,8 @@ export interface AdminBootstrapUrls {
   impersonate: string | null;
   /** Dossier des fichiers de Swagger UI servis par API Platform ; null quand le module Documentation API est masqué */
   swaggerUi: string | null;
+  /** Documentation publique de l'API ; null quand le module est masqué ou l'API fermée (api_open) */
+  apiDocs: string | null;
 }
 
 export interface AdminBootstrapOptions {

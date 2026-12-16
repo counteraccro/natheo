@@ -83,6 +83,7 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
       pageEdit: '/admin/fr/pages/0',
       impersonate: null,
       swaggerUi: null,
+      apiDocs: null,
     },
     options: {
       notifications: true,

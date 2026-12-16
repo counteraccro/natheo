@@ -131,6 +131,11 @@ class AdminAppBootstrapService extends AppAdminService
                 'swaggerUi' => $this->menuBuilder->isModuleVisible(CoreModuleId::API_DOC->value)
                     ? $this->packages->getUrl('bundles/apiplatform/swagger-ui/')
                     : null,
+                'apiDocs' =>
+                    $this->menuBuilder->isModuleVisible(CoreModuleId::API_DOC->value) &&
+                    $systemOptions->bool(SystemOption::API_OPEN)
+                        ? $router->generate('api_doc')
+                        : null,
             ],
             'options' => [
                 'notifications' => $systemOptions->bool(SystemOption::NOTIFICATIONS_ENABLED),
