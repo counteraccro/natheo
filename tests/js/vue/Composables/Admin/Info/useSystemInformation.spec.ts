@@ -23,6 +23,7 @@ const INFO: AdminSystemInformation = {
     memoryLimit: 536870912,
     uploadMaxFilesize: 67108864,
     postMaxSize: 8388608,
+    uploadLimit: 8388608,
     maxExecutionTime: 30,
     extensions: ['Core', 'intl', 'pdo_mysql', 'Zend OPcache'],
   },
@@ -69,7 +70,14 @@ describe('informationSections', () => {
   it('montre les valeurs absentes et sans limite', () => {
     const info: AdminSystemInformation = {
       ...INFO,
-      php: { ...INFO.php, memoryLimit: null, maxExecutionTime: null, uploadMaxFilesize: null, postMaxSize: null },
+      php: {
+        ...INFO.php,
+        memoryLimit: null,
+        maxExecutionTime: null,
+        uploadMaxFilesize: null,
+        postMaxSize: null,
+        uploadLimit: null,
+      },
       webServer: null,
       database: { ...INFO.database, host: null, port: null },
     };

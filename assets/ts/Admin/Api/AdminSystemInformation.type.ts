@@ -20,6 +20,8 @@ export interface AdminSystemInformation {
     memoryLimit: number | null;
     uploadMaxFilesize: number | null;
     postMaxSize: number | null;
+    /** Plus grand fichier accepté, la plus petite des deux limites précédentes */
+    uploadLimit: number | null;
     maxExecutionTime: number | null;
     extensions: string[];
   };

@@ -19,6 +19,7 @@ final readonly class AdminInformationPhp
      * @param int|null $memoryLimit mémoire d'une requête en octets, null quand illimitée
      * @param int|null $uploadMaxFilesize taille d'un fichier envoyé en octets, null quand illimitée
      * @param int|null $postMaxSize taille d'une requête en octets, null quand illimitée
+     * @param int|null $uploadLimit plus grand fichier accepté en octets, la plus petite des deux limites précédentes
      * @param int|null $maxExecutionTime durée d'exécution en secondes, null quand illimitée
      * @param string[] $extensions noms donnés par PHP, triés sans tenir compte de la casse
      */
@@ -27,6 +28,7 @@ final readonly class AdminInformationPhp
         #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public ?int $memoryLimit,
         #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public ?int $uploadMaxFilesize,
         #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public ?int $postMaxSize,
+        #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public ?int $uploadLimit,
         #[Groups(['admin_system_information:read'])] #[ApiProperty(required: true)] public ?int $maxExecutionTime,
         #[
             Groups(['admin_system_information:read']),

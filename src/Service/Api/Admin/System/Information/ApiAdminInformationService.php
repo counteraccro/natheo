@@ -14,6 +14,7 @@ use App\Service\Api\AppApiService;
 use Doctrine\DBAL\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\Kernel;
 
 class ApiAdminInformationService extends AppApiService
@@ -39,19 +40,21 @@ class ApiAdminInformationService extends AppApiService
 
     /**
      * PHP : version, limites en octets et en secondes (null quand illimitée), extensions chargées
-     * @return array{version: string, memoryLimit: ?int, uploadMaxFilesize: ?int, postMaxSize: ?int, maxExecutionTime: ?int, extensions: string[]}
+     * @return array{version: string, memoryLimit: ?int, uploadMaxFilesize: ?int, postMaxSize: ?int, uploadLimit: ?int, maxExecutionTime: ?int, extensions: string[]}
      */
     public function getPhp(): array
     {
         $extensions = get_loaded_extensions();
         natcasesort($extensions);
         $maxExecutionTime = (int) ini_get('max_execution_time');
+        $uploadLimit = UploadedFile::getMaxFilesize();
 
         return [
             'version' => PHP_VERSION,
             'memoryLimit' => $this->bytes('memory_limit'),
             'uploadMaxFilesize' => $this->bytes('upload_max_filesize'),
             'postMaxSize' => $this->bytes('post_max_size'),
+            'uploadLimit' => $uploadLimit > 0 && $uploadLimit < PHP_INT_MAX ? (int) $uploadLimit : null,
             'maxExecutionTime' => $maxExecutionTime > 0 ? $maxExecutionTime : null,
             'extensions' => array_values($extensions),
         ];

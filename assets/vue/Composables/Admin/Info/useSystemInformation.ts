@@ -69,7 +69,6 @@ export function informationSections(
     bytes === null
       ? { label, value: t('info.value.unlimited'), muted: true }
       : { label, value: formatSize(bytes, locale) };
-  const limits = [info.php.uploadMaxFilesize, info.php.postMaxSize].filter((value): value is number => value !== null);
   const { host, port } = info.database;
 
   return [
@@ -109,7 +108,10 @@ export function informationSections(
         size(t('info.server.upload_max_filesize'), info.php.uploadMaxFilesize),
         size(t('info.server.post_max_size'), info.php.postMaxSize),
       ],
-      note: limits.length ? t('info.server.upload_note', { size: formatSize(Math.min(...limits), locale) }) : null,
+      note:
+        info.php.uploadLimit === null
+          ? null
+          : t('info.server.upload_note', { size: formatSize(info.php.uploadLimit, locale) }),
     },
     {
       id: 'database',

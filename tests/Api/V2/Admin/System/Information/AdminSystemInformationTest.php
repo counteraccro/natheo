@@ -14,6 +14,7 @@ use App\Enum\Admin\System\Information\DatabasePlatform;
 use App\Service\Api\Admin\Tools\Database\ApiAdminDatabaseService;
 use App\Tests\Api\V2\AppApiV2TestCase;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class AdminSystemInformationTest extends AppApiV2TestCase
 {
@@ -36,6 +37,8 @@ class AdminSystemInformationTest extends AppApiV2TestCase
         $this->assertSame(PHP_VERSION, $content['php']['version']);
         $this->assertContains('Core', $content['php']['extensions']);
         $this->assertSame((int) ini_get('upload_max_filesize') > 0, $content['php']['uploadMaxFilesize'] !== null);
+        $uploadLimit = UploadedFile::getMaxFilesize();
+        $this->assertSame($uploadLimit < PHP_INT_MAX ? $uploadLimit : null, $content['php']['uploadLimit']);
 
         $connection = $container->get(Connection::class);
         $this->assertSame(
