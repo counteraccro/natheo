@@ -4,8 +4,7 @@
  * Fichiers de log : liste lue une fois, filtres par environnement, canal et date, groupes par jour
  */
 import { computed, reactive, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
-import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { dayOf } from '@/vue/Composables/Admin/Screen/screenFormat';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
@@ -101,8 +100,7 @@ export function createLogFiles(api: ApiClient, now: () => Date = () => new Date(
       try {
         files.value = (await api.getCollection<AdminLogFile>('/admin/log_files')).members;
       } catch (caught) {
-        const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-        notify('danger', error.title, error.detail ?? undefined);
+        notifyApiError(caught);
       } finally {
         loading.value = false;
       }

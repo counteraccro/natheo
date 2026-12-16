@@ -6,7 +6,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import { UiButton, UiDialog, UiField, UiForm, UiInput, notify, useFormErrors, violationsFrom } from '@ui';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toApiError, notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useMediaScreen } from '@/vue/Composables/Admin/Media/mediaScreen';
 import { FOLDER_COLLECTION } from '@/vue/Composables/Admin/Media/useMediaExplorer';
@@ -46,9 +46,9 @@ const submit = async (): Promise<void> => {
     open.value = false;
     await explorer.refresh();
   } catch (caught) {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+    const error = toApiError(caught);
     if (error.status === 422) errors.set(violationsFrom(error.body));
-    else notify('danger', error.title, error.detail ?? undefined);
+    else notifyApiError(error);
   } finally {
     saving.value = false;
   }

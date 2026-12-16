@@ -5,8 +5,8 @@
  * chargement et erreur ; une réponse arrivée après une requête plus récente est ignorée
  */
 import { reactive, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
-import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import type { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import type { ApiClient, ApiQuery } from '@/vue/Composables/Global/Api/ApiClient';
 import type { DataTableSort } from '@/ts/Admin/Ui/Data/UiDataTable.type';
@@ -114,8 +114,7 @@ export function createAdminCollection<T>(
       remember(result.members);
     } catch (caught) {
       if (request !== lastRequest) return;
-      error.value = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-      notify('danger', error.value.title, error.value.detail ?? undefined);
+      error.value = notifyApiError(caught);
     } finally {
       if (request === lastRequest) loading.value = false;
     }

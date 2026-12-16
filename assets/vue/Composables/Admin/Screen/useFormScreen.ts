@@ -8,7 +8,7 @@
 import { computed, onScopeDispose, ref, shallowRef, type Component } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type Router } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { toComponent } from '@/vue/Composables/Admin/Screen/adminTheme';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import { screenMessageParams } from '@/vue/Composables/Admin/Screen/screenFormat';
@@ -214,8 +214,7 @@ export function createFormScreen<T extends ScreenItem>(
         await deps.api?.post(action.path, action.body(resource.data.value as T, { iri, locale: activeLocale.value }));
         notify('success', t(action.success, { ...deps.messageParams, label: label() }));
       } catch (caught) {
-        const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-        notify('danger', error.title, error.detail ?? undefined);
+        notifyApiError(caught);
       } finally {
         running.value = null;
       }

@@ -6,7 +6,7 @@
  */
 import { computed, getCurrentInstance, onBeforeUnmount, ref, shallowRef, toRaw, type Ref, type ShallowRef } from 'vue';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { createAdminResource, type AdminResource } from '@/vue/Composables/Admin/useAdminResource';
 import { notifyResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
@@ -259,8 +259,7 @@ export function createMenuTree(deps: MenuTreeDeps, initial: AdminMenuTreeElement
       notify('success', message());
       return true;
     } catch (caught) {
-      const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-      notify('danger', error.title, error.detail ?? undefined);
+      notifyApiError(caught);
       await reload().catch(() => undefined);
       return false;
     } finally {

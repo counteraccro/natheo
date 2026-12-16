@@ -5,8 +5,7 @@
  * recharge l'application dans la langue choisie et la disposition passe par le choix du thème
  */
 import { computed, onMounted, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
-import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useAdminThemeChoice } from '@/vue/Composables/Admin/useAdminThemeChoice';
 import type { AdminOption, AdminOptionCategory } from '@/ts/Admin/Api/AdminOption.type';
@@ -77,8 +76,7 @@ export function useUserOptions(): UserOptions {
     try {
       options.value = (await api.getCollection<AdminOption>('/admin/user_options')).members;
     } catch (caught) {
-      const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-      notify('danger', error.title, error.detail ?? undefined);
+      notifyApiError(caught);
     } finally {
       loading.value = false;
     }
@@ -111,8 +109,7 @@ export function useUserOptions(): UserOptions {
         if (option.id === ITEMS_PER_PAGE_OPTION) bootstrap.options.itemsPerPage = Number(value);
         saved.value = option.id;
       } catch (caught) {
-        const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-        notify('danger', error.title, error.detail ?? undefined);
+        notifyApiError(caught);
         // La liste garde la valeur enregistrée
         options.value = [...options.value];
       } finally {

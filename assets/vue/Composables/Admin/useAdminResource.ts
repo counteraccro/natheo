@@ -6,7 +6,8 @@
  */
 import { getCurrentInstance, nextTick, onBeforeUnmount, ref, shallowRef, type Ref, type ShallowRef } from 'vue';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import type { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toApiError, notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { useFormErrors, violationsFrom } from '@/vue/Composables/Admin/Ui/useFormErrors';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
@@ -82,14 +83,14 @@ export function createAdminResource<T extends object>(
   };
 
   const fail = (caught: unknown): void => {
-    error.value = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+    error.value = toApiError(caught);
     if (error.value.status === 412) {
       conflict.value = true;
       notify('warning', t('admin_app.resource.conflict_title'), t('admin_app.resource.conflict_text'));
     } else if (error.value.status === 422) {
       errors.set(violationsFrom(error.value.body));
     } else {
-      notify('danger', error.value.title, error.value.detail ?? undefined);
+      notifyApiError(error.value);
     }
   };
 

@@ -9,7 +9,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue';
 import { AdminDashboardBlock, UiButton, UiIcon, notify, type DashboardBlockProps } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm } from '@/vue/Composables/Admin/useConfirm';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import type { AdminSetupCheck, AdminSetupGuide } from '@/ts/Admin/Api/AdminDashboard.type';
 
 defineProps<DashboardBlockProps>();
@@ -62,8 +62,7 @@ const hide = async (): Promise<void> => {
     guide.value = await api.patch<AdminSetupGuide>('/admin/setup_guide', { dismissed: true });
     notify('success', t('dashboard.setup_guide.hidden'));
   } catch (caught) {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
+    notifyApiError(caught);
   } finally {
     hiding.value = false;
   }

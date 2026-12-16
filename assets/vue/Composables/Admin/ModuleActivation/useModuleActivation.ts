@@ -5,7 +5,7 @@
  */
 import { ref, type Ref } from 'vue';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useConfirm } from '@/vue/Composables/Admin/useConfirm';
 import { translationKey as t } from '@/vue/Composables/Admin/Screen/defineScreen';
 import type { AdminContext } from '@/vue/Composables/Admin/useAdminContext';
@@ -51,18 +51,13 @@ export function useModuleActivation(context: Pick<AdminContext, 'api' | 'menu' |
   const loading = ref(true);
   const saving = ref(new Set<string>());
 
-  const fail = (caught: unknown): void => {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
-  };
-
   /** Écriture d'un élément, marqué en cours pendant l'appel */
   const run = async (key: string, write: () => Promise<void>): Promise<void> => {
     saving.value = new Set([...saving.value, key]);
     try {
       await write();
     } catch (caught) {
-      fail(caught);
+      notifyApiError(caught);
     } finally {
       const next = new Set(saving.value);
       next.delete(key);
@@ -83,7 +78,7 @@ export function useModuleActivation(context: Pick<AdminContext, 'api' | 'menu' |
       try {
         modules.value = (await api.getCollection<AdminModuleActivation>('/admin/module_activations')).members;
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
       } finally {
         loading.value = false;
       }

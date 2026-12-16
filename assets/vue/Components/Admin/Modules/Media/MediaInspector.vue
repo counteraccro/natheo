@@ -8,7 +8,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 import { UiAlert, UiButton, UiField, UiForm, UiIcon, UiInput, UiSkeleton, UiTabs, UiTextarea, notify } from '@ui';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { leaveGuard } from '@/vue/Composables/Admin/leaveGuard';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useAdminResource } from '@/vue/Composables/Admin/useAdminResource';
@@ -128,8 +128,7 @@ const sendCover = async (cover: Blob | null): Promise<void> => {
     await resource.load();
     notifyResourceChange(MEDIA_COLLECTION, { ids: [props.id], source: resource });
   } catch (caught) {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
+    notifyApiError(caught);
   } finally {
     coverBusy.value = false;
   }

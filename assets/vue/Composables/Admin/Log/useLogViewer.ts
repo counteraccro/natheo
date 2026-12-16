@@ -8,6 +8,7 @@ import { onScopeDispose, ref, shallowRef, watch, type Ref, type ShallowRef } fro
 import { notify } from '@/vue/Composables/Global/toast';
 import { saveBlob } from '@/vue/Composables/Global/Api/saveBlob';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { createAdminCollection, type AdminCollection } from '@/vue/Composables/Admin/useAdminCollection';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
@@ -63,11 +64,6 @@ export function createLogViewer(id: string, deps: LogViewerDeps): LogViewer {
     filters: { level: undefined },
   });
 
-  const fail = (caught: unknown): void => {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
-  };
-
   watch(level, (value) => {
     entries.filters.level = value === '' ? undefined : value;
   });
@@ -93,7 +89,7 @@ export function createLogViewer(id: string, deps: LogViewerDeps): LogViewer {
         await entries.load();
       } catch (caught) {
         if (caught instanceof ApiError && caught.status === 404) missing.value = true;
-        else fail(caught);
+        else notifyApiError(caught);
       }
     },
     async download(): Promise<void> {
@@ -103,7 +99,7 @@ export function createLogViewer(id: string, deps: LogViewerDeps): LogViewer {
         const received = await api.getFile(path + '/content');
         (deps.save ?? saveBlob)(received.blob, received.filename ?? file.value.path.split('/').pop() ?? 'log');
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
       } finally {
         downloading.value = false;
       }
@@ -125,7 +121,7 @@ export function createLogViewer(id: string, deps: LogViewerDeps): LogViewer {
         notify('success', t('log.notify.deleted', { path: current.path }));
         return true;
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
         return false;
       }
     },

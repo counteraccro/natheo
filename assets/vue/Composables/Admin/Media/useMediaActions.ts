@@ -5,7 +5,8 @@
  * bilan dans une notification, éléments refusés gardés sélectionnés
  */
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import type { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { toApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { saveUrl } from '@/vue/Composables/Global/Api/saveBlob';
 import { notifyResourceChange } from '@/vue/Composables/Admin/Screen/resourceChanges';
 import {
@@ -83,7 +84,7 @@ export function createMediaActions(deps: MediaActionsDeps): MediaActions {
           await fn(key);
           outcome.done.push(key);
         } catch (caught) {
-          outcome.failed.push({ key, error: caught instanceof ApiError ? caught : ApiError.fromNetwork(caught) });
+          outcome.failed.push({ key, error: toApiError(caught) });
         }
       }
     };
@@ -242,7 +243,7 @@ export function createMediaActions(deps: MediaActionsDeps): MediaActions {
         save(url, file.filename ?? 'mediatheque.zip');
         window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
       } catch (caught) {
-        const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
+        const error = toApiError(caught);
         notify('danger', t('media.notify.download_failed'), error.detail ?? error.title);
       }
     },

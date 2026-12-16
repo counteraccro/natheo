@@ -8,7 +8,7 @@
 import { computed, nextTick, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type RouteLocationNormalizedLoaded, type Router } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
-import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { notifyApiError } from '@/vue/Composables/Global/Api/notifyApiError';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useConfirm, type ConfirmRequest } from '@/vue/Composables/Admin/useConfirm';
 import { formatDateTime, screenMessageParams } from '@/vue/Composables/Admin/Screen/screenFormat';
@@ -324,11 +324,6 @@ export function createCollectionScreen<T extends ScreenItem>(
   const announce = (ids: (string | number)[], deleted: boolean): void =>
     notifyResourceChange(descriptor.resource, { ids, deleted, source: collection });
 
-  const fail = (caught: unknown): void => {
-    const error = caught instanceof ApiError ? caught : ApiError.fromNetwork(caught);
-    notify('danger', error.title, error.detail ?? undefined);
-  };
-
   const filterRef = (name: string): Ref<string> =>
     computed({
       get: () => String(collection.filters[name] ?? ''),
@@ -390,7 +385,7 @@ export function createCollectionScreen<T extends ScreenItem>(
       notify('success', message(disabled ? 'disabled' : 'enabled', row));
       await collection.load();
     } catch (caught) {
-      fail(caught);
+      notifyApiError(caught);
     }
   };
 
@@ -414,7 +409,7 @@ export function createCollectionScreen<T extends ScreenItem>(
       notify('success', t(action.success, { label: label(row) }));
       await collection.load();
     } catch (caught) {
-      fail(caught);
+      notifyApiError(caught);
     }
   };
 
@@ -437,7 +432,7 @@ export function createCollectionScreen<T extends ScreenItem>(
       collection.selected.value = collection.selected.value.filter((key) => key !== row.id);
       await collection.load();
     } catch (caught) {
-      fail(caught);
+      notifyApiError(caught);
     }
   };
 
@@ -630,7 +625,7 @@ export function createCollectionScreen<T extends ScreenItem>(
             await api.post(post.path, post.body(row, { iri, locale }));
             notify('success', t(post.success, { ...deps.messageParams, label: label(row) }));
           } catch (caught) {
-            fail(caught);
+            notifyApiError(caught);
           }
           return;
         }
@@ -652,7 +647,7 @@ export function createCollectionScreen<T extends ScreenItem>(
           notify('info', t('admin_app.screen.select_all_limit', { limit: SELECT_ALL_LIMIT }));
         }
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
       }
     },
     savedSql,
@@ -664,7 +659,7 @@ export function createCollectionScreen<T extends ScreenItem>(
         savedSql.value = sql;
         notify('success', t('admin_app.screen.sql_saved'));
       } catch (caught) {
-        fail(caught);
+        notifyApiError(caught);
       } finally {
         savingSql = null;
       }
