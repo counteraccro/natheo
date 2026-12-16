@@ -1,0 +1,34 @@
+/**
+ * @author Gourdon Aymeric
+ * @version 1.0
+ * Ressource des informations système de l'API v2
+ */
+
+export type AdminDatabasePlatform = 'mysql' | 'mariadb' | 'postgresql';
+
+/** GET /admin/system_information ; une limite vaut null quand elle est retirée, les tailles sont en octets */
+export interface AdminSystemInformation {
+  natheo: {
+    version: string;
+    symfonyVersion: string;
+    environment: string;
+    debug: boolean;
+    siteUrl: string;
+  };
+  php: {
+    version: string;
+    memoryLimit: number | null;
+    uploadMaxFilesize: number | null;
+    postMaxSize: number | null;
+    maxExecutionTime: number | null;
+    extensions: string[];
+  };
+  webServer: string | null;
+  database: {
+    platform: AdminDatabasePlatform;
+    serverVersion: string;
+    host: string | null;
+    port: number | null;
+    name: string;
+  };
+}

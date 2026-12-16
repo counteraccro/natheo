@@ -1,0 +1,125 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createSystemInformation,
+  filterExtensions,
+  informationReport,
+  informationSections,
+} from '@/vue/Composables/Admin/Information/useSystemInformation';
+import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import * as toast from '@/vue/Composables/Global/toast';
+import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
+import type { AdminSystemInformation } from '@/ts/Admin/Api/AdminSystemInformation.type';
+
+const INFO: AdminSystemInformation = {
+  natheo: {
+    version: '2.1.0',
+    symfonyVersion: '8.2.0',
+    environment: 'prod',
+    debug: false,
+    siteUrl: 'https://exemple.fr',
+  },
+  php: {
+    version: '8.4.12',
+    memoryLimit: 536870912,
+    uploadMaxFilesize: 67108864,
+    postMaxSize: 8388608,
+    maxExecutionTime: 30,
+    extensions: ['Core', 'intl', 'pdo_mysql', 'Zend OPcache'],
+  },
+  webServer: 'nginx/1.27.3',
+  database: { platform: 'postgresql', serverVersion: '16.6', host: 'db', port: 5432, name: 'natheo' },
+};
+
+/** Traducteur de test : la clé suivie de ses paramètres */
+const t = (key: string, params?: Record<string, string | number>): string =>
+  params ? `${key}(${Object.values(params).join('|')})` : key;
+
+const rowOf = (info: AdminSystemInformation, label: string) =>
+  informationSections(info, t, 'fr')
+    .flatMap((section) => section.rows)
+    .find((row) => row.label === label);
+
+describe('informationSections', () => {
+  it('donne les trois sections dans leur ordre', () => {
+    expect(informationSections(INFO, t, 'fr').map((section) => section.id)).toEqual(['natheo', 'server', 'database']);
+  });
+
+  it("marque l'environnement de production et formate les tailles", () => {
+    expect(rowOf(INFO, 'info.natheo.environment')).toMatchObject({ badge: 'success' });
+    expect(rowOf({ ...INFO, natheo: { ...INFO.natheo, environment: 'dev' } }, 'info.natheo.environment')).toMatchObject(
+      { badge: 'warning' }
+    );
+    expect(rowOf(INFO, 'info.server.memory_limit')?.value).toMatch(/512/);
+  });
+
+  it('rapporte la plus petite taille d’envoi dans la note', () => {
+    const server = informationSections(INFO, t, 'fr')[1];
+    expect(server.note).toMatch(/^info\.server\.upload_note\(8/);
+  });
+
+  it('montre les valeurs absentes et sans limite', () => {
+    const info: AdminSystemInformation = {
+      ...INFO,
+      php: { ...INFO.php, memoryLimit: null, maxExecutionTime: null, uploadMaxFilesize: null, postMaxSize: null },
+      webServer: null,
+      database: { ...INFO.database, host: null, port: null },
+    };
+    expect(rowOf(info, 'info.server.web_server')).toMatchObject({ value: 'info.value.unset', muted: true });
+    expect(rowOf(info, 'info.server.memory_limit')).toMatchObject({ value: 'info.value.unlimited', muted: true });
+    expect(rowOf(info, 'info.server.max_execution_time')).toMatchObject({ value: 'info.value.unlimited' });
+    expect(rowOf(info, 'info.database.server')).toMatchObject({ value: 'info.value.unset' });
+    expect(informationSections(info, t, 'fr')[1].note).toBeNull();
+  });
+
+  it("écrit l'hôte de la base avec son port", () => {
+    expect(rowOf(INFO, 'info.database.server')?.value).toBe('db:5432');
+    expect(rowOf({ ...INFO, database: { ...INFO.database, port: null } }, 'info.database.server')?.value).toBe('db');
+  });
+});
+
+describe('filterExtensions', () => {
+  it('filtre sans tenir compte de la casse', () => {
+    expect(filterExtensions(INFO.php.extensions, ' ZEND ')).toEqual(['Zend OPcache']);
+    expect(filterExtensions(INFO.php.extensions, '')).toEqual(INFO.php.extensions);
+  });
+});
+
+describe('informationReport', () => {
+  it('écrit chaque section puis les extensions', () => {
+    const report = informationReport(informationSections(INFO, t, 'fr'), INFO.php.extensions, t);
+    expect(report).toContain('## info.natheo.title\ninfo.report.line(info.natheo.version|2.1.0)');
+    expect(report).toContain('info.report.line(info.server.web_server|nginx/1.27.3)');
+    expect(report.trimEnd().endsWith('## info.extensions.title\nCore, intl, pdo_mysql, Zend OPcache')).toBe(true);
+  });
+});
+
+describe('createSystemInformation', () => {
+  beforeEach(() => {
+    vi.spyOn(toast, 'notify').mockImplementation(() => 0);
+  });
+
+  it('lit les informations puis copie le rapport', async () => {
+    const copy = vi.fn().mockResolvedValue(undefined);
+    const api = { get: vi.fn().mockResolvedValue(INFO) } as unknown as ApiClient;
+    const screen = createSystemInformation({ api, t, locale: 'fr', copy });
+    await screen.copyReport();
+    expect(copy).not.toHaveBeenCalled();
+
+    await screen.load();
+    expect(api.get).toHaveBeenCalledWith('/admin/system_information');
+    screen.term.value = 'pdo';
+    expect(screen.extensions.value).toEqual(['pdo_mysql']);
+
+    await screen.copyReport();
+    expect(copy).toHaveBeenCalledWith(expect.stringContaining('## info.database.title'));
+    expect(toast.notify).toHaveBeenCalledWith('success', 'info.screen.copied');
+  });
+
+  it("signale une erreur de l'API", async () => {
+    const api = { get: vi.fn().mockRejectedValue(new ApiError(500, 'Erreur')) } as unknown as ApiClient;
+    const screen = createSystemInformation({ api, t, locale: 'fr' });
+    await screen.load();
+    expect(screen.information.value).toBeNull();
+    expect(toast.notify).toHaveBeenCalledWith('danger', expect.any(String), undefined);
+  });
+});
