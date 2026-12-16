@@ -13,10 +13,6 @@ global.color.blue: Blue
 global.color.green: Green
 global.color.purple: Purple
 global.color.red: Red
-global.leave_form.body: <b>Unsaved changes</b> have been detected, do you confirm you want to <b>leave the page</b>? All unsaved changes will be lost
-global.leave_form.button_no: No, I want to stay
-global.leave_form.button_yes: Yes, I want to leave the page
-global.leave_form.title: Unsaved changes detected
 global.locale.en: English
 global.locale.es: Spanish
 global.locale.fr: French

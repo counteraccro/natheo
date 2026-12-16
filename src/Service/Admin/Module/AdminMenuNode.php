@@ -3,26 +3,14 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Entrée du menu visible par l'utilisateur courant, avec son libellé traduit, son adresse et son état
+ * @version 1.1
+ * Entrée du menu visible par l'utilisateur courant, avec son libellé traduit, son adresse et son badge
  */
 
 namespace App\Service\Admin\Module;
 
 final class AdminMenuNode
 {
-    /**
-     * Entrée active, celle de la page courante
-     * @var bool
-     */
-    public bool $active = false;
-
-    /**
-     * Sous-menu ouvert, parce qu'il contient l'entrée active
-     * @var bool
-     */
-    public bool $open = false;
-
     /**
      * Entrée affichée dans la sidebar, faux pour un raccourci listé hors du menu et ses parents
      * @var bool

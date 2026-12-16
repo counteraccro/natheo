@@ -32,7 +32,6 @@ class TranslationKeyConventionTest extends TestCase
         'dashboard',
         'database_manager',
         'demo_overwrite',
-        'dev',
         'editor_markdown',
         'faq',
         'front',

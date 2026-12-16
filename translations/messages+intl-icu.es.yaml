@@ -13,10 +13,6 @@ global.color.blue: Azul
 global.color.green: Verde
 global.color.purple: Violeta
 global.color.red: Rojo
-global.leave_form.body: Se han detectado <b>cambios sin guardar</b>, ¿confirma que desea <b>salir de la página</b>? Se perderán todos los cambios no guardados
-global.leave_form.button_no: No, deseo quedarme
-global.leave_form.button_yes: Sí, deseo salir de la página
-global.leave_form.title: Cambios sin guardar detectados
 global.locale.en: Inglés
 global.locale.es: Español
 global.locale.fr: Francés

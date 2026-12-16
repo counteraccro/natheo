@@ -1,19 +1,4 @@
-global.role.user: Usuario
-global.role.contributor: Colaborador
-global.role.admin: Administrador
-global.role.super_admin: Superadministrador
 global.footer.licence: Copyright &copy; 2023-{year} &mdash; Desarrollado con Nathéo CMS
-global.breadcrumb.dashboard: Panel de control
-global.header.new.button: Nuevo
-global.header.search.placeholder: Buscar una página, una etiqueta, un menú...
-global.header.menu.my_account: Mi cuenta
-global.header.menu.my_options: Mis opciones
-global.header.menu.website: Mi sitio web
-global.header.menu.impersonation: Volver a mi cuenta
-global.header.menu.logout: Cerrar sesión
-global.header.theme.title: Temas disponibles
-global.header.theme.dark_mode: Modo oscuro
-global.modal.help.close: Cerrar la ayuda
 global.error.csrf: Token de seguridad no válido, vuelva a cargar la página e inténtelo de nuevo.
 global.a11y.close: 'Cerrar'
 global.a11y.loading: 'Cargando…'
