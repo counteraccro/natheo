@@ -65,16 +65,30 @@ export function loadSwaggerUi(base: string, nonce: string, doc: Document = docum
 }
 
 /**
- * Rend la spécification dans le nœud ; chaque appel de « Try it out » reçoit l'en-tête Authorization de la session
+ * Indique si l'adresse vise l'API du site, même origine et sous le préfixe
+ * @param url adresse absolue ou relative à la page
+ * @param prefix préfixe de l'API, sans barre oblique finale
+ * @param origin
+ */
+export function isApiUrl(url: string, prefix: string, origin: string = window.location.origin): boolean {
+  const target = new URL(url, origin);
+  return target.origin === origin && (target.pathname === prefix || target.pathname.startsWith(`${prefix}/`));
+}
+
+/**
+ * Rend la spécification dans le nœud ; chaque appel de « Try it out » vers l'API du site reçoit l'en-tête
+ * Authorization de la session
  * @param bundle
  * @param domNode
  * @param spec
+ * @param prefix préfixe de l'API, seules ses adresses reçoivent le token
  * @param authorization en-tête de la prochaine requête, null sans token
  */
 export function renderSwaggerUi(
   bundle: SwaggerUiBundle,
   domNode: HTMLElement,
   spec: object,
+  prefix: string,
   authorization: () => Promise<string | null>
 ): void {
   bundle({
@@ -87,6 +101,7 @@ export function renderSwaggerUi(
     filter: true,
     defaultModelsExpandDepth: -1,
     requestInterceptor: async (request: SwaggerRequest): Promise<SwaggerRequest> => {
+      if (!isApiUrl(request.url, prefix)) return request;
       const header = await authorization();
       if (header !== null) request.headers.Authorization = header;
       return request;

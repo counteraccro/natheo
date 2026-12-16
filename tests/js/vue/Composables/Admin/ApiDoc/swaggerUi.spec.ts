@@ -56,7 +56,7 @@ describe('renderSwaggerUi', () => {
     const bundle = Object.assign(vi.fn(), { presets: { apis: 'apis' } }) as unknown as SwaggerUiBundle;
     const node = document.createElement('div');
     let header: string | null = 'Bearer token-1';
-    renderSwaggerUi(bundle, node, { openapi: '3.1.0' }, async () => header);
+    renderSwaggerUi(bundle, node, { openapi: '3.1.0' }, '/api/v2', async () => header);
 
     const options = vi.mocked(bundle).mock.calls[0][0] as {
       domNode: HTMLElement;
@@ -68,7 +68,27 @@ describe('renderSwaggerUi', () => {
     expect((await options.requestInterceptor({ url: '/api/v2/info', headers: {} })).headers.Authorization).toBe(
       'Bearer token-1'
     );
+    expect(
+      (await options.requestInterceptor({ url: `${window.location.origin}/api/v2/info`, headers: {} })).headers
+        .Authorization
+    ).toBe('Bearer token-1');
+    expect(
+      (await options.requestInterceptor({ url: 'https://ailleurs.test/api/v2/info', headers: {} })).headers
+    ).toEqual({});
+    expect((await options.requestInterceptor({ url: '/api/v2-bis/info', headers: {} })).headers).toEqual({});
     header = null;
     expect((await options.requestInterceptor({ url: '/api/v2/info', headers: {} })).headers).toEqual({});
+  });
+});
+
+describe('isApiUrl', () => {
+  it('reconnaît les adresses de même origine sous le préfixe', async () => {
+    const { isApiUrl } = await loadModule();
+    const origin = 'https://site.test';
+    expect(isApiUrl('/api/v2/admin/account', '/api/v2', origin)).toBe(true);
+    expect(isApiUrl('https://site.test/api/v2', '/api/v2', origin)).toBe(true);
+    expect(isApiUrl('https://autre.test/api/v2/admin/account', '/api/v2', origin)).toBe(false);
+    expect(isApiUrl('/api/v1/pages', '/api/v2', origin)).toBe(false);
+    expect(isApiUrl('/api/v2-bis', '/api/v2', origin)).toBe(false);
   });
 });

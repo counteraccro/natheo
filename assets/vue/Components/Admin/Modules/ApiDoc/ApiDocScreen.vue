@@ -30,7 +30,9 @@ onMounted(async () => {
       loadSwaggerUi(bootstrap.urls.swaggerUi ?? '', pageNonce()),
     ]);
     spec.value = documentation.spec;
-    if (host.value) renderSwaggerUi(bundle, host.value, documentation.spec, () => api.authorization());
+    if (host.value) {
+      renderSwaggerUi(bundle, host.value, documentation.spec, bootstrap.api.prefix, () => api.authorization());
+    }
     state.value = 'ready';
   } catch (caught) {
     state.value = 'error';
