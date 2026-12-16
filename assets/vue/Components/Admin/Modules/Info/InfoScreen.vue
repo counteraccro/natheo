@@ -28,18 +28,18 @@ usePageTitle(() => ({ title: t('info.screen.title'), icon: 'info' }));
     <UiSkeleton :lines="6" />
   </div>
   <div v-else class="mt-6 flex flex-col gap-5">
-    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] items-start gap-5">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-5">
       <section
         v-for="section in screen.sections.value"
         :key="section.id"
-        class="min-w-0 rounded-lg border border-line bg-bg shadow-panel"
+        class="flex min-w-0 flex-col rounded-lg border border-line bg-bg shadow-panel"
         :aria-labelledby="`info-${section.id}`"
       >
         <header class="flex items-center gap-3 border-b border-line px-5 py-4">
           <UiIcon :name="section.icon" class="size-5 text-fg-muted" />
           <h2 :id="`info-${section.id}`" class="m-0 text-[16px] font-[650]">{{ section.title }}</h2>
         </header>
-        <dl class="m-0 px-5 py-1">
+        <dl class="m-0 flex-1 px-5 py-1">
           <div
             v-for="row in section.rows"
             :key="row.label"
