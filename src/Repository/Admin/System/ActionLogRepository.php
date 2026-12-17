@@ -45,6 +45,36 @@ class ActionLogRepository extends ServiceEntityRepository
     }
 
     /**
+     * Supprime par lots les actions créées avant une date, les plus anciennes d'abord
+     * @param \DateTimeImmutable $before
+     * @param int $batchSize nombre de lignes supprimées par requête
+     * @return int nombre d'actions supprimées
+     */
+    public function purgeBefore(\DateTimeImmutable $before, int $batchSize = 1000): int
+    {
+        $deleted = 0;
+        do {
+            $ids = $this->createQueryBuilder('a')
+                ->select('a.id')
+                ->where('a.createdAt < :before')
+                ->setParameter('before', $before)
+                ->orderBy('a.createdAt', 'ASC')
+                ->setMaxResults($batchSize)
+                ->getQuery()
+                ->getSingleColumnResult();
+            if ($ids === []) {
+                break;
+            }
+            $deleted += (int) $this->getEntityManager()
+                ->createQuery('DELETE FROM ' . ActionLog::class . ' a WHERE a.id IN (:ids)')
+                ->setParameter('ids', $ids)
+                ->execute();
+        } while (count($ids) === $batchSize);
+
+        return $deleted;
+    }
+
+    /**
      * Page du journal en lignes scalaires, de la plus récente à la plus ancienne
      * @param AdminCollectionQuery $query
      * @param ActionLogFilters $filters
