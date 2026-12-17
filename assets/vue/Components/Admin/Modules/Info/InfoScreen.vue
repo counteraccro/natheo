@@ -2,11 +2,11 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Informations : Nathéo, serveur, base de données et extensions PHP, rapport copiable
+ * Informations : Nathéo, serveur, base de données, extensions PHP et commandes, rapport copiable
  */
 import { AdminPageHeader, UiBadge, UiButton, UiIcon, UiInput, UiSkeleton } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
-import { useSystemInformation } from '@/vue/Composables/Admin/Info/useSystemInformation';
+import { COMMAND_USAGE_TONES, useSystemInformation } from '@/vue/Composables/Admin/Info/useSystemInformation';
 import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 
 const { t } = useAdminContext();
@@ -112,6 +112,46 @@ usePageTitle(() => ({ title: t('info.screen.title'), icon: 'info' }));
         <p v-else class="m-0 text-[13px] text-fg-subtle">
           {{ t('info.extensions.empty', { term: screen.term.value.trim() }) }}
         </p>
+      </div>
+    </section>
+
+    <section class="min-w-0 rounded-lg border border-line bg-bg shadow-panel" aria-labelledby="info-commands">
+      <header class="flex items-start gap-3 border-b border-line px-5 py-4">
+        <UiIcon name="code" class="mt-0.5 size-5 text-fg-muted" />
+        <div>
+          <h2 id="info-commands" class="m-0 text-[16px] font-[650]">{{ t('info.commands.title') }}</h2>
+          <p class="m-0 mt-0.5 text-[13.5px] text-fg-muted">{{ t('info.commands.description') }}</p>
+        </div>
+      </header>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-[14px]">
+          <thead>
+            <tr class="text-left text-[13px] text-fg-muted">
+              <th scope="col" class="border-b border-line px-5 py-2.5 font-semibold">
+                {{ t('info.commands.command') }}
+              </th>
+              <th scope="col" class="border-b border-line px-5 py-2.5 font-semibold">{{ t('info.commands.role') }}</th>
+              <th scope="col" class="border-b border-line px-5 py-2.5 font-semibold">
+                {{ t('info.commands.usage') }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="command in screen.information.value.commands"
+              :key="command.name"
+              class="border-b border-line align-baseline last:border-b-0"
+            >
+              <td class="px-5 py-2.5 font-mono text-[13px] whitespace-nowrap">{{ command.name }}</td>
+              <td class="min-w-[240px] px-5 py-2.5 text-fg-muted">{{ command.description }}</td>
+              <td class="px-5 py-2.5 whitespace-nowrap">
+                <UiBadge :tone="COMMAND_USAGE_TONES[command.usage]">
+                  {{ t('info.commands.usage_value', { usage: command.usage }) }}
+                </UiBadge>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
   </div>

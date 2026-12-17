@@ -6,6 +6,17 @@
 
 export type AdminDatabasePlatform = 'mysql' | 'mariadb' | 'postgresql';
 
+/** Moment où une commande est lancée sur le serveur */
+export type AdminCommandUsage = 'schedule' | 'worker' | 'update' | 'install' | 'development';
+
+export interface AdminInformationCommand {
+  /** Ligne à passer à php bin/console */
+  name: string;
+  /** Rôle de la commande, dans la langue de l'interface */
+  description: string;
+  usage: AdminCommandUsage;
+}
+
 /** GET /admin/system_information ; une limite vaut null quand elle est retirée, les tailles sont en octets */
 export interface AdminSystemInformation {
   natheo: {
@@ -38,4 +49,5 @@ export interface AdminSystemInformation {
     /** Taille des tables et de leurs index en octets */
     size: number;
   };
+  commands: AdminInformationCommand[];
 }

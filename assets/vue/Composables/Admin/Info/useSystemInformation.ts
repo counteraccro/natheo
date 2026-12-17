@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Informations système : lecture, sections affichées, filtre des extensions et rapport en texte brut
+ * Informations système : lecture, sections affichées, filtre des extensions, commandes et rapport en texte brut
  */
 import { computed, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import { notify } from '@/vue/Composables/Global/toast';
@@ -13,7 +13,11 @@ import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 import type { BadgeTone } from '@/ts/Admin/Ui/Display/UiBadge.type';
-import type { AdminSystemInformation } from '@/ts/Admin/Api/AdminSystemInformation.type';
+import type {
+  AdminCommandUsage,
+  AdminInformationCommand,
+  AdminSystemInformation,
+} from '@/ts/Admin/Api/AdminSystemInformation.type';
 
 export interface InformationRow {
   label: string;
@@ -146,20 +150,44 @@ export function filterExtensions(extensions: string[], term: string): string[] {
   return needle === '' ? extensions : extensions.filter((name) => name.toLowerCase().includes(needle));
 }
 
+/** Couleur du badge de chaque moment de lancement */
+export const COMMAND_USAGE_TONES: Record<AdminCommandUsage, BadgeTone> = {
+  schedule: 'primary',
+  worker: 'success',
+  update: 'warning',
+  install: 'neutral',
+  development: 'neutral',
+};
+
 /**
  * Rapport en texte brut, à joindre à un signalement de bug
  * @param sections
  * @param extensions
+ * @param commands
  * @param t
  */
-export function informationReport(sections: InformationSection[], extensions: string[], t: Translator['t']): string {
+export function informationReport(
+  sections: InformationSection[],
+  extensions: string[],
+  commands: AdminInformationCommand[],
+  t: Translator['t']
+): string {
   const blocks = sections.map((section) =>
     [
       `## ${section.title}`,
       ...section.rows.map((row) => t('info.report.line', { label: row.label, value: row.value })),
     ].join('\n')
   );
-  return [...blocks, `## ${t('info.extensions.title')}\n${extensions.join(', ')}`].join('\n\n') + '\n';
+  const commandLines = commands.map((command) =>
+    t('info.report.line', { label: command.name, value: t('info.commands.usage_value', { usage: command.usage }) })
+  );
+  return (
+    [
+      ...blocks,
+      `## ${t('info.extensions.title')}\n${extensions.join(', ')}`,
+      [`## ${t('info.commands.title')}`, ...commandLines].join('\n'),
+    ].join('\n\n') + '\n'
+  );
 }
 
 /**
@@ -191,7 +219,7 @@ export function createSystemInformation(deps: SystemInformationDeps): SystemInfo
     async copyReport(): Promise<void> {
       if (information.value === null) return;
       try {
-        await copy(informationReport(sections.value, information.value.php.extensions, t));
+        await copy(informationReport(sections.value, information.value.php.extensions, information.value.commands, t));
         notify('success', t('info.screen.copied'));
       } catch {
         notify('danger', t('info.screen.copy_failed'));
