@@ -72,7 +72,7 @@ class AdminSystemInformationTest extends AppApiV2TestCase
         $this->assertSame(array_column(NatheoCommand::cases(), 'value'), array_column($commands, 'name'));
         $purge = $commands[array_search(NatheoCommand::ACTION_LOG_PURGE->value, array_column($commands, 'name'))];
         $this->assertSame('schedule', $purge['usage']);
-        $this->assertStringNotContainsString('info.command.', $purge['description']);
+        $this->assertStringNotContainsString('info.command_role.', $purge['description']);
     }
 
     /**

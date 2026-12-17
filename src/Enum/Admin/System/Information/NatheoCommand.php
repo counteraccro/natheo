@@ -36,13 +36,13 @@ enum NatheoCommand: string
     public function description(): TranslatableMessage
     {
         return match ($this) {
-            self::INSTALL => t('info.command.install', domain: 'info'),
-            self::MIGRATIONS_MIGRATE => t('info.command.migrations_migrate', domain: 'info'),
-            self::MESSENGER_CONSUME => t('info.command.messenger_consume', domain: 'info'),
-            self::ACTION_LOG_PURGE => t('info.command.action_log_purge', domain: 'info'),
-            self::NOTIFICATION_PURGE => t('info.command.notification_purge', domain: 'info'),
-            self::TRANSLATIONS_UPDATE => t('info.command.translations_update', domain: 'info'),
-            self::INSTALL_TEST_DATABASE => t('info.command.install_test_database', domain: 'info'),
+            self::INSTALL => t('info.command_role.install', domain: 'info'),
+            self::MIGRATIONS_MIGRATE => t('info.command_role.migrations_migrate', domain: 'info'),
+            self::MESSENGER_CONSUME => t('info.command_role.messenger_consume', domain: 'info'),
+            self::ACTION_LOG_PURGE => t('info.command_role.action_log_purge', domain: 'info'),
+            self::NOTIFICATION_PURGE => t('info.command_role.notification_purge', domain: 'info'),
+            self::TRANSLATIONS_UPDATE => t('info.command_role.translations_update', domain: 'info'),
+            self::INSTALL_TEST_DATABASE => t('info.command_role.install_test_database', domain: 'info'),
         };
     }
 
