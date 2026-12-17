@@ -41,6 +41,7 @@ log.actions.user_deleted: 'Deleted account'
 log.channel.app: Application
 log.channel.auth: Logins
 log.channel.doctrine: Data
+log.channel.maintenance: 'Scheduled tasks'
 log.detail.action: Action
 log.detail.changes: 'Changed fields'
 log.detail.changes_none: 'Not recorded for this action'
@@ -95,6 +96,8 @@ log.message.entity_removed: 'The entity {entity} #{id} was deleted by {user} (#{
 log.message.entity_updated: 'The entity {entity} #{id} was updated by {user} (#{id_user})'
 log.message.login_failure: 'Login attempt by {user} - IP {ip}'
 log.message.login_success: 'Login of {user} - IP {ip}'
+log.message.purge_action_log: '{count, plural, =0 {No action deleted} one {# action deleted} other {# actions deleted}} from the log, retention of {days} days'
+log.message.purge_notification: '{count, plural, =0 {No read notification deleted} one {# read notification deleted} other {# read notifications deleted}}, retention of {days} days'
 log.message.switch_user: 'The SUPER_ADMIN {user} took control of the account of {userToSwitch}'
 log.notify.deleted: 'File {path} deleted.'
 log.viewer.context: Context

@@ -4,7 +4,7 @@
  * Ressources AdminLogFile et AdminLogEntry de l'API v2 (GET /admin/log_files, /admin/log_files/{id}/entries)
  */
 
-export type AdminLogChannel = 'app' | 'auth' | 'doctrine';
+export type AdminLogChannel = 'app' | 'auth' | 'doctrine' | 'maintenance';
 
 /** Groupe de niveaux du filtre des lignes */
 export type AdminLogLevelGroup = 'error' | 'warning' | 'info' | 'debug';

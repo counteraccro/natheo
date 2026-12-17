@@ -120,6 +120,26 @@ class LoggerServiceTest extends AppWebTestCase
     }
 
     /**
+     * Purges du journal des actions et des notifications en info dans le canal maintenance
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testLogPurge(): void
+    {
+        $this->removeLog('maintenance');
+
+        $this->loggerService->logActionLogPurge(12, 365);
+        $this->loggerService->logNotificationPurge(0, 30);
+
+        $entries = $this->readLog('maintenance');
+        $this->assertSame([LogLevel::INFO, LogLevel::INFO], array_column($entries, 'level'));
+        $this->assertStringContainsString('30', $entries[0]['message']);
+        $this->assertStringContainsString('12', $entries[1]['message']);
+        $this->assertStringContainsString('365', $entries[1]['message']);
+    }
+
+    /**
      * Lignes du log du jour d'un canal, plus récentes d'abord
      * @param string $channel
      * @return array<int, array<string, mixed>>

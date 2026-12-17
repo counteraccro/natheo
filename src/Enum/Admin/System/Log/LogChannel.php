@@ -29,4 +29,9 @@ enum LogChannel: string
      * Créations, modifications et suppressions d'entités
      */
     case DOCTRINE = 'doctrine';
+
+    /**
+     * Tâches planifiées : purges du journal des actions et des notifications
+     */
+    case MAINTENANCE = 'maintenance';
 }

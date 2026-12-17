@@ -12,6 +12,7 @@ export const LOG_CHANNELS: Record<AdminLogChannel, string> = {
   app: t('log.channel.app'),
   auth: t('log.channel.auth'),
   doctrine: t('log.channel.doctrine'),
+  maintenance: t('log.channel.maintenance'),
 };
 
 export interface LogLevelGroupDefinition {

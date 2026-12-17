@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Service\Api\Admin\System\Log\ApiAdminActionLogService;
+use App\Service\LoggerService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -23,8 +24,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 ]
 class PurgeActionLogCommand extends Command
 {
-    public function __construct(private readonly ApiAdminActionLogService $actionLogService)
-    {
+    public function __construct(
+        private readonly ApiAdminActionLogService $actionLogService,
+        private readonly LoggerService $loggerService,
+    ) {
         parent::__construct();
     }
 
@@ -36,6 +39,7 @@ class PurgeActionLogCommand extends Command
             return Command::SUCCESS;
         }
         $count = $this->actionLogService->purge();
+        $this->loggerService->logActionLogPurge($count, $days);
         $output->writeln(sprintf('%d action(s) de plus de %d jours supprimée(s) du journal.', $count, $days));
         return Command::SUCCESS;
     }
