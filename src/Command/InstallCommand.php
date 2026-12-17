@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 namespace App\Command;
 
+use App\Enum\Admin\System\Information\NatheoCommand;
 use App\Service\Installation\InstallationService;
 use Doctrine\DBAL\Connection;
 use Psr\Container\ContainerExceptionInterface;
@@ -23,7 +24,12 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Process\Process;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-#[AsCommand(name: 'natheo:install', description: 'Create new database, create tables and run fixtures with dev datas')]
+#[
+    AsCommand(
+        name: NatheoCommand::INSTALL->value,
+        description: 'Create new database, create tables and run fixtures with dev datas',
+    ),
+]
 class InstallCommand extends Command
 {
     public function __construct(

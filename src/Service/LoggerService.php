@@ -22,6 +22,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -57,6 +58,7 @@ class LoggerService extends AppService
                 'requestStack' => RequestStack::class,
                 'authLogger' => LoggerInterface::class,
                 'doctrineLogLogger' => LoggerInterface::class,
+                'maintenanceLogger' => LoggerInterface::class,
                 'systemOptions' => SystemOptions::class,
                 'localeAware' => LocaleAwareInterface::class,
             ]),
@@ -139,6 +141,46 @@ class LoggerService extends AppService
 
         $this->runInSystemLocale(function () use ($message, $level): void {
             $this->getDoctrineLogLogger()->log($level, $message->trans($this->translator));
+        });
+    }
+
+    /**
+     * Trace la purge du journal des actions
+     * @param int $count nombre d'actions supprimées
+     * @param int $days durée de conservation en jours
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function logActionLogPurge(int $count, int $days): void
+    {
+        $this->logMaintenance(t('log.message.purge_action_log', ['count' => $count, 'days' => $days], 'log'));
+    }
+
+    /**
+     * Trace la purge des notifications lues
+     * @param int $count nombre de notifications supprimées
+     * @param int $days durée de conservation en jours
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function logNotificationPurge(int $count, int $days): void
+    {
+        $this->logMaintenance(t('log.message.purge_notification', ['count' => $count, 'days' => $days], 'log'));
+    }
+
+    /**
+     * Écrit un message en info dans le canal maintenance
+     * @param TranslatableMessage $message
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function logMaintenance(TranslatableMessage $message): void
+    {
+        $this->runInSystemLocale(function () use ($message): void {
+            $this->handlers->get('maintenanceLogger')->info($message->trans($this->translator));
         });
     }
 

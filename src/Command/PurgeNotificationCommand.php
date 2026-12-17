@@ -9,22 +9,28 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\Admin\System\Information\NatheoCommand;
 use App\Service\Api\Admin\Global\Notification\ApiAdminNotificationService;
+use App\Service\LoggerService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[
     AsCommand(
-        name: 'natheo:notification:purge',
+        name: NatheoCommand::NOTIFICATION_PURGE->value,
         description: 'Supprime les notifications lues plus anciennes que la durée de l\'option de purge',
     ),
 ]
 class PurgeNotificationCommand extends Command
 {
-    public function __construct(private readonly ApiAdminNotificationService $notificationService)
-    {
+    public function __construct(
+        private readonly ApiAdminNotificationService $notificationService,
+        private readonly LoggerService $loggerService,
+        private readonly TranslatorInterface $translator,
+    ) {
         parent::__construct();
     }
 
@@ -32,11 +38,18 @@ class PurgeNotificationCommand extends Command
     {
         $days = $this->notificationService->getPurgeDays();
         if ($days === 0) {
-            $output->writeln('Purge des notifications arrêtée (notification_purge_days = 0).');
+            $output->writeln($this->translator->trans('command.notification_purge.stopped', domain: 'command'));
             return Command::SUCCESS;
         }
         $count = $this->notificationService->purge();
-        $output->writeln(sprintf('%d notification(s) lue(s) depuis plus de %d jours supprimée(s).', $count, $days));
+        $this->loggerService->logNotificationPurge($count, $days);
+        $output->writeln(
+            $this->translator->trans(
+                'command.notification_purge.success',
+                ['count' => $count, 'days' => $days],
+                'command',
+            ),
+        );
         return Command::SUCCESS;
     }
 }

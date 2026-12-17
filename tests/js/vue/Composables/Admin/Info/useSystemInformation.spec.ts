@@ -38,6 +38,10 @@ const INFO: AdminSystemInformation = {
     rowCount: 12480,
     size: 3145728,
   },
+  commands: [
+    { name: 'natheo:action-log:purge', description: 'Supprime les anciennes actions.', usage: 'schedule' },
+    { name: 'messenger:consume async', description: 'Traite les tâches.', usage: 'worker' },
+  ],
 };
 
 /** Traducteur de test : la clé suivie de ses paramètres */
@@ -107,11 +111,20 @@ describe('filterExtensions', () => {
 });
 
 describe('informationReport', () => {
-  it('écrit chaque section puis les extensions', () => {
-    const report = informationReport(informationSections(INFO, t, 'fr'), INFO.php.extensions, t);
+  it('écrit chaque section, les extensions puis les commandes', () => {
+    const report = informationReport(informationSections(INFO, t, 'fr'), INFO.php.extensions, INFO.commands, t);
     expect(report).toContain('## info.natheo.title\ninfo.report.line(info.natheo.version|2.1.0)');
     expect(report).toContain('info.report.line(info.server.web_server|nginx/1.27.3)');
-    expect(report.trimEnd().endsWith('## info.extensions.title\nCore, intl, pdo_mysql, Zend OPcache')).toBe(true);
+    expect(report).toContain('## info.extensions.title\nCore, intl, pdo_mysql, Zend OPcache\n\n');
+    expect(
+      report
+        .trimEnd()
+        .endsWith(
+          '## info.commands.title\n' +
+            'info.report.line(natheo:action-log:purge|info.commands.usage_value(schedule))\n' +
+            'info.report.line(messenger:consume async|info.commands.usage_value(worker))'
+        )
+    ).toBe(true);
   });
 });
 

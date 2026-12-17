@@ -10,25 +10,23 @@ declare(strict_types=1);
 namespace App\Tests\Service;
 
 use App\Enum\Admin\System\Log\LogLevel;
-use App\Service\Api\Admin\System\Log\ApiAdminLogService;
 use App\Service\LoggerService;
 use App\Tests\AppWebTestCase;
+use App\Tests\Helper\LogFileTrait;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 class LoggerServiceTest extends AppWebTestCase
 {
-    private LoggerService $loggerService;
+    use LogFileTrait;
 
-    private ApiAdminLogService $logService;
+    private LoggerService $loggerService;
 
     public function setUp(): void
     {
         parent::setUp();
         $this->loggerService = $this->container->get(LoggerService::class);
-        $this->logService = $this->container->get(ApiAdminLogService::class);
     }
 
     /**
@@ -120,33 +118,22 @@ class LoggerServiceTest extends AppWebTestCase
     }
 
     /**
-     * Lignes du log du jour d'un canal, plus récentes d'abord
-     * @param string $channel
-     * @return array<int, array<string, mixed>>
-     */
-    private function readLog(string $channel): array
-    {
-        $file = $this->logService->findFile(ApiAdminLogService::encodeId($this->logPath($channel)));
-        $this->assertNotNull($file);
-        return $this->logService->getEntries($file, null, null, 1, 10)['items'];
-    }
-
-    /**
-     * @param string $channel
+     * Purges du journal des actions et des notifications en info dans le canal maintenance
      * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
      */
-    private function removeLog(string $channel): void
+    public function testLogPurge(): void
     {
-        (new Filesystem())->remove(self::$kernel->getLogDir() . '/' . $this->logPath($channel));
-    }
+        $this->removeLog('maintenance');
 
-    /**
-     * Chemin du log du jour d'un canal, relatif au dossier des logs
-     * @param string $channel
-     * @return string
-     */
-    private function logPath(string $channel): string
-    {
-        return 'cms/' . self::$kernel->getEnvironment() . '/' . $channel . '-' . date('Y-m-d') . '.log';
+        $this->loggerService->logActionLogPurge(12, 365);
+        $this->loggerService->logNotificationPurge(0, 30);
+
+        $entries = $this->readLog('maintenance');
+        $this->assertSame([LogLevel::INFO, LogLevel::INFO], array_column($entries, 'level'));
+        $this->assertStringContainsString('30', $entries[0]['message']);
+        $this->assertStringContainsString('12', $entries[1]['message']);
+        $this->assertStringContainsString('365', $entries[1]['message']);
     }
 }

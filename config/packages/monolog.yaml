@@ -3,6 +3,7 @@ monolog:
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
         - auth
         - doctrine_log
+        - maintenance
 
     handlers:
         auth:
@@ -21,6 +22,14 @@ monolog:
             path: '%kernel.logs_dir%/cms/%kernel.environment%/doctrine.log'
             formatter: 'monolog.formatter.json'
             channels: [doctrine_log]
+        maintenance:
+            # log des tâches planifiées (purges)
+            level: debug
+            type: rotating_file
+            max_files: 10
+            path: '%kernel.logs_dir%/cms/%kernel.environment%/maintenance.log'
+            formatter: 'monolog.formatter.json'
+            channels: [maintenance]
 
 when@dev:
     monolog:

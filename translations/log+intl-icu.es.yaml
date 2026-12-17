@@ -41,6 +41,7 @@ log.actions.user_deleted: 'Cuenta eliminada'
 log.channel.app: Aplicación
 log.channel.auth: Conexiones
 log.channel.doctrine: Datos
+log.channel.maintenance: 'Tareas programadas'
 log.detail.action: Acción
 log.detail.changes: 'Campos modificados'
 log.detail.changes_none: 'No registrados para esta acción'
@@ -95,6 +96,8 @@ log.message.entity_removed: 'La entidad {entity} #{id} ha sido eliminada por {us
 log.message.entity_updated: 'La entidad {entity} #{id} ha sido modificada por {user} (#{id_user})'
 log.message.login_failure: 'Intento de conexión de {user} - IP {ip}'
 log.message.login_success: 'Conexión de {user} - IP {ip}'
+log.message.purge_action_log: '{count, plural, =0 {Ninguna acción eliminada} one {# acción eliminada} other {# acciones eliminadas}} del registro, conservación de {days} días'
+log.message.purge_notification: '{count, plural, =0 {Ninguna notificación leída eliminada} one {# notificación leída eliminada} other {# notificaciones leídas eliminadas}}, conservación de {days} días'
 log.message.switch_user: 'El SUPER_ADMIN {user} ha tomado el control de la cuenta de {userToSwitch}'
 log.notify.deleted: 'Archivo {path} eliminado.'
 log.viewer.context: Contexto

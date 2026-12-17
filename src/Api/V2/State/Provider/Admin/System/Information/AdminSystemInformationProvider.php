@@ -11,6 +11,7 @@ namespace App\Api\V2\State\Provider\Admin\System\Information;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
+use App\Api\V2\Output\Admin\System\Information\AdminInformationCommand;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationDatabase;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationNatheo;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationPhp;
@@ -50,6 +51,10 @@ final readonly class AdminSystemInformationProvider implements ProviderInterface
         $information->webServer = $this->informationService->getWebServer();
         $information->database = new AdminInformationDatabase(
             ...[...$database, ...$this->databaseService->getTotals(), 'platform' => $database['platform']->getSlug()],
+        );
+        $information->commands = array_map(
+            fn(array $command) => new AdminInformationCommand(...$command),
+            $this->informationService->getCommands(),
         );
         return $information;
     }

@@ -251,6 +251,7 @@ Une fois l'installation terminée :
 | `php bin/console messenger:consume async -vv` | Traitement des tâches asynchrones |
 | `php bin/console doctrine:migrations:migrate` | Mise à jour de la base de données |
 | `php bin/console natheo:notification:purge` | Suppression des notifications lues plus anciennes que la durée de l'option système, à planifier une fois par jour (cron) |
+| `php bin/console natheo:action-log:purge` | Suppression des actions du journal plus anciennes que la durée de conservation de l'option système, à planifier une fois par jour (cron) |
 | `php bin/console natheo:translations:update` | Extraction des traductions pour toutes les langues |
 | `php bin/console doctrine:fixtures:load` | Chargement des données de test |
 | `php bin/phpunit --display-deprecations` | Lancement tests unitaires |

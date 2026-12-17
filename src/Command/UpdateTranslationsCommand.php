@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\Admin\System\Information\NatheoCommand;
 use App\Service\Global\SupportedLocales;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -17,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[
     AsCommand(
-        name: 'natheo:translations:update',
+        name: NatheoCommand::TRANSLATIONS_UPDATE->value,
         description: 'Met à jour les fichiers de traduction pour toutes les locales supportées (app.supported_locales)',
     ),
 ]

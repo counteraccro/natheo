@@ -14,6 +14,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
+use App\Api\V2\Output\Admin\System\Information\AdminInformationCommand;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationDatabase;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationNatheo;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationPhp;
@@ -35,7 +36,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
                     description: 'Nathéo, PHP, serveur web et base de données. La base est lue sur la connexion ' .
                         'Doctrine, sans l\'utilisateur ni le mot de passe, avec ses totaux comptés comme dans GET ' .
                         '/admin/database_tables. Une limite vaut null quand elle est ' .
-                        'retirée, les tailles sont en octets.',
+                        'retirée, les tailles sont en octets. commands liste les commandes à lancer sur le ' .
+                        'serveur, avec leur rôle dans la langue de l\'interface.',
                 ),
                 normalizationContext: ['groups' => ['admin_system_information:read']],
                 provider: AdminSystemInformationProvider::class,
@@ -63,4 +65,11 @@ final class AdminSystemInformation
     #[ApiProperty(required: true, genId: false)]
     #[Groups(['admin_system_information:read'])]
     public AdminInformationDatabase $database;
+
+    /**
+     * @var AdminInformationCommand[]
+     */
+    #[ApiProperty(required: true, genId: false)]
+    #[Groups(['admin_system_information:read'])]
+    public array $commands = [];
 }

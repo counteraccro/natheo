@@ -17,6 +17,7 @@ use App\Service\Admin\Option\AsOptionProvider;
 use App\Service\Admin\Option\OptionCategory;
 use App\Service\Admin\Option\OptionDefinition;
 use App\Service\Admin\Option\OptionProviderInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 
 use function Symfony\Component\Translation\t;
 
@@ -62,6 +63,32 @@ final class LogOptions implements OptionProviderInterface
                 help: t('option_system.option.log_database_changes.help', domain: 'option_system'),
                 role: Role::SUPER_ADMIN->value,
             ),
+            new OptionDefinition(
+                key: SystemOption::ACTION_LOG_PURGE_DAYS,
+                category: self::CATEGORY,
+                position: 20,
+                type: OptionType::CHOICE,
+                label: t('option_system.option.action_log_purge_days.label', domain: 'option_system'),
+                default: '365',
+                help: t('option_system.option.action_log_purge_days.help', domain: 'option_system'),
+                choices: self::purgeDelays(),
+                role: Role::SUPER_ADMIN->value,
+            ),
+        ];
+    }
+
+    /**
+     * Durées de conservation du journal des actions, indexées par nombre de jours, 0 pour illimitée
+     * @return array<string, TranslatableMessage>
+     */
+    private static function purgeDelays(): array
+    {
+        return [
+            '90' => t('option_system.option.action_log_purge_days.three_months', domain: 'option_system'),
+            '180' => t('option_system.option.action_log_purge_days.six_months', domain: 'option_system'),
+            '365' => t('option_system.option.action_log_purge_days.year', domain: 'option_system'),
+            '730' => t('option_system.option.action_log_purge_days.two_years', domain: 'option_system'),
+            '0' => t('option_system.option.action_log_purge_days.unlimited', domain: 'option_system'),
         ];
     }
 }

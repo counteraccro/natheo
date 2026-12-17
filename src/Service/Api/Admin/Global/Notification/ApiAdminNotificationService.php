@@ -121,12 +121,8 @@ class ApiAdminNotificationService extends AppApiService
      */
     public function purge(?User $user = null): int
     {
-        $days = $this->getPurgeDays();
-        if ($days === 0) {
-            return 0;
-        }
-        $before = (new \DateTimeImmutable('today'))->modify('-' . $days . ' days');
-        return $this->getNotificationRepository()->purgeRead($before, $user?->getId());
+        $before = $this->getPurgeLimit(SystemOption::NOTIFICATION_PURGE_DAYS);
+        return $before === null ? 0 : $this->getNotificationRepository()->purgeRead($before, $user?->getId());
     }
 
     /**

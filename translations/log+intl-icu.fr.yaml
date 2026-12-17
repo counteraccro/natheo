@@ -41,6 +41,7 @@ log.actions.user_deleted: 'Compte supprimé'
 log.channel.app: Application
 log.channel.auth: Connexions
 log.channel.doctrine: Données
+log.channel.maintenance: 'Tâches planifiées'
 log.detail.action: Action
 log.detail.changes: 'Champs modifiés'
 log.detail.changes_none: 'Non enregistrés pour cette action'
@@ -95,6 +96,8 @@ log.message.entity_removed: 'L''entité {entity} #{id} a été supprimée par {u
 log.message.entity_updated: 'L''entité {entity} #{id} a été modifiée par {user} (#{id_user})'
 log.message.login_failure: 'Tentative de connexion de {user} - IP {ip}'
 log.message.login_success: 'Connexion de {user} - IP {ip}'
+log.message.purge_action_log: '{count, plural, =0 {Aucune action supprimée} one {# action supprimée} other {# actions supprimées}} du journal, durée de conservation de {days} jours'
+log.message.purge_notification: '{count, plural, =0 {Aucune notification lue supprimée} one {# notification lue supprimée} other {# notifications lues supprimées}}, durée de conservation de {days} jours'
 log.message.switch_user: 'Le SUPER_ADMIN {user} a pris le contrôle du compte de {userToSwitch}'
 log.notify.deleted: 'Fichier {path} supprimé.'
 log.viewer.context: Contexte

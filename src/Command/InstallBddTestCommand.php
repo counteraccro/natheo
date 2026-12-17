@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 namespace App\Command;
 
+use App\Enum\Admin\System\Information\NatheoCommand;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -17,7 +18,12 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Process\Process;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-#[AsCommand(name: 'natheo:install-bdd-test', description: 'Create or update test database environment')]
+#[
+    AsCommand(
+        name: NatheoCommand::INSTALL_TEST_DATABASE->value,
+        description: 'Create or update test database environment',
+    ),
+]
 class InstallBddTestCommand extends Command
 {
     public function __construct(
@@ -44,7 +50,10 @@ class InstallBddTestCommand extends Command
         $io->note($this->translator->trans('command.install_test.note', domain: 'command'));
 
         // --no-interaction vaut confirmation, comme doctrine:migrations:migrate
-        if ($input->isInteractive() && !$io->confirm($this->translator->trans('command.install_test.confirm', domain: 'command'), false)) {
+        if (
+            $input->isInteractive() &&
+            !$io->confirm($this->translator->trans('command.install_test.confirm', domain: 'command'), false)
+        ) {
             $io->text($this->translator->trans('command.install_test.confirm_cancel', domain: 'command'));
 
             return Command::SUCCESS;
