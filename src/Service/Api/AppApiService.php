@@ -242,4 +242,20 @@ class AppApiService extends AppApiHandlerService
         $token = new UsernamePasswordToken($user, 'none', $user->getRoles());
         return $accessDecisionManager->decide($token, $attributes, $object);
     }
+
+    /**
+     * Date avant laquelle une purge supprime, en jours entiers depuis aujourd'hui
+     * @param SystemOption $option option donnant le nombre de jours
+     * @return \DateTimeImmutable|null null quand l'option vaut 0 (pas de purge)
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getPurgeLimit(SystemOption $option): ?\DateTimeImmutable
+    {
+        $days = $this->getSystemOptions()->int($option);
+        if ($days === 0) {
+            return null;
+        }
+        return (new \DateTimeImmutable('today'))->modify('-' . $days . ' days');
+    }
 }

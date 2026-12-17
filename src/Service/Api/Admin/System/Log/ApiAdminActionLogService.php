@@ -74,12 +74,8 @@ class ApiAdminActionLogService extends AppApiService
      */
     public function purge(): int
     {
-        $days = $this->getPurgeDays();
-        if ($days === 0) {
-            return 0;
-        }
-        $before = (new \DateTimeImmutable('today'))->modify('-' . $days . ' days');
-        return $this->getActionLogRepository()->purgeBefore($before);
+        $before = $this->getPurgeLimit(SystemOption::ACTION_LOG_PURGE_DAYS);
+        return $before === null ? 0 : $this->getActionLogRepository()->purgeBefore($before);
     }
 
     /**
