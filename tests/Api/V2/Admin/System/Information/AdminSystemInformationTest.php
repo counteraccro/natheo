@@ -11,9 +11,11 @@ namespace App\Tests\Api\V2\Admin\System\Information;
 
 use App\Api\V2\Resource\Admin\System\Information\AdminSystemInformation;
 use App\Enum\Admin\System\Information\DatabasePlatform;
+use App\Enum\Admin\System\Information\NatheoCommand;
 use App\Service\Api\Admin\Tools\Database\ApiAdminDatabaseService;
 use App\Tests\Api\V2\AppApiV2TestCase;
 use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class AdminSystemInformationTest extends AppApiV2TestCase
@@ -56,6 +58,32 @@ class AdminSystemInformationTest extends AppApiV2TestCase
             ['platform', 'serverVersion', 'host', 'port', 'name', 'tableCount', 'rowCount', 'size'],
             array_values(array_filter(array_keys($content['database']), fn(string $key) => $key[0] !== '@')),
         );
+    }
+
+    /**
+     * Commandes de NatheoCommand dans l'ordre de l'enum, rôle traduit et moment où les lancer
+     * @return void
+     */
+    public function testGetCommands(): void
+    {
+        $headers = $this->adminSessionHeaders($this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]));
+        $commands = $this->decode($this->requestV2('GET', '/admin/system_information', headers: $headers))['commands'];
+
+        $this->assertSame(array_column(NatheoCommand::cases(), 'value'), array_column($commands, 'name'));
+        $purge = $commands[array_search(NatheoCommand::ACTION_LOG_PURGE->value, array_column($commands, 'name'))];
+        $this->assertSame('schedule', $purge['usage']);
+        $this->assertStringNotContainsString('info.command.', $purge['description']);
+    }
+
+    /**
+     * Chaque commande du namespace natheo est listée dans NatheoCommand
+     * @return void
+     */
+    public function testEveryNatheoCommandListed(): void
+    {
+        $names = array_keys((new Application(self::$kernel))->all('natheo'));
+        $this->assertNotEmpty($names);
+        $this->assertSame([], array_diff($names, array_column(NatheoCommand::cases(), 'value')));
     }
 
     /**

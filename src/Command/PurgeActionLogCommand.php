@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\Admin\System\Information\NatheoCommand;
 use App\Service\Api\Admin\System\Log\ApiAdminActionLogService;
 use App\Service\LoggerService;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -18,7 +19,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[
     AsCommand(
-        name: 'natheo:action-log:purge',
+        name: NatheoCommand::ACTION_LOG_PURGE->value,
         description: 'Supprime les actions du journal plus anciennes que la durée de conservation',
     ),
 ]

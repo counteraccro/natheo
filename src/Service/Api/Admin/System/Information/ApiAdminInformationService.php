@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 /**
- * Versions et réglages du serveur qui fait tourner le site : Nathéo, PHP, serveur web et base de données
+ * Versions et réglages du serveur qui fait tourner le site : Nathéo, PHP, serveur web, base de données et commandes
  * @author Gourdon Aymeric
  * @version 1.0
  */
@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Service\Api\Admin\System\Information;
 
 use App\Enum\Admin\System\Information\DatabasePlatform;
+use App\Enum\Admin\System\Information\NatheoCommand;
 use App\Service\Api\AppApiService;
 use Doctrine\DBAL\Exception;
 use Psr\Container\ContainerExceptionInterface;
@@ -58,6 +59,25 @@ class ApiAdminInformationService extends AppApiService
             'maxExecutionTime' => $maxExecutionTime > 0 ? $maxExecutionTime : null,
             'extensions' => array_values($extensions),
         ];
+    }
+
+    /**
+     * Commandes à lancer sur le serveur, rôle traduit dans la langue de l'interface
+     * @return list<array{name: string, description: string, usage: string}>
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getCommands(): array
+    {
+        $translator = $this->getTranslator();
+        return array_map(
+            fn(NatheoCommand $command) => [
+                'name' => $command->value,
+                'description' => $command->description()->trans($translator),
+                'usage' => $command->usage()->getSlug(),
+            ],
+            NatheoCommand::cases(),
+        );
     }
 
     /**

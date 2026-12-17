@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\Admin\System\Information\NatheoCommand;
 use App\Service\Api\Admin\Global\Notification\ApiAdminNotificationService;
 use App\Service\LoggerService;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -18,7 +19,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[
     AsCommand(
-        name: 'natheo:notification:purge',
+        name: NatheoCommand::NOTIFICATION_PURGE->value,
         description: 'Supprime les notifications lues plus anciennes que la durée de l\'option de purge',
     ),
 ]
