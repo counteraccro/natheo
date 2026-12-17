@@ -37,3 +37,7 @@ command.install_test.create_schema.success: Esquema de la base de datos de prueb
 command.install_test.success: Instalación del entorno de pruebas finalizada correctamente
 command.install_test.help.phpunit: 'Ahora puede ejecutar las pruebas con el siguiente comando:'
 command.install.env.prod: 'Está en el entorno de producción: utilice el instalador estándar para instalar la aplicación'
+command.action_log_purge.unlimited: "Registro de acciones conservado sin límite (action_log_purge_days = 0)."
+command.action_log_purge.success: "{count, plural, =0 {Ninguna acción de más de {days} días que eliminar del registro.} one {# acción de más de {days} días eliminada del registro.} other {# acciones de más de {days} días eliminadas del registro.}}"
+command.notification_purge.stopped: "Purga de notificaciones desactivada (notification_purge_days = 0)."
+command.notification_purge.success: "{count, plural, =0 {Ninguna notificación leída hace más de {days} días que eliminar.} one {# notificación leída hace más de {days} días eliminada.} other {# notificaciones leídas hace más de {days} días eliminadas.}}"

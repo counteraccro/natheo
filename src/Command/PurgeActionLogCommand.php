@@ -16,6 +16,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[
     AsCommand(
@@ -28,6 +29,7 @@ class PurgeActionLogCommand extends Command
     public function __construct(
         private readonly ApiAdminActionLogService $actionLogService,
         private readonly LoggerService $loggerService,
+        private readonly TranslatorInterface $translator,
     ) {
         parent::__construct();
     }
@@ -36,12 +38,18 @@ class PurgeActionLogCommand extends Command
     {
         $days = $this->actionLogService->getPurgeDays();
         if ($days === 0) {
-            $output->writeln('Journal des actions conservé sans limite (action_log_purge_days = 0).');
+            $output->writeln($this->translator->trans('command.action_log_purge.unlimited', domain: 'command'));
             return Command::SUCCESS;
         }
         $count = $this->actionLogService->purge();
         $this->loggerService->logActionLogPurge($count, $days);
-        $output->writeln(sprintf('%d action(s) de plus de %d jours supprimée(s) du journal.', $count, $days));
+        $output->writeln(
+            $this->translator->trans(
+                'command.action_log_purge.success',
+                ['count' => $count, 'days' => $days],
+                'command',
+            ),
+        );
         return Command::SUCCESS;
     }
 }

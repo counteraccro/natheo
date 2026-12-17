@@ -37,3 +37,7 @@ command.install_test.create_schema.success: Test database schema created success
 command.install_test.success: Test environment installation completed successfully
 command.install_test.help.phpunit: 'You can now run the tests with the following command:'
 command.install.env.prod: 'You are in the production environment: use the standard installer to install the application'
+command.action_log_purge.unlimited: "Action log kept without limit (action_log_purge_days = 0)."
+command.action_log_purge.success: "{count, plural, =0 {No action older than {days} days to delete from the log.} one {# action older than {days} days deleted from the log.} other {# actions older than {days} days deleted from the log.}}"
+command.notification_purge.stopped: "Notification purge turned off (notification_purge_days = 0)."
+command.notification_purge.success: "{count, plural, =0 {No notification read more than {days} days ago to delete.} one {# notification read more than {days} days ago deleted.} other {# notifications read more than {days} days ago deleted.}}"
