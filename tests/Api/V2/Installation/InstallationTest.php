@@ -274,6 +274,22 @@ class InstallationTest extends AppApiV2TestCase
     }
 
     /**
+     * Base recréée vide en cours d'installation : toutes les étapes sont à refaire
+     * @return void
+     */
+    public function testEmptiedDatabase(): void
+    {
+        $this->client->disableReboot();
+        $this->container->set(CommandService::class, $this->createStub(CommandService::class));
+        $token = $this->decode($this->step('configuration', $this->getDatabase()))['token'];
+        $this->assertSame(200, $this->step('schema', token: $token)->getStatusCode());
+
+        $this->assertSame(200, $this->step('configuration', $this->getDatabase(), $token)->getStatusCode());
+        $data = ['site' => self::SITE, 'account' => self::ACCOUNT];
+        $this->assertProblem($this->step('data', $data, $token), 409);
+    }
+
+    /**
      * Première étape en échec : le verrou est retiré, un nouvel essai reste possible
      * @return void
      */

@@ -59,21 +59,26 @@ class InstallationLockTest extends TestCase
     }
 
     /**
-     * Étapes terminées gardées pour la même base, oubliées pour une autre
+     * Étapes terminées gardées pour la même base, oubliées pour une autre ou pour une base vide
      * @return void
      */
     public function testSteps(): void
     {
         $this->lock->create();
         $this->assertFalse($this->lock->isDone(InstallationStep::CONFIGURATION));
-        $this->lock->configure('a');
+        $this->lock->configure('a', true);
         $this->lock->complete(InstallationStep::SCHEMA);
         $this->assertTrue($this->lock->usesDatabase('a'));
 
-        $this->lock->configure('a');
+        $this->lock->configure('a', false);
         $this->assertTrue($this->lock->isDone(InstallationStep::SCHEMA));
 
-        $this->lock->configure('b');
+        $this->lock->configure('a', true);
+        $this->assertTrue($this->lock->isDone(InstallationStep::CONFIGURATION));
+        $this->assertFalse($this->lock->isDone(InstallationStep::SCHEMA));
+
+        $this->lock->complete(InstallationStep::SCHEMA);
+        $this->lock->configure('b', false);
         $this->assertTrue($this->lock->isDone(InstallationStep::CONFIGURATION));
         $this->assertFalse($this->lock->isDone(InstallationStep::SCHEMA));
     }

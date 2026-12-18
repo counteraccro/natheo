@@ -67,14 +67,15 @@ readonly class InstallationLock
     }
 
     /**
-     * Enregistre la base et termine la configuration ; une autre base annule les étapes déjà faites
+     * Enregistre la base et termine la configuration ; une autre base ou une base vide annule les étapes déjà faites
      * @param string $database identifiant de la base
+     * @param bool $empty vrai pour une base sans table
      * @return void
      */
-    public function configure(string $database): void
+    public function configure(string $database, bool $empty): void
     {
         $content = $this->read();
-        $done = $content['database'] === $database ? $content['done'] : [];
+        $done = !$empty && $content['database'] === $database ? $content['done'] : [];
         $this->write([...$content, 'database' => $database, 'done' => $done]);
         $this->complete(InstallationStep::CONFIGURATION);
     }

@@ -180,7 +180,10 @@ class InstallationRunner extends AppApiService
             KeyEnv::DATABASE_URL->value => $this->inspector->buildUrl($database, (string) $inspection->serverVersion),
             KeyEnv::NATHEO_INSTALLED->value => '0',
         ]);
-        $this->lock->configure($this->identify($database));
+        $this->lock->configure(
+            $this->identify($database),
+            in_array($inspection->status, [DatabaseStatus::TO_CREATE, DatabaseStatus::EMPTY], true),
+        );
     }
 
     /**
