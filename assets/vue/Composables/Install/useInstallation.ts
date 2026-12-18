@@ -8,6 +8,7 @@ import { computed, reactive, ref, shallowRef, watch, type ComputedRef, type Ref,
 import { useFormErrors, violationsFrom, type FormErrors } from '@ui';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
+import type { AdminWorkerInformation } from '@/ts/Admin/Api/AdminSystemInformation.type';
 import type {
   InstallAccountForm,
   InstallDatabaseForm,
@@ -18,7 +19,6 @@ import type {
   InstallStatus,
   InstallStep,
   InstallStepResult,
-  InstallWorker,
 } from '@/ts/Install/Installation.type';
 
 /** Écrans dans l'ordre du parcours */
@@ -56,7 +56,7 @@ export interface Installation {
   running: Ref<boolean>;
   /** Vrai dès le lancement des étapes, jusqu'au retour sur un formulaire */
   launched: Ref<boolean>;
-  worker: ShallowRef<InstallWorker | null>;
+  worker: ShallowRef<AdminWorkerInformation | null>;
   /** Écran qui peut être rouvert depuis le plan ou le récapitulatif */
   canOpen(target: InstallScreen): boolean;
   open(target: InstallScreen): void;
@@ -125,7 +125,7 @@ export function createInstallation(deps: InstallationDeps, token: TokenStore): I
   const running = ref(false);
   const launched = ref(false);
   let textsOutdated = false;
-  const worker = shallowRef<InstallWorker | null>(null);
+  const worker = shallowRef<AdminWorkerInformation | null>(null);
   const steps = computed<InstallStep[]>(() => [
     'configuration',
     'schema',
@@ -288,7 +288,7 @@ export function createInstallation(deps: InstallationDeps, token: TokenStore): I
     async loadWorker(): Promise<void> {
       if (token.get() === null) return;
       try {
-        worker.value = await api().get<InstallWorker>('/installation/worker');
+        worker.value = await api().get<AdminWorkerInformation>('/installation/worker');
       } catch {
         // État inconnu, la liste des commandes suffit
       }

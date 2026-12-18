@@ -88,9 +88,3 @@ export interface InstallStepResult {
   step: InstallStep;
   token: string | null;
 }
-
-/** GET /installation/worker */
-export interface InstallWorker {
-  state: 'active' | 'stopped' | 'never_started';
-  lastSeenAt: string | null;
-}
