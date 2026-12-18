@@ -124,6 +124,7 @@ export function createInstallation(deps: InstallationDeps, token: TokenStore): I
   const done = ref(0);
   const running = ref(false);
   const launched = ref(false);
+  let textsOutdated = false;
   const worker = shallowRef<InstallWorker | null>(null);
   const steps = computed<InstallStep[]>(() => [
     'configuration',
@@ -218,6 +219,7 @@ export function createInstallation(deps: InstallationDeps, token: TokenStore): I
       launched.value = false;
       done.value = 0;
       screen.value = target;
+      if (textsOutdated) void installation.refresh();
     },
     back(): void {
       installation.open(INSTALL_SCREENS[INSTALL_SCREENS.indexOf(screen.value) - 1]);
@@ -292,7 +294,9 @@ export function createInstallation(deps: InstallationDeps, token: TokenStore): I
       }
     },
     async refresh(): Promise<void> {
-      if (screen.value === 'finished' || running.value) return;
+      // Pendant les étapes ou après un échec, la relecture effacerait l'erreur : elle attend le retour sur un formulaire
+      textsOutdated = launched.value;
+      if (screen.value === 'finished' || launched.value) return;
       const tested = databaseResult.value !== null;
       Object.values(errors).forEach((form) => form.clearAll());
       await installation.load();

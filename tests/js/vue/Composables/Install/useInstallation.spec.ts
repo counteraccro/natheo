@@ -174,4 +174,25 @@ describe('useInstallation', () => {
     expect(get).toHaveBeenCalledTimes(2);
     expect(post).toHaveBeenCalledTimes(2);
   });
+
+  it('garde l’échec d’une étape après un changement de langue, puis relit les textes au retour sur un formulaire', async () => {
+    const { installation, get, post } = setup();
+    await fill(installation);
+    const answer = post.getMockImplementation() as (path: string) => Promise<unknown>;
+    post.mockImplementation((path: string) =>
+      path.endsWith('/schema') ? Promise.reject(new ApiError(500, 'Erreur', 'Voir les logs')) : answer(path)
+    );
+    await installation.run();
+    get.mockClear();
+    await installation.refresh();
+    expect(installation.failure.value).toBe('Voir les logs');
+    expect(installation.done.value).toBe(1);
+    expect(get).not.toHaveBeenCalled();
+
+    installation.open('database');
+    await vi.waitFor(() => expect(installation.busy.value).toBe(false));
+    expect(get).toHaveBeenCalledTimes(1);
+    installation.open('checks');
+    expect(get).toHaveBeenCalledTimes(1);
+  });
 });
