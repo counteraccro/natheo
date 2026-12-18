@@ -14,6 +14,7 @@ use App\Enum\Installation\Env;
 use App\Enum\Installation\KeyEnv;
 use App\Enum\Installation\OptionInstallation;
 use App\Service\Admin\CommandService;
+use App\Service\Api\Installation\InstallationDataService;
 use App\Service\Installation\InstallationService;
 use App\Service\Installation\InstallRequirementsChecker;
 use App\Service\Global\Database\DataBase;
@@ -325,18 +326,24 @@ class InstallationController extends AbstractController
     /**
      * Créer le compte fondateur lors de l'installation du CMS
      * @param Request $request
-     * @param InstallationService $installationService
+     * @param InstallationDataService $installationDataService
      * @return JsonResponse
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
     #[Route('/create-user', name: 'create_user', methods: ['POST'])]
-    public function createUser(Request $request, InstallationService $installationService): JsonResponse
+    public function createUser(Request $request, InstallationDataService $installationDataService): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $return = $installationService->createUser($data['user']);
+        $installationDataService->createMails();
+        $installationDataService->createApiTokens();
+        $installationDataService->createFounder(
+            $data['user']['login'],
+            $data['user']['email'],
+            $data['user']['password'],
+        );
 
-        return $this->json($return);
+        return $this->json(['success' => true]);
     }
 
     /**
@@ -361,22 +368,15 @@ class InstallationController extends AbstractController
     /**
      * Charge les fixtures dans la base de données
      * @param CommandService $commandService
-     * @param InstallationService $installationService
      * @param ParameterBagInterface $parameterBag
      * @return JsonResponse
      * @throws \Exception
      */
     #[Route('/load-fixtures', name: 'load_fixtures', methods: ['GET'])]
-    public function loadFixtures(
-        CommandService $commandService,
-        InstallationService $installationService,
-        ParameterBagInterface $parameterBag,
-    ): JsonResponse {
+    public function loadFixtures(CommandService $commandService, ParameterBagInterface $parameterBag): JsonResponse
+    {
         try {
-            $commandService->loadFixtures();
-            if ($parameterBag->get('app.debug_mode') === false) {
-                $installationService->createNotificationFondateur();
-            }
+            $commandService->loadFixtures($parameterBag->get('app.debug_mode') === false ? ['content', 'tools'] : []);
             return $this->json(['success' => true]);
         } catch (NotFoundExceptionInterface | ContainerExceptionInterface $e) {
             return $this->json(['success' => false, 'error' => $e->getMessage()]);

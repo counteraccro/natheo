@@ -9,20 +9,12 @@ declare(strict_types=1);
 
 namespace App\Service\Installation;
 
-use App\Entity\Admin\System\User;
-use App\Enum\Admin\Global\Notification\Notification;
 use App\Enum\Installation\KeyEnv;
 use App\Enum\Installation\OptionInstallation;
-use App\Repository\Admin\System\UserRepository;
 use App\Service\Admin\AppAdminService;
 use App\Service\Global\EnvFile;
-use App\Factory\Admin\Global\Notification\NotificationFactory;
-use App\Enum\Admin\System\User\UserDataKey;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Symfony\Component\Filesystem\Exception\IOExceptionInterface;
-use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Yaml\Yaml;
 
 class InstallationService extends AppAdminService
 {
@@ -187,106 +179,5 @@ class InstallationService extends AppAdminService
             ['id' => 'step-3', 'label' => $translator->trans('installation.step_3.step_label', domain: 'installation')],
             ['id' => 'step-4', 'label' => $translator->trans('installation.step_4.step_label', domain: 'installation')],
         ];
-    }
-
-    /**
-     * Créer une notification pour le fondateur
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function createNotificationFondateur(): void
-    {
-        /** @var UserRepository $userRepo */
-        $userRepo = $this->getRepository(User::class);
-        /** @var User $user */
-
-        // A l'installation, il ne doit y avoir qu'un seul compte, on prend donc le premier
-        $user = $userRepo->findAll()[0];
-        $user->getNotifications()->clear();
-        $notificationFactory = new NotificationFactory($user);
-        $notificationFactory->addNotification(Notification::NEW_FONDATEUR->value, [
-            'login' => $user->getLogin(),
-            'url_aide' => 'todo-a-changer',
-        ]);
-        $user = $notificationFactory->getUser();
-        $this->save($user);
-
-        $this->createDataUser($user);
-    }
-
-    /**
-     * Ajoute les UserData nécessaire après l'installation
-     * @param User $user
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    private function createDataUser(User $user): void
-    {
-        $userDataService = $this->getUserData();
-        $userDataService->update(UserDataKey::HELP_FIRST_CONNEXION->value, '1', $user);
-    }
-
-    /**
-     * Créer un nouvel utilisateur
-     * @param array $data
-     * @return array
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function createUser(array $data): array
-    {
-        $passwordHasher = $this->getUserPasswordHasher();
-        $user = new User();
-
-        $tab = [
-            'user' => [
-                'User' => [
-                    'email' => $data['email'],
-                    'password' => $passwordHasher->hashPassword($user, $data['password']),
-                    'login' => $data['login'],
-                    'firstname' => '',
-                    'lastname' => '',
-                    'roles' => 'ROLE_SUPER_ADMIN',
-                    'disabled' => false,
-                    'anonymous' => false,
-                    'founder' => true,
-                    'avatar' => 'avatar-2.png',
-                    'description' => "N'oubliez pas de mettre à jour cette description",
-                ],
-            ],
-        ];
-        $yamlData = Yaml::dump($tab, 3, 2);
-        $filesystem = new Filesystem();
-        $path = $this->getPathFixture() . 'system' . DIRECTORY_SEPARATOR . 'user_fixtures_data.yaml';
-
-        try {
-            $filesystem->dumpFile($path, $yamlData);
-            return ['success' => true];
-        } catch (IOExceptionInterface $exception) {
-            return ['success' => false, 'message' => $exception->getMessage()];
-        }
-    }
-
-    /**
-     * Retourne le path du dossier de fixtures
-     * @return string
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    private function getPathFixture(): string
-    {
-        $container = $this->getContainerBag();
-
-        $kernel = $container->get('kernel.project_dir');
-        return $kernel .
-            DIRECTORY_SEPARATOR .
-            'src' .
-            DIRECTORY_SEPARATOR .
-            'DataFixtures' .
-            DIRECTORY_SEPARATOR .
-            'data' .
-            DIRECTORY_SEPARATOR;
     }
 }

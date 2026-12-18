@@ -20,7 +20,7 @@ const yamlFiles = import.meta.glob<string>(
   [
     '/src/DataFixtures/data/content/faq/*.yaml',
     '/src/DataFixtures/data/content/comment/*.yaml',
-    '/src/DataFixtures/data/system/mail_fixtures_data.yaml',
+    '/config/cms/install/mails.yaml',
   ],
   { eager: true, query: '?raw', import: 'default' }
 );

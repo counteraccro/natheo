@@ -8,4 +8,5 @@
 - **Medias**: a video of `media_fixtures_data.yaml` gives `width`, `height`, `duration` and `cover` (image of `public/assets/fixtures/`), since the server never reads a video file.
 - **Images in texts**: `{{media:<ref>}}` is replaced by the media's web path without host (`/assets/<media_path>/…`), so the demo works on any host; an unknown reference stops the loading.
 - **Menus**: elements are a tree (`children`) pointing to `page: <ref>` or an external `url`, positions follow the YAML order; `label` overrides the page title per locale.
-- **Users**: `user` names an account of `system/user_demo_fixtures_data.yaml` (`R-Admin`, `R-Contributeur`…). Without debug mode only the founder is created and replaces every demo account; any other unknown name stops the loading.
+- **Users**: `user` names an account of `system/user_demo_fixtures_data.yaml` (`R-Admin`, `R-Contributeur`…). When the demo accounts are not loaded (web installation), the founder of the site replaces them; any other unknown name stops the loading.
+- **Installation data**: the emails and the two default API tokens are in `config/cms/install/`, created by `InstallationDataService`, which the fixtures and the web installation both call.

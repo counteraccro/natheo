@@ -3,44 +3,43 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Fixtures pour la génération des mails
+ * @version 2.0
+ * Emails du site, identiques à ceux d'une installation
  */
 namespace App\DataFixtures\Admin\System;
 
 use App\DataFixtures\AppFixtures;
-use App\Entity\Admin\System\Mail;
-use App\Entity\Admin\System\MailTranslation;
-use App\Service\Admin\System\Mail\KeyWord;
+use App\Service\Api\Installation\InstallationDataService;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
-use Symfony\Component\Yaml\Yaml;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 
 class MailFixtures extends AppFixtures implements FixtureGroupInterface, OrderedFixtureInterface
 {
-    const MAIL_FIXTURES_DATA_FILE = 'system' . DIRECTORY_SEPARATOR . 'mail_fixtures_data.yaml';
+    private InstallationDataService $installationDataService;
 
+    /**
+     * @param InstallationDataService $installationDataService
+     * @return void
+     */
+    #[Required]
+    public function setInstallationDataService(InstallationDataService $installationDataService): void
+    {
+        $this->installationDataService = $installationDataService;
+    }
+
+    /**
+     * @param ObjectManager $manager
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
     public function load(ObjectManager $manager): void
     {
-        $data = Yaml::parseFile($this->pathDataFixtures . self::MAIL_FIXTURES_DATA_FILE);
-        foreach ($data['mail'] as $dataMail) {
-            $mail = new Mail();
-            foreach ($dataMail as $key => $value) {
-                if ($key === 'translate') {
-                    foreach ($value as $translate) {
-                        $mail->addMailTranslation($this->populateEntity($translate, new MailTranslation()));
-                    }
-                } elseif ($key === 'keyWords') {
-                    $keyWord = new KeyWord($value);
-                    $this->setData($key, $keyWord->getStringTabKeyWord(), $mail);
-                } else {
-                    $this->setData($key, $value, $mail);
-                }
-            }
-            $manager->persist($mail);
-        }
-        $manager->flush();
+        $this->installationDataService->createMails();
     }
 
     public static function getGroups(): array

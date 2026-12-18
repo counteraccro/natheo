@@ -122,15 +122,18 @@ class CommandService extends AppAdminService
     }
 
     /**
+     * @param string[] $groups groupes de fixtures à charger, tous par défaut
+     * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      * @throws Exception
      */
-    public function loadFixtures(): void
+    public function loadFixtures(array $groups = []): void
     {
         $this->runCommand([
             'command' => 'doctrine:fixtures:load',
             '--append' => true,
+            '--group' => $groups,
         ]);
     }
 

@@ -187,36 +187,4 @@ class InstallationServiceTest extends AppWebTestCase
         $result = $this->installationService->checkDataExiste(User::class);
         $this->assertTrue($result);
     }
-
-    /**
-     * Test méthode createNotificationFondateur()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testCreateNotificationFondateur(): void
-    {
-        $user = $this->createUser();
-        $this->installationService->createNotificationFondateur();
-
-        $verif = $this->em->getRepository(User::class)->find($user->getId());
-        $this->assertCount(1, $verif->getNotifications()->toArray());
-    }
-
-    /**
-     * Test méthode createUser()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testCreateUser(): void
-    {
-        $data = [
-            'email' => self::getFaker()->email(),
-            'password' => self::getFaker()->password(),
-            'login' => self::getFaker()->username(),
-        ];
-        $result = $this->installationService->createUser($data);
-        $this->assertTrue($result['success']);
-    }
 }

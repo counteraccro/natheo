@@ -1,3 +1,4 @@
+# Emails envoyés par Nathéo, créés à l'installation
 mail:
   MAIL_CHANGE_PASSWORD:
     key: MAIL_CHANGE_PASSWORD
