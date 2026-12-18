@@ -29,8 +29,7 @@ parameters:
     app.natheo_base.version: 'Natheo-Base v1.0.0'
     app.current_branche: 'master'
     # Permet d'activer le mode débug du CMS
-    # En débug mode, créer un type d'utilisateur par droit dans les fixtures
-    # En débug mode, créer un token par droits dans les fixtures
+    # En mode debug, les fixtures ajoutent un token par droit et les options système d'exemple
     app.debug_mode: '%env(bool:NATHEO_DEBUG)%'
 
     app.installed: '%env(bool:NATHEO_INSTALLED)%' # faux tant que le site n'est pas installé
