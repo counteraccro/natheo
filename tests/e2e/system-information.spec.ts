@@ -16,6 +16,7 @@ test.describe('super administrateur', () => {
     for (const section of ['Nathéo', 'Serveur', 'Base de données', 'Extensions PHP', 'Commandes']) {
       await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible();
     }
+    await expect(page.getByRole('region', { name: 'Nathéo', exact: true }).getByText('Jamais lancée')).toBeVisible();
     const database = page.getByRole('region', { name: 'Base de données' });
     await expect(database.getByText(/^(MySQL|MariaDB|PostgreSQL)$/)).toBeVisible();
     await expect(database.getByText(/_test$/)).toBeVisible();

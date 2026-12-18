@@ -18,6 +18,7 @@ use App\Api\V2\Output\Admin\System\Information\AdminInformationCommand;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationDatabase;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationNatheo;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationPhp;
+use App\Api\V2\Output\Global\WorkerInformation;
 use App\Api\V2\State\Provider\Admin\System\Information\AdminSystemInformationProvider;
 use App\Enum\Admin\Module\CoreModuleId;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -37,7 +38,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
                         'Doctrine, sans l\'utilisateur ni le mot de passe, avec ses totaux comptés comme dans GET ' .
                         '/admin/database_tables. Une limite vaut null quand elle est ' .
                         'retirée, les tailles sont en octets. commands liste les commandes à lancer sur le ' .
-                        'serveur, avec leur rôle dans la langue de l\'interface.',
+                        'serveur, avec leur rôle dans la langue de l\'interface, et worker dit si messenger:consume ' .
+                        'tourne.',
                 ),
                 normalizationContext: ['groups' => ['admin_system_information:read']],
                 provider: AdminSystemInformationProvider::class,
@@ -72,4 +74,11 @@ final class AdminSystemInformation
     #[ApiProperty(required: true, genId: false)]
     #[Groups(['admin_system_information:read'])]
     public array $commands = [];
+
+    /**
+     * État de la commande messenger:consume
+     */
+    #[ApiProperty(required: true, genId: false)]
+    #[Groups(['admin_system_information:read'])]
+    public WorkerInformation $worker;
 }

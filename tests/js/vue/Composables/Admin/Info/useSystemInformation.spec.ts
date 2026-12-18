@@ -42,6 +42,7 @@ const INFO: AdminSystemInformation = {
     { name: 'natheo:action-log:purge', description: 'Supprime les anciennes actions.', usage: 'schedule' },
     { name: 'messenger:consume async', description: 'Traite les tâches.', usage: 'worker' },
   ],
+  worker: { state: 'active', lastSeenAt: '2026-12-18T09:00:00+00:00' },
 };
 
 /** Traducteur de test : la clé suivie de ses paramètres */
@@ -64,6 +65,15 @@ describe('informationSections', () => {
       { badge: 'warning' }
     );
     expect(rowOf(INFO, 'info.server.memory_limit')?.value).toMatch(/512/);
+  });
+
+  it('marque l’état de messenger:consume et la date de son arrêt', () => {
+    expect(rowOf(INFO, 'info.natheo.worker')).toMatchObject({ badge: 'success' });
+    const stopped = rowOf({ ...INFO, worker: { ...INFO.worker, state: 'stopped' } }, 'info.natheo.worker');
+    expect(stopped?.badge).toBe('danger');
+    expect(stopped?.value).toMatch(/stopped\|18\/12\/2026/);
+    const never = rowOf({ ...INFO, worker: { state: 'never_started', lastSeenAt: null } }, 'info.natheo.worker');
+    expect(never).toMatchObject({ badge: 'warning', value: 'info.natheo.worker_value(never_started|)' });
   });
 
   it('rapporte la plus petite taille d’envoi dans la note', () => {

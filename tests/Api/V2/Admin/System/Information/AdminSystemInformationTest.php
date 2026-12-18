@@ -13,6 +13,8 @@ use App\Api\V2\Resource\Admin\System\Information\AdminSystemInformation;
 use App\Enum\Admin\System\Information\DatabasePlatform;
 use App\Enum\Admin\System\Information\NatheoCommand;
 use App\Service\Api\Admin\Tools\Database\ApiAdminDatabaseService;
+use App\Repository\Admin\System\WorkerHeartbeatRepository;
+use App\Service\Global\WorkerStatus;
 use App\Tests\Api\V2\AppApiV2TestCase;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -73,6 +75,32 @@ class AdminSystemInformationTest extends AppApiV2TestCase
         $purge = $commands[array_search(NatheoCommand::ACTION_LOG_PURGE->value, array_column($commands, 'name'))];
         $this->assertSame('schedule', $purge['usage']);
         $this->assertStringNotContainsString('info.command_role.', $purge['description']);
+    }
+
+    /**
+     * État de messenger:consume d'après son dernier signe de vie
+     * @return void
+     */
+    public function testGetWorker(): void
+    {
+        $headers = $this->adminSessionHeaders($this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]));
+        $worker = fn() => $this->decode($this->requestV2('GET', '/admin/system_information', headers: $headers))[
+            'worker'
+        ];
+        $record = fn(string $date) => $this->container
+            ->get(WorkerHeartbeatRepository::class)
+            ->record(WorkerStatus::TRANSPORT, new \DateTimeImmutable($date));
+
+        $this->assertSame('never_started', $worker()['state']);
+        $this->assertNull($worker()['lastSeenAt']);
+
+        $record('-1 hour');
+        $this->assertSame('stopped', $worker()['state']);
+
+        $record('now');
+        $this->assertSame('active', $worker()['state']);
+        $this->assertNotNull($worker()['lastSeenAt']);
+        $this->assertMatchesResourceItemJsonSchema(AdminSystemInformation::class);
     }
 
     /**
