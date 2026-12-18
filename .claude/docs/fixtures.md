@@ -1,7 +1,7 @@
 # Jeu de démo
 
 ### Demo fixtures
-`natheo:install` and `doctrine:fixtures:load` load the demo site from `src/DataFixtures/data/` (the test DB uses the helpers of `tests/Helper/Fixtures/` instead). Content files under `content/` follow these rules:
+`natheo:install` and `doctrine:fixtures:load` load the demo site from `src/DataFixtures/data/` (the test DB uses the helpers of `tests/Helper/Fixtures/` instead). The fixtures bundle is enabled in every environment, but `FixturesLoadGuardListener` refuses `doctrine:fixtures:load` outside dev and test, since it empties the database. Content files under `content/` follow these rules:
 - **One YAML file per entity**, its root key being the reference used everywhere else: `page/<section>/<ref>.yaml`, `menu/<ref>.yaml`, `faq/<ref>.yaml`; tags, comments and medias stay in one file each. Enums are written by case name (`render: TWO_BLOCK_BOTTOM`, `status: PUBLISH`).
 - **Pages**: `page/_defaults.yaml` holds the metas shared by every page, merged with the page's `metas`. `date` takes a relative (`'-6 days'`) or absolute date, applied last by `PageDateFixtures`; `menus` lists the page's menus, `headerImg` a media reference, `stats` the visitor and read counts.
 - **Blocks**: `{ block: 1, type: TEXT }` reads its text in `<page>/<block>.<locale>.md` next to the YAML (`<block>-<order>` beyond the first order, or the name given by `file`), one file per locale of `translations`. `FAQ` blocks take `faq: <ref>`, `LISTING` blocks `listing: <PageCategory case>`.

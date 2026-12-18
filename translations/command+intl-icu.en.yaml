@@ -41,3 +41,4 @@ command.action_log_purge.unlimited: "Action log kept without limit (action_log_p
 command.action_log_purge.success: "{count, plural, =0 {No action older than {days} days to delete from the log.} one {# action older than {days} days deleted from the log.} other {# actions older than {days} days deleted from the log.}}"
 command.notification_purge.stopped: "Notification purge turned off (notification_purge_days = 0)."
 command.notification_purge.success: "{count, plural, =0 {No notification read more than {days} days ago to delete.} one {# notification read more than {days} days ago deleted.} other {# notifications read more than {days} days ago deleted.}}"
+command.fixtures_load.refused: "doctrine:fixtures:load empties the database: command reserved for the dev and test environments."
