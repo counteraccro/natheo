@@ -1,0 +1,18 @@
+{# Page d'installation : données de démarrage lues par l'entrée install #}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    {% include "/admin/includes/theme_init.html.twig" with { nonce: nonce, follow_system: true } %}
+    <title>{{ 'installation.checks.title'|trans({}, 'installation') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/natheo/favico/favicon.svg') }}">
+    {{ vite_entry_link_tags('install') }}
+    {{ vite_entry_script_tags('install', { attr: { nonce: nonce } }) }}
+</head>
+<body>
+<div id="install"></div>
+<script type="application/json" id="install-bootstrap">{{ bootstrap|raw }}</script>
+</body>
+</html>

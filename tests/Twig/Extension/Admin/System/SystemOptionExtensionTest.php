@@ -70,6 +70,7 @@ class SystemOptionExtensionTest extends AppWebTestCase
             $this->container->get(OptionSystemRepository::class),
             $this->container->get(EventDispatcherInterface::class),
             $this->container->get(SupportedLocales::class),
+            true,
         );
 
         $this->assertSame('valeur du projet', (new SystemOptionExtension($options, $registry))->getValue('a'));

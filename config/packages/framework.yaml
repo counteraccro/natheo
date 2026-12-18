@@ -41,6 +41,11 @@ framework:
             policy: 'sliding_window'
             limit: 10
             interval: '15 minutes'
+        # Connexions à une base pendant l'installation (clé : IP cliente de la requête)
+        installation_database:
+            policy: 'sliding_window'
+            limit: 40
+            interval: '15 minutes'
 
 when@test:
     framework:

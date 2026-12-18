@@ -14,8 +14,10 @@ use App\Enum\Admin\System\Option\OptionScope;
 use App\Enum\Admin\System\Option\SystemOption;
 use App\Repository\Admin\System\OptionSystemRepository;
 use App\Service\Global\SupportedLocales;
+use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Exception\TableNotFoundException;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Service\ResetInterface;
 
 final class SystemOptions implements ResetInterface
@@ -31,6 +33,7 @@ final class SystemOptions implements ResetInterface
         private readonly OptionSystemRepository $repository,
         private readonly EventDispatcherInterface $dispatcher,
         private readonly SupportedLocales $supportedLocales,
+        #[Autowire('%app.installed%')] private readonly bool $installed,
     ) {}
 
     public function reset(): void
@@ -215,7 +218,10 @@ final class SystemOptions implements ResetInterface
                 ->select('o.key', 'o.value')
                 ->getQuery()
                 ->getArrayResult();
-        } catch (TableNotFoundException) {
+        } catch (DbalException $exception) {
+            if ($this->installed && !($exception instanceof TableNotFoundException)) {
+                throw $exception;
+            }
             // Base pas encore installée : les valeurs par défaut s'appliquent
             $rows = [];
         }

@@ -40,24 +40,6 @@ class RawQueryManager
     }
 
     /**
-     * Permet d'obtenir la liste des bases de données
-     * @return string
-     */
-    public function getQueryAllDatabase(): string
-    {
-        return $this->rawClass::getQueryAllDatabase();
-    }
-
-    /**
-     * Test la connexion au SGBD
-     * @return string
-     */
-    public function getQueryCheckConnexion(): string
-    {
-        return $this->rawClass::getQueryCheckConnexion();
-    }
-
-    /**
      * Calcul un nombre de valeur en fonction d'une clée
      * @return string
      */

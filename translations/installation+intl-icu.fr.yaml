@@ -1,113 +1,140 @@
-installation.step_1.title: Étape 1 - Installation de Nathéo CMS
-installation.step_1.title_h1: 'Connexion de la base de données'
-installation.global.loading: Chargement
-installation.step_1.config.database.title: 'Configuration / Connexion SGBD'
-installation.step_1.config.database.input.type.label: Type
-installation.step_1.config.database.input.login.label: Login
-installation.step_1.config.database.input.password.label: 'Mot de passe'
-installation.step_1.config.database.input.ip.label: 'IP du serveur'
-installation.step_1.config.database.input.port.label: Port
-installation.step_1.config.database.button.test.config: 'Tester la connexion'
-installation.step_1.config.database.button.test.config_loading: 'Tentative de connexion'
-installation.step_1.config.database.loading.message.update.file: 'Mise à jour de la configuration'
-installation.step_1.config.database.loading.message.test.connection.success: 'Connexion établie avec succès'
-installation.step_1.create.database.h1: 'Création de la base de données'
-installation.step_1.create.database.description.1: Maintenant que la connexion est établie, nous allons créer la base de données de Nathéo CMS
-installation.step_1.create.database.description.2: Remplissez les champs suivants pour définir le nom de la base, la version du SGBD et le charset de la base
-installation.step_1.create.database.alert.title: Informations de configuration
-installation.step_1.create.database.alert.text.1: 'La base de données sera créée avec les options suivantes : '
-installation.step_1.create.database.alert.text.2: 'Le schéma par défaut de la base de données est '
-installation.step_1.create.database.alert.text.3: 'Les tables seront préfixées avec la valeur '
-installation.step_1.create.database.alert.text.4: aucun préfixe défini
-installation.step_1.create.database.alert.text.5: Si vous souhaitez modifier ces options, modifiez la valeur de <b>app.default_database_prefix</b> dans <b>config/services.yaml</b>
-installation.step_1.create.database.title: 'Installation de la base de données'
-installation.step_1.create.database.input.database.name.label: 'Nom de la base de données'
-installation.step_1.create.database.input.version.label: Version
-installation.step_1.create.database.input.charset.label: Charset
-installation.step_1.create.database.button.create: Créer la base de données
-installation.step_1.create.database.message.update.file: 'Mise à jour de la configuration'
-installation.step_1.create.database.message.create.database.success: 'Base de données créée avec succès'
-installation.step_1.create.database.message.create.database.ko: 'Une erreur est survenue lors de la création de la base de données'
-installation.step_1.create.database.message.create.table.success: 'Tables créées avec succès'
-installation.step_1.create.database.message.create.table.ko: 'Une erreur est survenue lors de la création des tables'
-installation.step_1.create.database.message.success: Félicitations, l'étape 2 est terminée, redirection vers l'étape 3...
-installation.step_1.create.database.message.update.secret_success: APP_SECRET mis à jour avec succès
-installation.step_1.create.database.message.update.secret_ko: 'Une erreur est survenue lors de la mise à jour de APP_SECRET'
-installation.step_2.title: Étape 2 - Configuration de Nathéo CMS
-installation.step_2.title_h1: 'Création du compte fondateur'
-installation.step_2.founder.description: Nous allons maintenant créer le compte fondateur, ce compte vous permettra de vous connecter au back-office de Nathéo
-installation.step_2.founder.title.card: 'Compte fondateur'
-installation.step_2.founder.login.label: Login
-installation.step_2.founder.login.placeholder: Login
-installation.step_2.founder.email.label: 'Adresse email'
-installation.step_2.founder.email.placeholder: 'Adresse email'
-installation.step_2.founder.password.label: 'Mot de passe'
-installation.step_2.founder.login.error: 'Le login ne peut pas être vide ou contenir des caractères spéciaux'
-installation.step_2.founder.email.error: "L'adresse email n'est pas valide"
-installation.step_2.founder.password.error: "Le mot de passe n'est pas valide"
-installation.step_2.founder.password.weak: 'Mot de passe faible'
-installation.step_2.founder.password.normal: 'Mot de passe normal'
-installation.step_2.founder.password.strong: 'Mot de passe fort'
-installation.step_2.founder.button.create: 'Créer votre compte'
-installation.step_2.founder.password.help: Votre mot de passe doit contenir entre 8 et 20 caractères, dont au moins une majuscule, des lettres, des chiffres et des caractères spéciaux, sans espace
-installation.step_2.founder.loading.message: 'Création de votre compte en cours...'
-installation.step_2.founder.success: 'Compte créé avec succès'
-installation.step_2.debug.title: Mode débogage activé
-installation.step_2.debug.text.1: Attention, le mode débogage du CMS est activé, cela aura un impact sur les données installées !
-installation.step_2.debug.text.2: Les comptes de démonstration seront installés à la place du compte que vous allez créer. Vous ne devez pas utiliser ce mode en production
-installation.step_2.debug.text.3: 'Pour modifier cette valeur :'
-installation.step_2.debug.text.4: 'Ouvrez le fichier <b>.env</b>'
-installation.step_2.debug.text.5: Passez la valeur de <b><i>NATHEO_DEBUG</i></b> à <b>false</b>
-installation.step_2.debug.text.6: Appuyez sur F5 pour rafraîchir la page
-installation.step_2.finish.title: 'Création du jeu de données'
-installation.step_2.finish.text.1: 'Dernière étape de l''installation de Nathéo CMS : nous allons maintenant ajouter un jeu de données pour vous aider à prendre en main le CMS'
-installation.step_2.finish.button: "Finaliser l'installation"
-installation.step_2.finish.text.2: Une fois l'installation des données terminée, vous serez redirigé vers l'authentification de l'administration. Vous pourrez vous connecter avec votre compte fondateur fraîchement créé
-installation.step_2.finish.loading.message.success: "Installation terminée avec succès, redirection vers l'étape finale"
-installation.step_2.finish.loading.message.config.success: 'Configuration chargée avec succès'
-installation.step_2.finish.loading.message.config.ko: 'Une erreur est survenue lors du chargement de la configuration'
-installation.step_2.finish.loading.message.installation.data.success: 'Données installées avec succès'
-installation.step_2.finish.loading.message.installation.data.ko: "Une erreur est survenue lors de l'installation des données"
-installation.step_2.finish.loading.message.cache.success: 'Cache nettoyé avec succès'
-installation.step_2.finish.loading.message.cache.ko: 'Une erreur est survenue lors du nettoyage du cache'
-installation.step_0.step_label: Bienvenue
-installation.step_1.step_label: 'Connexion SGBD'
-installation.step_2.step_label: Base de données
-installation.step_3.step_label: 'Installation des données'
-installation.step_4.step_label: Résumé
-installation.step_0.title: Bienvenue
-installation.global.title: 'Installation guidée'
-installation.step_0.h2.title: 'Bienvenue sur Nathéo CMS !'
-installation.step_0.h2.sub.title: "Merci d'avoir choisi Nathéo CMS. Vous allez maintenant pouvoir installer et configurer le CMS au travers de quelques étapes rapides. Cela ne vous prendra que quelques minutes."
-installation.step_0.card.title: 'Vérification des prérequis'
-installation.step_0.php.version: 'Version de PHP'
-installation.step_0.gd: 'Extension GD'
-installation.step_0.ok: OK
-installation.step_0.ko: KO
-installation.step_0.pdo_mysql: Extension PDO (MySQL)
-installation.step_0.intl: 'Extension Intl'
-installation.step_0.folder.permission: 'Permissions des dossiers'
-installation.step_0.folders_summary_ok: "{count, plural,\n    =0 {Aucun dossier à vérifier}\n    one {# dossier sur # est accessible en écriture}\n    other {# dossiers sur # sont accessibles en écriture}\n}"
-installation.step_0.folders_summary_error_single: '<code class="folder-path" style="color: inherit;">{path}</code> n''est pas accessible en écriture — vérifiez les permissions (chmod 775) avant de continuer.'
-installation.step_0.folders_summary_error_multiple: '{count} dossiers ne sont pas accessibles en écriture : <code class="folder-path" style="color: inherit;">{paths}</code> — vérifiez les permissions (chmod 775) avant de continuer.'
-installation.step_0.folders_button_disabled_title: Une ou plusieurs erreurs empêchent de continuer
-installation.step_0.button.start: "Commencer l'installation"
-installation.step_1.h2.title: 'Connexion SGBD'
-installation.step_1.h2.sub.title: Afin d'installer les données nécessaires au bon fonctionnement du CMS, nous allons configurer la connexion au SGBD
-installation.step_1.field.required: 'Ce champ est obligatoire'
-installation.step_1.button.return: Retour
-installation.step_1.config.database.button.save.config: Sauvegarder
-installation.step_1.sub_title.identifier: Identifiant
-installation.step_1.sub_title.server: Serveur
-installation.step_1.sub_title.options: 'Options avancées'
-installation.step_1.button.step.2: 'Créer la base de données'
-installation.step_3.title: 'Installation des données'
-installation.step_4.head_title: Finalisation
-installation.step_4.title: Installation réussie
-installation.step_4.description: Félicitations, Nathéo CMS a été installé avec succès
-installation.step_4.summary.database: Base de données créée
-installation.step_4.summary.data: 'Données installées'
-installation.step_4.summary.cache: 'Cache nettoyé'
-installation.step_4.button.login: 'Me connecter avec mon compte fondateur'
-installation.step_4.summary.user: Compte fondateur créé
-installation.step_1.message.database.already_exist: La base de données existe déjà
+installation.check.php_title: 'PHP {version}'
+installation.check.php_detail: 'Version {version} ou plus récente demandée'
+installation.check.extensions_title: 'Extensions PHP'
+installation.check.extensions_missing_title: '{count, plural, one {Extension PHP {names} absente} other {Extensions PHP {names} absentes}}'
+installation.check.extensions_missing_detail: 'À activer dans la configuration de PHP.'
+installation.check.drivers_title: 'Pilotes de base de données'
+installation.check.drivers_missing_title: 'Aucun pilote de base de données'
+installation.check.drivers_missing_detail: "Activez l'extension pdo_mysql ou pdo_pgsql dans la configuration de PHP."
+installation.check.folders_title: 'Dossiers'
+installation.check.folders_detail: 'Écriture autorisée dans var et public/uploads'
+installation.check.media_title: 'Médiathèque'
+installation.check.media_detail: 'Écriture autorisée pour les médias et leurs miniatures'
+installation.check.read_only_title: '{count, plural, one {Dossier {names} en lecture seule} other {Dossiers {names} en lecture seule}}'
+installation.check.read_only_detail: "Donnez le droit d'écriture au compte du serveur web."
+installation.check.env_title: 'Fichier de configuration'
+installation.check.env_detail: 'Nathéo peut écrire .env.local'
+installation.check.env_read_only_title: 'Fichier .env.local en lecture seule'
+installation.check.env_read_only_detail: "Donnez au compte du serveur web le droit d'écrire à la racine du projet."
+installation.check.env_dumped_title: 'Fichier .env.local.php présent'
+installation.check.env_dumped_detail: "Supprimez-le pour que Nathéo lise la configuration créée par l'installation."
+installation.check.env_server_title: '{count, plural, one {Variable {names} définie par le serveur} other {Variables {names} définies par le serveur}}'
+installation.check.env_server_detail: 'À retirer de la configuration du serveur web, qui passe avant .env.local.'
+installation.database_status.to_create: "La base {name} sera créée pendant l'installation."
+installation.database_status.empty: "La base {name} est vide. Ses tables seront créées pendant l'installation."
+installation.database_status.resumable: 'La base {name} contient les tables de votre installation interrompue, qui va reprendre.'
+installation.database_status.not_empty: 'La base {name} contient déjà des tables. Choisissez une base vide ou un autre nom.'
+installation.database_status.credentials_refused: "L'utilisateur ou le mot de passe est incorrect."
+installation.database_status.forbidden: "La base {name} n'existe pas, ou cet utilisateur n'y a pas accès."
+installation.database_status.unreachable: "Aucun serveur ne répond à cette adresse. Vérifiez l'hôte et le port."
+installation.database_status.error: 'Le serveur a refusé la connexion. La cause est dans les logs du dossier var/log.'
+installation.error.already_started: 'Une installation est déjà commencée depuis un autre navigateur.'
+installation.error.already_installed: 'La base configurée contient déjà un site.'
+installation.error.requirements: "Un point est à corriger sur le serveur. Revenez à l'étape Vérifications."
+installation.error.step_order: "Une étape précédente n'est pas terminée."
+installation.error.step_running: 'Cette étape est encore en cours sur le serveur. Réessayez dans un instant.'
+installation.error.step_failed: "L'étape n'a pas abouti. La cause est dans les logs du dossier var/log."
+installation.error.database_rights: "L'utilisateur de la base n'a pas les droits nécessaires pour créer la base ou ses tables."
+installation.error.locale: 'Choisissez une langue proposée par Nathéo.'
+installation.error.network: "Le serveur n'a pas répondu. Vérifiez votre connexion et réessayez."
+installation.error.throttled: "Trop d'essais. Réessayez dans quelques minutes."
+installation.layout.title: 'Installation'
+installation.layout.steps: "Étapes de l'installation"
+installation.layout.step_count: 'Étape {step} sur {total}'
+installation.layout.step_done: 'Étape terminée'
+installation.layout.language: "Langue de l'installation"
+installation.layout.button_back: 'Retour'
+installation.layout.button_continue: 'Continuer'
+installation.layout.button_edit: 'Modifier'
+installation.step.checks: 'Vérifications'
+installation.step.database: 'Base de données'
+installation.step.site: 'Site'
+installation.step.account: 'Compte'
+installation.step.install: 'Installation'
+installation.step.finished: 'Terminé'
+installation.checks.title: 'Installer Nathéo'
+installation.checks.lead_ready: 'Le serveur est prêt. Vous aurez besoin des accès à votre base de données.'
+installation.checks.lead_issues: '{count, plural, one {# point à corriger sur le serveur avant de continuer.} other {# points à corriger sur le serveur avant de continuer.}}'
+installation.checks.valid: 'Validé'
+installation.checks.invalid: 'À corriger'
+installation.checks.button_retry: 'Vérifier à nouveau'
+installation.checks.loading: 'Vérification du serveur'
+installation.checks.resumable: 'Une installation a été commencée dans ce navigateur. Elle reprendra avec les accès que vous allez saisir.'
+installation.started.title: 'Une installation est déjà commencée'
+installation.started.lead: 'Elle a été lancée depuis un autre navigateur ou une autre fenêtre.'
+installation.started.help_title: 'Reprendre depuis ce navigateur'
+installation.started.help: 'Supprimez le fichier var/installation.lock sur le serveur, puis videz la base si elle contient déjà des tables.'
+installation.undeclared.title: 'Ce serveur a déjà un site'
+installation.undeclared.lead: 'La base de données configurée contient un compte fondateur.'
+installation.undeclared.help_title: 'Rouvrir le site'
+installation.undeclared.help: "Ajoutez la ligne NATHEO_INSTALLED=1 au fichier .env.local. Pour une nouvelle installation, videz d'abord cette base."
+installation.database.title: 'Base de données'
+installation.database.lead: 'Ces accès sont fournis par votre hébergeur.'
+installation.database.server: 'Serveur'
+installation.database.host: 'Hôte'
+installation.database.port: 'Port'
+installation.database.user: 'Utilisateur'
+installation.database.password: 'Mot de passe'
+installation.database.name: 'Nom de la base'
+installation.database.name_help: "Lettres, chiffres, tirets. Créée pendant l'installation si elle n'existe pas."
+installation.database.button_test: 'Tester la connexion'
+installation.database.connected: 'Connecté à {server}'
+installation.database.refused: 'Base inutilisable'
+installation.database.failed: 'Connexion impossible'
+installation.site.title: 'Votre site'
+installation.site.lead: 'Ces réglages restent modifiables dans les options du back-office.'
+installation.site.name: 'Nom du site'
+installation.site.locale: 'Langue par défaut'
+installation.site.address: 'Adresse du site'
+installation.site.demo: 'Ajouter le contenu de démonstration'
+installation.site.demo_help: "Pages, menus, FAQ, médias et commentaires d'exemple"
+installation.account.title: 'Compte fondateur'
+installation.account.lead: 'Ce compte a tous les droits sur le site et le back-office.'
+installation.account.login: 'Identifiant'
+installation.account.email: 'Adresse email'
+installation.account.email_help: 'Sert à vous connecter'
+installation.account.password: 'Mot de passe'
+installation.account.password_help: 'Au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial parmi # ? ! @ $ % ^ & * -'
+installation.account.confirmation: 'Confirmation du mot de passe'
+installation.account.confirmation_error: 'Les deux mots de passe sont différents.'
+installation.install.title_ready: 'Prêt à installer'
+installation.install.lead_ready: "Aucun fichier n'a encore été modifié sur le serveur."
+installation.install.lead_resume: 'Les étapes déjà faites ne seront pas perdues.'
+installation.install.title_running: 'Installation en cours'
+installation.install.lead_running: 'Gardez cette page ouverte.'
+installation.install.title_failed: "L'installation s'est arrêtée"
+installation.install.lead_failed: 'Les étapes déjà faites sont conservées.'
+installation.install.summary_database: '{server}, base {name} sur {host}'
+installation.install.summary_demo: 'Avec le contenu de démonstration'
+installation.install.summary_no_demo: 'Sans le contenu de démonstration'
+installation.install.button_start: 'Installer Nathéo'
+installation.install.button_retry: 'Réessayer'
+installation.install.button_database: 'Modifier les accès à la base'
+installation.install.configuration_title: 'Configuration'
+installation.install.configuration_detail: 'Fichier .env.local et base de données'
+installation.install.schema_title: 'Tables'
+installation.install.schema_detail: 'Structure de la base de données'
+installation.install.data_title: 'Données du site'
+installation.install.data_detail: 'Réglages, emails et compte fondateur'
+installation.install.demo_title: 'Contenu de démonstration'
+installation.install.demo_detail: 'Pages, menus, FAQ, médias et commentaires'
+installation.install.finish_title: 'Finalisation'
+installation.install.finish_detail: "Fin de l'installation"
+installation.install.status_done: 'Fait'
+installation.install.status_running: 'En cours'
+installation.install.status_waiting: 'En attente'
+installation.install.status_failed: 'Échec'
+installation.finished.title: '{site} est installé'
+installation.finished.lead: "Connectez-vous avec l'adresse {email}. Le site reste fermé au public jusqu'à ce que vous l'ouvriez dans les options système."
+installation.finished.button_login: 'Se connecter'
+installation.finished.commands_title: 'Commandes à programmer sur le serveur'
+installation.finished.commands_lead: "Elles sont aussi listées dans l'écran Informations du back-office."
+installation.finished.usage_worker: 'En continu'
+installation.finished.usage_schedule: 'Planifiée'
+installation.finished.button_copy: 'Copier la commande'
+installation.finished.copied: 'Commande copiée'
+installation.finished.worker_active: 'Active'
+installation.finished.worker_stopped: 'Arrêtée'
+installation.finished.worker_stopped_help: 'Vue pour la dernière fois le {date}'
+installation.finished.worker_never: 'Jamais lancée'
+installation.finished.worker_never_help: "Les emails attendent qu'elle tourne pour partir."

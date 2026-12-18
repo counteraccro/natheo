@@ -3,176 +3,121 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Permet de lire et manipuler le fichier .env
+ * @version 2.0
+ * Écriture du fichier .env.local, le fichier .env livré avec Nathéo n'est jamais modifié
  */
 
 namespace App\Service\Global;
 
 use App\Enum\Installation\Env;
 use App\Enum\Installation\KeyEnv;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\ContainerInterface;
-use Psr\Container\NotFoundExceptionInterface;
-use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\HttpKernel\KernelInterface;
 
 class EnvFile
 {
-    /**
-     * Nom fichier env de l'application
-     * @var string
-     */
-    public const NAME_FILE_ENV = '.env';
+    public const string FILE = '.env.local';
 
     /**
-     * Nom fichier .env.local de l'application
+     * Fichier généré par composer dump-env, lu à la place des fichiers .env
      * @var string
      */
-    public const NAME_FILE_ENV_LOCAL = '.env.local';
+    public const string DUMPED_FILE = '.env.local.php';
 
     /**
-     * Nom fichier .env.local.php généré par composer dump-env
-     * @var string
-     */
-    public const NAME_FILE_ENV_LOCAL_PHP = '.env.local.php';
-
-    /**
-     * @param ContainerInterface $handlers
+     * @param string $directory dossier du fichier .env.local
+     * @param string $environment
      */
     public function __construct(
-        #[
-            AutowireLocator([
-                'kernel' => KernelInterface::class,
-                'parameterBag' => ParameterBagInterface::class,
-            ]),
-        ]
-        protected ContainerInterface $handlers,
+        #[Autowire('%app.env_directory%')] private readonly string $directory,
+        #[Autowire('%kernel.environment%')] private readonly string $environment,
     ) {}
 
     /**
-     * Retourne le Path du fichier env
-     * Si .env.local existe, retour le .env.local
-     * @return string
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function getPathEnvFile(): string
-    {
-        $filesystem = new Filesystem();
-
-        $kernel = $this->handlers->get('kernel');
-        $envFile = $kernel->getProjectDir() . DIRECTORY_SEPARATOR . self::NAME_FILE_ENV;
-        if ($filesystem->exists($kernel->getProjectDir() . DIRECTORY_SEPARATOR . self::NAME_FILE_ENV_LOCAL)) {
-            $envFile = $kernel->getProjectDir() . DIRECTORY_SEPARATOR . self::NAME_FILE_ENV_LOCAL;
-        }
-        return $envFile;
-    }
-
-    /**
-     * Retourne le contenu du fichier .env
-     * @return string
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    private function getContentEnvFile(): string
-    {
-        $filesystem = new Filesystem();
-        $pathEnv = $this->getPathEnvFile();
-        return $filesystem->readFile($pathEnv);
-    }
-
-    /**
-     * Ecrase le fichier .env avec $content
-     * @param string $content
+     * Remplace les variables données et ajoute les absentes en fin de fichier, créé s'il manque
+     * @param array<string, string> $values valeurs par nom de variable, sans apostrophe ni retour à la ligne
      * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
+     * @throws \InvalidArgumentException si une valeur ne peut pas être écrite
      */
-    private function dumpEnvFile(string $content): void
+    public function write(array $values): void
     {
         $filesystem = new Filesystem();
-        $pathEnv = $this->getPathEnvFile();
-        $filesystem->dumpFile($pathEnv, $content);
+        $path = $this->getPath();
+        $content = $filesystem->exists($path) ? $filesystem->readFile($path) : '';
+
+        foreach ($values as $key => $value) {
+            if (preg_match('/[\'\r\n]/', $value) === 1) {
+                throw new \InvalidArgumentException(sprintf('Valeur impossible à écrire pour « %s »', $key));
+            }
+            $line = $key . '=' . (preg_match('/^\w*$/', $value) === 1 ? $value : "'" . $value . "'");
+            $pattern = '/^' . preg_quote($key, '/') . '=.*$/m';
+            $content =
+                preg_match($pattern, $content) === 1
+                    ? preg_replace_callback($pattern, fn() => $line, $content)
+                    : ($content === '' ? '' : rtrim($content, "\r\n") . "\n") . $line . "\n";
+        }
+        $filesystem->dumpFile($path, $content);
     }
 
     /**
-     * Switch le APP_ENV de DEV vers PROD ou PROD vers DEV
-     * en fonction de APP_ENV défini par le kernel
+     * Passe APP_ENV de dev à prod, ou de prod à dev
      * @return string nouvel environnement
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
      */
     public function switchAppEnv(): string
     {
-        $parameterBag = $this->handlers->get('parameterBag');
-        $target = $parameterBag->get('kernel.environment') === Env::DEV->value ? Env::PROD->value : Env::DEV->value;
-        $this->updateValueByKey(KeyEnv::APP_ENV->value, KeyEnv::APP_ENV->value . '=' . $target);
+        $target = $this->environment === Env::DEV->value ? Env::PROD->value : Env::DEV->value;
+        $this->write([KeyEnv::APP_ENV->value => $target]);
         return $target;
     }
 
     /**
-     * Indique si APP_ENV peut être modifié via les fichiers .env
-     * Faux si APP_ENV est une vraie variable d'environnement ou si un .env.local.php est présent
+     * Indique si APP_ENV peut être modifié dans .env.local
      * @return bool
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
      */
     public function isAppEnvEditable(): bool
     {
-        $kernel = $this->handlers->get('kernel');
-        $filesystem = new Filesystem();
-        if ($filesystem->exists($kernel->getProjectDir() . DIRECTORY_SEPARATOR . self::NAME_FILE_ENV_LOCAL_PHP)) {
-            return false;
-        }
+        return !$this->isDumped() && $this->findServerVariables([KeyEnv::APP_ENV]) === [];
+    }
 
+    /**
+     * Indique si .env.local.php est présent
+     * @return bool
+     */
+    public function isDumped(): bool
+    {
+        return is_file($this->directory . DIRECTORY_SEPARATOR . self::DUMPED_FILE);
+    }
+
+    /**
+     * Indique si .env.local peut être créé ou remplacé
+     * @return bool
+     */
+    public function isWritable(): bool
+    {
+        $path = $this->getPath();
+        return is_writable($this->directory) && (!is_file($path) || is_writable($path));
+    }
+
+    /**
+     * Variables définies par le serveur, qui passent avant celles des fichiers .env
+     * @param KeyEnv[] $keys variables cherchées
+     * @return string[]
+     */
+    public function findServerVariables(array $keys): array
+    {
         // Dotenv liste dans SYMFONY_DOTENV_VARS les variables qu'il a lui-même chargées
-        $dotenvVars = explode(',', $_SERVER['SYMFONY_DOTENV_VARS'] ?? '');
-        return !isset($_SERVER[KeyEnv::APP_ENV->value]) || in_array(KeyEnv::APP_ENV->value, $dotenvVars, true);
+        $loaded = explode(',', (string) ($_SERVER['SYMFONY_DOTENV_VARS'] ?? ''));
+        $names = array_column($keys, 'value');
+        return array_values(
+            array_filter($names, fn(string $name) => isset($_SERVER[$name]) && !in_array($name, $loaded, true)),
+        );
     }
 
     /**
-     * Retourne une valeur en fonction de sa clé
-     * @param string $key
      * @return string
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
      */
-    public function getValueByKey(string $key): string
+    private function getPath(): string
     {
-        $key = preg_quote($key, '/');
-        $contents = $this->getContentEnvFile();
-
-        if (preg_match('/^' . $key . '=.*$/m', $contents, $matches)) {
-            return trim($matches[0]);
-        }
-
-        if (preg_match('/^#\s*' . $key . '=.*$/m', $contents, $matches)) {
-            return trim($matches[0]);
-        }
-
-        return '';
-    }
-
-    /**
-     * Met à jour la valeur d'une clé, ou l'ajoute en fin de fichier si elle n'existe pas
-     * @param string $key
-     * @param string $newValue
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function updateValueByKey(string $key, string $newValue): void
-    {
-        $oldValue = $this->getValueByKey($key);
-        $content = $this->getContentEnvFile();
-        if ($oldValue === '') {
-            $content = rtrim($content, "\n") . "\n" . $newValue . "\n";
-        } else {
-            $content = str_replace($oldValue, $newValue, $content);
-        }
-        $this->dumpEnvFile($content);
+        return $this->directory . DIRECTORY_SEPARATOR . self::FILE;
     }
 }

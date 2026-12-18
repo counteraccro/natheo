@@ -9,7 +9,6 @@ declare(strict_types=1);
 namespace App\Tests\Service\Global\Database;
 
 use App\Entity\Admin\System\User;
-use App\Enum\Installation\OptionInstallation;
 use App\Tests\AppWebTestCase;
 use App\Service\Global\Database\DataBase;
 use Psr\Container\ContainerExceptionInterface;
@@ -29,18 +28,6 @@ class DataBaseTest extends AppWebTestCase
     }
 
     /**
-     * Test méthode isConnected()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testIsConnected(): void
-    {
-        $result = $this->database->check(OptionInstallation::CONNEXION->value);
-        $this->assertTrue($result['success']);
-    }
-
-    /**
      * Test méthode isTableExiste()
      * @return void
      * @throws ContainerExceptionInterface
@@ -56,20 +43,6 @@ class DataBaseTest extends AppWebTestCase
 
         $result = $this->database->isTableExiste("user' OR '1'='1");
         $this->assertFalse($result);
-    }
-
-    /**
-     * Test méthode isDataInTable()
-     * @return void
-     */
-    public function testIsDataInTable(): void
-    {
-        $result = $this->database->isDataInTable(User::class);
-        $this->assertFalse($result);
-
-        $this->createUser();
-        $result = $this->database->isDataInTable(User::class);
-        $this->assertTrue($result);
     }
 
     /**

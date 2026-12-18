@@ -33,6 +33,9 @@ parameters:
     # En débug mode, créer un token par droits dans les fixtures
     app.debug_mode: '%env(bool:NATHEO_DEBUG)%'
 
+    app.installed: '%env(bool:NATHEO_INSTALLED)%' # faux tant que le site n'est pas installé
+    app.env_directory: '%kernel.project_dir%' # dossier du fichier .env.local
+    app.installation.lock_file: '%kernel.project_dir%/var/installation.lock' # installation en cours
     app.folder.upload.avatar: '%kernel.project_dir%/public/uploads/avatars'
     app.path.avatar: 'uploads/avatars/'
 
@@ -74,6 +77,9 @@ when@test:
     parameters:
         # Dossier dédié pour ne pas toucher aux dumps de l'environnement de dev
         app.dump_directory: '%kernel.project_dir%/var/dump_test/'
+        # Fichiers de l'installation écrits hors de ceux du poste
+        app.env_directory: '%kernel.project_dir%/var/installation_test'
+        app.installation.lock_file: '%kernel.project_dir%/var/installation_test/installation.lock'
         # Surcharges des ressources de test (tests/Api/V2/Resource) en plus de celles du projet
         app.overwrite_files:
             - '%kernel.project_dir%/config/cms/overwrite.yaml'

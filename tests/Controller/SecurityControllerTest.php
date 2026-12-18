@@ -19,14 +19,11 @@ use Symfony\Component\Security\Http\SecurityRequestAttributes;
 class SecurityControllerTest extends AppWebTestCase
 {
     /**
-     * Page de connexion : installation incomplète, puis données de l'écran
+     * Page de connexion : données de l'écran
      * @return void
      */
     public function testLogin(): void
     {
-        $this->client->request('GET', $this->router->generate('auth_user_login'));
-        $this->assertResponseRedirects($this->router->generate('installation_step_2'));
-
         $user = $this->createUser();
 
         $this->client->request('GET', $this->router->generate('auth_user_login', ['password' => 'changed']));

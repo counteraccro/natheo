@@ -10,7 +10,6 @@ namespace App\Service\Global\Database\Query;
 
 class RawMysqlQuery implements RawQueryInterface
 {
-
     /**
      * @inheritDoc
      */
@@ -23,22 +22,6 @@ class RawMysqlQuery implements RawQueryInterface
                 WHERE ' .
             $sqlSchema .
             'TABLE_NAME = :table';
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public static function getQueryAllDatabase(): string
-    {
-        return 'SHOW DATABASES;';
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public static function getQueryCheckConnexion(): string
-    {
-        return 'SELECT 1;';
     }
 
     /**

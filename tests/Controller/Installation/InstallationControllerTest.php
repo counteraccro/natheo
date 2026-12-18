@@ -4,65 +4,99 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- *
+ * Page d'installation et redirections avant et après l'installation
  */
 
 namespace App\Tests\Controller\Installation;
 
-use App\Enum\Installation\OptionInstallation;
 use App\Tests\AppWebTestCase;
+use App\Tests\Helper\Installation\NotInstalledTrait;
 
 class InstallationControllerTest extends AppWebTestCase
 {
-    /**
-     * Test méthode stepOne()
-     * @return void
-     */
-    public function testStepOne(): void
-    {
-        $this->client->request('GET', $this->router->generate('installation_step_1'));
-        $this->assertResponseRedirects($this->router->generate('installation_step_3'));
+    use NotInstalledTrait;
 
-        $this->createUser();
-        $this->client->request('GET', $this->router->generate('installation_step_1'));
-        $this->assertResponseRedirects($this->router->generate('auth_user_login'));
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        $this->stopNotInstalled();
     }
 
     /**
-     * Test méthode testConnexionDatabase()
+     * Site installé : page et API d'installation absentes
      * @return void
      */
-    public function testTestConnexionDatabase(): void
+    public function testInstalled(): void
     {
-        $this->client->request(
-            'POST',
-            uri: $this->router->generate('installation_check_action_bdd'),
-            content: json_encode([
-                'action' => OptionInstallation::CONNEXION->value,
-                'config' => [],
-            ]),
+        $this->client->request('GET', '/fr/installation');
+        $this->assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/api/v2/installation');
+        $this->assertResponseStatusCodeSame(404);
+        $this->client->request('POST', '/api/v2/installation/steps/finish');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * Site non installé : pages redirigées dans la langue de l'adresse ou du navigateur, API indisponible
+     * @return void
+     */
+    public function testRedirections(): void
+    {
+        $this->restartNotInstalled();
+
+        $this->client->request('GET', '/', server: ['HTTP_ACCEPT_LANGUAGE' => 'es-ES,es;q=0.9']);
+        $this->assertResponseRedirects('/es/installation');
+        $this->client->request('GET', '/', server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
+        $this->assertResponseRedirects('/fr/installation');
+        $this->client->request('GET', '/en/admin/login', server: ['HTTP_ACCEPT_LANGUAGE' => 'es']);
+        $this->assertResponseRedirects('/en/installation');
+
+        foreach (['/api/v2/info', '/api/v1/page/find'] as $path) {
+            $this->client->request('GET', $path);
+            $this->assertResponseStatusCodeSame(503, $path);
+        }
+    }
+
+    /**
+     * Textes des trois langues, commandes à programmer et adresses de connexion
+     * @return void
+     */
+    public function testPage(): void
+    {
+        $this->restartNotInstalled();
+        $crawler = $this->client->request('GET', '/en/installation');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('html[lang="en"]');
+        $this->assertStringContainsString(
+            "'nonce-",
+            (string) $this->client->getResponse()->headers->get('Content-Security-Policy'),
         );
-        $this->assertResponseIsSuccessful();
-        $response = $this->client->getResponse();
-        $this->assertJson($response->getContent());
-        $content = json_decode($response->getContent(), true);
-        $this->assertIsArray($content);
-        $this->assertArrayHasKey('connexion', $content);
-        $this->assertTrue($content['connexion']['success']);
+
+        $bootstrap = json_decode($crawler->filter('#install-bootstrap')->text(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('en', $bootstrap['locale']);
+        $this->assertSame('/api/v2', $bootstrap['api']);
+        $this->assertEqualsCanonicalizing($this->locales, array_keys($bootstrap['languages']));
+        foreach ($bootstrap['languages'] as $locale => $language) {
+            $this->assertArrayHasKey('installation.checks.title', $language['messages']['installation']);
+            $this->assertNotEmpty($language['messages']['admin_ui']);
+            $this->assertSame('/' . $locale . '/installation', $language['urls']['page']);
+            $this->assertSame('/' . $locale . '/admin/login', $language['urls']['login']);
+            $this->assertContains(
+                'php bin/console messenger:consume async',
+                array_column($language['commands'], 'line'),
+            );
+            $this->assertSame([], array_diff(array_column($language['commands'], 'usage'), ['worker', 'schedule']));
+        }
+        $this->assertSame('Français', $bootstrap['languages']['fr']['name']);
     }
 
     /**
-     * Test méthode stepThree()
      * @return void
      */
-    public function testStepThree(): void
+    private function restartNotInstalled(): void
     {
-        $this->client->request('GET', $this->router->generate('installation_step_3'));
-        $this->assertResponseIsSuccessful();
-        $this->assertThemeInitBeforeStylesheets();
-
-        $this->createUser();
-        $this->client->request('GET', $this->router->generate('installation_step_2'));
-        $this->assertResponseRedirects($this->router->generate('auth_user_login'));
+        static::ensureKernelShutdown();
+        $this->startNotInstalled();
+        $this->client = static::createClient();
     }
 }
