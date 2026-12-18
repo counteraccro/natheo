@@ -86,7 +86,7 @@ class InstallationTest extends AppApiV2TestCase
     }
 
     /**
-     * Base d'un site existant sans NATHEO_INSTALLED : rien ne peut être réinstallé par-dessus
+     * Installation refusée sur la base d'un site existant sans NATHEO_INSTALLED
      * @return void
      */
     public function testUndeclaredSite(): void
@@ -129,7 +129,7 @@ class InstallationTest extends AppApiV2TestCase
     }
 
     /**
-     * Formulaires : violations par champ, rien n'est écrit
+     * Violations des formulaires, par champ
      * @return void
      */
     public function testValidation(): void

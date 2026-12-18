@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 2.0
- * Écriture du fichier .env.local, le fichier .env livré avec Nathéo n'est jamais modifié
+ * Écriture du fichier .env.local
  */
 
 namespace App\Service\Global;

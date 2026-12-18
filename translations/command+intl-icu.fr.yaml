@@ -41,4 +41,4 @@ command.action_log_purge.unlimited: "Journal des actions conservé sans limite (
 command.action_log_purge.success: "{count, plural, =0 {Aucune action de plus de {days} jours à supprimer du journal.} one {# action de plus de {days} jours supprimée du journal.} other {# actions de plus de {days} jours supprimées du journal.}}"
 command.notification_purge.stopped: "Purge des notifications arrêtée (notification_purge_days = 0)."
 command.notification_purge.success: "{count, plural, =0 {Aucune notification lue depuis plus de {days} jours à supprimer.} one {# notification lue depuis plus de {days} jours supprimée.} other {# notifications lues depuis plus de {days} jours supprimées.}}"
-command.fixtures_load.refused: "doctrine:fixtures:load vide la base de données : commande réservée aux environnements dev et test."
+command.fixtures_load.refused: "La commande doctrine:fixtures:load est réservée aux environnements dev et test, car elle vide la base de données."

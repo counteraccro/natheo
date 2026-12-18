@@ -65,7 +65,7 @@ use App\Enum\Installation\InstallationStep;
                     ValidationException::class,
                 ],
                 openapi: new OpenApiOperation(
-                    summary: 'Teste les accès à la base de données, sans rien écrire',
+                    summary: 'Teste les accès à la base de données',
                     description: 'Une connexion refusée renvoie 200 avec sa cause dans status. Une base qui contient ' .
                         'déjà des tables est refusée, sauf celle de l\'installation en cours. Les essais sont ' .
                         'limités par IP.',
@@ -80,7 +80,7 @@ use App\Enum\Installation\InstallationStep;
                 status: 204,
                 errors: [NotFoundException::class, ValidationException::class],
                 openapi: new OpenApiOperation(
-                    summary: 'Valide les réglages du site, sans rien écrire',
+                    summary: 'Valide les réglages du site',
                     description: 'Mêmes règles que l\'étape data.',
                 ),
                 input: InstallationSiteInput::class,
@@ -93,7 +93,7 @@ use App\Enum\Installation\InstallationStep;
                 status: 204,
                 errors: [NotFoundException::class, ValidationException::class],
                 openapi: new OpenApiOperation(
-                    summary: 'Valide le compte fondateur, sans rien écrire',
+                    summary: 'Valide le compte fondateur',
                     description: 'Mêmes règles que l\'étape data, une violation par règle de mot de passe manquante.',
                 ),
                 input: InstallationAccountInput::class,

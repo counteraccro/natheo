@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Parcours d'installation, en clair et en sombre. L'API est simulée : aucune base ni aucun fichier n'est écrit
+ * Parcours d'installation, en clair et en sombre. L'API est simulée
  */
 import { expect, test, type Page, type Route } from '@playwright/test';
 
@@ -21,7 +21,7 @@ const STATUS = {
 type Answer = { status?: number; body?: object };
 
 /**
- * Réponses de l'API par chemin ; tout autre appel échoue sans atteindre le serveur
+ * Réponses de l'API par chemin ; tout autre appel échoue
  * @param page
  * @param answers
  * @returns chemins appelés

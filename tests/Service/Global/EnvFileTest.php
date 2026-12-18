@@ -72,7 +72,7 @@ class EnvFileTest extends TestCase
     }
 
     /**
-     * Apostrophe ou retour à la ligne refusés, fichier laissé tel quel
+     * Apostrophe et retour à la ligne refusés
      * @param string $value
      * @return void
      */

@@ -103,7 +103,7 @@ class InstallationRunner extends AppApiService
     }
 
     /**
-     * Teste les accès à la base, sans rien écrire
+     * Teste les accès à la base
      * @param InstallationDatabaseInput $database
      * @return DatabaseInspection
      * @throws ContainerExceptionInterface

@@ -17,27 +17,27 @@ installation.check.env_detail: 'Nathéo peut écrire .env.local'
 installation.check.env_read_only_title: 'Fichier .env.local en lecture seule'
 installation.check.env_read_only_detail: "Donnez au compte du serveur web le droit d'écrire à la racine du projet."
 installation.check.env_dumped_title: 'Fichier .env.local.php présent'
-installation.check.env_dumped_detail: "Supprimez-le pour que Nathéo lise la configuration créée par l'installation."
+installation.check.env_dumped_detail: "À supprimer, il est lu à la place de .env.local"
 installation.check.env_server_title: '{count, plural, one {Variable {names} définie par le serveur} other {Variables {names} définies par le serveur}}'
-installation.check.env_server_detail: 'À retirer de la configuration du serveur web, qui passe avant .env.local.'
+installation.check.env_server_detail: 'À retirer de la configuration du serveur web'
 installation.database_status.to_create: "La base {name} sera créée pendant l'installation."
-installation.database_status.empty: "La base {name} est vide. Ses tables seront créées pendant l'installation."
-installation.database_status.resumable: 'La base {name} contient les tables de votre installation interrompue, qui va reprendre.'
-installation.database_status.not_empty: 'La base {name} contient déjà des tables. Choisissez une base vide ou un autre nom.'
+installation.database_status.empty: "Les tables seront créées dans la base {name}."
+installation.database_status.resumable: "L'installation interrompue reprendra dans la base {name}."
+installation.database_status.not_empty: 'Choisissez une base vide, {name} contient déjà des tables.'
 installation.database_status.credentials_refused: "L'utilisateur ou le mot de passe est incorrect."
 installation.database_status.forbidden: "La base {name} n'existe pas, ou cet utilisateur n'y a pas accès."
-installation.database_status.unreachable: "Aucun serveur ne répond à cette adresse. Vérifiez l'hôte et le port."
-installation.database_status.error: 'Le serveur a refusé la connexion. La cause est dans les logs du dossier var/log.'
+installation.database_status.unreachable: "Aucun serveur ne répond à cette adresse et sur ce port."
+installation.database_status.error: 'Connexion refusée par le serveur, détail dans les logs du dossier var/log.'
 installation.error.already_started: 'Une installation est déjà commencée depuis un autre navigateur.'
 installation.error.already_installed: 'La base configurée contient déjà un site.'
-installation.error.requirements: "Un point est à corriger sur le serveur. Revenez à l'étape Vérifications."
+installation.error.requirements: "Un point reste à corriger à l'étape Vérifications."
 installation.error.step_order: "Une étape précédente n'est pas terminée."
-installation.error.step_running: 'Cette étape est encore en cours sur le serveur. Réessayez dans un instant.'
-installation.error.step_failed: "L'étape n'a pas abouti. La cause est dans les logs du dossier var/log."
+installation.error.step_running: 'Cette étape est encore en cours sur le serveur.'
+installation.error.step_failed: "Échec de l'étape, détail dans les logs du dossier var/log."
 installation.error.database_rights: "L'utilisateur de la base n'a pas les droits nécessaires pour créer la base ou ses tables."
 installation.error.locale: 'Choisissez une langue proposée par Nathéo.'
-installation.error.network: "Le serveur n'a pas répondu. Vérifiez votre connexion et réessayez."
-installation.error.throttled: "Trop d'essais. Réessayez dans quelques minutes."
+installation.error.network: "Le serveur n'a pas répondu."
+installation.error.throttled: "Trop d'essais, réessayez dans quelques minutes."
 installation.layout.title: 'Installation'
 installation.layout.steps: "Étapes de l'installation"
 installation.layout.step_count: 'Étape {step} sur {total}'
@@ -53,13 +53,13 @@ installation.step.account: 'Compte'
 installation.step.install: 'Installation'
 installation.step.finished: 'Terminé'
 installation.checks.title: 'Installer Nathéo'
-installation.checks.lead_ready: 'Le serveur est prêt. Vous aurez besoin des accès à votre base de données.'
+installation.checks.lead_ready: 'Vous aurez besoin des accès à votre base de données.'
 installation.checks.lead_issues: '{count, plural, one {# point à corriger sur le serveur avant de continuer.} other {# points à corriger sur le serveur avant de continuer.}}'
 installation.checks.valid: 'Validé'
 installation.checks.invalid: 'À corriger'
 installation.checks.button_retry: 'Vérifier à nouveau'
 installation.checks.loading: 'Vérification du serveur'
-installation.checks.resumable: 'Une installation a été commencée dans ce navigateur. Elle reprendra avec les accès que vous allez saisir.'
+installation.checks.resumable: "L'installation commencée dans ce navigateur reprendra avec les accès que vous saisirez."
 installation.started.title: 'Une installation est déjà commencée'
 installation.started.lead: 'Elle a été lancée depuis un autre navigateur ou une autre fenêtre.'
 installation.started.help_title: 'Reprendre depuis ce navigateur'
@@ -98,8 +98,8 @@ installation.account.password_help: 'Au moins 8 caractères, avec une majuscule,
 installation.account.confirmation: 'Confirmation du mot de passe'
 installation.account.confirmation_error: 'Les deux mots de passe sont différents.'
 installation.install.title_ready: 'Prêt à installer'
-installation.install.lead_ready: "Aucun fichier n'a encore été modifié sur le serveur."
-installation.install.lead_resume: 'Les étapes déjà faites ne seront pas perdues.'
+installation.install.lead_ready: "Récapitulatif de vos réponses"
+installation.install.lead_resume: "L'installation reprendra à l'étape interrompue."
 installation.install.title_running: 'Installation en cours'
 installation.install.lead_running: 'Gardez cette page ouverte.'
 installation.install.title_failed: "L'installation s'est arrêtée"
@@ -119,13 +119,13 @@ installation.install.data_detail: 'Réglages, emails et compte fondateur'
 installation.install.demo_title: 'Contenu de démonstration'
 installation.install.demo_detail: 'Pages, menus, FAQ, médias et commentaires'
 installation.install.finish_title: 'Finalisation'
-installation.install.finish_detail: "Fin de l'installation"
+installation.install.finish_detail: "Ouverture du back-office"
 installation.install.status_done: 'Fait'
 installation.install.status_running: 'En cours'
 installation.install.status_waiting: 'En attente'
 installation.install.status_failed: 'Échec'
 installation.finished.title: '{site} est installé'
-installation.finished.lead: "Connectez-vous avec l'adresse {email}. Le site reste fermé au public jusqu'à ce que vous l'ouvriez dans les options système."
+installation.finished.lead: "Connectez-vous avec {email} pour ouvrir le site au public dans les options système."
 installation.finished.button_login: 'Se connecter'
 installation.finished.commands_title: 'Commandes à programmer sur le serveur'
 installation.finished.commands_lead: "Elles sont aussi listées dans l'écran Informations du back-office."
@@ -137,4 +137,4 @@ installation.finished.worker_active: 'Active'
 installation.finished.worker_stopped: 'Arrêtée'
 installation.finished.worker_stopped_help: 'Vue pour la dernière fois le {date}'
 installation.finished.worker_never: 'Jamais lancée'
-installation.finished.worker_never_help: "Les emails attendent qu'elle tourne pour partir."
+installation.finished.worker_never_help: "Les emails partiront après son lancement."

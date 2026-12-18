@@ -91,7 +91,7 @@ class InstallationControllerTest extends AppWebTestCase
     }
 
     /**
-     * Session ouverte avant la suppression de la base : jamais lue par la page
+     * La page ne lit pas une session ouverte avant la suppression de la base
      * @return void
      */
     public function testPageIgnoresSession(): void

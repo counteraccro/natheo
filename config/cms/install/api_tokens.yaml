@@ -5,7 +5,7 @@ front:
     roles: ROLE_WRITE_API
     comment: "Token utilisé par le front du site (option système front_api_token). Visible publiquement dans le navigateur des visiteurs"
     disabled: false
-# Token interne du back-office. Sa valeur aléatoire n'est conservée nulle part, le serveur ouvre les sessions depuis l'entité
+# Token interne du back-office. Sa valeur est aléatoire, le serveur ouvre les sessions depuis l'entité
 back_office:
     name: 'Back-office'
     scope: BACK_OFFICE
