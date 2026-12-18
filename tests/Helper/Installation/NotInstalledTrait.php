@@ -15,12 +15,21 @@ use Symfony\Component\Filesystem\Filesystem;
 trait NotInstalledTrait
 {
     /**
+     * Valeur de SYMFONY_DOTENV_VARS avant le test
+     * @var string|null
+     */
+    private ?string $dotenvVars = null;
+
+    /**
      * À appeler avant le démarrage du kernel
      * @return void
      */
     protected function startNotInstalled(): void
     {
         $this->setInstalled('0');
+        // Variables de la CI présentées comme lues dans .env, sinon l'installation les refuse
+        $this->dotenvVars = (string) ($_SERVER['SYMFONY_DOTENV_VARS'] ?? '');
+        $_SERVER['SYMFONY_DOTENV_VARS'] = implode(',', [$this->dotenvVars, ...array_column(KeyEnv::cases(), 'value')]);
         $this->removeInstallationFiles();
     }
 
@@ -30,6 +39,10 @@ trait NotInstalledTrait
     protected function stopNotInstalled(): void
     {
         $this->setInstalled('1');
+        if ($this->dotenvVars !== null) {
+            $_SERVER['SYMFONY_DOTENV_VARS'] = $this->dotenvVars;
+            $this->dotenvVars = null;
+        }
         $this->removeInstallationFiles();
     }
 
