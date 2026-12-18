@@ -71,7 +71,7 @@ Chercher activement (Grep/Glob sur `src/`, `assets/`, `templates/`, `tests/Helpe
 Pour chaque doublon : les emplacements des deux côtés (`fichier:ligne`), la cible de factorisation conforme au placement du projet, et l'ampleur (correction locale à la branche, ou refacto plus large à sortir dans une issue `[CLEAN CODE]`).
 
 ### Workflow GitHub
-Appliquer `CONTRIBUTING.md` et « GitHub workflow » de CLAUDE.md : nom de branche, base (branche d'Epic pour une sous-issue, vérifiée avec `gh issue view <n>`), titre de PR et `Closes #<n>` cohérents avec la branche, template rempli et coché. Commits découpés en unités cohérentes et annulables seules (back + tests, front, traductions, fixtures/config, migration), pas un commit unique, messages en français, aucun fichier parasite. Ne pas signaler `src/DataFixtures/data/system/user_fixtures_data.yaml`, régénéré par chaque run PHPUnit.
+Appliquer `CONTRIBUTING.md` et « GitHub workflow » de CLAUDE.md : nom de branche, base (branche d'Epic pour une sous-issue, vérifiée avec `gh issue view <n>`), titre de PR et `Closes #<n>` cohérents avec la branche, template rempli et coché. Commits découpés en unités cohérentes et annulables seules (back + tests, front, traductions, fixtures/config, migration), pas un commit unique, messages en français, aucun fichier parasite.
 
 ## 5. Vérifications ciblées
 
