@@ -158,7 +158,7 @@ Modifiez les variables suivantes dans `.env.local` :
 ```env
 APP_ENV=dev
 APP_DEBUG=1
-NATHEO_SCHEMA=natheo
+NATHEO_DBNAME=natheo
 DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.4.0&charset=utf8mb4"
 ```
 
@@ -187,6 +187,12 @@ php bin/console doctrine:schema:create
 ##### 7. Charger les données de test
 ```bash
 php bin/console doctrine:fixtures:load
+```
+
+##### Déclarer le site installé
+Ajoutez dans `.env.local` (fait par `natheo:install` dans l'installation automatique) :
+```env
+NATHEO_INSTALLED=1
 ```
 
 </details>
@@ -299,7 +305,7 @@ Modifiez les variables suivantes dans `.env.test.local` :
 ```env
 APP_ENV=test
 APP_DEBUG=1
-NATHEO_SCHEMA=natheo_test
+NATHEO_DBNAME=natheo_test
 DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.4.0&charset=utf8mb4"
 ```
 
