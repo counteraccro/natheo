@@ -52,7 +52,7 @@ class ApiAuthenticator extends AbstractAuthenticator implements AuthenticationEn
         if ($this->hasBearer($request)) {
             return true;
         }
-        return !$this->apiService->isApiOpen() && !$this->isAnonymousOperation($request);
+        return !$this->isAnonymousOperation($request) && !$this->apiService->isApiOpen();
     }
 
     /**

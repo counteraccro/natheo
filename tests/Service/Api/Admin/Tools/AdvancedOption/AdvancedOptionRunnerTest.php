@@ -37,11 +37,48 @@ class AdvancedOptionRunnerTest extends TestCase
         $kernel->method('getCacheDir')->willReturn($root . '/dev');
 
         try {
-            new AdvancedOptionRunner($envFile, $commands, $kernel)->run(AdvancedOptionAction::SWITCH_ENVIRONMENT);
+            (new AdvancedOptionRunner($envFile, $commands, $kernel))->run(AdvancedOptionAction::SWITCH_ENVIRONMENT);
             $this->assertDirectoryDoesNotExist($root . '/prod');
             $this->assertDirectoryExists($root . '/dev');
         } finally {
             $filesystem->remove($root);
         }
+    }
+
+    /**
+     * La base est supprimée, puis le site renvoyé vers l'installation
+     * @return void
+     */
+    public function testResetDatabase(): void
+    {
+        $calls = [];
+        $commands = $this->createStub(CommandService::class);
+        $commands->method('dropDatabase')->willReturnCallback(function () use (&$calls): void {
+            $calls[] = 'drop';
+        });
+        $envFile = $this->createStub(EnvFile::class);
+        $envFile->method('write')->willReturnCallback(function (array $values) use (&$calls): void {
+            $calls[] = $values;
+        });
+
+        $runner = new AdvancedOptionRunner($envFile, $commands, $this->createStub(KernelInterface::class));
+        $runner->run(AdvancedOptionAction::RESET_DATABASE);
+        $this->assertSame(['drop', ['NATHEO_INSTALLED' => '0']], $calls);
+    }
+
+    /**
+     * Les données d'origine laissent le site déclaré installé
+     * @return void
+     */
+    public function testResetData(): void
+    {
+        $envFile = $this->createMock(EnvFile::class);
+        $envFile->expects($this->never())->method('write');
+        $commands = $this->createMock(CommandService::class);
+        foreach (['dropDatabase', 'createDatabase', 'createSchema', 'loadFixtures'] as $method) {
+            $commands->expects($this->once())->method($method);
+        }
+        $runner = new AdvancedOptionRunner($envFile, $commands, $this->createStub(KernelInterface::class));
+        $runner->run(AdvancedOptionAction::RESET_DATA);
     }
 }

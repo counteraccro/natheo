@@ -1,12 +1,4 @@
-export type ToastType = 'success' | 'danger';
-
-export type ToastItem = {
-  id: number;
-  type: ToastType;
-  msg: string;
-};
-
-/** Notification du nouveau back-office, affichée par UiToastRegion */
+/** Notification du back-office, affichée par UiToastRegion */
 export type NotificationType = 'success' | 'info' | 'warning' | 'danger';
 
 export type NotificationItem = {

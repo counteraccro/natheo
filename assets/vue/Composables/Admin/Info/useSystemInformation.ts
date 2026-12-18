@@ -17,6 +17,7 @@ import type {
   AdminCommandUsage,
   AdminInformationCommand,
   AdminSystemInformation,
+  AdminWorkerInformation,
 } from '@/ts/Admin/Api/AdminSystemInformation.type';
 
 export interface InformationRow {
@@ -57,6 +58,13 @@ export interface SystemInformation {
   copyReport(): Promise<void>;
 }
 
+/** Couleur du badge de chaque état de messenger:consume */
+const WORKER_TONES: Record<AdminWorkerInformation['state'], BadgeTone> = {
+  active: 'success',
+  stopped: 'danger',
+  never_started: 'warning',
+};
+
 /**
  * Sections de l'écran, dans l'ordre d'affichage
  * @param info
@@ -90,6 +98,16 @@ export function informationSections(
         { label: t('info.natheo.debug'), value: t('info.natheo.debug_value', { debug: String(info.natheo.debug) }) },
         { label: t('info.natheo.site_url'), value: info.natheo.siteUrl, href: info.natheo.siteUrl },
         { label: t('info.natheo.symfony'), value: info.natheo.symfonyVersion, mono: true },
+        {
+          label: t('info.natheo.worker'),
+          value: t('info.natheo.worker_value', {
+            state: info.worker.state,
+            date: info.worker.lastSeenAt
+              ? new Date(info.worker.lastSeenAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })
+              : '',
+          }),
+          badge: WORKER_TONES[info.worker.state],
+        },
       ],
       note: null,
     },

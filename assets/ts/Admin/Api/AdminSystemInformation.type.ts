@@ -17,6 +17,12 @@ export interface AdminInformationCommand {
   usage: AdminCommandUsage;
 }
 
+/** État de la commande messenger:consume, lastSeenAt vaut null si elle n'a jamais été lancée */
+export interface AdminWorkerInformation {
+  state: 'active' | 'stopped' | 'never_started';
+  lastSeenAt: string | null;
+}
+
 /** GET /admin/system_information ; une limite vaut null quand elle est retirée, les tailles sont en octets */
 export interface AdminSystemInformation {
   natheo: {
@@ -50,4 +56,5 @@ export interface AdminSystemInformation {
     size: number;
   };
   commands: AdminInformationCommand[];
+  worker: AdminWorkerInformation;
 }

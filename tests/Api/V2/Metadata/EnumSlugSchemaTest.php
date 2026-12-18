@@ -18,12 +18,14 @@ use App\Api\V2\Resource\Admin\Content\Menu\AdminMenuElement;
 use App\Api\V2\Resource\Content\Menu\Menu;
 use App\Api\V2\Resource\Content\Page\Page;
 use App\Api\V2\Resource\Content\Page\PageContent;
+use App\Api\V2\Resource\Installation\Installation;
 use App\Enum\Admin\Content\Menu\MenuLinkTarget;
 use App\Enum\Admin\Content\Menu\MenuPosition;
 use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Content\Page\PageRender;
+use App\Enum\Installation\DatabaseServer;
 use App\Tests\Api\V2\AppApiV2TestCase;
 
 class EnumSlugSchemaTest extends AppApiV2TestCase
@@ -52,6 +54,19 @@ class EnumSlugSchemaTest extends AppApiV2TestCase
                 $class . '::' . $property,
             );
         }
+    }
+
+    /**
+     * Une liste de slugs porte l'enum sur ses éléments
+     * @return void
+     */
+    public function testListSchema(): void
+    {
+        $factory = $this->container->get('api_platform.metadata.property.metadata_factory');
+        $this->assertSame(
+            ['type' => 'array', 'items' => ['type' => 'string', 'enum' => DatabaseServer::getSlugs()]],
+            $factory->create(Installation::class, 'databaseServers')->getSchema(),
+        );
     }
 
     /**

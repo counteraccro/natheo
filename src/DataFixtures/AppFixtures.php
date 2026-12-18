@@ -258,10 +258,10 @@ class AppFixtures extends Fixture
     }
 
     /**
-     * Retourne l'utilisateur $ref, ou le fondateur quand $ref est un compte de démonstration non chargé
+     * Retourne l'utilisateur $ref, ou le fondateur du site quand $ref est un compte de démonstration non chargé
      * @param string $ref
      * @return User
-     * @throws \RuntimeException si $ref n'est ni chargé ni un compte de démonstration
+     * @throws \RuntimeException si $ref n'est ni chargé ni un compte de démonstration, ou si le site n'a pas de fondateur
      */
     protected function getUserReference(string $ref): User
     {
@@ -271,7 +271,11 @@ class AppFixtures extends Fixture
             if (!isset($this->demoUsers[$ref])) {
                 throw new \RuntimeException(sprintf('Utilisateur inconnu dans les fixtures : %s', $ref));
             }
-            $ref = 'User';
+            return $this->referenceRepository
+                ->getManager()
+                ->getRepository(User::class)
+                ->findOneBy(['founder' => true]) ??
+                throw new \RuntimeException(sprintf('Aucun compte fondateur pour remplacer « %s »', $ref));
         }
         return $this->getReference($ref, User::class);
     }

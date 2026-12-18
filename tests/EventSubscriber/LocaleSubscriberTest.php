@@ -15,7 +15,6 @@ use App\EventListener\ApiLocaleListener;
 use App\EventSubscriber\LocaleSubscriber;
 use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\Option\UserOptions;
-use App\Service\Global\Database\DataBase;
 use App\Tests\AppWebTestCase;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
@@ -38,11 +37,6 @@ class LocaleSubscriberTest extends AppWebTestCase
     private Security&Stub $security;
 
     /**
-     * @var DataBase&Stub
-     */
-    private DataBase&Stub $dataBase;
-
-    /**
      * @return void
      */
     public function setUp(): void
@@ -51,9 +45,6 @@ class LocaleSubscriberTest extends AppWebTestCase
         $this->setSystemOption(SystemOption::DEFAULT_LANGUAGE, 'en');
         $this->localeSwitcher = $this->createMock(LocaleSwitcher::class);
         $this->security = $this->createStub(Security::class);
-        $this->dataBase = $this->createStub(DataBase::class);
-        $this->dataBase->method('check')->willReturn(['success' => true]);
-        $this->dataBase->method('isTableExiste')->willReturn(true);
     }
 
     /**
@@ -95,16 +86,16 @@ class LocaleSubscriberTest extends AppWebTestCase
     }
 
     /**
-     * Base absente : français pendant l'installation
+     * Site non installé : langue de l'adresse
      * @return void
      */
-    public function testNotInstalledUsesFrench(): void
+    public function testNotInstalledUsesRequestLocale(): void
     {
-        $this->dataBase = $this->createStub(DataBase::class);
-        $this->dataBase->method('check')->willReturn(['success' => false]);
-        $this->localeSwitcher->expects($this->once())->method('setLocale')->with('fr');
+        $request = new Request();
+        $request->setLocale('es');
+        $this->localeSwitcher->expects($this->once())->method('setLocale')->with('es');
 
-        $this->createSubscriber()->onKernelController($this->createEvent(new Request()));
+        $this->createSubscriber(false)->onKernelController($this->createEvent($request));
     }
 
     /**
@@ -121,16 +112,17 @@ class LocaleSubscriberTest extends AppWebTestCase
     }
 
     /**
+     * @param bool $installed
      * @return LocaleSubscriber
      */
-    private function createSubscriber(): LocaleSubscriber
+    private function createSubscriber(bool $installed = true): LocaleSubscriber
     {
         return new LocaleSubscriber(
             $this->container->get(UserOptions::class),
             $this->localeSwitcher,
             $this->security,
             $this->container->get(SystemOptions::class),
-            $this->dataBase,
+            $installed,
         );
     }
 

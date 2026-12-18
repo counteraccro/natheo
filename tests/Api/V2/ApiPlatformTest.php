@@ -176,7 +176,24 @@ class ApiPlatformTest extends AppApiV2TestCase
             }
         }
         sort($anonymous);
-        $this->assertSame(['password_reset_post', 'password_reset_request_post', 'probe_anonymous_get'], $anonymous);
+        $this->assertSame(
+            [
+                'installation_account_check_post',
+                'installation_configuration_post',
+                'installation_data_post',
+                'installation_database_check_post',
+                'installation_demo_post',
+                'installation_finish_post',
+                'installation_get',
+                'installation_schema_post',
+                'installation_site_check_post',
+                'installation_worker_get',
+                'password_reset_post',
+                'password_reset_request_post',
+                'probe_anonymous_get',
+            ],
+            $anonymous,
+        );
     }
 
     /**

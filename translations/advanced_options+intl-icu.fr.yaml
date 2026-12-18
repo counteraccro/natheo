@@ -1,6 +1,7 @@
 advanced_options.validation.confirmation: "Saisissez le nom exact de la base pour confirmer."
 advanced_options.error.environment_not_editable: "APP_ENV est fixé par le serveur ou par .env.local.php."
 advanced_options.error.debug_required: "Les remises à zéro demandent le mode debug (APP_DEBUG=1)."
+advanced_options.error.installation_not_reopenable: "NATHEO_INSTALLED ne peut pas être modifié dans .env.local."
 advanced_options.error.action_failed: "Échec de l'action, détail dans les logs de l'application."
 advanced_options.screen.title: "Options avancées"
 advanced_options.screen.description: "Environnement de l'application et remises à zéro du site."

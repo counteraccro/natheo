@@ -47,6 +47,17 @@ describe('ApiClient', () => {
     expect(headersOf(fetchMock, 1).Authorization).toBe('Bearer token-2');
   });
 
+  it('ajoute les en-têtes fournis, relus à chaque appel', async () => {
+    const fetchMock = mockFetch(json({}), json({}));
+    let value = 'a';
+    const api = client({ headers: () => ({ 'X-Test': value }) });
+    await api.get('/me');
+    value = 'b';
+    await api.post('/me', {});
+    expect(headersOf(fetchMock, 0)['X-Test']).toBe('a');
+    expect(headersOf(fetchMock, 1)['X-Test']).toBe('b');
+  });
+
   it('donne l’en-tête Authorization courant, null sans token', async () => {
     let token = 'token-1';
     const api = client({ token: async () => token });

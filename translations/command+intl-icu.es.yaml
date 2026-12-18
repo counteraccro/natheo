@@ -41,3 +41,4 @@ command.action_log_purge.unlimited: "Registro de acciones conservado sin límite
 command.action_log_purge.success: "{count, plural, =0 {Ninguna acción de más de {days} días que eliminar del registro.} one {# acción de más de {days} días eliminada del registro.} other {# acciones de más de {days} días eliminadas del registro.}}"
 command.notification_purge.stopped: "Purga de notificaciones desactivada (notification_purge_days = 0)."
 command.notification_purge.success: "{count, plural, =0 {Ninguna notificación leída hace más de {days} días que eliminar.} one {# notificación leída hace más de {days} días eliminada.} other {# notificaciones leídas hace más de {days} días eliminadas.}}"
+command.fixtures_load.refused: "El comando doctrine:fixtures:load está reservado a los entornos dev y test, porque vacía la base de datos."

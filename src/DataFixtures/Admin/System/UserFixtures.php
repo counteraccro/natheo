@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Fixture pour l'entité User
+ * Comptes de démonstration
  */
 
 namespace App\DataFixtures\Admin\System;
@@ -29,7 +29,6 @@ use Symfony\Component\Yaml\Yaml;
 
 class UserFixtures extends AppFixtures implements FixtureGroupInterface, OrderedFixtureInterface
 {
-    const string USER_FIXTURES_DATA_FILE = 'system' . DIRECTORY_SEPARATOR . 'user_fixtures_data.yaml';
     const string USER_FIXTURES_DATA_FILE_DEMO = 'system' . DIRECTORY_SEPARATOR . 'user_demo_fixtures_data.yaml';
 
     /**
@@ -41,8 +40,6 @@ class UserFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
      * @var NotificationService|mixed
      */
     private NotificationService $notificationService;
-
-    private ContainerBagInterface $containerBag;
 
     /**
      * @param ContainerInterface $handlers
@@ -61,7 +58,6 @@ class UserFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
     ) {
         $this->passwordHasher = $this->handlers->get('passwordHasher');
         $this->notificationService = $this->handlers->get('notificationService');
-        $this->containerBag = $this->handlers->get('container');
         parent::__construct($this->handlers);
     }
 
@@ -73,13 +69,7 @@ class UserFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
      */
     public function load(ObjectManager $manager): void
     {
-        $debugMode = (bool) $this->containerBag->get('app.debug_mode');
-
-        if ($debugMode) {
-            $data = Yaml::parseFile($this->pathDataFixtures . self::USER_FIXTURES_DATA_FILE_DEMO);
-        } else {
-            $data = Yaml::parseFile($this->pathDataFixtures . self::USER_FIXTURES_DATA_FILE);
-        }
+        $data = Yaml::parseFile($this->pathDataFixtures . self::USER_FIXTURES_DATA_FILE_DEMO);
 
         foreach ($data['user'] as $ref => $data) {
             $user = new User();
@@ -91,10 +81,7 @@ class UserFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
                             $user->setRoles([$value]);
                             break;
                         case 'password':
-                            if ($debugMode) {
-                                $value = $this->passwordHasher->hashPassword($user, $value);
-                            }
-                            $user->setPassword($value);
+                            $user->setPassword($this->passwordHasher->hashPassword($user, $value));
                             break;
                         default:
                     }

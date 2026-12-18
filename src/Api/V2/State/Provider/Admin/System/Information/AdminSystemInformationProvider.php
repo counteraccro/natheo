@@ -15,9 +15,11 @@ use App\Api\V2\Output\Admin\System\Information\AdminInformationCommand;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationDatabase;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationNatheo;
 use App\Api\V2\Output\Admin\System\Information\AdminInformationPhp;
+use App\Api\V2\Output\Global\WorkerInformation;
 use App\Api\V2\Resource\Admin\System\Information\AdminSystemInformation;
 use App\Service\Api\Admin\System\Information\ApiAdminInformationService;
 use App\Service\Api\Admin\Tools\Database\ApiAdminDatabaseService;
+use App\Service\Global\WorkerStatus;
 use Doctrine\DBAL\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -30,6 +32,7 @@ final readonly class AdminSystemInformationProvider implements ProviderInterface
     public function __construct(
         private ApiAdminInformationService $informationService,
         private ApiAdminDatabaseService $databaseService,
+        private WorkerStatus $workerStatus,
     ) {}
 
     /**
@@ -56,6 +59,8 @@ final readonly class AdminSystemInformationProvider implements ProviderInterface
             fn(array $command) => new AdminInformationCommand(...$command),
             $this->informationService->getCommands(),
         );
+        $worker = $this->workerStatus->get();
+        $information->worker = new WorkerInformation($worker['state']->getSlug(), $worker['lastSeenAt']);
         return $information;
     }
 }

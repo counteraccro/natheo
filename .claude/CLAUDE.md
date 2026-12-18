@@ -18,7 +18,7 @@ php bin/console --env=test natheo:install-bdd-test               # (re)build the
 php bin/console messenger:consume async -vv                      # process async messenger queue
 php bin/console translation:extract --force --format=yaml fr     # extract/update translations (also en, es)
 ```
-Test env setup: copy `.env.test` to `.env.test.local` and set `DATABASE_URL`/`NATHEO_SCHEMA` before running `natheo:install-bdd-test`.
+Test env setup: copy `.env.test` to `.env.test.local` and set `DATABASE_URL`/`NATHEO_DBNAME` before running `natheo:install-bdd-test`.
 
 ### Frontend
 ```bash
@@ -46,7 +46,8 @@ Read the matching file of `.claude/docs/` before working on its subject:
 | `pages.md` | Pages module: content, writes, editor, blocks, validation |
 | `front-themes.md` | Public site: shared base, composables, adding a theme |
 | `overwrite.md` | Project customization in `src/Overwrite/` and `assets/overwrite/` |
-| `twig-legacy.md` | Remaining Twig pages (installation, previews): Vue islands, theme colors, buttons, CSRF of admin controllers |
+| `installation.md` | Web installation: installed flag, API steps and token, page, state of the messenger worker |
+| `twig-legacy.md` | Remaining Twig pages (public site, previews): Vue islands, CSRF of admin controllers |
 | `translations.md` | Translation domains and key conventions, multilingual entities |
 | `database.md` | Migrations on MySQL / MariaDB and PostgreSQL |
 | `fixtures.md` | Demo fixtures in `src/DataFixtures/data/` |

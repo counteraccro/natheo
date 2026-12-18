@@ -22,17 +22,16 @@ export default defineConfig(({ command }) => ({
         assetsDir: '',
         rolldownOptions: {
             input: {
-                install_css: './assets/styles/app_install.scss',
                 email: './assets/styles/app_email.scss',
                 admin_app: './assets/admin_app.ts',
                 admin_auth: './assets/admin_auth.ts',
+                install: './assets/install.ts',
                 front_natheo_horizon: './assets/front_natheo_horizon.ts',
                 front_natheo_base: './assets/front_natheo_base.ts',
                 front_natheo_storm: './assets/front_natheo_storm.ts',
                 front_natheo_horizon_content: './assets/styles/app_front_natheo_horizon_content.css',
                 front_natheo_base_content: './assets/styles/app_front_natheo_base_content.css',
                 front_natheo_storm_content: './assets/styles/app_front_natheo_storm_content.css',
-                install: './assets/app_install.js',
             },
         },
     },

@@ -76,6 +76,8 @@
     --mod-half: #8f6cff;
     --mod-third-a: #6a45ec;
     --mod-third-b: #5cc8f0;
+    --on-mod: #18181b;
+    --on-mod-third-a: #ffffff;
 
     /* Blocs de code et barre de debug, sombres dans les deux modes */
     --code-bg: #18181b;

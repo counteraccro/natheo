@@ -107,14 +107,6 @@ class IndexController extends AppFrontController
         string $locale,
         ?string $slug = null,
     ): Response {
-        if (!$this->installationService->checkSchema()) {
-            return $this->redirectToRoute('installation_step_0');
-        }
-
-        if (!$this->installationService->checkDataExiste(User::class)) {
-            return $this->redirectToRoute('installation_step_2');
-        }
-
         if (!$this->isOpenSite()) {
             return $this->render(
                 $this->getPathTemplate() . DIRECTORY_SEPARATOR . 'close.html.twig',

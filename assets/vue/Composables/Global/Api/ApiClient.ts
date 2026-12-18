@@ -16,6 +16,8 @@ export interface ApiClientOptions {
   token?: () => string | Promise<string>;
   /** Appelé sur un 401 : la requête est rejouée une fois s'il renvoie true */
   onUnauthorized?: () => boolean | Promise<boolean>;
+  /** En-têtes ajoutés à chaque requête JSON, relus à chaque appel */
+  headers?: () => Record<string, string>;
 }
 
 export interface ApiWriteOptions {
@@ -176,7 +178,7 @@ export class ApiClient {
 
   private send(request: ApiRequest): Promise<Response> {
     return this.authorized(async (authorization) => {
-      const headers: Record<string, string> = { Accept: 'application/ld+json' };
+      const headers: Record<string, string> = { ...this.options.headers?.(), Accept: 'application/ld+json' };
       if (authorization !== null) {
         headers.Authorization = authorization;
       }

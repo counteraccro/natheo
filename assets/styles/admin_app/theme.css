@@ -65,6 +65,8 @@
     --color-mod-half: var(--mod-half);
     --color-mod-third-a: var(--mod-third-a);
     --color-mod-third-b: var(--mod-third-b);
+    --color-on-mod: var(--on-mod);
+    --color-on-mod-third-a: var(--on-mod-third-a);
 
     --color-code: var(--code-bg);
     --color-code-raised: var(--code-raised);

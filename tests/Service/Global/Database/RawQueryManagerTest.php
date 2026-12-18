@@ -37,7 +37,10 @@ class RawQueryManagerTest extends AppWebTestCase
         $sql = $this->rawQueryManager->getQueryExistTable();
         $this->assertNotEmpty($sql);
         $this->assertIsString($sql);
-        $result = $this->database->executeRawQuery($sql, ['schema' => $this->database->getSchemaName(), 'table' => 'user']);
+        $result = $this->database->executeRawQuery($sql, [
+            'schema' => $this->database->getSchemaName(),
+            'table' => 'user',
+        ]);
         $this->assertIsArray($result);
         $this->assertNotEmpty($result['result']);
         $this->assertEmpty($result['error']);
@@ -45,22 +48,6 @@ class RawQueryManagerTest extends AppWebTestCase
         $result = $this->database->executeRawQuery($this->rawQueryManager->getQueryExistTable(false), [
             'table' => 'user',
         ]);
-        $this->assertIsArray($result);
-        $this->assertNotEmpty($result['result']);
-        $this->assertNotEmpty($result['header']);
-        $this->assertEmpty($result['error']);
-    }
-
-    /**
-     * Test méthode getQueryAllDatabase()
-     * @return void
-     */
-    public function testGetQueryAllDatabase(): void
-    {
-        $sql = $this->rawQueryManager->getQueryAllDatabase();
-        $this->assertNotEmpty($sql);
-        $this->assertIsString($sql);
-        $result = $this->database->executeRawQuery($sql);
         $this->assertIsArray($result);
         $this->assertNotEmpty($result['result']);
         $this->assertNotEmpty($result['header']);

@@ -11,7 +11,6 @@ namespace App\Service\Global\Database\Query;
 
 class RawPostgresQuery implements RawQueryInterface
 {
-
     /**
      * @inheritDoc
      */
@@ -25,19 +24,6 @@ class RawPostgresQuery implements RawQueryInterface
             '
             AND table_name = :table
             )';
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public static function getQueryAllDatabase(): string
-    {
-        return 'SELECT * FROM pg_database';
-    }
-
-    public static function getQueryCheckConnexion(): string
-    {
-        return 'SELECT 1';
     }
 
     /**

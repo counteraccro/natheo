@@ -107,6 +107,12 @@ class AdminAdvancedOptionTest extends AppApiV2TestCase
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertNotNull($this->decode($response)['redirect']);
         $this->assertSame(['reset_database'], $this->commands);
+
+        $this->commands = [];
+        $this->runner->reopenable = false;
+        $body = ['action' => 'reset_database', 'confirmation' => $this->databaseName()];
+        $this->assertProblem($this->action($body, $headers), 409);
+        $this->assertSame([], $this->commands);
     }
 
     /**
@@ -143,6 +149,8 @@ class AdminAdvancedOptionTest extends AppApiV2TestCase
         }
         $this->client->disableReboot();
         $this->runner = new class ($this->commands, $editable, $failing) extends AdvancedOptionRunner {
+            public bool $reopenable = true;
+
             /**
              * @param string[] $commands
              * @param bool $editable
@@ -153,6 +161,11 @@ class AdminAdvancedOptionTest extends AppApiV2TestCase
             public function isEnvironmentEditable(): bool
             {
                 return $this->editable;
+            }
+
+            public function isInstallationReopenable(): bool
+            {
+                return $this->reopenable;
             }
 
             public function run(AdvancedOptionAction $action): void

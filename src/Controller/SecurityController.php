@@ -9,10 +9,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Entity\Admin\System\User;
 use App\Service\Admin\App\ContentSecurityPolicyService;
 use App\Service\Admin\System\Auth\AuthPageService;
-use App\Service\Installation\InstallationService;
 use App\Service\SecurityService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -41,25 +39,13 @@ class SecurityController extends AbstractController
      * Connexion ; ?password=changed après le choix d'un mot de passe
      * @param Request $request
      * @param AuthenticationUtils $authenticationUtils
-     * @param InstallationService $installationService
      * @return Response
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
     #[Route(path: 'login', name: 'user_login')]
-    public function login(
-        Request $request,
-        AuthenticationUtils $authenticationUtils,
-        InstallationService $installationService,
-    ): Response {
-        if (!$installationService->checkSchema()) {
-            return $this->redirectToRoute('installation_step_0');
-        }
-
-        if (!$installationService->checkDataExiste(User::class)) {
-            return $this->redirectToRoute('installation_step_2');
-        }
-
+    public function login(Request $request, AuthenticationUtils $authenticationUtils): Response
+    {
         return $this->renderAuth(
             $this->authPageService->getLogin(
                 $request->getLocale(),
