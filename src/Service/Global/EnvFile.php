@@ -80,6 +80,17 @@ class EnvFile
     }
 
     /**
+     * Indique si NATHEO_INSTALLED peut être modifié dans .env.local
+     * @return bool
+     */
+    public function isInstalledEditable(): bool
+    {
+        return !$this->isDumped() &&
+            $this->isWritable() &&
+            $this->findServerVariables([KeyEnv::NATHEO_INSTALLED]) === [];
+    }
+
+    /**
      * Indique si .env.local.php est présent
      * @return bool
      */

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Service\Api\Admin\Tools\AdvancedOption;
 
 use App\Enum\Admin\Tools\AdvancedOption\AdvancedOptionAction;
+use App\Enum\Installation\KeyEnv;
 use App\Service\Admin\CommandService;
 use App\Service\Global\EnvFile;
 use Psr\Container\ContainerExceptionInterface;
@@ -37,6 +38,15 @@ class AdvancedOptionRunner
     }
 
     /**
+     * Vrai si le site peut être renvoyé vers l'installation
+     * @return bool
+     */
+    public function isInstallationReopenable(): bool
+    {
+        return $this->envFile->isInstalledEditable();
+    }
+
+    /**
      * Lance l'action, sans contrôle de ce qu'elle permet
      * @param AdvancedOptionAction $action
      * @return void
@@ -47,7 +57,7 @@ class AdvancedOptionRunner
         match ($action) {
             AdvancedOptionAction::SWITCH_ENVIRONMENT => $this->switchEnvironment(),
             AdvancedOptionAction::RESET_DATA => $this->resetData(),
-            AdvancedOptionAction::RESET_DATABASE => $this->commandService->dropDatabase(),
+            AdvancedOptionAction::RESET_DATABASE => $this->resetDatabase(),
         };
     }
 
@@ -74,5 +84,17 @@ class AdvancedOptionRunner
         $this->commandService->createDatabase();
         $this->commandService->createSchema();
         $this->commandService->loadFixtures();
+    }
+
+    /**
+     * Base supprimée et installation rouverte. La base part en premier : tant qu'elle a un fondateur, l'installation
+     * est refusée
+     * @return void
+     * @throws \Throwable
+     */
+    private function resetDatabase(): void
+    {
+        $this->commandService->dropDatabase();
+        $this->envFile->write([KeyEnv::NATHEO_INSTALLED->value => '0']);
     }
 }

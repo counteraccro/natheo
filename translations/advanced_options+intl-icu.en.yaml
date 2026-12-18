@@ -1,6 +1,7 @@
 advanced_options.validation.confirmation: "Type the exact database name to confirm."
 advanced_options.error.environment_not_editable: "APP_ENV is set by the server or by .env.local.php."
 advanced_options.error.debug_required: "Resets require debug mode (APP_DEBUG=1)."
+advanced_options.error.installation_not_reopenable: "The site could not go back through installation: NATHEO_INSTALLED is set by the server or by .env.local.php, or .env.local is read-only."
 advanced_options.error.action_failed: "The action failed, details in the application logs."
 advanced_options.screen.title: "Advanced options"
 advanced_options.screen.description: "Application environment and site resets."

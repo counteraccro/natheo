@@ -118,6 +118,7 @@ class EnvFileTest extends TestCase
         file_put_contents($this->directory . '/' . EnvFile::DUMPED_FILE, '<?php return [];');
         $this->assertTrue($this->envFile->isDumped());
         $this->assertFalse($this->envFile->isAppEnvEditable());
+        $this->assertFalse($this->envFile->isInstalledEditable());
     }
 
     /**
@@ -143,6 +144,11 @@ class EnvFileTest extends TestCase
             unset($_SERVER['NATHEO_DBNAME']);
             $keys = [KeyEnv::DATABASE_URL, KeyEnv::APP_SECRET, KeyEnv::NATHEO_DBNAME];
             $this->assertSame(['DATABASE_URL'], $this->envFile->findServerVariables($keys));
+
+            unset($_SERVER['NATHEO_INSTALLED']);
+            $this->assertTrue($this->envFile->isInstalledEditable());
+            $_SERVER['NATHEO_INSTALLED'] = '1';
+            $this->assertFalse($this->envFile->isInstalledEditable());
         } finally {
             $_SERVER = $initial;
         }

@@ -1,6 +1,7 @@
 advanced_options.validation.confirmation: "Escriba el nombre exacto de la base de datos para confirmar."
 advanced_options.error.environment_not_editable: "APP_ENV lo fija el servidor o .env.local.php."
 advanced_options.error.debug_required: "Los reinicios requieren el modo debug (APP_DEBUG=1)."
+advanced_options.error.installation_not_reopenable: "El sitio no podría volver a pasar por la instalación: NATHEO_INSTALLED lo fija el servidor o .env.local.php, o .env.local es de solo lectura."
 advanced_options.error.action_failed: "La acción ha fallado, detalle en los logs de la aplicación."
 advanced_options.screen.title: "Opciones avanzadas"
 advanced_options.screen.description: "Entorno de la aplicación y reinicios del sitio."

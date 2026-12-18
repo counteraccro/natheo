@@ -20,6 +20,10 @@ security:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+        # Sans session : celle d'un compte supprimé avec la base ferait échouer la page
+        installation:
+            pattern: ^/[a-z]{2}/installation$
+            security: false
         api:
             pattern: ^/api
             provider: api_provider

@@ -91,6 +91,22 @@ class InstallationControllerTest extends AppWebTestCase
     }
 
     /**
+     * Session ouverte avant la suppression de la base : jamais lue par la page
+     * @return void
+     */
+    public function testPageIgnoresSession(): void
+    {
+        $this->restartNotInstalled();
+        $this->client->request('GET', '/fr/installation');
+        $this->assertResponseIsSuccessful();
+        $context = static::getContainer()
+            ->get('security.firewall.map')
+            ->getFirewallConfig($this->client->getRequest());
+        $this->assertSame('installation', $context?->getName());
+        $this->assertFalse($context->isSecurityEnabled());
+    }
+
+    /**
      * @return void
      */
     private function restartNotInstalled(): void

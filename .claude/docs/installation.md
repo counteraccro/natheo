@@ -1,7 +1,7 @@
 # Installation
 
 ### Installed flag
-`NATHEO_INSTALLED` (parameter `app.installed`) says whether the site is installed: `0` in `.env`, `1` in `.env.test`, written to `.env.local` by the last step of the web installation and by `natheo:install`. `InstallationListener` (before the firewall, no database read) redirects every page to `/{locale}/installation` and answers 503 under `/api/` while it is `0`; once it is `1`, the page and the operations are 404, except `GET /installation/worker`. No other code checks the schema to guess whether the site is installed.
+`NATHEO_INSTALLED` (parameter `app.installed`) says whether the site is installed: `0` in `.env`, `1` in `.env.test`, written to `.env.local` by the last step of the web installation and by `natheo:install`. `InstallationListener` (before the firewall, no database read) redirects every page to `/{locale}/installation` and answers 503 under `/api/` while it is `0`; once it is `1`, the page and the operations are 404, except `GET /installation/worker`. The advanced option « Repartir de zéro » drops the database then writes `0`. No other code checks the schema to guess whether the site is installed.
 
 ### API
 Resource `App\Api\V2\Resource\Installation\Installation`, logic in `src/Service/Api/Installation/`, anonymous operations:

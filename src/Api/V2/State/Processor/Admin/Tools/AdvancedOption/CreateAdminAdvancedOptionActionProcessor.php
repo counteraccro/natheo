@@ -111,6 +111,8 @@ final class CreateAdminAdvancedOptionActionProcessor extends AbstractAdminProces
             $action === AdvancedOptionAction::SWITCH_ENVIRONMENT && !$this->runner->isEnvironmentEditable()
                 => 'advanced_options.error.environment_not_editable',
             $action->isDestructive() && !$this->kernel->isDebug() => 'advanced_options.error.debug_required',
+            $action === AdvancedOptionAction::RESET_DATABASE && !$this->runner->isInstallationReopenable()
+                => 'advanced_options.error.installation_not_reopenable',
             default => null,
         };
         if ($key !== null) {
