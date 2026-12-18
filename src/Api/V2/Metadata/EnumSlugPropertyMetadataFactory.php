@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Schéma des propriétés dont les valeurs sont les slugs d'un enum (extraProperties « enum_slugs »)
+ * Schéma des propriétés dont les valeurs, seules ou en liste, sont les slugs d'un enum (extraProperties « enum_slugs »)
  */
 
 namespace App\Api\V2\Metadata;
@@ -13,6 +13,8 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\Property\Factory\PropertyMetadataFactoryInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
+use Symfony\Component\TypeInfo\Type;
+use Symfony\Component\TypeInfo\Type\CollectionType;
 
 #[AsDecorator(decorates: 'api_platform.metadata.property.metadata_factory')]
 final readonly class EnumSlugPropertyMetadataFactory implements PropertyMetadataFactoryInterface
@@ -59,6 +61,9 @@ final readonly class EnumSlugPropertyMetadataFactory implements PropertyMetadata
 
         $method = $extra[self::EXTRA_CASES] ?? 'cases';
         $slugs = array_map(fn(\UnitEnum $case) => $values ? $case->value : $case->getSlug(), $enum::$method());
+        if ($metadata->getNativeType()?->isSatisfiedBy(fn(Type $type) => $type instanceof CollectionType) ?? false) {
+            return $metadata->withSchema(['type' => 'array', 'items' => ['type' => 'string', 'enum' => $slugs]]);
+        }
         // Une sortie toujours présente peut valoir null ; une entrée nullable signifie seulement « absente »
         if ($metadata->isRequired() && ($metadata->getNativeType()?->isNullable() ?? false)) {
             return $metadata->withSchema(['type' => ['string', 'null'], 'enum' => [...$slugs, null]]);

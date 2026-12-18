@@ -35,6 +35,7 @@ use App\Api\V2\State\Processor\Installation\CheckInstallationInputProcessor;
 use App\Api\V2\State\Processor\Installation\RunInstallationStepProcessor;
 use App\Api\V2\State\Provider\Installation\InstallationProvider;
 use App\Api\V2\State\Provider\Installation\InstallationWorkerProvider;
+use App\Enum\Installation\DatabaseServer;
 use App\Enum\Installation\InstallationState;
 use App\Enum\Installation\InstallationStep;
 
@@ -260,7 +261,7 @@ final class Installation
     #[
         ApiProperty(
             required: true,
-            schema: ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['mysql', 'postgresql']]],
+            extraProperties: [EnumSlugPropertyMetadataFactory::EXTRA_PROPERTY => DatabaseServer::class],
         ),
     ]
     public array $databaseServers = [];
