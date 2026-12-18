@@ -32,6 +32,12 @@ class InstallationTest extends AppApiV2TestCase
      */
     private const string DATABASE = 'natheo_installation_test';
 
+    /**
+     * Rôle PostgreSQL sans droit sur les tables, supprimé après le test
+     * @var string
+     */
+    private const string ROLE = 'natheo_installation_role';
+
     private const array SITE = ['name' => 'Mon site', 'locale' => 'en', 'address' => 'https://exemple.test'];
 
     private const array ACCOUNT = [
@@ -287,6 +293,36 @@ class InstallationTest extends AppApiV2TestCase
         $this->assertSame(200, $this->step('configuration', $this->getDatabase(), $token)->getStatusCode());
         $data = ['site' => self::SITE, 'account' => self::ACCOUNT];
         $this->assertProblem($this->step('data', $data, $token), 409);
+    }
+
+    /**
+     * PostgreSQL : tables d'un autre rôle comptées, même sans droit de les lire
+     * @return void
+     */
+    public function testDatabaseOfAnotherRole(): void
+    {
+        if ($this->getServer() !== DatabaseServer::POSTGRESQL) {
+            $this->markTestSkipped('Propre à PostgreSQL');
+        }
+        $server = DriverManager::getConnection($this->getServerParams());
+        if (!$server->fetchOne('SELECT rolsuper FROM pg_roles WHERE rolname = CURRENT_USER')) {
+            $server->close();
+            $this->markTestSkipped('Création d\'un rôle refusée au compte de test');
+        }
+        $server->executeStatement('CREATE DATABASE ' . self::DATABASE);
+        $server->executeStatement('DROP ROLE IF EXISTS ' . self::ROLE);
+        $server->executeStatement('CREATE ROLE ' . self::ROLE . " LOGIN PASSWORD 'secret'");
+        try {
+            $owner = DriverManager::getConnection([...$this->getServerParams(), 'dbname' => self::DATABASE]);
+            $owner->executeStatement('CREATE TABLE article (id INT)');
+            $owner->close();
+
+            $database = $this->getDatabase(['user' => self::ROLE, 'password' => 'secret']);
+            $this->assertSame('not_empty', $this->decode($this->checkDatabase($database))['status']);
+        } finally {
+            $server->executeStatement('DROP ROLE ' . self::ROLE);
+            $server->close();
+        }
     }
 
     /**

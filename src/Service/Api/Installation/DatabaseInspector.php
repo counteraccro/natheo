@@ -31,6 +31,19 @@ readonly class DatabaseInspector
      */
     private const string POSTGRESQL_DEFAULT_DATABASE = 'postgres';
 
+    /**
+     * Tables et vues de tous les rôles, information_schema ne montrant que celles accessibles à l'utilisateur
+     * @var string
+     */
+    private const string POSTGRESQL_COUNT = <<<'SQL'
+    SELECT COUNT(*)
+    FROM pg_catalog.pg_class c
+    INNER JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f')
+      AND n.nspname <> 'information_schema'
+      AND n.nspname NOT LIKE 'pg\_%'
+    SQL;
+
     public function __construct(private LoggerInterface $logger) {}
 
     /**
@@ -45,7 +58,7 @@ readonly class DatabaseInspector
         try {
             $count = (int) $connection->fetchOne(
                 $server === DatabaseServer::POSTGRESQL
-                    ? "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema')"
+                    ? self::POSTGRESQL_COUNT
                     : 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()',
             );
             return $this->describe(
