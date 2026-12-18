@@ -14,6 +14,7 @@ const language = (code: string, name: string, title: string): InstallLanguage =>
 const bootstrap = (): InstallBootstrap => ({
   locale: 'fr',
   api: '/api/v2',
+  databaseServers: { mysql: 'MySQL / MariaDB', postgresql: 'PostgreSQL' },
   languages: { fr: language('fr', 'Français', 'Installation'), en: language('en', 'English', 'Setup') },
 });
 

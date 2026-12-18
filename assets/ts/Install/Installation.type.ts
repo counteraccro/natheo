@@ -30,6 +30,8 @@ export interface InstallBootstrap {
   locale: string;
   /** Préfixe de l'API v2 */
   api: string;
+  /** Noms affichés des serveurs de base de données */
+  databaseServers: Record<InstallDatabaseServer, string>;
   languages: Record<string, InstallLanguage>;
 }
 

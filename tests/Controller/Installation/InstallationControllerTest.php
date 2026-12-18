@@ -75,6 +75,7 @@ class InstallationControllerTest extends AppWebTestCase
         $bootstrap = json_decode($crawler->filter('#install-bootstrap')->text(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame('en', $bootstrap['locale']);
         $this->assertSame('/api/v2', $bootstrap['api']);
+        $this->assertSame(['mysql' => 'MySQL / MariaDB', 'postgresql' => 'PostgreSQL'], $bootstrap['databaseServers']);
         $this->assertEqualsCanonicalizing($this->locales, array_keys($bootstrap['languages']));
         foreach ($bootstrap['languages'] as $locale => $language) {
             $this->assertArrayHasKey('installation.checks.title', $language['messages']['installation']);

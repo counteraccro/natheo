@@ -9,17 +9,15 @@ import { UiAlert, UiButton, UiField, UiForm, UiInput, UiPasswordInput, UiSegment
 import InstallFooter from '@/vue/Components/Install/InstallFooter.vue';
 import InstallHeading from '@/vue/Components/Install/InstallHeading.vue';
 import { useInstallContext } from '@/vue/Composables/Install/useInstallContext';
-import type { InstallDatabaseServer } from '@/ts/Install/Installation.type';
 
-const { t, installation } = useInstallContext();
+const { bootstrap, t, installation } = useInstallContext();
 const { database, databaseResult: result, errors, busy, status } = installation;
 
-const NAMES: Record<InstallDatabaseServer, string> = { mysql: 'MySQL / MariaDB', postgresql: 'PostgreSQL' };
 const servers = computed(() =>
-  (['mysql', 'postgresql'] as const).map((value) => ({
+  Object.entries(bootstrap.databaseServers).map(([value, label]) => ({
     value,
-    label: NAMES[value],
-    disabled: !status.value?.databaseServers.includes(value),
+    label,
+    disabled: !status.value?.databaseServers.some((server) => server === value),
   }))
 );
 const resultTitle = computed(() => {

@@ -23,6 +23,18 @@ enum DatabaseServer
     case POSTGRESQL;
 
     /**
+     * Nom affiché, le même dans toutes les langues
+     * @return string
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::MYSQL => 'MySQL / MariaDB',
+            self::POSTGRESQL => 'PostgreSQL',
+        };
+    }
+
+    /**
      * Extension PHP et pilote Doctrine du serveur
      * @return string
      */
@@ -43,6 +55,15 @@ enum DatabaseServer
             self::MYSQL => 'utf8mb4',
             self::POSTGRESQL => 'utf8',
         };
+    }
+
+    /**
+     * Noms affichés, indexés par slug
+     * @return array<string, string>
+     */
+    public static function labels(): array
+    {
+        return array_combine(self::getSlugs(), array_map(fn(self $server) => $server->label(), self::cases()));
     }
 
     /**

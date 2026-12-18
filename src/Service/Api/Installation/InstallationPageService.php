@@ -11,6 +11,7 @@ namespace App\Service\Api\Installation;
 
 use App\Enum\Admin\System\Information\NatheoCommand;
 use App\Enum\Admin\System\Information\NatheoCommandUsage;
+use App\Enum\Installation\DatabaseServer;
 use App\Service\Api\System\TranslationCatalogueService;
 use App\Service\Global\SupportedLocales;
 use Psr\Container\ContainerExceptionInterface;
@@ -37,7 +38,7 @@ readonly class InstallationPageService
 
     /**
      * @param string $locale langue affichée
-     * @return array{locale: string, api: string, languages: array<string, array<string, mixed>>}
+     * @return array{locale: string, api: string, databaseServers: array<string, string>, languages: array<string, array<string, mixed>>}
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -59,7 +60,12 @@ readonly class InstallationPageService
                 ],
             ];
         }
-        return ['locale' => $locale, 'api' => $this->apiPrefix, 'languages' => $languages];
+        return [
+            'locale' => $locale,
+            'api' => $this->apiPrefix,
+            'databaseServers' => DatabaseServer::labels(),
+            'languages' => $languages,
+        ];
     }
 
     /**

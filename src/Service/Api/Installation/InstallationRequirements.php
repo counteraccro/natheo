@@ -129,10 +129,7 @@ class InstallationRequirements
                 $this->translator->trans('installation.check.drivers_missing_detail', domain: 'installation'),
             );
         }
-        $names = array_map(
-            fn(DatabaseServer $server) => $server === DatabaseServer::MYSQL ? 'MySQL / MariaDB' : 'PostgreSQL',
-            $servers,
-        );
+        $names = array_map(fn(DatabaseServer $server) => $server->label(), $servers);
         return new InstallationCheck(
             'database_servers',
             true,
