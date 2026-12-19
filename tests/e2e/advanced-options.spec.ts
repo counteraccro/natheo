@@ -31,4 +31,16 @@ test.describe('super administrateur', () => {
     await dialog.getByRole('button', { name: 'Annuler' }).click();
     await expect(dialog).toHaveCount(0);
   });
+
+  test("verrouille la réinstallation des données quand l'environnement la refuse", async ({ page }) => {
+    await page.route('**/api/v2/admin/advanced_options*', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...(await response.json()), debug: true, resetDataAllowed: false } });
+    });
+    await page.goto('/admin/fr/advanced_options');
+    const button = page.getByRole('button', { name: 'Réinstaller les données' });
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAccessibleDescription("Demande l'environnement de développement (APP_ENV=dev).");
+    await expect(page.getByRole('button', { name: 'Effacer la base' })).toBeEnabled();
+  });
 });

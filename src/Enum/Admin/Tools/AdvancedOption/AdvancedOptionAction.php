@@ -21,7 +21,7 @@ enum AdvancedOptionAction: string
     case SWITCH_ENVIRONMENT = 'switch_environment';
 
     /**
-     * Recrée la base avec les données de démonstration, mode debug seulement
+     * Recrée la base avec les données de démonstration, mode debug et environnement dev seulement
      */
     case RESET_DATA = 'reset_data';
 

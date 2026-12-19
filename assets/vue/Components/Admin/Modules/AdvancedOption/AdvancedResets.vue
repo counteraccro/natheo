@@ -10,15 +10,35 @@ import { UiAlert, UiButton, UiIcon } from '@ui';
 import AdvancedResetDialog from '@admin/Modules/AdvancedOption/AdvancedResetDialog.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useCan } from '@/vue/Composables/Admin/useCan';
-import type { AdvancedOptions, AdvancedResetName } from '@/vue/Composables/Admin/AdvancedOption/useAdvancedOptions';
+import type {
+  AdvancedOptions,
+  AdvancedResetLock,
+  AdvancedResetName,
+} from '@/vue/Composables/Admin/AdvancedOption/useAdvancedOptions';
 
 const props = defineProps<{ options: AdvancedOptions }>();
 
 const { t } = useAdminContext();
 const { canOperation } = useCan();
 const pending = ref<AdvancedResetName | null>(null);
-const allowed = computed(() => props.options.state.value?.resetAllowed === true);
+const resets = computed(() =>
+  (['reset_data', 'reset_database'] as const).map((action) => {
+    const lock = props.options.resetLock(action);
+    return { action, locked: lock !== null, reason: lockReason(lock) };
+  })
+);
 const backups = computed(() => canOperation('admin_database_backup_post'));
+
+/**
+ * Texte affiché sous une remise à zéro bloquée, null sans raison à donner
+ * @param lock
+ */
+function lockReason(lock: AdvancedResetLock | null): string | null {
+  if (lock === 'debug') return t('advanced_options.resets.debug_only');
+  if (lock === 'environment') return t('advanced_options.resets.dev_only');
+  if (lock === 'installation') return t('advanced_options.resets.installation_locked');
+  return null;
+}
 </script>
 
 <template>
@@ -30,7 +50,7 @@ const backups = computed(() => canOperation('admin_database_backup_post'));
       </RouterLink>
     </UiAlert>
     <div
-      v-for="action in ['reset_data', 'reset_database'] as const"
+      v-for="{ action, locked, reason } in resets"
       :key="action"
       class="flex flex-wrap items-center gap-4 border-t border-line pt-4"
     >
@@ -48,18 +68,18 @@ const backups = computed(() => canOperation('admin_database_backup_post'));
           }}
         </p>
         <p
-          v-if="!allowed"
+          v-if="reason"
           :id="`advanced-${action}-locked`"
           class="m-0 mt-1.5 flex items-center gap-1.5 text-[13px] text-fg-muted"
         >
-          <UiIcon name="lock" class="size-4" />{{ t('advanced_options.resets.debug_only') }}
+          <UiIcon name="lock" class="size-4" />{{ reason }}
         </p>
       </div>
       <UiButton
         v-if="options.canAct"
         :variant="action === 'reset_database' ? 'danger' : 'danger-soft'"
-        :disabled="!allowed"
-        :aria-describedby="allowed ? undefined : `advanced-${action}-locked`"
+        :disabled="locked"
+        :aria-describedby="reason ? `advanced-${action}-locked` : undefined"
         @click="pending = action"
       >
         {{

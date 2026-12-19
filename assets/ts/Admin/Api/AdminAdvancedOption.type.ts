@@ -9,7 +9,8 @@ export interface AdminAdvancedOptions {
   environment: string;
   debug: boolean;
   environmentEditable: boolean;
-  resetAllowed: boolean;
+  resetDataAllowed: boolean;
+  resetDatabaseAllowed: boolean;
   databaseName: string;
 }
 

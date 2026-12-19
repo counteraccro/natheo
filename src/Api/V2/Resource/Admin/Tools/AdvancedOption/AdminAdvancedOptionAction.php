@@ -39,7 +39,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                     summary: 'Lance une action des options avancées',
                     description: 'switch_environment bascule APP_ENV et vide le cache. reset_data recrée la base ' .
                         'avec les données de démonstration, reset_database la supprime : les deux demandent le mode ' .
-                        'debug et le nom de la base dans confirmation. Action journalisée avant d\'être lancée. 409 ' .
+                        'debug et le nom de la base dans confirmation, reset_data aussi l\'environnement dev. Action journalisée avant d\'être lancée. 409 ' .
                         'quand l\'action n\'est pas permise, 500 quand une commande échoue.',
                 ),
                 normalizationContext: ['groups' => ['admin_advanced_option_action:read']],

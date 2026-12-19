@@ -11,6 +11,7 @@ namespace App\Service\Api\Admin\Tools\AdvancedOption;
 
 use App\Enum\Admin\Tools\AdvancedOption\AdvancedOptionAction;
 use App\Enum\Installation\KeyEnv;
+use App\EventListener\FixturesLoadGuardListener;
 use App\Service\Admin\CommandService;
 use App\Service\Global\EnvFile;
 use Psr\Container\ContainerExceptionInterface;
@@ -47,6 +48,15 @@ class AdvancedOptionRunner
     }
 
     /**
+     * Vrai si les données d'origine peuvent être rechargées dans l'environnement courant
+     * @return bool
+     */
+    public function isFixturesLoadable(): bool
+    {
+        return FixturesLoadGuardListener::isAllowedIn($this->kernel->getEnvironment());
+    }
+
+    /**
      * Lance l'action, sans contrôle de ce qu'elle permet
      * @param AdvancedOptionAction $action
      * @return void
@@ -74,12 +84,15 @@ class AdvancedOptionRunner
     }
 
     /**
-     * Base recréée avec les données de démonstration
+     * Base recréée avec les données de démonstration, jamais supprimée si elles ne peuvent pas être chargées
      * @return void
      * @throws \Throwable
      */
     private function resetData(): void
     {
+        if (!$this->isFixturesLoadable()) {
+            throw new \LogicException('Données de démonstration refusées dans cet environnement');
+        }
         $this->commandService->dropDatabase();
         $this->commandService->createDatabase();
         $this->commandService->createSchema();

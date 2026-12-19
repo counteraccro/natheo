@@ -45,7 +45,8 @@ final readonly class AdminAdvancedOptionsProvider implements ProviderInterface
         $options->environment = $this->kernel->getEnvironment();
         $options->debug = $this->kernel->isDebug();
         $options->environmentEditable = $this->runner->isEnvironmentEditable();
-        $options->resetAllowed = $this->kernel->isDebug();
+        $options->resetDataAllowed = $options->debug && $this->runner->isFixturesLoadable();
+        $options->resetDatabaseAllowed = $options->debug && $this->runner->isInstallationReopenable();
         $options->databaseName = (string) $this->connection->getDatabase();
         return $options;
     }

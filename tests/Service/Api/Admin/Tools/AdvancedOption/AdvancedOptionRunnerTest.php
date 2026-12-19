@@ -78,7 +78,26 @@ class AdvancedOptionRunnerTest extends TestCase
         foreach (['dropDatabase', 'createDatabase', 'createSchema', 'loadFixtures'] as $method) {
             $commands->expects($this->once())->method($method);
         }
-        $runner = new AdvancedOptionRunner($envFile, $commands, $this->createStub(KernelInterface::class));
+        $kernel = $this->createStub(KernelInterface::class);
+        $kernel->method('getEnvironment')->willReturn('dev');
+        $runner = new AdvancedOptionRunner($envFile, $commands, $kernel);
+        $runner->run(AdvancedOptionAction::RESET_DATA);
+    }
+
+    /**
+     * En production, la base n'est pas touchée puisque les données ne pourraient pas être rechargées
+     * @return void
+     */
+    public function testResetDataInProduction(): void
+    {
+        $commands = $this->createMock(CommandService::class);
+        $commands->expects($this->never())->method($this->anything());
+        $kernel = $this->createStub(KernelInterface::class);
+        $kernel->method('getEnvironment')->willReturn('prod');
+        $runner = new AdvancedOptionRunner($this->createStub(EnvFile::class), $commands, $kernel);
+
+        $this->assertFalse($runner->isFixturesLoadable());
+        $this->expectException(\LogicException::class);
         $runner->run(AdvancedOptionAction::RESET_DATA);
     }
 }

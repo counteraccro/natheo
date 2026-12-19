@@ -41,7 +41,8 @@ class AdminAdvancedOptionTest extends AppApiV2TestCase
         $content = $this->decode($response);
         $this->assertTrue($content['environmentEditable']);
         $this->assertSame($this->databaseName(), $content['databaseName']);
-        $this->assertSame(static::getContainer()->getParameter('kernel.debug'), $content['resetAllowed']);
+        $debug = static::getContainer()->getParameter('kernel.debug');
+        $this->assertSame([$debug, $debug], [$content['resetDataAllowed'], $content['resetDatabaseAllowed']]);
 
         $admin = $this->adminSessionHeaders($this->createUserAdmin(['disabled' => false, 'anonymous' => false]));
         $this->assertProblem($this->requestV2('GET', '/admin/advanced_options', headers: $admin), 403);
@@ -116,6 +117,32 @@ class AdminAdvancedOptionTest extends AppApiV2TestCase
     }
 
     /**
+     * Données d'origine non rechargeables : reset_data refusée avant toute action, reset_database toujours permise
+     * @return void
+     */
+    public function testResetDataRefused(): void
+    {
+        if (!static::getContainer()->getParameter('kernel.debug')) {
+            $this->markTestSkipped('Les remises à zéro demandent le mode debug');
+        }
+        $this->useDoubles(true);
+        $this->runner->loadable = false;
+        $headers = $this->superAdminHeaders();
+
+        $content = $this->decode($this->requestV2('GET', '/admin/advanced_options', headers: $headers));
+        $this->assertSame([false, true], [$content['resetDataAllowed'], $content['resetDatabaseAllowed']]);
+
+        $body = ['action' => 'reset_data', 'confirmation' => $this->databaseName()];
+        $content = $this->assertProblem($this->action($body, $headers), 409);
+        $this->assertStringContainsString('APP_ENV=dev', $content['detail']);
+        $this->assertSame([], $this->commands);
+
+        $body['action'] = 'reset_database';
+        $this->assertEquals(200, $this->action($body, $headers)->getStatusCode());
+        $this->assertSame(['reset_database'], $this->commands);
+    }
+
+    /**
      * Commande en échec : 500 au message générique ; action inconnue : 422
      * @return void
      */
@@ -151,6 +178,8 @@ class AdminAdvancedOptionTest extends AppApiV2TestCase
         $this->runner = new class ($this->commands, $editable, $failing) extends AdvancedOptionRunner {
             public bool $reopenable = true;
 
+            public bool $loadable = true;
+
             /**
              * @param string[] $commands
              * @param bool $editable
@@ -166,6 +195,11 @@ class AdminAdvancedOptionTest extends AppApiV2TestCase
             public function isInstallationReopenable(): bool
             {
                 return $this->reopenable;
+            }
+
+            public function isFixturesLoadable(): bool
+            {
+                return $this->loadable;
             }
 
             public function run(AdvancedOptionAction $action): void
