@@ -30,7 +30,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 openapi: new OpenApiOperation(
                     summary: 'L\'environnement de l\'application et les actions permises',
                     description: 'Le changement d\'environnement demande un APP_ENV écrit dans .env ou .env.local, ' .
-                        'sans .env.local.php. Les remises à zéro demandent le mode debug.',
+                        'sans .env.local.php. Les remises à zéro demandent le mode debug, et celle des ' .
+                        'données l\'environnement dev.',
                 ),
                 normalizationContext: ['groups' => ['admin_advanced_options:read']],
                 provider: AdminAdvancedOptionsProvider::class,
@@ -59,11 +60,18 @@ final class AdminAdvancedOptions
     public bool $environmentEditable = false;
 
     /**
-     * Vrai si les remises à zéro sont permises (mode debug)
+     * Vrai si reset_data est permise (mode debug, environnement dev)
      */
     #[ApiProperty(required: true)]
     #[Groups(['admin_advanced_options:read'])]
-    public bool $resetAllowed = false;
+    public bool $resetDataAllowed = false;
+
+    /**
+     * Vrai si reset_database est permise (mode debug, NATHEO_INSTALLED modifiable)
+     */
+    #[ApiProperty(required: true)]
+    #[Groups(['admin_advanced_options:read'])]
+    public bool $resetDatabaseAllowed = false;
 
     /**
      * Nom de la base, à saisir pour confirmer une remise à zéro

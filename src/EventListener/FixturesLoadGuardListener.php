@@ -33,15 +33,22 @@ final readonly class FixturesLoadGuardListener
     ) {}
 
     /**
+     * Vrai si les données de démonstration peuvent être chargées dans cet environnement
+     * @param string $environment
+     * @return bool
+     */
+    public static function isAllowedIn(string $environment): bool
+    {
+        return in_array($environment, self::ALLOWED_ENVIRONMENTS, true);
+    }
+
+    /**
      * @param ConsoleCommandEvent $event
      * @return void
      */
     public function __invoke(ConsoleCommandEvent $event): void
     {
-        if (
-            $event->getCommand()?->getName() !== self::COMMAND ||
-            in_array($this->environment, self::ALLOWED_ENVIRONMENTS, true)
-        ) {
+        if ($event->getCommand()?->getName() !== self::COMMAND || self::isAllowedIn($this->environment)) {
             return;
         }
 

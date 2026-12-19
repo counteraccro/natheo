@@ -4,3 +4,12 @@ front_error.closed_site.block_title: Site under maintenance
 front_error.closed_site.block_text: 'Don''t worry, nothing serious: the administrator has put the site into maintenance for an indefinite period, but it should not last very long.'
 front_error.index.no_script_tag: The scriptTag front_{template} for the template {template} does not exist
 front_error.closed_site.admin_link: Administration
+front_error.error_page.not_found_title: "This page does not exist"
+front_error.error_page.not_found_text: "The address may contain a mistake, or the page has been moved or deleted."
+front_error.error_page.server_title: "The site has a problem"
+front_error.error_page.server_text: "The page could not be displayed. Try again in a few minutes."
+front_error.error_page.other_title: "This page cannot be displayed"
+front_error.error_page.other_text: "The site did not accept this request. You can continue your visit from the home page."
+front_error.error_page.home: "Go to the home page"
+front_error.error_page.retry: "Try again"
+front_error.error_page.code: "Error {code}"

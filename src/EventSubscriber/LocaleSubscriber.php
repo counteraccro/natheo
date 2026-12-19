@@ -41,6 +41,11 @@ class LocaleSubscriber implements EventSubscriberInterface
             return;
         }
 
+        // Page d'erreur : elle choisit sa langue et s'affiche même si la base est en panne
+        if ($event->getRequest()->attributes->get('exception') instanceof \Throwable) {
+            return;
+        }
+
         // Pendant l'installation, la langue est celle de l'adresse
         if (!$this->installed) {
             $this->localeSwitcher->setLocale($event->getRequest()->getLocale());

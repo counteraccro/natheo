@@ -1,3 +1,5 @@
-error
+{# Erreurs sans page dédiée (403, 405, 503…) #}
+{% extends '@Twig/Exception/layout.html.twig' %}
 
-Erreur custom à personnalisé ici templates/bundles/TwigBundle/Exception/error.html.twig
+{% block title %}{{ 'front_error.error_page.other_title'|trans({}, 'front_error', error_page_locale()) }}{% endblock %}
+{% block text %}{{ 'front_error.error_page.other_text'|trans({}, 'front_error', error_page_locale()) }}{% endblock %}

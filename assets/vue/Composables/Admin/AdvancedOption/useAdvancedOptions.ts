@@ -21,6 +21,9 @@ import type {
 
 export type AdvancedResetName = Exclude<AdminAdvancedOptionActionName, 'switch_environment'>;
 
+/** Ce qui bloque une remise à zéro */
+export type AdvancedResetLock = 'loading' | 'debug' | 'environment' | 'installation';
+
 export interface AdvancedOptionsDeps {
   api: ApiClient;
   t: Translator['t'];
@@ -37,6 +40,8 @@ export interface AdvancedOptions {
   /** Action en cours */
   running: Ref<AdminAdvancedOptionActionName | null>;
   load(): Promise<void>;
+  /** Raison du blocage d'une remise à zéro, null si elle est permise */
+  resetLock(action: AdvancedResetName): AdvancedResetLock | null;
   switchEnvironment(): Promise<void>;
   /** Remise à zéro ; renvoie le message d'erreur de la confirmation, null si l'action est lancée ou a échoué */
   reset(action: AdvancedResetName, confirmation: string): Promise<string | null>;
@@ -78,6 +83,13 @@ export function createAdvancedOptions(deps: AdvancedOptionsDeps): AdvancedOption
       } catch (caught) {
         fail(caught);
       }
+    },
+    resetLock(action: AdvancedResetName): AdvancedResetLock | null {
+      const current = state.value;
+      if (current === null) return 'loading';
+      if (action === 'reset_data' ? current.resetDataAllowed : current.resetDatabaseAllowed) return null;
+      if (!current.debug) return 'debug';
+      return action === 'reset_data' ? 'environment' : 'installation';
     },
     async switchEnvironment(): Promise<void> {
       const current = state.value;

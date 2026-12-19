@@ -8,7 +8,8 @@ const STATE = {
   environment: 'dev',
   debug: true,
   environmentEditable: true,
-  resetAllowed: true,
+  resetDataAllowed: true,
+  resetDatabaseAllowed: true,
   databaseName: 'natheo',
 };
 
@@ -42,6 +43,19 @@ describe('createAdvancedOptions', () => {
     await options.load();
     expect(deps.api.get).toHaveBeenCalledWith('/admin/advanced_options');
     expect(options.state.value?.databaseName).toBe('natheo');
+  });
+
+  it.each([
+    ['dev avec debug', {}, null, null],
+    ['sans debug', { debug: false, resetDataAllowed: false, resetDatabaseAllowed: false }, 'debug', 'debug'],
+    ['prod avec debug', { environment: 'prod', resetDataAllowed: false }, 'environment', null],
+    ['installation non modifiable', { resetDatabaseAllowed: false }, null, 'installation'],
+  ])('donne la raison du blocage des remises à zéro : %s', async (_name, patch, data, database) => {
+    const { options } = optionsWith({ get: vi.fn().mockResolvedValue({ ...STATE, ...patch }) });
+    expect(options.resetLock('reset_data')).toBe('loading');
+    await options.load();
+    expect(options.resetLock('reset_data')).toBe(data);
+    expect(options.resetLock('reset_database')).toBe(database);
   });
 
   it("change d'environnement après confirmation puis recharge la page", async () => {
