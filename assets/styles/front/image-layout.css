@@ -1,0 +1,61 @@
+/*!
+ * Author : Gourdon Aymeric
+ * Version : 1.0
+ * Taille et alignement des images d'un texte (classes écrites par Natheo-Editor), communs aux thèmes du site
+ */
+
+@layer components {
+    :where(.image-small, .image-medium, .image-large, .image-full, .image-left, .image-center, .image-right) {
+        max-width: 100%;
+        height: auto;
+    }
+
+    :where(.image-center) {
+        display: block;
+        width: fit-content;
+        margin-inline: auto;
+    }
+
+    :where(.image-left) {
+        float: left;
+        margin: 0.25em 1.25em 0.75em 0;
+    }
+
+    :where(.image-right) {
+        float: right;
+        margin: 0.25em 0 0.75em 1.25em;
+    }
+
+    :where(.image-small) {
+        width: 25%;
+    }
+
+    :where(.image-medium) {
+        width: 50%;
+    }
+
+    :where(.image-large) {
+        width: 75%;
+    }
+
+    :where(.image-full) {
+        width: 100%;
+    }
+
+    /* Sur un petit écran, une image ne devient pas illisible ni entourée d'une colonne de texte étroite */
+    @media (max-width: 640px) {
+        :where(.image-small) {
+            width: 50%;
+        }
+
+        :where(.image-medium, .image-large) {
+            width: 100%;
+        }
+
+        :where(.image-left, .image-right) {
+            float: none;
+            display: block;
+            margin: 0.75em 0;
+        }
+    }
+}

@@ -1,55 +1,33 @@
-global_search.index.title: Búsqueda global
-global_search.index.sub_title: Resultados en las páginas
-global_search.index.error_not_found: Ningún resultado
-global_search.pagination.page: Página
-global_search.pagination.on: de
-global_search.pagination.row: resultado(s)
-global_search.page.tab: Páginas
-global_search.page.title: resultado(s) para las páginas
-global_search.page.description: Lista de las páginas encontradas
-global_search.page.no_result: No se ha encontrado ninguna página para su búsqueda
-global_search.index.description: Encuentre los resultados de su búsqueda clasificados por tipo de datos
-global_search.page.create: Creada el
-global_search.page.update: modificada el
-global_search.page.author: por
-global_search.page.no_result_content: No se ha encontrado ningún resultado en el contenido de la página
-global_search.index.total_results: resultado(s) para
-global_search.index.total_no_results: Ningún resultado para
-global_search.page.loading: Buscando en las páginas...
-global_search.menu.tab: Menús
-global_search.menu.title: resultado(s) para los menús
-global_search.menu.description: Lista de los menús encontrados
-global_search.menu.no_result: No se ha encontrado ningún menú para su búsqueda
-global_search.menu.loading: Buscando en los menús
-global_search.page.content: Contenido de la página
-global_search.menu.content: Enlaces del menú
-global_search.menu.create: Creado el
-global_search.menu.update: modificado el
-global_search.menu.author: por
-global_search.menu.no_result_content: No se ha encontrado ningún resultado en los enlaces del menú
-global_search.faq.tab: FAQ
-global_search.faq.title: resultado(s) para las FAQ
-global_search.faq.description: Lista de las FAQ encontradas
-global_search.faq.content: Contenido de la FAQ
-global_search.faq.no_result: No se ha encontrado ninguna FAQ para su búsqueda
-global_search.faq.create: Creada el
-global_search.faq.update: modificada el
-global_search.faq.author: por
-global_search.faq.no_result_content: No se ha encontrado ningún resultado en las preguntas / respuestas de la FAQ
-global_search.faq.loading: Buscando en las FAQ
-global_search.user.tab: Usuarios
-global_search.user.title: resultado(s) para los usuarios
-global_search.user.description: Lista de los usuarios encontrados
-global_search.user.no_result: No se ha encontrado ningún usuario para su búsqueda
-global_search.user.create: Creado el
-global_search.user.update: modificado el
-global_search.user.author: por
-global_search.user.loading: Buscando en los usuarios
-global_search.tag.tab: Etiquetas
-global_search.tag.title: resultado(s) para las etiquetas
-global_search.tag.description: Lista de las etiquetas encontradas
-global_search.tag.no_result: No se ha encontrado ninguna etiqueta para su búsqueda
-global_search.tag.create: Creada el
-global_search.tag.update: modificada el
-global_search.tag.author: por
-global_search.tag.loading: Buscando en las etiquetas
+global_search.screen.title: Búsqueda
+global_search.screen.field: 'Buscar en los contenidos'
+global_search.screen.total: '{count, plural, one {# resultado} other {# resultados}} para «{term}»'
+global_search.screen.filter_label: 'Tipos de resultados'
+global_search.screen.filter_all: Todo
+global_search.screen.type_page: Páginas
+global_search.screen.type_menu: Menús
+global_search.screen.type_faq: FAQ
+global_search.screen.type_tag: Etiquetas
+global_search.screen.type_user: Usuarios
+global_search.screen.type_comment: Comentarios
+global_search.screen.type_media: Medios
+global_search.screen.more_page: 'Ver las {count} páginas'
+global_search.screen.more_menu: 'Ver los {count} menús'
+global_search.screen.more_faq: 'Ver las {count} FAQ'
+global_search.screen.more_tag: 'Ver las {count} etiquetas'
+global_search.screen.more_user: 'Ver los {count} usuarios'
+global_search.screen.more_comment: 'Ver los {count} comentarios'
+global_search.screen.more_media: 'Ver los {count} medios'
+global_search.screen.empty_types: 'Sin resultados: {types}'
+global_search.screen.short_title: 'Escriba al menos 2 caracteres'
+global_search.screen.short_text: 'La búsqueda abarca las páginas, los menús, las FAQ, las etiquetas, los usuarios, los comentarios y los medios.'
+global_search.screen.empty_title: 'Ningún resultado para «{term}»'
+global_search.screen.empty_text: 'Compruebe la ortografía o pruebe con una palabra más corta. Un autor se busca por su identificador.'
+global_search.screen.results: Resultados
+global_search.screen.pages: 'Páginas de resultados'
+global_search.screen.previous: Anteriores
+global_search.screen.next: Siguientes
+global_search.screen.position: '{page} de {last}'
+global_search.screen.public: 'Ver en el sitio'
+global_search.screen.public_label: 'Ver «{title}» en el sitio'
+global_search.screen.open: Abrir
+global_search.screen.pane_empty: 'Ningún resultado que mostrar.'

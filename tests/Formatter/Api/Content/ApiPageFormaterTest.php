@@ -44,4 +44,21 @@ class ApiPageFormaterTest extends AppWebTestCase
         $this->assertArrayHasKey('contents', $result);
         $this->assertCount($page->getPageContents()->count(), $result['contents']);
     }
+
+    /**
+     * Test méthode convertPage() sur la page d'un utilisateur supprimé
+     * @return void
+     */
+    public function testConvertPageDeletedAuthor(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $page->setUser(null);
+        $this->persistAndFlush($page);
+
+        $slug = $page->getPageTranslationByLocale('fr')->getUrl();
+        $dto = new ApiFindPageDto($slug, 'fr', false, false, true, [0], '');
+        $result = (new ApiPageFormater($page, $dto))->convertPage()->getPageForApi();
+
+        $this->assertSame(['author' => null, 'description' => null, 'avatar' => null], $result['author']);
+    }
 }

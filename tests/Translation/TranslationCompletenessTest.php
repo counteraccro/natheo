@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Translation;
 
+use App\Translation\IcuParameterReader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
@@ -63,28 +64,16 @@ class TranslationCompletenessTest extends TestCase
         foreach (array_diff(self::LOCALES, ['fr']) as $locale) {
             $mismatches = [];
             foreach ($this->getValues($domain, $locale) as $key => $value) {
-                if (isset($reference[$key]) && $this->getParameters($value) !== $this->getParameters($reference[$key])) {
+                if (
+                    isset($reference[$key]) &&
+                    IcuParameterReader::read($value) !== IcuParameterReader::read($reference[$key])
+                ) {
                     $mismatches[] = $key;
                 }
             }
 
             $this->assertSame([], $mismatches, 'Paramètres différents entre fr et ' . $locale . ' pour ' . $domain);
         }
-    }
-
-    /**
-     * Retourne les noms des paramètres d'un message, sans le texte des branches plural / select
-     * @param string $value
-     * @return string[]
-     */
-    private function getParameters(string $value): array
-    {
-        $value = preg_replace('/(=\d+|zero|one|two|few|many|other)\s*\{[^{}]*\}/', '', $value);
-        preg_match_all('/\{\{?\s*([A-Za-z_]\w*)\s*[,}]/', $value, $matches);
-
-        $parameters = array_unique($matches[1]);
-        sort($parameters);
-        return $parameters;
     }
 
     /**

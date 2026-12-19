@@ -7,8 +7,12 @@
 
 namespace App\Enum\Admin\Content\Page;
 
+use App\Enum\Trait\EnumSlugTrait;
+
 enum PageStatus: int
 {
+    use EnumSlugTrait;
+
     /**
      * Status publié pour une page
      */

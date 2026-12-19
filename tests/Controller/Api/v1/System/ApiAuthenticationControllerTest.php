@@ -10,8 +10,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller\Api\v1\System;
 
 use App\Entity\Admin\System\ApiToken;
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Api\System\User\UserSessionService;
 use App\Tests\Controller\Api\AppApiTestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -38,6 +37,8 @@ class ApiAuthenticationControllerTest extends AppApiTestCase
         $content = json_decode($response->getContent(), true);
         $this->checkStructureApiRetour($content);
         $this->assertContains('ROLE_WRITE_API', $content['data']['roles']);
+        $this->assertContains('ROLE_USER', $content['data']['roles']);
+        $this->assertNotContains('ROLE_API_PUBLIC', $content['data']['roles']);
     }
 
     /**
@@ -102,7 +103,7 @@ class ApiAuthenticationControllerTest extends AppApiTestCase
             'token' => TokenHasher::hash('token-expire'),
             'roles' => ['ROLE_READ_API'],
             'disabled' => false,
-            'expiresAt' => new \DateTime('-1 day'),
+            'expiresAt' => new \DateTimeImmutable('-1 day'),
         ]);
         $this->client->request('GET', $url, server: $headers + ['HTTP_Authorization' => 'Bearer token-expire']);
         $this->assertEquals(401, $this->client->getResponse()->getStatusCode());
@@ -275,9 +276,8 @@ class ApiAuthenticationControllerTest extends AppApiTestCase
     public function testCloseApi(): void
     {
         $translator = $this->container->get(TranslatorInterface::class);
-        $optionSystemService = $this->container->get(OptionSystemService::class);
         // Fermer le site au public ne ferme pas l'API
-        $optionSystemService->saveValueByKee(OptionSystem::OS_OPEN_SITE->value, '0');
+        $this->setSystemOption(SystemOption::SITE_OPEN, false);
         $this->client->request(
             'GET',
             $this->router->generate('api_authentication_auth', ['api_version' => self::API_VERSION]),
@@ -285,7 +285,7 @@ class ApiAuthenticationControllerTest extends AppApiTestCase
         );
         $this->assertEquals(200, $this->client->getResponse()->getStatusCode());
 
-        $optionSystemService->saveValueByKee(OptionSystem::OS_OPEN_API->value, '0');
+        $this->setSystemOption(SystemOption::API_OPEN, false);
         $this->client->request(
             'GET',
             $this->router->generate('api_authentication_auth', ['api_version' => self::API_VERSION]),

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\System;
 
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Api\AppApiService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -31,7 +31,7 @@ class ApiInfoService extends AppApiService
     public function getInfo(): array
     {
         return [
-            'siteName' => (string) $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_SITE_NAME->value),
+            'siteName' => $this->getSystemOptions()->string(SystemOption::SITE_NAME),
             'natheoVersion' => (string) $this->getParameterBag()->get('app.version'),
             'apiVersion' => self::API_VERSION,
         ];

@@ -9,18 +9,14 @@ declare(strict_types=1);
 
 namespace App\Service\Admin;
 
-use App\Service\Admin\Content\Comment\CommentService;
 use App\Service\Admin\Content\Page\PageService;
 use App\Service\Admin\Content\Tag\TagRender;
-use App\Service\Admin\System\OptionConfigService;
-use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
+use App\Service\Admin\Option\UserOptions;
 use App\Service\Admin\System\User\UserDataService;
 use App\Service\Global\Database\DataBase;
-use App\Service\Global\Database\RawQueryManager;
-use App\Service\Global\Database\RawResultQueryManager;
 use App\Service\Global\EnvFile;
 use App\Service\Global\SupportedLocales;
-use App\Translate\Admin\Global\GridTranslate;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Container\ContainerExceptionInterface;
@@ -55,21 +51,16 @@ class AppAdminHandlerService
         'security' => Security::class,
         'requestStack' => RequestStack::class,
         'parameterBag' => ParameterBagInterface::class,
-        'optionSystemService' => OptionSystemService::class,
-        'optionConfigService' => OptionConfigService::class,
-        'gridService' => GridService::class,
+        'systemOptions' => SystemOptions::class,
+        'userOptions' => UserOptions::class,
         'markdownEditorService' => MarkdownEditorService::class,
         'userPasswordHasher' => UserPasswordHasherInterface::class,
         'mailer' => MailerInterface::class,
         'kernel' => KernelInterface::class,
-        'gridTranslate' => GridTranslate::class,
         'database' => Database::class,
         'envFile' => EnvFile::class,
         'userData' => UserDataService::class,
-        'rawQueryManager' => RawQueryManager::class,
-        'rawResultQueryManager' => RawResultQueryManager::class,
         'pageService' => PageService::class,
-        'commentService' => CommentService::class,
         'accessDecisionManager' => AccessDecisionManagerInterface::class,
         'csrfTokenManager' => CsrfTokenManagerInterface::class,
         'tagRender' => TagRender::class,
@@ -100,17 +91,6 @@ class AppAdminHandlerService
     protected function getEntityManager(): EntityManagerInterface
     {
         return $this->handlers->get('entityManager');
-    }
-
-    /**
-     * Retourne la class GridTranslate
-     * @return GridTranslate
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getGridTranslate(): GridTranslate
-    {
-        return $this->handlers->get('gridTranslate');
     }
 
     /**
@@ -201,39 +181,6 @@ class AppAdminHandlerService
     }
 
     /**
-     * Retourne la class GridService
-     * @return GridService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getGridService(): GridService
-    {
-        return $this->handlers->get('gridService');
-    }
-
-    /**
-     * Retourne la class OptionSystemService
-     * @return OptionSystemService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionSystemService(): OptionSystemService
-    {
-        return $this->handlers->get('optionSystemService');
-    }
-
-    /**
-     * Retourne la class OptionConfigService
-     * @return OptionConfigService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionConfigService(): OptionConfigService
-    {
-        return $this->handlers->get('optionConfigService');
-    }
-
-    /**
      * Récupère la class RequestStack
      * @return RequestStack
      * @throws ContainerExceptionInterface
@@ -300,28 +247,6 @@ class AppAdminHandlerService
     }
 
     /**
-     * Retourne un rawQueryManager
-     * @return RawQueryManager
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getRawQueryManager(): RawQueryManager
-    {
-        return $this->handlers->get('rawQueryManager');
-    }
-
-    /**
-     * Retourne un RawResultQueryManager
-     * @return RawResultQueryManager
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getRawResultQueryManager(): RawResultQueryManager
-    {
-        return $this->handlers->get('rawResultQueryManager');
-    }
-
-    /**
      * Retourne un PageService
      * @return PageService
      * @throws ContainerExceptionInterface
@@ -330,17 +255,6 @@ class AppAdminHandlerService
     protected function getPageService(): PageService
     {
         return $this->handlers->get('pageService');
-    }
-
-    /**
-     * Retourne un CommentService
-     * @return CommentService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getCommentService(): CommentService
-    {
-        return $this->handlers->get('commentService');
     }
 
     /**
@@ -396,5 +310,27 @@ class AppAdminHandlerService
     protected function getValidator(): ValidatorInterface
     {
         return $this->handlers->get('validator');
+    }
+
+    /**
+     * Options système
+     * @return SystemOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getSystemOptions(): SystemOptions
+    {
+        return $this->handlers->get('systemOptions');
+    }
+
+    /**
+     * Options des utilisateurs
+     * @return UserOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getUserOptions(): UserOptions
+    {
+        return $this->handlers->get('userOptions');
     }
 }

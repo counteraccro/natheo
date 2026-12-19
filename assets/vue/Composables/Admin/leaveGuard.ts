@@ -40,6 +40,23 @@ const commit = (key: string): void => {
 };
 
 /**
+ * Applique une modification aux données et à leur référence, pour un champ relu du serveur qui ne doit pas marquer
+ * le formulaire modifié ni effacer ses modifications en cours
+ * @param key
+ * @param apply modification d'un objet de données
+ */
+const amend = (key: string, apply: (data: Record<string, unknown>) => void): void => {
+  const source = sources.get(key);
+  const data = source?.();
+  if (source === undefined || data === null || typeof data !== 'object') return;
+  apply(data as Record<string, unknown>);
+  if (!snapshots[key]) return;
+  const reference = JSON.parse(snapshots[key]) as Record<string, unknown>;
+  apply(reference);
+  snapshots[key] = JSON.stringify(reference, (_key, value) => (value === null ? '' : value));
+};
+
+/**
  * Arrête le suivi d'un formulaire
  * @param key
  */
@@ -60,4 +77,4 @@ const isDirty = (key?: string): boolean => {
   });
 };
 
-export const leaveGuard = { track, commit, untrack, isDirty };
+export const leaveGuard = { track, commit, amend, untrack, isDirty };

@@ -9,8 +9,12 @@ declare(strict_types=1);
 
 namespace App\Enum\Admin\Global\Notification;
 
+use App\Enum\Trait\EnumSlugTrait;
+
 enum NotificationCategory: string
 {
+    use EnumSlugTrait;
+
     case COMMENT = 'comment';
 
     case ADMIN = 'admin';

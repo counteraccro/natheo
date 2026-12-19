@@ -16,6 +16,7 @@ menu-main:
                 -   page: feature-rights
                 -   page: feature-api
         -   page: docs
+            layout: HEADER_MENU_DEROULANT_BIG_MENU_3_COLONNES
             children:
                 -   page: docs
                 -   page: docs-install

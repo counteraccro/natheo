@@ -6,20 +6,31 @@ namespace App\DataFixtures\Admin\System;
 
 use App\DataFixtures\AppFixtures;
 use App\Entity\Admin\System\ApiToken;
-use App\Entity\Admin\System\OptionSystem;
-use App\Enum\Admin\System\Options\OptionSystem as OptionSystemEnum;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\Yaml\Yaml;
-use App\Service\Global\Token\TokenGenerator;
+use App\Service\Api\Installation\InstallationDataService;
 use App\Service\Global\Token\TokenHasher;
+use Symfony\Contracts\Service\Attribute\Required;
 
 class ApiTokenFixture extends AppFixtures implements FixtureGroupInterface, OrderedFixtureInterface
 {
     const API_TOKEN_FIXTURES_DATA_FILE = 'system' . DIRECTORY_SEPARATOR . 'api_token_fixtures_data.yaml';
+
+    private InstallationDataService $installationDataService;
+
+    /**
+     * @param InstallationDataService $installationDataService
+     * @return void
+     */
+    #[Required]
+    public function setInstallationDataService(InstallationDataService $installationDataService): void
+    {
+        $this->installationDataService = $installationDataService;
+    }
 
     /**
      * @param ObjectManager $manager
@@ -31,7 +42,7 @@ class ApiTokenFixture extends AppFixtures implements FixtureGroupInterface, Orde
     {
         $data = Yaml::parseFile($this->pathDataFixtures . self::API_TOKEN_FIXTURES_DATA_FILE);
 
-        $this->loadFrontToken($data['api_token_front'], $manager);
+        $this->installationDataService->createApiTokens();
 
         // Tokens d'exemple uniquement en mode debug
         if ((bool) $this->container->get('app.debug_mode')) {
@@ -40,23 +51,6 @@ class ApiTokenFixture extends AppFixtures implements FixtureGroupInterface, Orde
             }
         }
         $manager->flush();
-    }
-
-    /**
-     * Crée le token du front avec une valeur aléatoire et l'enregistre dans l'option système OS_FRONT_API_TOKEN
-     * @param array $dataApiToken
-     * @param ObjectManager $manager
-     * @return void
-     */
-    private function loadFrontToken(array $dataApiToken, ObjectManager $manager): void
-    {
-        $token = TokenGenerator::generate();
-        $manager->persist($this->createApiToken($dataApiToken, $token));
-
-        $optionKey = OptionSystemEnum::OS_FRONT_API_TOKEN->value;
-        if ($this->hasReference($optionKey, OptionSystem::class)) {
-            $this->getReference($optionKey, OptionSystem::class)->setValue($token);
-        }
     }
 
     /**

@@ -1,66 +1,32 @@
-dashboard.index.title: Panel de control
-dashboard.index.description: "Vista general de la actividad del sitio."
-dashboard.help_first_connection.title: Ayuda para la configuración
-dashboard.help_first_connection.loading: Cargando la ayuda
-dashboard.help_first_connection.sub_title: Configuraciones pendientes
-dashboard.help_first_connection.text_1: Algunas opciones siguen configuradas con sus valores por defecto, se recomienda modificarlas.
-dashboard.help_first_connection.text_end_success: Enhorabuena, ha terminado la configuración de su sitio
-dashboard.help_first_connection.button_hide: Ocultar
-dashboard.index.error_load_block: Se ha producido un error al cargar el bloque
-dashboard.last_comments.title: Últimos comentarios
-dashboard.last_comments.loading: Cargando los últimos comentarios
-dashboard.help_first_connection.site_name_success: El nombre de su sitio ha sido cambiado
-dashboard.help_first_connection.site_address_success: Se ha introducido la URL del front
-dashboard.help_first_connection.site_open_success: Su sitio está abierto al público
-dashboard.help_first_connection.site_name_warning: El nombre de su sitio es el definido durante la instalación
-dashboard.help_first_connection.site_address_warning: Actualmente no hay ninguna URL definida para el front
-dashboard.help_first_connection.site_open_warning: Su sitio está cerrado al público
-dashboard.help_first_connection.text_end: Un pequeño esfuerzo más y la configuración de su sitio estará terminada.
-dashboard.help_first_connection.modal.title: ¿Confirma esta acción?
-dashboard.help_first_connection.modal.body_1: Está a punto de ocultar la ayuda a la instalación del CMS, ¿confirma esta acción?
-dashboard.help_first_connection.modal.body_2: Podrá volver a mostrar este bloque desde su perfil
-dashboard.help_first_connection.modal.button_ok: Sí
-dashboard.help_first_connection.modal.button_ko: 'No'
-dashboard.help_first_connection.hide_success: Bloque ocultado correctamente
-dashboard.help_first_connection.api_token_success: Token presente y configurado correctamente
-dashboard.help_first_connection.api_token_default_warning: 'Token(s) de prueba detectado(s):'
-dashboard.help_first_connection.api_token_default_warning_detail: El token {name} está presente, ¡elimínelo!
-dashboard.help_first_connection.api_token_empty_warning: No hay ningún token configurado
-dashboard.last_comments.column_id: '#'
-dashboard.last_comments.column_author: Autor
-dashboard.last_comments.column_status: Estado
-dashboard.last_comments.column_date: Fecha
-dashboard.last_comments.link_comment: Gestión de los comentarios
-dashboard.last_pages.title: Últimas páginas
-dashboard.last_pages.loading: Cargando las últimas páginas...
-dashboard.help_first_connection.link_options: Opciones del sistema
-dashboard.help_first_connection.link_tokens: Gestionar los tokens
-dashboard.statistics.total_pages: Páginas publicadas
-dashboard.statistics.total_comments: Comentarios validados
-dashboard.statistics.total_comments_waiting: pendientes
-dashboard.statistics.total_users: Usuarios
-dashboard.statistics.total_views: Visitas de las páginas
-dashboard.statistics.link_pages: Gestionar
-dashboard.statistics.link_users: Gestionar
-dashboard.statistics.info_cache: Datos en caché (5 minutos)
-dashboard.last_pages.link_page: Gestión de las páginas
-dashboard.last_pages.column_id: '#'
-dashboard.last_pages.column_status: Estado
-dashboard.last_pages.column_title: Título
-dashboard.last_pages.column_date: Fecha
-dashboard.most_viewed_pages.title: Páginas más vistas
-dashboard.most_viewed_pages.link_page: Gestión de las páginas
-dashboard.most_viewed_pages.column_id: '#'
-dashboard.most_viewed_pages.column_title: Título
-dashboard.most_viewed_pages.column_views: Visitas
-dashboard.most_viewed_pages.column_date: Fecha
-dashboard.pages_pending_validation.title: 'Páginas por validar'
-dashboard.pages_pending_validation.link_page: 'Ver todas las páginas pendientes'
-dashboard.pages_pending_validation.column_id: '#'
-dashboard.pages_pending_validation.column_title: Título
-dashboard.pages_pending_validation.column_author: 'Enviada por'
-dashboard.pages_pending_validation.column_date: 'Enviada el'
-dashboard.pages_pending_validation.column_action: Acción
-dashboard.pages_pending_validation.link_edit: 'Revisar'
-dashboard.pages_pending_validation.empty: 'Ninguna página pendiente de validación.'
-dashboard.pages_pending_validation.error_inactive: 'La validación de páginas está desactivada.'
+dashboard.error.statistic_not_found: 'Esta estadística no existe o su módulo no está abierto para usted.'
+dashboard.error.setup_guide_forbidden: 'La guía de configuración requiere acceso a las opciones del sistema y a los tokens de API.'
+dashboard.screen.title: 'Panel de control'
+dashboard.screen.description: 'La actividad del sitio y lo que espera una acción por su parte.'
+dashboard.setup_guide.title: 'Terminar la configuración del sitio'
+dashboard.setup_guide.description: 'Estos ajustes aún tienen su valor de instalación.'
+dashboard.setup_guide.progress: '{done} de {total}'
+dashboard.setup_guide.site_name_ok: 'El nombre del sitio está elegido.'
+dashboard.setup_guide.site_name_todo: 'El sitio aún lleva el nombre dado en la instalación.'
+dashboard.setup_guide.site_address_ok: 'La dirección del sitio público está indicada.'
+dashboard.setup_guide.site_address_todo: 'La dirección del sitio público no está indicada.'
+dashboard.setup_guide.site_open_ok: 'El sitio está abierto al público.'
+dashboard.setup_guide.site_open_todo: 'El sitio está cerrado al público.'
+dashboard.setup_guide.api_token_ok: 'Los tokens de API creados en la instalación están sustituidos.'
+dashboard.setup_guide.api_token_todo: 'Los tokens de API creados en la instalación siguen activos.'
+dashboard.setup_guide.tokens: 'Por sustituir: {tokens}'
+dashboard.setup_guide.link_options: 'Abrir las opciones'
+dashboard.setup_guide.link_tokens: 'Gestionar los tokens'
+dashboard.setup_guide.footer: 'La ayuda sigue visible mientras no se oculte.'
+dashboard.setup_guide.hide: 'Ocultar la ayuda'
+dashboard.setup_guide.confirm_title: '¿Ocultar la ayuda de configuración?'
+dashboard.setup_guide.confirm_text: 'El bloque ya no aparecerá en el panel de control. Podrá volver a mostrarlo desde Mi cuenta.'
+dashboard.setup_guide.confirm_button: Ocultar
+dashboard.setup_guide.hidden: 'Ayuda oculta'
+dashboard.setup_guide.complete_title: 'La configuración del sitio está terminada.'
+dashboard.setup_guide.complete_text: 'Todos los ajustes recomendados están hechos.'
+dashboard.site_statistics.title: 'Estadísticas del sitio'
+dashboard.site_statistics.published_pages: 'Páginas publicadas'
+dashboard.site_statistics.page_reads: 'Lecturas de las páginas'
+dashboard.site_statistics.validated_comments: 'Comentarios validados'
+dashboard.site_statistics.pending_comments: 'Comentarios pendientes'
+dashboard.site_statistics.users: 'Cuentas de usuario'

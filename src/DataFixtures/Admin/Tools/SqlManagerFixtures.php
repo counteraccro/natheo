@@ -9,7 +9,6 @@ declare(strict_types=1);
 namespace App\DataFixtures\Admin\Tools;
 
 use App\DataFixtures\AppFixtures;
-use App\Entity\Admin\System\User;
 use App\Entity\Admin\Tools\SqlManager;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
@@ -33,7 +32,7 @@ class SqlManagerFixtures extends AppFixtures implements FixtureGroupInterface, O
             foreach ($sqlManagerData as $key => $value) {
                 switch ($key) {
                     case 'user':
-                        $sqlManager->setUser($this->getReference($value, User::class));
+                        $sqlManager->setUser($this->getUserReference($value));
                         break;
                     default:
                         $this->setData($key, $value, $sqlManager);

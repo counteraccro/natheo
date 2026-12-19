@@ -1,66 +1,32 @@
-dashboard.index.title: Dashboard
-dashboard.index.description: "Overview of the site activity."
-dashboard.help_first_connection.title: Configuration help
-dashboard.help_first_connection.loading: Loading help
-dashboard.help_first_connection.sub_title: Missing configuration
-dashboard.help_first_connection.text_1: Some options are still set to their default values, it is recommended to change them.
-dashboard.help_first_connection.text_end_success: Congratulations, you have finished configuring your site
-dashboard.help_first_connection.button_hide: Hide
-dashboard.index.error_load_block: An error occurred while loading the block
-dashboard.last_comments.title: Latest comments
-dashboard.last_comments.loading: Loading the latest comments
-dashboard.help_first_connection.site_name_success: Your site name has been changed
-dashboard.help_first_connection.site_address_success: The front URL has been entered
-dashboard.help_first_connection.site_open_success: Your site is open to the public
-dashboard.help_first_connection.site_name_warning: Your site name is the one set during installation
-dashboard.help_first_connection.site_address_warning: No front URL is currently set
-dashboard.help_first_connection.site_open_warning: Your site is closed to the public
-dashboard.help_first_connection.text_end: One more little effort and your site configuration will be complete.
-dashboard.help_first_connection.modal.title: Do you confirm this action?
-dashboard.help_first_connection.modal.body_1: You are about to hide the CMS installation help, do you confirm this action?
-dashboard.help_first_connection.modal.body_2: This block can be shown again from your profile
-dashboard.help_first_connection.modal.button_ok: 'Yes'
-dashboard.help_first_connection.modal.button_ko: 'No'
-dashboard.help_first_connection.hide_success: Block hidden successfully
-dashboard.help_first_connection.api_token_success: Token present and correctly configured
-dashboard.help_first_connection.api_token_default_warning: 'Test token(s) detected:'
-dashboard.help_first_connection.api_token_default_warning_detail: The token {name} is present, delete it!
-dashboard.help_first_connection.api_token_empty_warning: No token is configured
-dashboard.last_comments.column_id: '#'
-dashboard.last_comments.column_author: Author
-dashboard.last_comments.column_status: Status
-dashboard.last_comments.column_date: Date
-dashboard.last_comments.link_comment: Comment management
-dashboard.last_pages.title: Latest pages
-dashboard.last_pages.loading: Loading the latest pages...
-dashboard.help_first_connection.link_options: System options
-dashboard.help_first_connection.link_tokens: Manage tokens
-dashboard.statistics.total_pages: Published pages
-dashboard.statistics.total_comments: Approved comments
-dashboard.statistics.total_comments_waiting: pending
-dashboard.statistics.total_users: Users
-dashboard.statistics.total_views: Page views
-dashboard.statistics.link_pages: Manage
-dashboard.statistics.link_users: Manage
-dashboard.statistics.info_cache: Cached data (5 minutes)
-dashboard.last_pages.link_page: Page management
-dashboard.last_pages.column_id: '#'
-dashboard.last_pages.column_status: Status
-dashboard.last_pages.column_title: Title
-dashboard.last_pages.column_date: Date
-dashboard.most_viewed_pages.title: Most viewed pages
-dashboard.most_viewed_pages.link_page: Page management
-dashboard.most_viewed_pages.column_id: '#'
-dashboard.most_viewed_pages.column_title: Title
-dashboard.most_viewed_pages.column_views: Views
-dashboard.most_viewed_pages.column_date: Date
-dashboard.pages_pending_validation.title: 'Pages to review'
-dashboard.pages_pending_validation.link_page: 'See all pending pages'
-dashboard.pages_pending_validation.column_id: '#'
-dashboard.pages_pending_validation.column_title: Title
-dashboard.pages_pending_validation.column_author: 'Submitted by'
-dashboard.pages_pending_validation.column_date: 'Submitted on'
-dashboard.pages_pending_validation.column_action: Action
-dashboard.pages_pending_validation.link_edit: 'Review'
-dashboard.pages_pending_validation.empty: 'No page awaiting review.'
-dashboard.pages_pending_validation.error_inactive: 'Page review is disabled.'
+dashboard.error.statistic_not_found: 'This statistic does not exist or its module is not open to you.'
+dashboard.error.setup_guide_forbidden: 'The setup guide requires access to the system options and the API tokens.'
+dashboard.screen.title: Dashboard
+dashboard.screen.description: 'Site activity and what is waiting for you.'
+dashboard.setup_guide.title: 'Finish setting up the site'
+dashboard.setup_guide.description: 'These settings still have their installation value.'
+dashboard.setup_guide.progress: '{done} of {total}'
+dashboard.setup_guide.site_name_ok: 'The site name is set.'
+dashboard.setup_guide.site_name_todo: 'The site still has the name given at installation.'
+dashboard.setup_guide.site_address_ok: 'The public site address is filled in.'
+dashboard.setup_guide.site_address_todo: 'The public site address is missing.'
+dashboard.setup_guide.site_open_ok: 'The site is open to the public.'
+dashboard.setup_guide.site_open_todo: 'The site is closed to the public.'
+dashboard.setup_guide.api_token_ok: 'The API tokens created at installation have been replaced.'
+dashboard.setup_guide.api_token_todo: 'The API tokens created at installation are still active.'
+dashboard.setup_guide.tokens: 'To replace: {tokens}'
+dashboard.setup_guide.link_options: 'Open the options'
+dashboard.setup_guide.link_tokens: 'Manage tokens'
+dashboard.setup_guide.footer: 'The help stays visible until you hide it.'
+dashboard.setup_guide.hide: 'Hide the help'
+dashboard.setup_guide.confirm_title: 'Hide the setup help?'
+dashboard.setup_guide.confirm_text: 'The block will no longer appear on the dashboard. You can show it again from My account.'
+dashboard.setup_guide.confirm_button: Hide
+dashboard.setup_guide.hidden: 'Help hidden'
+dashboard.setup_guide.complete_title: 'The site setup is complete.'
+dashboard.setup_guide.complete_text: 'All recommended settings are done.'
+dashboard.site_statistics.title: 'Site statistics'
+dashboard.site_statistics.published_pages: 'Published pages'
+dashboard.site_statistics.page_reads: 'Page reads'
+dashboard.site_statistics.validated_comments: 'Approved comments'
+dashboard.site_statistics.pending_comments: 'Pending comments'
+dashboard.site_statistics.users: 'User accounts'

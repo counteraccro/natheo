@@ -3,33 +3,29 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 2.0
  * Tests du choix de la langue de l'interface par LocaleSubscriber
  */
 
 namespace App\Tests\EventSubscriber;
 
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Enum\Admin\System\Option\UserOption;
 use App\EventListener\ApiLocaleListener;
 use App\EventSubscriber\LocaleSubscriber;
-use App\Service\Admin\System\OptionSystemService;
-use App\Service\Admin\System\OptionUserService;
-use App\Service\Global\Database\DataBase;
+use App\Service\Admin\Option\SystemOptions;
+use App\Service\Admin\Option\UserOptions;
+use App\Tests\AppWebTestCase;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
-use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Translation\LocaleSwitcher;
 
-class LocaleSubscriberTest extends TestCase
+class LocaleSubscriberTest extends AppWebTestCase
 {
-    /**
-     * @var OptionUserService&Stub
-     */
-    private OptionUserService&Stub $optionUserService;
-
     /**
      * @var LocaleSwitcher&MockObject
      */
@@ -41,28 +37,14 @@ class LocaleSubscriberTest extends TestCase
     private Security&Stub $security;
 
     /**
-     * @var OptionSystemService&Stub
-     */
-    private OptionSystemService&Stub $optionSystemService;
-
-    /**
-     * @var DataBase&Stub
-     */
-    private DataBase&Stub $dataBase;
-
-    /**
      * @return void
      */
-    protected function setUp(): void
+    public function setUp(): void
     {
-        $this->optionUserService = $this->createStub(OptionUserService::class);
+        parent::setUp();
+        $this->setSystemOption(SystemOption::DEFAULT_LANGUAGE, 'en');
         $this->localeSwitcher = $this->createMock(LocaleSwitcher::class);
         $this->security = $this->createStub(Security::class);
-        $this->optionSystemService = $this->createStub(OptionSystemService::class);
-        $this->optionSystemService->method('getDefaultLanguage')->willReturn('en');
-        $this->dataBase = $this->createStub(DataBase::class);
-        $this->dataBase->method('check')->willReturn(['success' => true]);
-        $this->dataBase->method('isTableExiste')->willReturn(true);
     }
 
     /**
@@ -71,8 +53,9 @@ class LocaleSubscriberTest extends TestCase
      */
     public function testUserLanguage(): void
     {
-        $this->security->method('isGranted')->willReturn(true);
-        $this->optionUserService->method('getValueByKey')->willReturn('es');
+        $user = $this->createUser();
+        $this->setUserOption($user, UserOption::LANGUAGE, 'es');
+        $this->security->method('getUser')->willReturn($user);
         $this->localeSwitcher->expects($this->once())->method('setLocale')->with('es');
 
         $this->createSubscriber()->onKernelController($this->createEvent(new Request()));
@@ -82,40 +65,37 @@ class LocaleSubscriberTest extends TestCase
      * Utilisateur connecté sans langue choisie : langue par défaut du site
      * @return void
      */
-    public function testEmptyUserLanguageFallsBackToSiteDefault(): void
+    public function testUserWithoutLanguageFallsBackToSiteDefault(): void
     {
-        $this->security->method('isGranted')->willReturn(true);
-        $this->optionUserService->method('getValueByKey')->willReturn('');
+        $this->security->method('getUser')->willReturn($this->createUser());
         $this->localeSwitcher->expects($this->once())->method('setLocale')->with('en');
 
         $this->createSubscriber()->onKernelController($this->createEvent(new Request()));
     }
 
     /**
-     * Visiteur anonyme : langue par défaut du site, sans lire les options utilisateur
+     * Visiteur anonyme : langue par défaut du site
      * @return void
      */
     public function testAnonymousUsesSiteDefault(): void
     {
-        $this->security->method('isGranted')->willReturn(false);
-        $this->optionUserService = $this->createMock(OptionUserService::class);
-        $this->optionUserService->expects($this->never())->method('getValueByKey');
+        $this->security->method('getUser')->willReturn(null);
         $this->localeSwitcher->expects($this->once())->method('setLocale')->with('en');
 
         $this->createSubscriber()->onKernelController($this->createEvent(new Request()));
     }
 
     /**
-     * Base absente : français pendant l'installation
+     * Site non installé : langue de l'adresse
      * @return void
      */
-    public function testNotInstalledUsesFrench(): void
+    public function testNotInstalledUsesRequestLocale(): void
     {
-        $this->dataBase = $this->createStub(DataBase::class);
-        $this->dataBase->method('check')->willReturn(['success' => false]);
-        $this->localeSwitcher->expects($this->once())->method('setLocale')->with('fr');
+        $request = new Request();
+        $request->setLocale('es');
+        $this->localeSwitcher->expects($this->once())->method('setLocale')->with('es');
 
-        $this->createSubscriber()->onKernelController($this->createEvent(new Request()));
+        $this->createSubscriber(false)->onKernelController($this->createEvent($request));
     }
 
     /**
@@ -132,16 +112,17 @@ class LocaleSubscriberTest extends TestCase
     }
 
     /**
+     * @param bool $installed
      * @return LocaleSubscriber
      */
-    private function createSubscriber(): LocaleSubscriber
+    private function createSubscriber(bool $installed = true): LocaleSubscriber
     {
         return new LocaleSubscriber(
-            $this->optionUserService,
+            $this->container->get(UserOptions::class),
             $this->localeSwitcher,
             $this->security,
-            $this->optionSystemService,
-            $this->dataBase,
+            $this->container->get(SystemOptions::class),
+            $installed,
         );
     }
 

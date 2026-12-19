@@ -65,4 +65,37 @@ class MarkdownServiceTest extends AppWebTestCase
         $result = $markdown->convertMarkdownToText("**x<y** et `<div>`\n\n[lien](javascript:alert(1))");
         $this->assertEquals('x<y et <div> lien', $result);
     }
+
+    /**
+     * Partie texte d'un email : paragraphes, retours à la ligne, adresse des liens, entités décodées
+     * @return void
+     */
+    public function testConvertMailHtmlToText(): void
+    {
+        $markdown = new MarkdownService();
+        $html = $markdown->convertMarkdownToMailHtml(
+            "Bonjour **Camille**,  \nligne 2\n\n[Choisir](https://natheo.test/a?b=1&c=2)\n\n<https://natheo.test>\n\nx &lt; y",
+        );
+
+        $this->assertSame(
+            "Bonjour Camille,\nligne 2\n\nChoisir (https://natheo.test/a?b=1&c=2)\n\nhttps://natheo.test\n\nx < y\n\nSignature",
+            $markdown->convertMailHtmlToText($html . '<hr />Signature'),
+        );
+    }
+
+    /**
+     * Email : un lien seul dans son paragraphe devient un bouton, un lien dans une phrase reste un lien
+     * @return void
+     */
+    public function testConvertMarkdownToMailHtmlAction(): void
+    {
+        $html = (new MarkdownService())->convertMarkdownToMailHtml(
+            "[Choisir](https://natheo.test/a)\n\nVoir [le site](https://natheo.test).",
+        );
+        $this->assertStringContainsString(
+            '<td class="email-action-cell"><a class="email-action-link" href="https://natheo.test/a">Choisir</a></td>',
+            $html,
+        );
+        $this->assertStringContainsString('<p>Voir <a href="https://natheo.test">le site</a>.</p>', $html);
+    }
 }

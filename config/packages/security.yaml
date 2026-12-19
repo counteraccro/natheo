@@ -20,6 +20,10 @@ security:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+        # Sans session : celle d'un compte supprimé avec la base ferait échouer la page
+        installation:
+            pattern: ^/[a-z]{2}/installation$
+            security: false
         api:
             pattern: ^/api
             provider: api_provider
@@ -30,6 +34,9 @@ security:
             lazy: true
             provider: admin_provider
             custom_authenticator: App\Security\UserAuthenticator
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 604800 # 1 week in seconds
@@ -43,13 +50,13 @@ security:
                     - executionContexts
             login_link:
                 check_route: auth_login_check
-                signature_properties: [ 'id' ]
+                signature_properties: ['id']
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
 
             # https://symfony.com/doc/current/security/impersonating_user.html
-            switch_user: { target_route: admin_dashboard_index }
+            switch_user: { target_route: admin_app }
 
     role_hierarchy:
         ROLE_CONTRIBUTEUR: ROLE_USER
@@ -63,6 +70,8 @@ security:
     # Note: Only the *first* access control that matches will be used
     access_control:
         - { path: ^/admin, roles: ROLE_USER }
+        # La v1 n'a que des opérations publiques
+        - { path: ^/api/v1, roles: ROLE_API_PUBLIC }
         # - { path: ^/profile, roles: ROLE_USER }
 
 when@test:

@@ -91,15 +91,16 @@ Avant de commencer, assurez-vous d'avoir installé les éléments suivants :
 ### Base de données supportées
 
 - **PostgreSQL** : 15.2 ou supérieur
-- **MySQL** : 8.2 ou supérieur *(par défaut)*
+- **MySQL** : 8.4 ou supérieur *(par défaut)*
 - **MariaDB** : 10.11 ou supérieur
 
 > **📌 Note** : Pour utiliser PostgreSQL ou une autre base de données, consultez [la documentation de configuration](https://counteraccro.github.io/natheo.doc/Docs/Demarrage/base_de_donnees.html).
 
 ### Extensions PHP recommandées
 ```
-ext-ctype, ext-iconv, ext-pdo, ext-pdo_mysql, ext-json, ext-mbstring
+ext-ctype, ext-iconv, ext-pdo, ext-pdo_mysql, ext-json, ext-mbstring, ext-gd, ext-zip
 ```
+`ext-gd` doit prendre en charge le WebP (miniatures de la médiathèque).
 Avec PostgreSQL, remplacez `ext-pdo_mysql` par `ext-pdo_pgsql`.
 
 ---
@@ -157,8 +158,8 @@ Modifiez les variables suivantes dans `.env.local` :
 ```env
 APP_ENV=dev
 APP_DEBUG=1
-NATHEO_SCHEMA=natheo
-DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.2"
+NATHEO_DBNAME=natheo
+DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.4.0&charset=utf8mb4"
 ```
 
 #### 4. Installation automatique du CMS
@@ -186,6 +187,12 @@ php bin/console doctrine:schema:create
 ##### 7. Charger les données de test
 ```bash
 php bin/console doctrine:fixtures:load
+```
+
+##### Déclarer le site installé
+Ajoutez dans `.env.local` (fait par `natheo:install` dans l'installation automatique) :
+```env
+NATHEO_INSTALLED=1
 ```
 
 </details>
@@ -247,8 +254,11 @@ Une fois l'installation terminée :
 | Commande | Description |
 |----------|-------------|
 | `php bin/console natheo:install` | Installation complète du CMS |
-| `php bin/console messenger:consume async -vv` | Traitement des tâches asynchrones |
+| `php bin/console messenger:consume async -vv` | Traitement des tâches asynchrones, recommandé en continu. Sans cette commande, les visites du site traitent les tâches et les purges |
 | `php bin/console doctrine:migrations:migrate` | Mise à jour de la base de données |
+| `php bin/console natheo:notification:purge` | Suppression des notifications lues plus anciennes que la durée de l'option système, à planifier une fois par jour (cron) |
+| `php bin/console natheo:action-log:purge` | Suppression des actions du journal plus anciennes que la durée de conservation de l'option système, à planifier une fois par jour (cron) |
+| `php bin/console natheo:background-task:purge` | Suppression des tâches en arrière-plan plus anciennes que la durée de conservation de l'option système, à planifier une fois par jour (cron) |
 | `php bin/console natheo:translations:update` | Extraction des traductions pour toutes les langues |
 | `php bin/console doctrine:fixtures:load` | Chargement des données de test |
 | `php bin/phpunit --display-deprecations` | Lancement tests unitaires |
@@ -296,8 +306,8 @@ Modifiez les variables suivantes dans `.env.test.local` :
 ```env
 APP_ENV=test
 APP_DEBUG=1
-NATHEO_SCHEMA=natheo_test
-DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.2"
+NATHEO_DBNAME=natheo_test
+DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.4.0&charset=utf8mb4"
 ```
 
 #### 3. Installation / Réinitialisation automatique de la DB de test

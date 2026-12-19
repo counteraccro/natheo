@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\Service\Admin\System\OptionUserService;
+use App\Entity\Admin\System\User;
+use App\Enum\Admin\System\Option\UserOption;
+use App\Service\Admin\Option\UserOptions;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -31,11 +33,6 @@ class AppAdminController extends AbstractController
     const string CSRF_HEADER = 'X-CSRF-TOKEN';
 
     /**
-     * @var OptionUserService
-     */
-    protected OptionUserService $optionUserService;
-
-    /**
      * @var LoggerInterface
      */
     protected LoggerInterface $logger;
@@ -48,15 +45,27 @@ class AppAdminController extends AbstractController
     public function __construct(
         #[
             AutowireLocator([
-                'optionUserService' => OptionUserService::class,
+                'userOptions' => UserOptions::class,
                 'logger' => LoggerInterface::class,
                 'translator' => TranslatorInterface::class,
             ]),
         ]
         private readonly ContainerInterface $handlers,
     ) {
-        $this->optionUserService = $this->handlers->get('optionUserService');
         $this->logger = $this->handlers->get('logger');
+    }
+
+    /**
+     * Nombre d'éléments par page de l'utilisateur connecté
+     * @return int
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getItemsPerPage(): int
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        return $this->handlers->get('userOptions')->int($user, UserOption::ITEMS_PER_PAGE);
     }
 
     /**

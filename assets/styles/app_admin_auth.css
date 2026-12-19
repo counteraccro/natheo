@@ -1,0 +1,17 @@
+/*!
+ * Author : Gourdon Aymeric
+ * Version : 1.0
+ * Design des pages d'authentification du back-office
+ */
+
+@import 'tailwindcss' source(none);
+@import './admin_app/tokens.css';
+@import './admin_app/theme.css';
+@import './admin_app/base.css';
+
+@source '../vue/Components/Admin/Auth';
+@source '../vue/Components/Admin/Ui';
+@source '../vue/Components/Global/Ui';
+@source '../vue/Composables/Admin/Ui';
+
+@custom-variant dark (&:where(.dark, .dark *));

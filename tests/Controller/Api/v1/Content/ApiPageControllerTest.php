@@ -13,7 +13,6 @@ use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageDraft;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
-use App\Enum\Admin\Content\Page\PageRender;
 use App\Enum\Admin\Content\Page\PageStatistics;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Tests\Controller\Api\AppApiTestCase;
@@ -325,37 +324,7 @@ class ApiPageControllerTest extends AppApiTestCase
         $titleOnline = $page->getPageTranslationByLocale('fr')->getTitre();
         $nbRead = (int) $page->getPageStatistiqueByKey(PageStatistics::NB_READ->value)->getValue();
 
-        $translations = [];
-        $contentTranslations = [];
-        foreach ($page->getPageTranslations() as $translation) {
-            $translations[] = [
-                'locale' => $translation->getLocale(),
-                'titre' => 'Brouillon ' . $translation->getLocale(),
-                'url' => $translation->getUrl(),
-            ];
-            $contentTranslations[] = ['locale' => $translation->getLocale(), 'text' => 'Texte du brouillon'];
-        }
-        $draft = (new PageDraft())->setPage($page)->setData([
-            'id' => $page->getId(),
-            'render' => PageRender::ONE_BLOCK->value,
-            'status' => PageStatus::PUBLISH->value,
-            'category' => $page->getCategory(),
-            'ruleComment' => $page->getRuleComment(),
-            'landingPage' => false,
-            'isOpenComment' => true,
-            'pageTranslations' => $translations,
-            'pageContents' => [
-                [
-                    'renderBlock' => 1,
-                    'renderOrder' => 1,
-                    'type' => PageContentType::TEXT->value,
-                    'pageContentTranslations' => $contentTranslations,
-                ],
-            ],
-            'tags' => [],
-            'menus' => [],
-        ]);
-        $this->persistAndFlush($draft);
+        $this->createPageDraft($page);
 
         $ownerToken = $this->createUserToken($owner);
         $otherToken = $this->createUserToken(

@@ -8,7 +8,10 @@ declare(strict_types=1);
  */
 namespace App\Command;
 
-use App\Service\Installation\InstallationService;
+use App\Enum\Admin\System\Information\NatheoCommand;
+use App\Enum\Installation\KeyEnv;
+use App\Service\Global\Database\DataBase;
+use App\Service\Global\EnvFile;
 use Doctrine\DBAL\Connection;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -23,12 +26,18 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Process\Process;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-#[AsCommand(name: 'natheo:install', description: 'Create new database, create tables and run fixtures with dev datas')]
+#[
+    AsCommand(
+        name: NatheoCommand::INSTALL->value,
+        description: 'Create new database, create tables and run fixtures with dev datas',
+    ),
+]
 class InstallCommand extends Command
 {
     public function __construct(
         private readonly TranslatorInterface $translator,
-        private readonly InstallationService $installationService,
+        private readonly DataBase $dataBase,
+        private readonly EnvFile $envFile,
         private readonly ParameterBagInterface $parameterBag,
         private readonly KernelInterface $kernel,
         private readonly Connection $connection,
@@ -64,7 +73,7 @@ class InstallCommand extends Command
         ]);
 
         $delete = false;
-        if ($this->installationService->checkSchema()) {
+        if ($this->dataBase->isSchemaExist() && $this->dataBase->isTableExiste()) {
             $delete = true;
             $io->warning($this->translator->trans('command.install.description_schema_warning', domain: 'command'));
         }
@@ -78,7 +87,7 @@ class InstallCommand extends Command
         if ($delete) {
             $io->title($this->translator->trans('command.install.drop.database', domain: 'command'));
 
-            // PostgreSQL refuse de supprimer une base encore ouverte, ici par checkSchema()
+            // PostgreSQL refuse de supprimer une base encore ouverte, ici par la vérification ci-dessus
             $this->connection->close();
 
             $returnCode = $this->runConsoleCommand(['doctrine:database:drop', '--force'], $io);
@@ -134,6 +143,8 @@ class InstallCommand extends Command
             $io->text($this->translator->trans('command.install.error', domain: 'command'));
             return Command::FAILURE;
         }
+
+        $this->envFile->write([KeyEnv::NATHEO_INSTALLED->value => '1']);
 
         // clear cache
         $io->title($this->translator->trans('command.install.clear.cache', domain: 'command'));

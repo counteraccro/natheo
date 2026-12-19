@@ -9,7 +9,6 @@ declare(strict_types=1);
 namespace App\Tests\Service\Global\Database;
 
 use App\Entity\Admin\System\User;
-use App\Enum\Installation\OptionInstallation;
 use App\Tests\AppWebTestCase;
 use App\Service\Global\Database\DataBase;
 use Psr\Container\ContainerExceptionInterface;
@@ -26,18 +25,6 @@ class DataBaseTest extends AppWebTestCase
     {
         parent::setUp();
         $this->database = $this->container->get(Database::class);
-    }
-
-    /**
-     * Test méthode isConnected()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testIsConnected(): void
-    {
-        $result = $this->database->check(OptionInstallation::CONNEXION->value);
-        $this->assertTrue($result['success']);
     }
 
     /**
@@ -59,20 +46,6 @@ class DataBaseTest extends AppWebTestCase
     }
 
     /**
-     * Test méthode isDataInTable()
-     * @return void
-     */
-    public function testIsDataInTable(): void
-    {
-        $result = $this->database->isDataInTable(User::class);
-        $this->assertFalse($result);
-
-        $this->createUser();
-        $result = $this->database->isDataInTable(User::class);
-        $this->assertTrue($result);
-    }
-
-    /**
      * Test méthode isSchemaExist()
      * @return void
      * @throws ContainerExceptionInterface
@@ -82,40 +55,6 @@ class DataBaseTest extends AppWebTestCase
     {
         $result = $this->database->isSchemaExist();
         $this->assertTrue($result);
-    }
-
-    /**
-     * Test méthode getAllNameAndColumn()
-     * @return void
-     */
-    public function testGetAllNameAndColumn(): void
-    {
-        $result = $this->database->getAllNameAndColumn();
-        $this->assertIsArray($result);
-        $this->assertNotEmpty($result);
-        $this->assertArrayHasKey('name', $result[0]);
-        $this->assertIsString($result[0]['name']);
-        $this->assertArrayHasKey('columns', $result[0]);
-        $this->assertIsArray($result[0]['columns']);
-    }
-
-    /**
-     * Test méthode getNameAndColumByEntity()
-     * @return void
-     */
-    public function testGetNameAndColumByEntity(): void
-    {
-        $result = $this->database->getNameAndColumByEntity('toto');
-        $this->assertIsArray($result);
-        $this->assertEmpty($result);
-
-        $result = $this->database->getNameAndColumByEntity(User::class);
-        $this->assertIsArray($result);
-        $this->assertNotEmpty($result);
-        $this->assertArrayHasKey('name', $result);
-        $this->assertIsString($result['name']);
-        $this->assertArrayHasKey('column', $result);
-        $this->assertIsArray($result['column']);
     }
 
     /**

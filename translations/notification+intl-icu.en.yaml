@@ -1,5 +1,5 @@
 notification.msg.welcome.title: Welcome to the site
-notification.msg.welcome.content: Welcome {login}, you can now contribute to the site. Your account has the <strong>{role}</strong> rights on the site. <br /> If you have any questions, read the site <a href="{url_aide}">help</a>
+notification.msg.welcome.content: 'Welcome {login}, you can now contribute to the site. {role, select, super_admin {Your account has super administrator rights.} admin {Your account has administrator rights.} contributor {Your account has contributor rights.} user {Your account has user rights.} other {Your account is ready.}} If you have any questions, read the site help.'
 notification.msg.self_disabled.title: Account deactivation
 notification.msg.self_disabled.content: '{login} has decided to deactivate their account'
 notification.msg.self_delete.title: Account deletion
@@ -7,48 +7,61 @@ notification.msg.self_delete.content: '{login} has decided to delete their accou
 notification.msg.self_anonymous.title: Account anonymization
 notification.msg.self_anonymous.content: '{login} has decided to anonymize their account'
 notification.msg.dump_sql.title: SQL dump available
-notification.msg.dump_sql.content: The SQL dump {file} is available, you can download it <a href="{url}">here</a> or directly from the backup interface
+notification.msg.dump_sql.content: 'The SQL dump {file} is ready. Download it from this notification or from the backup screen.'
 notification.msg.dump_sql_error.title: SQL dump failed
 notification.msg.dump_sql_error.content: The generation of the SQL dump {file} failed. Check the application logs for more details
 notification.msg.new_fondateur.title: 'Welcome!'
-notification.msg.new_fondateur.content: Hello <b>{login}</b>, you have just completed the installation of Nathéo CMS. A few more settings and your site will be up and running. <br /> To help you put your site online, you can read the site <a href="{url_aide}" target='_blank'>help</a>
-notification.index.title: Notification center
-notification.index.description: List of my notifications, hover your mouse {mouse} over them to mark them as read.
-notification.list.loading: Loading data
-notification.list.empty: No notifications yet...
-notification.index.purge_info: Read notifications will be automatically deleted after <b>{nb_day}</b> days
-notification.filter.unread: Unread
-notification.list.read_all: Mark all as read
-notification.filter.all: All
-notification.stats.unread: Unread
-notification.stats.today: Today
-notification.stats.all: Total
-notification.category.comment: Comment
-notification.category.sql: Dump
-notification.category.admin: Administration
-notification.list.delete_selected: Delete
-notification.list.delete_all: Delete all
-notification.list.unread_success: Notifications marked as unread
-notification.list.read_success: Notifications marked as read
-notification.list.mark_unread: Mark as unread
-notification.list.mark_read: Mark as read
-notification.list.read_all_success: All notifications have been marked as read
-notification.confirm.title: Do you confirm this action?
-notification.confirm.button_ok: Yes, I confirm
-notification.confirm.button_no: 'No'
-notification.confirm.message: You are about to delete {total} notification(s), including {noRead} unread
-notification.list.delete_success: Notification(s) deleted successfully
-notification.item.see_comment: See the comment
-notification.item.mark_read: Mark as read
-notification.item.time: 'Posted '
-notification.confirm.message_single: You are about to delete this notification
+notification.msg.new_fondateur.content: 'Hello {login}, the installation of Nathéo CMS is complete. A few settings remain before the site goes online, and the site help walks you through them.'
 notification.msg.new_comment.title: 'New comment'
-notification.msg.new_comment.content: 'Hello, a new comment has been added by <b>{author}</b> on the page <b>{page}</b>, its status is <b>{status}</b>'
+notification.msg.new_comment.content: '{author} left a comment on the page {page}. Comment status: {status}.'
 notification.msg.page_validation_submitted.title: 'Page to validate'
-notification.msg.page_validation_submitted.content: '<b>{login}</b> has submitted the page <b>{page}</b> for validation.'
+notification.msg.page_validation_submitted.content: '{login} has submitted the page {page} for validation.'
 notification.msg.page_validation_approved.title: 'Page approved'
-notification.msg.page_validation_approved.content: 'Your page <b>{page}</b> has been approved and published by <b>{login}</b>.'
+notification.msg.page_validation_approved.content: 'Your page {page} has been approved and published by {login}.'
 notification.msg.page_validation_refused.title: 'Page rejected'
-notification.msg.page_validation_refused.content: 'Your page <b>{page}</b> has been rejected by <b>{login}</b>. Reason: {reason}'
-notification.item.see_page: 'See the page'
-notification.category.page: 'Pages'
+notification.msg.page_validation_refused.content: 'Your page {page} has been rejected by {login}. Reason: {reason}'
+notification.error.not_found: 'Notification not found'
+notification.screen.title: Notifications
+notification.screen.summary: '{unread, plural, one {# unread} other {# unread}} out of {total, plural, one {# notification} other {# notifications}}'
+notification.screen.summary_read: 'All your notifications have been read.'
+notification.screen.read_all: 'Mark all as read'
+notification.screen.read_all_done: '{count, plural, =0 {No notification to mark} one {# notification marked as read} other {# notifications marked as read}}'
+notification.screen.filter_label: 'Notifications shown'
+notification.screen.filter_unread: Unread
+notification.screen.filter_all: All
+notification.screen.day_today: Today
+notification.screen.day_yesterday: Yesterday
+notification.screen.day_week: 'Last 7 days'
+notification.screen.day_older: Older
+notification.screen.category_comment: Comment
+notification.screen.category_page: Page
+notification.screen.category_sql: Backup
+notification.screen.category_admin: Administration
+notification.screen.level_info: Information
+notification.screen.level_warning: Warning
+notification.screen.level_alert: Alert
+notification.screen.link_comment: 'View the comment'
+notification.screen.link_page: 'View the page'
+notification.screen.link_file: 'Download the file'
+notification.screen.select: 'Select "{title}"'
+notification.screen.selected: '{count, plural, one {# selected} other {# selected}}'
+notification.screen.bulk_read: 'Mark as read'
+notification.screen.bulk_unread: 'Mark as unread'
+notification.screen.clear: Cancel
+notification.screen.mark_read: 'Mark as read'
+notification.screen.mark_unread: 'Mark as unread'
+notification.screen.marked_read: '{count, plural, one {Notification marked as read} other {# notifications marked as read}}'
+notification.screen.marked_unread: '{count, plural, one {Notification marked as unread} other {# notifications marked as unread}}'
+notification.screen.delete: Delete
+notification.screen.delete_title: '{count, plural, one {Delete this notification?} other {Delete these # notifications?}}'
+notification.screen.delete_text: 'This cannot be undone.'
+notification.screen.delete_text_unread: '{unread, plural, one {One notification has not been read yet.} other {# notifications have not been read yet.}} This cannot be undone.'
+notification.screen.deleted: '{count, plural, one {Notification deleted} other {# notifications deleted}}'
+notification.screen.more: 'Show more'
+notification.screen.empty_unread_title: 'Nothing new'
+notification.screen.empty_unread_text: 'You have read all your notifications.'
+notification.screen.empty_title: 'No notifications'
+notification.screen.empty_text: 'New comments, pages awaiting approval and finished backups will show up here.'
+notification.screen.purge: '{days, plural, one {A read notification is deleted after one day.} other {A read notification is deleted after # days.}}'
+notification.screen.read_all_short: 'Read all'
+notification.screen.pane_empty: 'Pick a notification in the list.'

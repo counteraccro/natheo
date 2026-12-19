@@ -1,60 +1,46 @@
-advanced_options.index.title: 'Options avancées'
-advanced_options.index.description: Gérer les options avancées du CMS, certaines options ne sont accessibles que si le CMS est configuré en environnement de développement
-advanced_options.switch.env.title: Environnement
-advanced_options.switch.subtitle.env.prod: 'Votre site est actuellement configuré en mode PRODUCTION'
-advanced_options.switch.subtitle.env.dev: Votre site est actuellement configuré en mode DÉVELOPPEMENT
-advanced_options.switch.define.env.dev: 'En mode DÉVELOPPEMENT, vous pouvez :'
-advanced_options.switch.define.env.prod: 'En mode PRODUCTION, le site est optimisé pour être le plus fluide possible grâce à :'
-advanced_options.switch.define.env.dev_1: Faciliter le débogage de l'application en cas de problème
-advanced_options.switch.define.env.dev_2: 'Permettre de réinstaller / réinitialiser le site'
-advanced_options.switch.define.env.dev_3: Accéder aux outils internes de débogage du CMS
-advanced_options.switch.define.env.dev_4: 'Ce mode est utilisé pour le développement du CMS'
-advanced_options.switch.define.env.dev_warning: 'Ce mode ne doit servir qu''au débogage ou au développement : utilisé en production, il peut provoquer des ralentissements et divulguer des informations critiques à des personnes mal intentionnées'
-advanced_options.switch.define.env.prod_1: Une gestion précise du cache des vues et des requêtes SQL
-advanced_options.switch.define.env.prod_2: L'affichage d'erreurs génériques uniquement
-advanced_options.switch.define.env.prod_warning: Ce mode n'est pas adapté à la recherche ou à la correction de bugs, puisqu'aucun outil de débogage n'est accessible en dehors des fichiers de logs
-advanced_options.switch.define.env.prod_3: Des logs limités au strict minimum pour maximiser la fluidité du site
-advanced_options.switch.env.button.dev: Passer en mode DÉVELOPPEMENT
-advanced_options.switch.env.button.prod: 'Passer en mode PRODUCTION'
-advanced_options.success.switch.env: Mode changé avec succès, rechargement de la page...
-advanced_options.modal.confirm.env.title: 'Confirmation du changement de mode'
-advanced_options.modal.confirm.env.body.text.1: Confirmez-vous le changement de mode de votre site ? Cette action n'est pas anodine et peut avoir de lourdes conséquences pour votre site. Elle peut prendre un peu de temps et la page se rafraîchira une fois le script terminé
-advanced_options.modal.confirm.env.body.text.2: Assurez-vous d'avoir accès au code source de votre site en cas de plantage à la suite du changement de mode
-advanced_options.modal.confirm.env.button.confirm: Oui, je confirme
-advanced_options.modal.confirm.env.button.undo: Non
-advanced_options.switch.env.message.info.switch: Changement de mode en cours, cela peut prendre du temps... Ne touchez à rien, le site se rafraîchira automatiquement une fois le mode changé
-advanced_options.switch.env.message.info.switch_end: 'Rechargement de la page en cours...'
-advanced_options.switch.env.message.info.title: 'Action en cours, veuillez patienter...'
-advanced_options.title.danger.zone: 'Zone de danger'
-advanced_options.reload.data.title: 'Réinstallation des données pré-installées'
-advanced_options.reload.data.text_1: Permet de réinstaller le site avec les données définies lors de son installation. À n'utiliser que si vous souhaitez réinstaller votre site en conservant uniquement ces données
-advanced_options.reload.data.warning: Toutes les données que vous avez créées seront supprimées et remplacées par les données pré-installées, sans retour possible. Les dumps SQL ne seront pas supprimés
-advanced_options.reload.data.button: 'Réinstaller les données pré-installées'
-advanced_options.warning.danger.zone: Une mauvaise utilisation des options présentes ici peut vous faire perdre l'ensemble de vos données. Assurez-vous d'avoir réalisé une sauvegarde de votre base de données avant toute chose.
-advanced_options.reset.database.title: 'Réinitialisation du site'
-advanced_options.reset.database.text_1: Permet de relancer une installation complète de votre site et de le configurer à nouveau. À n'utiliser que pour recommencer un site de zéro
-advanced_options.reset.database.warning: Cette action entraînera la perte totale de vos données, sans retour possible
-advanced_options.reset.database.button: 'Réinitialiser mon site'
-advanced_options.modal.confirm.reset.database.title: 'Confirmation de la réinitialisation de votre site'
-advanced_options.modal.confirm.reset.database.body.text.1: Confirmez-vous l'effacement total de vos données et la réinstallation de votre site à zéro ? Il n'y aura aucune possibilité de revenir en arrière
-advanced_options.modal.confirm.reset.database.body.text.2: Assurez-vous d'avoir réalisé une sauvegarde de votre base de données pour pouvoir revenir en arrière
-advanced_options.modal.confirm.reset.database.button.confirm: Oui, je confirme
-advanced_options.modal.confirm.reset.database.button.undo: Non
-advanced_options.modal.confirm.reset.data.title: 'Confirmation de la réinstallation des données'
-advanced_options.modal.confirm.reset.data.body.text.1: Confirmez-vous la réinstallation de votre site avec les données définies lors de l'installation ? Il n'y aura aucune possibilité de revenir en arrière
-advanced_options.modal.confirm.reset.data.body.text.2: Assurez-vous d'avoir réalisé une sauvegarde de votre base de données pour pouvoir revenir en arrière
-advanced_options.modal.confirm.reset.data.button.confirm: Oui, je confirme
-advanced_options.modal.confirm.reset.data.button.undo: Non
-advanced_options.reset.data.message.info.reset: Réinstallation des données en cours... cela peut prendre un peu de temps
-advanced_options.reset.data.message.info.reset_end: "Données réinitialisées, retour à l'authentification..."
-advanced_options.success.reset.data: Données réinitialisées avec succès, redirection en cours...
-advanced_options.success.reset.database: Base de données supprimée avec succès, redirection en cours...
-advanced_options.reset.database.message.info.reset: Suppression de la base de données en cours...
-advanced_options.reset.database.message.info.reset_end: "Base de données supprimée, redirection vers l'installation..."
-advanced_options.sub.title.danger.zone: 'Attention aux conséquences de vos actions'
-advanced_options.error.reset.data.not.allowed: 'Action disponible uniquement en mode dev.'
-advanced_options.error.reset.database.not.allowed: 'Action disponible uniquement en mode dev.'
-advanced_options.error.csrf: 'Jeton de sécurité invalide, rechargez la page puis réessayez.'
-advanced_options.error.switch.env.not.editable: "APP_ENV est défini en dehors des fichiers .env (variable d'environnement serveur ou .env.local.php), le mode ne peut pas être changé depuis cette page."
-advanced_options.error.command: "L'action a échoué : {error}"
-advanced_options.error.generic: 'Une erreur inattendue est survenue.'
+advanced_options.validation.confirmation: "Saisissez le nom exact de la base pour confirmer."
+advanced_options.error.environment_not_editable: "APP_ENV est fixé par le serveur ou par .env.local.php."
+advanced_options.error.debug_required: "Les remises à zéro demandent le mode debug (APP_DEBUG=1)."
+advanced_options.error.installation_not_reopenable: "NATHEO_INSTALLED ne peut pas être modifié dans .env.local."
+advanced_options.error.action_failed: "Échec de l'action, détail dans les logs de l'application."
+advanced_options.screen.title: "Options avancées"
+advanced_options.screen.description: "Environnement de l'application et remises à zéro du site."
+advanced_options.environment.title: "Environnement"
+advanced_options.environment.description: "Le mode de fonctionnement de l'application, lu dans le fichier .env."
+advanced_options.environment.current: "Environnement actuel"
+advanced_options.environment.dev: "Développement"
+advanced_options.environment.prod: "Production"
+advanced_options.environment.debug: "Débogage actif"
+advanced_options.environment.dev_errors: "Les erreurs s'affichent en détail et la barre de débogage de Symfony est disponible."
+advanced_options.environment.dev_logs: "Les journaux enregistrent tout et les remises à zéro du site sont autorisées."
+advanced_options.environment.dev_warning: "En ligne, ce mode ralentit le site et montre des informations sensibles aux visiteurs."
+advanced_options.environment.prod_cache: "Les vues et les requêtes sont mises en cache pour un site plus rapide."
+advanced_options.environment.prod_errors: "Les visiteurs voient des pages d'erreur génériques."
+advanced_options.environment.prod_logs: "Les journaux gardent l'essentiel et les remises à zéro du site sont bloquées."
+advanced_options.environment.to_prod: "Passer en production"
+advanced_options.environment.to_dev: "Passer en développement"
+advanced_options.environment.locked: "APP_ENV est fixé par le serveur ou par .env.local.php."
+advanced_options.resets.title: "Zone de danger"
+advanced_options.resets.description: "Ces actions effacent des données sans retour possible."
+advanced_options.resets.warning: "Faites une sauvegarde de la base avant toute remise à zéro."
+advanced_options.resets.backup_link: "Créer une sauvegarde"
+advanced_options.resets.debug_only: "Demande le mode debug (APP_DEBUG=1)."
+advanced_options.reset_data.title: "Réinstaller les données d'origine"
+advanced_options.reset_data.text: "Tout ce que vous avez créé est supprimé et remplacé par les données livrées à l'installation. Les sauvegardes SQL sont conservées."
+advanced_options.reset_data.button: "Réinstaller les données"
+advanced_options.reset_database.title: "Repartir de zéro"
+advanced_options.reset_database.text: "La base est vidée et le site repasse par l'installation."
+advanced_options.reset_database.button: "Effacer la base"
+advanced_options.dialog.switch_to_prod: "Passer le site en production ?"
+advanced_options.dialog.switch_to_dev: "Passer le site en développement ?"
+advanced_options.dialog.switch_detail: "Le fichier .env est réécrit et le cache vidé avant le rechargement de la page."
+advanced_options.dialog.switch_confirm: "Changer d'environnement"
+advanced_options.dialog.confirmation: "Pour confirmer, saisissez le nom de la base : {name}"
+advanced_options.dialog.cancel: "Annuler"
+advanced_options.facts.title: "Installation"
+advanced_options.facts.database: "Base de données"
+advanced_options.facts.environment: "APP_ENV"
+advanced_options.facts.debug: "APP_DEBUG"
+advanced_options.facts.yes: "Oui"
+advanced_options.facts.no: "Non"
+advanced_options.facts.summary: "Base {name}."

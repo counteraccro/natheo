@@ -1,64 +1,66 @@
-sql_manager.index.modal.help.title: Help
-sql_manager.index.modal.help.disabled: Disable
-sql_manager.index.modal.help.enable: Enable
-sql_manager.index.modal.help.delete: Delete
-sql_manager.index.modal.help.edit: Edit
-sql_manager.index.title: SQL manager
-sql_manager.index.button.new: New SQL query
-sql_manager.index.description: Create / edit SQL queries to query the database
-sql_manager.grid.id: ID
-sql_manager.grid.name: Name
-sql_manager.grid.query: Query
-sql_manager.grid.update_at: Last modified
-sql_manager.confirm.disabled.message: Do you confirm disabling the SQL query <b>{label}</b>? This query will no longer be usable
-sql_manager.confirm.delete.message: Do you confirm deleting the SQL query <b>{label}</b>? This action is permanent
-sql_manager.remove.success: The query <b>{label}</b> has been deleted successfully
-sql_manager.success.no.disabled: The query <b>{label}</b> has been enabled successfully
-sql_manager.success.disabled: The query <b>{label}</b> has been disabled successfully
-sql_manager.add.title: New query
-sql_manager.add.description: Create a new SQL query with the help of the table and field names.
-sql_manager.execute.title_id: 'Running query #{id}'
-sql_manager.execute.title: Query execution
-sql_manager.execute.description: Test and edit the SQL query to suit your needs
-sql_manager.update.title_id: 'Editing query #{id}'
-sql_manager.update.title: Query editing
-sql_manager.update.description: Edit the SQL query to suit your needs
-sql_manager.label.textarea.query: Query
-sql_manager.button.execute.query: Run
-sql_manager.button.save.query: Save
-sql_manager.block.query: Query builder assistant
-sql_manager.label.list.table: Tables
-sql_manager.button.add.table: Add
-sql_manager.label.list.field: Select a table
-sql_manager.placeholder.table: Search for a table
-sql_manager.placeholder.field: Search for a field
-sql_manager.block.result: Result
-sql_manager.label.list.field_2: Table fields
-sql_manager.toast.message.exec.error: An error occurred in your SQL query
-sql_manager.toast.message.exec.success: SQL query run successfully
-sql_manager.toast.message.save.error: An error occurred while saving
-sql_manager.toast.message.load.error: An error occurred while loading the data
-sql_manager.error.not.only.select.query: The SQL query must be a SELECT query only
-sql_manager.help.text.1: 'Only SELECT queries are run, the following keywords: [UPDATE, DELETE, INSERT, CREATE, ALTER, DROP] are blocked to prevent any malicious attempt on the database'
-sql_manager.help.select.table: Click the “Add” button to add the selected table to the query
-sql_manager.help.select.field: Click the “Add” button to add the selected field to the query
-sql_manager.label.name: Name
-sql_manager.label.name_placeholder: The name of the SQL query
-sql_manager.save.error.validate: Validation error, check your data
-sql_manager.save.error.no.select: The query is not a SELECT query
-sql_manager.save.success: Query saved successfully
-sql_manager.error.query.empty: The SQL field cannot be empty
-sql_manager.error.name.empty: The name cannot be empty
-sql_manager.index.modal.help.execute: Run
-sql_manager.name.generic.query.success: -- Generic query --
-sql_manager.save.generic.query.success: Query saved successfully
-sql_manager.title.my_query: My SQL query
-sql_manager.sub.title.my_query: Build your SQL query to suit your needs
-sql_manager.block.query_sub_title: To help you find your way around the tables and columns
-sql_manager.block.result_sub_title: The data returned by your SQL query
-sql_manager.no_result.query: No results yet
-sql_manager.no_result.help: Run a query to see the results here
-sql_manager.no.query.manager.title: No query found
-sql_manager.no.query.manager.text: This query does not exist or has been deleted. You can go back to the list or create a new one
-sql_manager.button.back: Back
-sql_manager.button.new: Create an SQL query
+sql_manager.api.default_name: "Untitled query"
+sql_manager.error.forbidden: 'You are not allowed to modify or delete this query.'
+sql_manager.validation.executable_comment: "Executable comments /*! … */ and /*M! … */ are refused."
+sql_manager.validation.multiple_statements: "One statement per run."
+sql_manager.validation.statement: "{statement} is not a read statement (SELECT, WITH, SHOW, DESCRIBE, DESC or EXPLAIN)."
+sql_manager.validation.explain_analyze: "EXPLAIN ANALYZE is refused because it runs the query."
+sql_manager.validation.forbidden: "{keyword} is refused because it acts on files or on the database server."
+sql_manager.collection.title: "SQL manager"
+sql_manager.collection.description: "Saved read queries."
+sql_manager.collection.column_name: "Query"
+sql_manager.collection.column_author: "Author"
+sql_manager.collection.column_updated_at: "Updated on"
+sql_manager.collection.button_new: "New query"
+sql_manager.dialog.confirm_disable: "Disable the query “{label}”?"
+sql_manager.dialog.confirm_delete: "Delete the query “{label}”?"
+sql_manager.dialog.delete_detail: "The data in the database is not changed."
+sql_manager.notify.created: "Query “{label}” saved"
+sql_manager.notify.saved: "Query “{label}” updated"
+sql_manager.notify.disabled: "Query “{label}” disabled"
+sql_manager.notify.enabled: "Query “{label}” enabled"
+sql_manager.notify.deleted: "Query “{label}” deleted"
+sql_manager.editor.title_new: "New query"
+sql_manager.editor.description_new: "Query that runs without being saved."
+sql_manager.editor.description_saved: "Saved query"
+sql_manager.editor.description_disabled: "Disabled query"
+sql_manager.editor.byline: "{author}, updated on {date}"
+sql_manager.editor.name: "Name"
+sql_manager.editor.name_help: "Optional, “Untitled query” by default."
+sql_manager.editor.query: "Query"
+sql_manager.editor.query_help: "One read statement (SELECT, WITH, SHOW, DESCRIBE, DESC or EXPLAIN), 10 seconds and 500 rows at most."
+sql_manager.editor.run: "Run"
+sql_manager.editor.enter_key: "Enter"
+sql_manager.editor.save: "Save"
+sql_manager.editor.facts: "Details"
+sql_manager.editor.author: "Author"
+sql_manager.editor.author_deleted: "Deleted account"
+sql_manager.editor.created_at: "Created on"
+sql_manager.editor.updated_at: "Updated on"
+sql_manager.editor.enabled: "Query enabled"
+sql_manager.editor.enabled_help: "A disabled query can still be edited and run from this screen."
+sql_manager.editor.disabled: "Disabled"
+sql_manager.editor.disabled_note: "Disabled query, still editable and runnable from this screen."
+sql_manager.editor.enable: "Enable"
+sql_manager.editor.disable: "Disable"
+sql_manager.editor.delete: "Delete the query"
+sql_manager.editor.missing: "Query not found"
+sql_manager.editor.missing_text: "This query was deleted or its address is wrong."
+sql_manager.schema.title: "Tables and columns"
+sql_manager.schema.search: "Filter tables and columns"
+sql_manager.schema.help: "Click a name to insert it at the cursor."
+sql_manager.schema.loading: "Reading the database schema…"
+sql_manager.schema.insert: "Insert {name}"
+sql_manager.schema.column_count: "{count, plural, one {# column} other {# columns}}"
+sql_manager.schema.columns_of: "Columns of {name}"
+sql_manager.schema.empty: "No table or column matches."
+sql_manager.result.title: "Result"
+sql_manager.result.rows: "{count, plural, one {# row} other {# rows}}"
+sql_manager.result.columns: "{count, plural, one {# column} other {# columns}}"
+sql_manager.result.duration: "{duration} ms"
+sql_manager.result.running: "Running in read-only mode…"
+sql_manager.result.error: "The query was not run"
+sql_manager.result.empty: "Run the query to see its result here."
+sql_manager.result.truncated: "Result limited to the first 500 rows."
+sql_manager.result.no_rows: "The query returns no rows."
+sql_manager.result.table: "Result rows"
+sql_manager.result.line: "Row"

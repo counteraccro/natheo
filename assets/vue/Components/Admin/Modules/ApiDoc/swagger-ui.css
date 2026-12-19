@@ -1,0 +1,292 @@
+/*
+ * Author : Gourdon Aymeric
+ * Version : 1.0
+ * Habillage de Swagger UI par les jetons du back-office, clair et sombre ; hors couche, il passe devant la couche
+ * swagger-ui où est chargée la feuille du bundle
+ */
+.api-doc .swagger-ui {
+    --method-get: var(--info);
+    --method-get-soft: var(--info-soft);
+    --method-post: var(--success);
+    --method-post-soft: var(--success-soft);
+    --method-put: var(--warning);
+    --method-put-soft: var(--warning-soft);
+    --method-delete: var(--danger);
+    --method-delete-soft: var(--danger-soft);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font);
+
+    & .wrapper {
+        max-width: none;
+        padding: 0;
+    }
+    & .information-container,
+    & .scheme-container,
+    & .authorization__btn {
+        display: none;
+    }
+    & :focus-visible {
+        outline: 2px solid var(--focus, var(--primary));
+        outline-offset: 2px;
+    }
+
+    & .filter-container {
+        margin: 0;
+        padding: 16px 20px 8px;
+    }
+    & .filter-container .filter {
+        padding: 0;
+    }
+    & .operation-filter-input {
+        width: 100%;
+        max-width: 420px;
+        height: 36px;
+        margin: 0;
+        padding: 0 12px;
+        border: 1px solid var(--field);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--fg);
+        font: inherit;
+    }
+
+    & .opblock-tag-section {
+        border-bottom: 1px solid var(--line);
+    }
+    & .opblock-tag {
+        margin: 0;
+        padding: 12px 20px;
+        border-bottom: 0;
+        color: var(--fg);
+        font-family: var(--font);
+        font-size: 15px;
+        font-weight: 650;
+    }
+    & .opblock-tag:hover {
+        background: var(--surface);
+    }
+    & .opblock-tag small {
+        padding: 0 0 0 12px;
+        color: var(--fg-subtle);
+        font-family: var(--font);
+        font-size: 13px;
+        font-weight: 400;
+    }
+    & .opblock-tag svg,
+    & .opblock-summary-control svg,
+    & .expand-operation svg,
+    & .models-control svg,
+    & .opblock-control-arrow svg {
+        fill: var(--fg-muted);
+    }
+    & .opblock-tag-section .operation-tag-content {
+        padding: 4px 20px 14px;
+    }
+
+    & .opblock,
+    & .opblock.opblock-get,
+    & .opblock.opblock-post,
+    & .opblock.opblock-put,
+    & .opblock.opblock-patch,
+    & .opblock.opblock-delete,
+    & .opblock.opblock-deprecated {
+        margin: 0 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        box-shadow: none;
+    }
+    & .opblock.is-open {
+        border-color: var(--line-strong);
+    }
+    & .opblock .opblock-summary {
+        padding: 6px 8px;
+        border-color: var(--line);
+    }
+    & .opblock .opblock-summary:hover {
+        background: var(--surface);
+    }
+    & .opblock .opblock-summary-method {
+        min-width: 68px;
+        padding: 4px 0;
+        border-radius: 6px;
+        font-family: var(--font-code);
+        font-size: 12px;
+        font-weight: 700;
+        text-shadow: none;
+    }
+    & .opblock-get .opblock-summary-method {
+        background: var(--method-get-soft);
+        color: var(--method-get);
+    }
+    & .opblock-post .opblock-summary-method {
+        background: var(--method-post-soft);
+        color: var(--method-post);
+    }
+    & .opblock-put .opblock-summary-method,
+    & .opblock-patch .opblock-summary-method {
+        background: var(--method-put-soft);
+        color: var(--method-put);
+    }
+    & .opblock-delete .opblock-summary-method {
+        background: var(--method-delete-soft);
+        color: var(--method-delete);
+    }
+    & .opblock .opblock-summary-path,
+    & .opblock .opblock-summary-path a,
+    & .opblock .opblock-summary-path__deprecated {
+        color: var(--fg);
+        font-family: var(--font-code);
+        font-size: 13.5px;
+        font-weight: 600;
+    }
+    & .opblock .opblock-summary-description {
+        color: var(--fg-muted);
+        font-size: 13px;
+    }
+    & .opblock .opblock-section-header {
+        background: var(--surface);
+        box-shadow: none;
+    }
+    & .opblock .opblock-section-header h4,
+    & .opblock-body h4,
+    & .opblock-body h5,
+    & .responses-inner h4,
+    & .responses-inner h5,
+    & .opblock-title_normal {
+        color: var(--fg);
+        font-family: var(--font);
+    }
+
+    & .markdown p,
+    & .markdown li,
+    & .renderedMarkdown p,
+    & .opblock-description-wrapper p,
+    & .opblock-external-docs-wrapper p,
+    & .parameter__name,
+    & .parameter__type,
+    & .response-col_status,
+    & .response-col_links,
+    & .response-col_description,
+    & table thead tr th,
+    & table thead tr td,
+    & .tab li,
+    & label,
+    & .model-title,
+    & .model,
+    & .prop-type {
+        color: var(--fg);
+        font-family: var(--font);
+    }
+    & .parameter__in,
+    & .parameter__deprecated,
+    & .prop-format,
+    & .parameter__name.required span {
+        color: var(--fg-subtle);
+    }
+    & .parameter__name.required::after {
+        color: var(--danger);
+    }
+    & .parameter__type,
+    & .prop-type {
+        font-family: var(--font-code);
+    }
+    & table thead tr th,
+    & table thead tr td {
+        border-bottom-color: var(--line);
+    }
+    & .markdown code,
+    & .renderedMarkdown code {
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--fg);
+        font-family: var(--font-code);
+    }
+
+    & .btn {
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        background: var(--bg);
+        box-shadow: none;
+        color: var(--fg);
+        font-family: var(--font);
+        font-weight: 600;
+    }
+    & .btn:hover {
+        background: var(--surface);
+        box-shadow: none;
+    }
+    & .btn.execute {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: var(--on-primary);
+    }
+    & .btn.cancel {
+        border-color: var(--danger);
+        color: var(--danger);
+    }
+    & input[type='text'],
+    & input[type='search'],
+    & textarea,
+    & select {
+        border: 1px solid var(--field);
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--fg);
+        font-family: var(--font);
+    }
+    & textarea {
+        font-family: var(--font-code);
+    }
+    & select {
+        appearance: auto;
+        background-image: none;
+        padding-right: 8px;
+    }
+    & .highlight-code > .microlight,
+    & .microlight {
+        border-radius: 8px;
+        background: var(--code-bg) !important;
+        color: var(--on-code) !important;
+        font-family: var(--font-code);
+    }
+
+    & .response-control-media-type__accept-message,
+    & .response-control-media-type__accept-message code {
+        color: var(--success);
+    }
+    & .opblock-section-header .tab-header .tab-item.active h4 span::after {
+        background: var(--primary);
+    }
+    & .download-contents {
+        background: var(--code-raised);
+        color: var(--on-code);
+    }
+    & .model-box,
+    & .json-schema-2020-12 {
+        background: var(--surface);
+    }
+    & .json-schema-2020-12__title,
+    & .json-schema-2020-12-property .json-schema-2020-12__title {
+        color: var(--fg);
+        font-family: var(--font-code);
+    }
+    & .json-schema-2020-12__attribute,
+    & .json-schema-2020-12-keyword__name,
+    & .json-schema-2020-12-keyword__value {
+        color: var(--fg-muted);
+    }
+    & .json-schema-2020-12__attribute--primary {
+        color: var(--info);
+    }
+    & .json-schema-2020-12-expand-deep-button,
+    & .json-schema-2020-12-accordion {
+        background: none;
+        color: var(--fg-muted);
+    }
+    & .json-schema-2020-12-accordion__icon svg {
+        fill: var(--fg-muted);
+    }
+}

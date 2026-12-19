@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Global;
 
-use DateTime;
+use DateTimeImmutable;
 use DateTimeInterface;
 use App\Service\AppService;
 
@@ -48,7 +48,7 @@ class DateService extends AppService
         }
 
         if ($dateDiff === null) {
-            $dateDiff = new DateTime('now');
+            $dateDiff = new DateTimeImmutable('now');
         }
         $dateInterval = $dateRef->diff($dateDiff);
 

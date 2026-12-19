@@ -1,11 +1,11 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 2.0
  * Options publiques du site (nom, pied de page, réseaux sociaux, commentaires ouverts)
  */
 import { useFrontContext } from '@/vue/Composables/Front/useFrontContext';
 import { useAsync, type AsyncState } from '@/vue/Composables/Front/useAsync';
-import type { OptionSystem, SiteOptions } from '@/ts/Front/Api/OptionSystem.type';
+import type { SiteOption, SiteOptions } from '@/ts/Front/Api/SiteOption.type';
 
 export function useSiteOptions(): AsyncState<SiteOptions> {
   const context = useFrontContext();
@@ -13,7 +13,7 @@ export function useSiteOptions(): AsyncState<SiteOptions> {
 
   state.run(() =>
     context.once('site_options', async () => {
-      const options = await context.api.getCollection<OptionSystem>('/option_systems');
+      const options = await context.api.getCollection<SiteOption>('/site_options');
       return Object.fromEntries(options.members.map((option) => [option.key, option.value])) as unknown as SiteOptions;
     })
   );

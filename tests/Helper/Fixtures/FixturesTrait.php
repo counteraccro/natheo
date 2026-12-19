@@ -14,12 +14,13 @@ use App\Tests\Helper\Fixtures\Content\Media\MediaFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\MenuFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\PageFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\TagFixturesTrait;
+use App\Tests\Helper\Fixtures\System\ActionLogFixturesTrait;
+use App\Tests\Helper\Fixtures\System\BackgroundTaskFixturesTrait;
 use App\Tests\Helper\Fixtures\System\ApiTokenFixturesTrait;
 use App\Tests\Helper\Fixtures\System\MailFixturesTrait;
 use App\Tests\Helper\Fixtures\System\NotificationFixturesTrait;
 use App\Tests\Helper\Fixtures\System\OptionSystemFixturesTrait;
-use App\Tests\Helper\Fixtures\System\SidebarElementFixturesTrait;
-use App\Tests\Helper\Fixtures\System\TranslateFixturesTrait;
+use App\Tests\Helper\Fixtures\System\TranslationOverrideFixturesTrait;
 use App\Tests\Helper\Fixtures\System\User\OptionUserFixturesTrait;
 use App\Tests\Helper\Fixtures\System\User\UserDataFixturesTrait;
 use App\Tests\Helper\Fixtures\System\User\UserFixturesTrait;
@@ -37,10 +38,11 @@ trait FixturesTrait
         UserDataFixturesTrait,
         UserSessionFixturesTrait,
         NotificationFixturesTrait,
-        SidebarElementFixturesTrait,
         TagFixturesTrait,
         ApiTokenFixturesTrait,
-        TranslateFixturesTrait,
+        TranslationOverrideFixturesTrait,
+        ActionLogFixturesTrait,
+        BackgroundTaskFixturesTrait,
         SqlManagerFixturesTrait,
         FaqFixturesTrait,
         MediaFolderFixturesTrait,

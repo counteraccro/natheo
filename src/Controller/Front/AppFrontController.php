@@ -11,7 +11,6 @@ namespace App\Controller\Front;
 
 use App\Service\Admin\Content\Page\PageService;
 use App\Service\Front\OptionSystemFrontService;
-use App\Service\Installation\InstallationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Psr\Container\ContainerExceptionInterface;
@@ -32,11 +31,6 @@ class AppFrontController extends AbstractController
      */
     protected PageService $pageService;
 
-    /**
-     * @var InstallationService
-     */
-    protected InstallationService $installationService;
-
     protected EntityManagerInterface $entityManager;
 
     public function __construct(
@@ -44,7 +38,6 @@ class AppFrontController extends AbstractController
             AutowireLocator([
                 'optionSystemFront' => OptionSystemFrontService::class,
                 'pageService' => PageService::class,
-                'installationService' => InstallationService::class,
                 'entityManager' => EntityManagerInterface::class,
             ]),
         ]
@@ -52,12 +45,11 @@ class AppFrontController extends AbstractController
     ) {
         $this->optionSystemFrontService = $this->handlers->get('optionSystemFront');
         $this->pageService = $this->handlers->get('pageService');
-        $this->installationService = $this->handlers->get('installationService');
         $this->entityManager = $this->handlers->get('entityManager');
     }
 
     /**
-     * Retourne le template en fonction de l'option system OS_THEME_FRONT_SITE
+     * Retourne le template en fonction de l'option system site_theme
      * @return string
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -65,6 +57,17 @@ class AppFrontController extends AbstractController
     public function getPathTemplate(): string
     {
         return $this->optionSystemFrontService->getPathTemplate();
+    }
+
+    /**
+     * Identifiant du thème actif, porté par data-front-theme
+     * @return string
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getThemeId(): string
+    {
+        return $this->optionSystemFrontService->getThemeId();
     }
 
     /**

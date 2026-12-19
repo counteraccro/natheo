@@ -1,12 +1,29 @@
 /*!
  * Author : Gourdon Aymeric
- * Version : 2.0
+ * Version : 2.1
  * Texte des blocs (HTML rendu depuis le Markdown) du thème Natheo-Horizon
  */
+
+@import '../image-layout.css';
+@import '../video.css';
 
 @layer components {
     .nh-prose {
         max-width: 70ch;
+
+        /* Vidéos */
+        --video-bg: var(--night);
+        --video-radius: var(--radius-lg);
+        --video-play-bg: var(--mod-full);
+        --video-play-fg: var(--night);
+        --video-focus: var(--focus-on-night);
+        --video-pattern: linear-gradient(
+                to right,
+                var(--mod-full) 0 50%,
+                var(--mod-half) 50% 83%,
+                var(--mod-third) 83%
+            )
+            bottom / 100% 6px no-repeat;
     }
 
     .nh-prose > * + * {
@@ -49,7 +66,7 @@
 
     /* Puce carrée, comme les cellules du logo */
     .nh-prose ul li::before {
-        content: "";
+        content: '';
         position: absolute;
         left: 0;
         top: 0.62em;
@@ -106,7 +123,8 @@
         font-size: 0.95rem;
     }
 
-    .nh-prose th, .nh-prose td {
+    .nh-prose th,
+    .nh-prose td {
         text-align: left;
         padding: 0.6rem 0.8rem;
         border-bottom: 1px solid var(--line);

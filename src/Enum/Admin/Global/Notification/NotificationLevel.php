@@ -9,9 +9,13 @@ declare(strict_types=1);
 
 namespace App\Enum\Admin\Global\Notification;
 
+use App\Enum\Trait\EnumSlugTrait;
+
 enum NotificationLevel: int
 {
+    use EnumSlugTrait;
+
     case INFO = 1;
     case WARNING = 2;
-    case ALERTE = 3;
+    case ALERT = 3;
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Service correctement formaté les pageContents d'une page pour l'API
  */
 
@@ -17,10 +17,8 @@ use App\Entity\Admin\Content\Page\PageContent;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Repository\Admin\Content\Page\PageRepository;
 use App\Service\Api\AppApiService;
-use App\Service\Global\MarkdownService;
 use App\Service\Admin\System\User\PersonalData;
 use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
@@ -152,7 +150,7 @@ class ApiPageContentService extends AppApiService
     }
 
     /**
-     * Convertit un texte Markdown en HTML, liens internes résolus
+     * Convertit un texte Markdown en HTML, liens internes résolus et vidéos avec leur couverture
      * @param string $markdown
      * @return string
      * @throws CommonMarkException
@@ -161,8 +159,9 @@ class ApiPageContentService extends AppApiService
      */
     private function renderMarkdown(string $markdown): string
     {
-        $markdownService = new MarkdownService();
-        return $markdownService->convertMarkdownToHtml($this->getMarkdownEditorService()->parseMarkdown($markdown));
+        return $this->getMarkdownService()->convertMarkdownToHtml(
+            $this->getMarkdownEditorService()->parseMarkdown($markdown),
+        );
     }
 
     /**
@@ -289,11 +288,6 @@ class ApiPageContentService extends AppApiService
 
         foreach ($listePages as $page) {
             /** @var Page $page */
-            $render = $page
-                ->getUser()
-                ->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)
-                ->getValue();
-            $personalData = new PersonalData($page->getUser(), $render);
 
             if ($page->getPageTranslations()->count() === 0) {
                 continue;
@@ -305,7 +299,7 @@ class ApiPageContentService extends AppApiService
                 'title' => $pageTranslation->getTitre(),
                 'slug' => $pageTranslation->getUrl(),
                 'category' => $page->getCategory(),
-                'author' => $personalData->getPersonalData(),
+                'author' => PersonalData::nameOf($page->getUser()),
                 'created' => $page->getCreatedAt()->getTimestamp(),
                 'update' => $page->getUpdateAt()->getTimestamp(),
             ];

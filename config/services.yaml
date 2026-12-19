@@ -19,17 +19,24 @@ parameters:
     app.default_database_prefix: '' # un "_" est ajouté par défaut, laissez vide si pas de prefix
     app.default_database_name: '%env(NATHEO_DBNAME)%' # nom de la base de données par défaut
     app.dump_directory: '%kernel.project_dir%/var/dump/' # dossier de stockage des dumps SQL, hors du dossier public
+    app.sql_manager.timeout: 10 # durée maximale d'une requête du gestionnaire SQL, en secondes
     app.version: '2.1.0-dev'
+    # Fichiers des surcharges d'opérations d'API, lus à la construction du cache
+    app.overwrite_files: ['%kernel.project_dir%/config/cms/overwrite.yaml']
     # Version de chaque thème du site public, affichée en bas de page
     app.natheo_horizon.version: 'Natheo-Horizon v2.0.0'
     app.natheo_storm.version: 'StormFront v1.0.0'
     app.natheo_base.version: 'Natheo-Base v1.0.0'
     app.current_branche: 'master'
     # Permet d'activer le mode débug du CMS
-    # En débug mode, créer un type d'utilisateur par droit dans les fixtures
-    # En débug mode, créer un token par droits dans les fixtures
+    # En mode debug, les fixtures ajoutent un token par droit et les options système d'exemple
     app.debug_mode: '%env(bool:NATHEO_DEBUG)%'
 
+    app.installed: '%env(bool:NATHEO_INSTALLED)%' # faux tant que le site n'est pas installé
+    app.env_directory: '%kernel.project_dir%' # dossier du fichier .env.local
+    app.installation.lock_file: '%kernel.project_dir%/var/installation.lock' # installation en cours
+    app.visit_tasks.enabled: true # tâches en arrière-plan traitées pendant les visites quand messenger:consume ne tourne pas
+    app.visit_tasks.state_file: '%kernel.project_dir%/var/visit_tasks.json'
     app.folder.upload.avatar: '%kernel.project_dir%/public/uploads/avatars'
     app.path.avatar: 'uploads/avatars/'
 
@@ -50,6 +57,7 @@ services:
             - '../src/Factory/'
             - '../src/Populate/'
             - '../src/Formatter/'
+            - '../src/Routing/Requirement/'
             # API v2 : ressources, entrées, objets intégrés et mappers sont instanciés à la main
             - '../src/Api/V2/{Input,Mapper,Output,Resource}/'
 
@@ -66,11 +74,36 @@ services:
     App\EventListener\ExceptionListener:
         tags: [kernel.event_listener]
 
-    App\EventListener\OverwriteListener:
-        tags:
-            - { name: kernel.event_listener }
-
 when@test:
     parameters:
         # Dossier dédié pour ne pas toucher aux dumps de l'environnement de dev
         app.dump_directory: '%kernel.project_dir%/var/dump_test/'
+        # Fichiers de l'installation écrits hors de ceux du poste
+        app.env_directory: '%kernel.project_dir%/var/installation_test'
+        app.installation.lock_file: '%kernel.project_dir%/var/installation_test/installation.lock'
+        # Les tests lancent eux-mêmes le traitement des tâches
+        app.visit_tasks.enabled: false
+        app.visit_tasks.state_file: '%kernel.project_dir%/var/visit_tasks_test.json'
+        # Surcharges des ressources de test (tests/Api/V2/Resource) en plus de celles du projet
+        app.overwrite_files:
+            - '%kernel.project_dir%/config/cms/overwrite.yaml'
+            - '%kernel.project_dir%/tests/Api/V2/Overwrite/overwrite.yaml'
+    services:
+        # Module du back-office des ressources de test de l'API (tests/Api/V2/Resource)
+        App\Tests\Api\V2\Module\ProbeModule:
+            autoconfigure: true
+        App\Tests\Api\V2\State\AdminProbeProcessor:
+            autowire: true
+            autoconfigure: true
+        App\Tests\Api\V2\State\AdminProbeProvider:
+            autowire: true
+            autoconfigure: true
+        App\Tests\Api\V2\State\Overwrite\:
+            resource: '../tests/Api/V2/State/Overwrite/'
+            autowire: true
+            autoconfigure: true
+        # Public pour être remplacé par un double : les vraies actions détruiraient la base de test
+        App\Service\Api\Admin\Tools\AdvancedOption\AdvancedOptionRunner:
+            autowire: true
+            autoconfigure: true
+            public: true

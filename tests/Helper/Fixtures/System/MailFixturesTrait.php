@@ -73,20 +73,7 @@ trait MailFixturesTrait
      */
     public function generateDefaultMails(): void
     {
-        $path =
-            '.' .
-            DIRECTORY_SEPARATOR .
-            'src' .
-            DIRECTORY_SEPARATOR .
-            'DataFixtures' .
-            DIRECTORY_SEPARATOR .
-            'data' .
-            DIRECTORY_SEPARATOR .
-            'system' .
-            DIRECTORY_SEPARATOR .
-            'mail_fixtures_data.yaml';
-
-        $data = Yaml::parseFile($path);
+        $data = Yaml::parseFile('./config/cms/install/mails.yaml');
         foreach ($data['mail'] as $dataMail) {
             $data = [];
             $dataMailTranslate = [];

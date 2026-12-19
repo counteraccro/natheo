@@ -9,9 +9,7 @@ use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageContent;
 use App\Entity\Admin\Content\Page\PageMeta;
 use App\Entity\Admin\Content\Tag\Tag;
-use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageStatistics;
-use App\Enum\Admin\System\Options\OptionUser;
 use App\Service\Admin\System\User\PersonalData;
 use Doctrine\Common\Collections\Collection;
 
@@ -33,10 +31,11 @@ class ApiPageFormater
         $this->return['slug'] = $pageTranslation->getUrl();
         $this->return['status'] = $this->page->getStatus();
         $this->return['render'] = $this->page->getRender();
+        $user = $this->page->getUser();
         $this->return['author'] = [
-            'author' => $this->getAuthor($this->page->getUser()),
-            'description' => $this->page->getUser()->getDescription(),
-            'avatar' => $this->page->getUser()->getAvatar(),
+            'author' => PersonalData::nameOf($user),
+            'description' => $user?->getDescription(),
+            'avatar' => $user?->getAvatar(),
         ];
         $this->return['created'] = $this->page->getCreatedAt()->getTimestamp();
         $this->return['update'] = $this->page->getUpdateAt()->getTimestamp();
@@ -92,19 +91,6 @@ class ApiPageFormater
             ];
         }
         return $return;
-    }
-
-    /**
-     * Retourne l'auteur correctement formaté en fonction de ses options
-     * @param User $user
-     * @return string
-     */
-    private function getAuthor(User $user): string
-    {
-        $render = $user->getOptionUserByKey(OptionUser::OU_DEFAULT_PERSONAL_DATA_RENDER->value)->getValue();
-
-        $personalData = new PersonalData($user, $render);
-        return $personalData->getPersonalData();
     }
 
     /**

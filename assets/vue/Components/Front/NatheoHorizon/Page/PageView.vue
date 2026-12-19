@@ -49,7 +49,7 @@ const reading = computed(
   () => blocks.value.length > 0 && blocks.value.every((block) => block.size === 'full' && block.type !== 'listing')
 );
 
-const showComments = computed(() => options.value?.open_comment === true && props.page.openComment && !datas.preview);
+const showComments = computed(() => options.value?.comments_open === true && props.page.openComment && !datas.preview);
 </script>
 
 <template>

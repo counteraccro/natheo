@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Front;
 
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Global\MarkdownService;
 use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
@@ -25,12 +25,7 @@ class OptionSystemFrontService extends AppFrontService
      */
     public function isOpenSite(): bool
     {
-        $optionSystemService = $this->getOptionSystemService();
-        $result = $optionSystemService->getValueByKey(OptionSystem::OS_OPEN_SITE->value);
-        if ($result === '1') {
-            return true;
-        }
-        return false;
+        return $this->getSystemOptions()->bool(SystemOption::SITE_OPEN);
     }
 
     /**
@@ -41,36 +36,26 @@ class OptionSystemFrontService extends AppFrontService
      */
     public function getFrontApiToken(): string
     {
-        return $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_FRONT_API_TOKEN->value) ?? '';
+        return $this->getSystemOptions()->string(SystemOption::FRONT_API_TOKEN);
     }
 
     /**
-     * Retourne les options lié aux robots
-     * @return array
+     * Balise meta robots des options du site, vide quand les moteurs peuvent tout indexer et suivre
+     * @return array<array{name: string, value: string}>
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function getMetaRobots($format = false): array
+    public function getMetaRobots(): array
     {
-        $optionSystemService = $this->getOptionSystemService();
-        $robotNoFollow = $optionSystemService->getValueByKey(OptionSystem::OS_FRONT_ROBOT_NO_FOLLOW->value);
-        $robotNoIndex = $optionSystemService->getValueByKey(OptionSystem::OS_FRONT_ROBOT_NO_INDEX->value);
-
-        if ($format) {
-            $values = [];
-            if (intval($robotNoIndex) === 1) {
-                $values[] = 'noindex';
-            }
-            if (intval($robotNoFollow) === 1) {
-                $values[] = 'nofollow';
-            }
-            return empty($values) ? [] : [['name' => 'robots', 'value' => implode(', ', $values)]];
+        $systemOptions = $this->getSystemOptions();
+        $values = [];
+        if ($systemOptions->bool(SystemOption::ROBOTS_NOINDEX)) {
+            $values[] = 'noindex';
         }
-
-        return [
-            OptionSystem::OS_FRONT_ROBOT_NO_FOLLOW->value => $robotNoFollow,
-            OptionSystem::OS_FRONT_ROBOT_NO_INDEX->value => $robotNoIndex,
-        ];
+        if ($systemOptions->bool(SystemOption::ROBOTS_NOFOLLOW)) {
+            $values[] = 'nofollow';
+        }
+        return $values === [] ? [] : [['name' => 'robots', 'value' => implode(', ', $values)]];
     }
 
     /**
@@ -81,12 +66,12 @@ class OptionSystemFrontService extends AppFrontService
      */
     public function getFrontScripts(): array
     {
-        $optionSystemService = $this->getOptionSystemService();
+        $systemOptions = $this->getSystemOptions();
         // Un champ vidé en laissant un retour à la ligne ne compte pas comme un script
         return array_map(trim(...), [
-            'top' => $optionSystemService->getValueByKey(OptionSystem::OS_FRONT_SCRIPT_TOP->value) ?? '',
-            'startBody' => $optionSystemService->getValueByKey(OptionSystem::OS_FRONT_SCRIPT_START_BODY->value) ?? '',
-            'endBody' => $optionSystemService->getValueByKey(OptionSystem::OS_FRONT_SCRIPT_END_BODY->value) ?? '',
+            'top' => $systemOptions->string(SystemOption::SCRIPT_HEAD),
+            'startBody' => $systemOptions->string(SystemOption::SCRIPT_BODY_START),
+            'endBody' => $systemOptions->string(SystemOption::SCRIPT_BODY_END),
         ]);
     }
 
@@ -99,8 +84,7 @@ class OptionSystemFrontService extends AppFrontService
      */
     public function isConsentRequired(array $scripts): bool
     {
-        $enabled = $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_FRONT_CONSENT_ENABLED->value);
-        return $enabled === '1' && implode('', $scripts) !== '';
+        return $this->getSystemOptions()->bool(SystemOption::CONSENT_ENABLED) && implode('', $scripts) !== '';
     }
 
     /**
@@ -114,23 +98,14 @@ class OptionSystemFrontService extends AppFrontService
      */
     public function getConsent(string $locale): array
     {
-        $optionSystemService = $this->getOptionSystemService();
-        $text =
-            $optionSystemService->getTranslatedValueByKey(OptionSystem::OS_FRONT_CONSENT_TEXT->value, $locale) ?? '';
+        $systemOptions = $this->getSystemOptions();
+        $text = $systemOptions->translated(SystemOption::CONSENT_TEXT, $locale);
 
         return [
             'text' => $text === '' ? '' : (new MarkdownService())->convertMarkdownToHtml($text, true),
-            'accept' =>
-                $optionSystemService->getTranslatedValueByKey(
-                    OptionSystem::OS_FRONT_CONSENT_ACCEPT_LABEL->value,
-                    $locale,
-                ) ?? '',
-            'refuse' =>
-                $optionSystemService->getTranslatedValueByKey(
-                    OptionSystem::OS_FRONT_CONSENT_REFUSE_LABEL->value,
-                    $locale,
-                ) ?? '',
-            'resetAt' => $optionSystemService->getValueByKey(OptionSystem::OS_FRONT_CONSENT_RESET_AT->value) ?: null,
+            'accept' => $systemOptions->translated(SystemOption::CONSENT_ACCEPT_LABEL, $locale),
+            'refuse' => $systemOptions->translated(SystemOption::CONSENT_REFUSE_LABEL, $locale),
+            'resetAt' => $systemOptions->string(SystemOption::CONSENT_RESET_AT) ?: null,
         ];
     }
 }

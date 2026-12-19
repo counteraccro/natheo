@@ -11,7 +11,7 @@ namespace App\Service\Admin;
 
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageTranslation;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 
@@ -57,7 +57,7 @@ class MarkdownEditorService extends AppAdminService
      */
     private function getSiteUrl(): string
     {
-        $url = (string) $this->getOptionSystemService()->getValueByKey(OptionSystem::OS_ADRESSE_SITE->value);
+        $url = $this->getSystemOptions()->string(SystemOption::SITE_ADDRESS);
         return rtrim($url, '/');
     }
 

@@ -34,15 +34,6 @@ enum DoctrineStrategy: string
      */
     case MYSQL = 'IDENTITY';
 
-    const CONF = [
-        self::POSTGRESQL->value => [
-            'driver' => 'pdo_pgsql',
-        ],
-        self::MYSQL->value => [
-            'driver' => 'pdo_mysql',
-        ],
-    ];
-
     /**
      * Retourne la valeur du SGBD courant (MYSQL ou POSTGRESQL), déduit du schéma de DATABASE_URL
      * @return string
@@ -63,18 +54,5 @@ enum DoctrineStrategy: string
         return in_array(strtolower($scheme), self::POSTGRESQL_SCHEMES, true)
             ? self::POSTGRESQL->value
             : self::MYSQL->value;
-    }
-
-    /**
-     * Retourne le driver en fonction de la strategy
-     * @param string $strategy
-     * @return string
-     */
-    static function getDriver(string $strategy): string
-    {
-        if (!isset(self::CONF[$strategy])) {
-            return '';
-        }
-        return self::CONF[$strategy]['driver'];
     }
 }

@@ -16,4 +16,5 @@ enum NotificationKeyConfig: string
     case PARAMETERS = 'parameters';
     case TITLE = 'title';
     case CONTENT = 'content';
+    case LINK = 'link';
 }

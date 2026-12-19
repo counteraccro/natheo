@@ -15,21 +15,9 @@ use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
-use Symfony\Component\Console\Output\NullOutput;
 
 class CommandService extends AppAdminService
 {
-    /**
-     * Permet de recharger le cache applicatif de Symfony
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     * @throws Exception
-     */
-    public function reloadCache(): void
-    {
-        $this->runCommand(['command' => 'cache:clear']);
-    }
-
     /**
      * Créer le schema SQL
      * @return void
@@ -70,26 +58,6 @@ class CommandService extends AppAdminService
     }
 
     /**
-     * drop le schema SQL
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     * @throws Exception
-     */
-    public function dropSchema(): void
-    {
-        $application = $this->getApplication();
-
-        $input = new ArrayInput([
-            'command' => 'doctrine:schema:drop',
-            '--force' => true,
-        ]);
-
-        $output = new NullOutput();
-        $application->run($input, $output);
-    }
-
-    /**
      * drop de la base de données
      * @return void
      * @throws ContainerExceptionInterface
@@ -122,6 +90,8 @@ class CommandService extends AppAdminService
     }
 
     /**
+     * Charge toutes les données de démonstration
+     * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      * @throws Exception

@@ -1,55 +1,66 @@
-database_manager.index.title: 'Gestionnaire de base de données'
-database_manager.index.description: 'Gérer / restaurer / sauvegarder votre base de données'
-database_manager.schema.all.bdd.row.schema: Schéma
-database_manager.schema.all.bdd.row.table_name: Table
-database_manager.schema.all.bdd.row.row: "Nombre d'éléments"
-database_manager.schema.all.bdd.row.size: Taille
-database_manager.schema.all.bdd.error_row: données indisponibles
-database_manager.index.loading: Chargement
-database_manager.dump.title: 'Créer une nouvelle sauvegarde'
-database_manager.dump.sub_title_1: 'Générez une sauvegarde complète de votre base de données'
-database_manager.dump.sub_title_2: Options sur les données
-database_manager.dump.select_all: 'Toutes les tables'
-database_manager.dump.select_tables: 'Ou uniquement les tables'
-database_manager.dump.option_data: 'Uniquement les données'
-database_manager.dump.option_table: Uniquement les schémas SQL
-database_manager.dump.option_table_data: Schéma SQL et données
-database_manager.dump.help.body: La génération d'un dump SQL peut prendre du temps, cette action va être réalisée en arrière-plan. <br />Une notification vous sera envoyée une fois celle-ci terminée
-database_manager.index.button_generate_dump: 'Nouvelle sauvegarde'
-database_manager.index.button_schema_database: Schéma de la base de données
-database_manager.index.button_list_dump: 'Liste des sauvegardes'
-database_manager.dump.button.generate: 'Générer la sauvegarde'
-database_manager.schema.table.row.column_name: Nom
-database_manager.schema.table.row.data_type: Type
-database_manager.schema.table.row.character_maximum_length: 'Taille maximum'
-database_manager.schema.table.row.is_nullable: 'Null possible'
-database_manager.schema.table.row.column_default: 'Valeur par défaut'
-database_manager.success.dump: 'Génération de la sauvegarde prise en compte'
-database_manager.dump.warning.body: Utilisez des outils adaptés dès que votre site grandit. Une sauvegarde d'une base de données trop volumineuse peut faire planter votre application, voire votre serveur !
-database_manager.list.dump.title: Liste de vos sauvegardes disponibles
-database_manager.list.dump.no.data: 'Aucune sauvegarde pour le moment'
-database_manager.stat.nb.table: 'Tables au total'
-database_manager.stat.nb.row: Éléments au total
-database_manager.stat.size: 'Taille de la base'
-database_manager.index.button_schema_table: 'Schéma de la table'
-database_manager.index.action: Action
-database_manager.list.dump.button.refresh: Rafraîchir
-database_manager.list.dump.button.download: Télécharger
-database_manager.dump.filename.label: 'Nom de la sauvegarde'
-database_manager.dump.filename.help: 'Laissez vide ou la valeur par défaut pour générer automatiquement avec la date'
-database_manager.index.modal.help.title: Aide
-database_manager.index.modal.help.delete: 'Supprimer une sauvegarde'
-database_manager.index.modal.help.enable: Voir le schéma d'une table
-database_manager.index.modal.help.download: 'Télécharger une sauvegarde'
-database_manager.dump.option_data_label: 'Données à sauvegarder'
-database_manager.list.dump.confirm.delete.title: Confirmation de suppression de la sauvegarde SQL
-database_manager.list.dump.confirm.delete.texte: Confirmez-vous la suppression de la sauvegarde SQL ? Cette action est définitive et irréversible
-database_manager.list.dump.confirm.button.ok: Oui
-database_manager.list.dump.confirm.button.ko: Non
-database_manager.success.delete.file.dump: 'Fichier {fichier} supprimé avec succès'
-database_manager.error.table.not.found: "La table {table} n'existe pas"
-database_manager.error.delete.file.dump: 'Impossible de supprimer le fichier {fichier}'
-database_manager.error.dump.options: 'Les options de sauvegarde sont invalides'
-database_manager.error.dump.filename: 'Le nom de la sauvegarde ne doit contenir que des lettres, chiffres, tirets et underscores (100 caractères maximum)'
-database_manager.error.dump.filename_exist: 'Une sauvegarde nommée {fichier} existe déjà'
-database_manager.error.generic: 'Une erreur est survenue, veuillez réessayer.'
+database_manager.error.table_not_found: "La table {table} n'existe pas dans la base."
+database_manager.error.backup_not_found: "Cette sauvegarde n'existe pas ou plus."
+database_manager.validation.backup_name: "Le nom accepte les lettres, chiffres, tirets et soulignés, 100 caractères au plus."
+database_manager.validation.backup_name_taken: "Une sauvegarde nommée {name} existe déjà."
+database_manager.validation.table_unknown: "La table {table} n'existe pas dans la base."
+database_manager.screen.title: "Base de données"
+database_manager.screen.description: "Tables de la base et sauvegardes au format SQL."
+database_manager.tabs.tables: "Tables ({count})"
+database_manager.tabs.backups: "Sauvegardes ({count})"
+database_manager.tabs.tables_label: "Tables de la base"
+database_manager.tabs.backups_label: "Sauvegardes"
+database_manager.totals.tables: "Tables"
+database_manager.totals.rows: "Lignes"
+database_manager.totals.size: "Taille"
+database_manager.totals.summary: "{tables, plural, one {# table} other {# tables}}, {rows, plural, one {# ligne} other {# lignes}}, {size}."
+database_manager.tables.search: "Rechercher une table"
+database_manager.tables.table_count: "{count, plural, one {# table} other {# tables}}"
+database_manager.tables.loading: "Lecture de la base…"
+database_manager.tables.column_name: "Table"
+database_manager.tables.column_rows: "Lignes"
+database_manager.tables.column_size: "Taille"
+database_manager.tables.empty: "Aucune table ne correspond à cette recherche."
+database_manager.tables.choose: "Choisissez une table pour voir ses colonnes."
+database_manager.tables.column_count: "{count, plural, one {# colonne} other {# colonnes}}"
+database_manager.tables.row_count: "{count, plural, one {# ligne} other {# lignes}}"
+database_manager.tables.columns_of: "Colonnes de {name}"
+database_manager.tables.key_primary: "Clé primaire"
+database_manager.tables.key_unique: "Unique"
+database_manager.tables.key_index: "Index"
+database_manager.tables.nullable: "NULL accepté"
+database_manager.tables.required: "Obligatoire"
+database_manager.tables.default: "défaut"
+database_manager.backups.new: "Nouvelle sauvegarde"
+database_manager.backups.new_short: "Nouvelle"
+database_manager.backups.note: "Le fichier est préparé en arrière-plan et une notification prévient quand il est prêt."
+database_manager.backups.loading: "Lecture des sauvegardes…"
+database_manager.backups.column_file: "Fichier"
+database_manager.backups.column_size: "Taille"
+database_manager.backups.column_created_at: "Créée le"
+database_manager.backups.column_actions: "Actions"
+database_manager.backups.ready: "Prête"
+database_manager.backups.download: "Télécharger {name}"
+database_manager.backups.delete: "Supprimer {name}"
+database_manager.backups.download_button: "Télécharger"
+database_manager.backups.delete_button: "Supprimer"
+database_manager.backups.empty: "Aucune sauvegarde pour le moment."
+database_manager.backups.byline: "{size}, créée le {date}"
+database_manager.backup_dialog.title: "Nouvelle sauvegarde"
+database_manager.backup_dialog.scope: "Tables"
+database_manager.backup_dialog.scope_all: "Toutes les tables"
+database_manager.backup_dialog.scope_selection: "Une sélection"
+database_manager.backup_dialog.tables: "Tables à sauvegarder ({count})"
+database_manager.backup_dialog.tables_empty: "Cochez au moins une table."
+database_manager.backup_dialog.content: "Contenu"
+database_manager.backup_dialog.content_all: "Structure et données"
+database_manager.backup_dialog.content_structure: "Structure seule"
+database_manager.backup_dialog.content_data: "Données seules"
+database_manager.backup_dialog.name: "Nom du fichier"
+database_manager.backup_dialog.name_help: "Lettres, chiffres, tirets et soulignés, date du jour si le champ reste vide."
+database_manager.backup_dialog.cancel: "Annuler"
+database_manager.backup_dialog.submit: "Lancer la sauvegarde"
+database_manager.dialog.confirm_delete: "Supprimer la sauvegarde {name} ?"
+database_manager.dialog.delete_detail: "Le fichier est supprimé du serveur."
+database_manager.notify.deleted: "Sauvegarde {name} supprimée"
+database_manager.notify.backup_started: "Sauvegarde lancée"
+database_manager.notify.backup_started_text: "Une notification vous préviendra quand le fichier sera prêt."
