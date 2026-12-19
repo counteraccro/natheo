@@ -178,6 +178,7 @@ class ApiPlatformTest extends AppApiV2TestCase
         sort($anonymous);
         $this->assertSame(
             [
+                'background_task_run_post',
                 'installation_account_check_post',
                 'installation_configuration_post',
                 'installation_data_post',
