@@ -16,7 +16,15 @@ Resource `App\Api\V2\Resource\Installation\Installation`, logic in `src/Service/
 Entry `assets/install.ts`, components in `assets/vue/Components/Install/`, state in `assets/vue/Composables/Install/` (`useInstallation` for the journey, `useInstallContext` for the language and the API client). The bootstrap (`InstallationPageService`) carries the texts of the three languages, so the language changes without losing the form. Texts in the `installation` domain, components from `@ui`.
 
 ### Worker state
-`WorkerHeartbeatListener` records a sign of life of `messenger:consume async` once a minute in `worker_heartbeat`; `WorkerStatus` turns it into `active`, `stopped` (nothing for 5 minutes) or `never_started`, shown on the last screen and in the Informations screen.
+`WorkerHeartbeatListener` records a sign of life of `messenger:consume async` once a minute in `worker_heartbeat`; `WorkerStatus` turns it into `active`, `stopped` (nothing for 5 minutes) or `never_started`, shown on the last screen and in the Informations screen. The command is recommended, not required.
+
+### Tasks during visits
+When the worker is not active, `VisitTasks` (`src/Service/Global/BackgroundTask/`) processes the `async` queue after a visit: 10 tasks or 20 seconds at most, one run every 30 seconds (sooner when the request has just queued a task), and the purges once a day. Parameter `app.visit_tasks.enabled`, `false` in tests.
+- `VisitTasksListener` runs it on `kernel.terminate` when the server can close the response first (`ResponseCloser`, PHP-FPM and LiteSpeed). Elsewhere (PHP-CGI, Apache module) the response carries `X-Background-Tasks` and `ApiClient` sends `POST /api/v2/background_task_runs`; a front without `ApiClient` must send it itself.
+- `VisitTasksState` holds the lock and the state in `var/visit_tasks.json`. A message found there at the next run was cut by the server: it goes to the `failed` queue without a new try.
+- `VisitTasksDispatcher` keeps the worker heartbeat out of these runs.
+
+`BackgroundTaskListener` records each queued message and each purge in `background_task`, shown in « Tâches en arrière-plan » (`/admin/{locale}/logs/tasks`). Only the subject of an email is kept, not its recipient.
 
 ### Tests
 `NotInstalledTrait` starts a PHPUnit test on a site that is not installed, its files in `var/installation_test`. The Playwright journey (`tests/e2e/installation.spec.ts`, project `installation`) runs on a second PHP server with `NATHEO_INSTALLED=0` and simulates the whole API. An unexpected call is aborted.
