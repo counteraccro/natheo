@@ -15,6 +15,8 @@ info.natheo.site_url: "Dirección del sitio"
 info.natheo.symfony: "Symfony"
 info.natheo.worker: "Comando messenger:consume"
 info.natheo.worker_value: "{state, select, active {Activo} stopped {Detenido, visto por última vez el {date}} never_started {Nunca iniciado} other {{state}}}"
+info.natheo.tasks: 'Tareas en segundo plano'
+info.natheo.tasks_value: '{mode, select, command {Procesadas por el comando} visit {Procesadas durante las visitas, comando recomendado} other {A la espera de que se inicie el comando}}'
 info.server.title: "Servidor"
 info.server.web_server: "Servidor web"
 info.server.php_version: "Versión de PHP"
@@ -51,6 +53,7 @@ info.command_role.install: "Crea la base de datos y sus tablas, y luego carga lo
 info.command_role.migrations_migrate: "Actualiza la estructura de la base de datos."
 info.command_role.messenger_consume: "Procesa las tareas lanzadas en segundo plano (envíos de correos, copias de seguridad de la base)."
 info.command_role.action_log_purge: "Elimina las acciones del registro más antiguas que el periodo de conservación."
+info.command_role.background_task_purge: 'Elimina las tareas en segundo plano más antiguas que el periodo de conservación.'
 info.command_role.notification_purge: "Elimina las notificaciones leídas más antiguas que el periodo de la opción."
 info.command_role.translations_update: "Actualiza los archivos de traducción de todos los idiomas."
 info.command_role.install_test_database: "Crea o actualiza la base de datos de pruebas."

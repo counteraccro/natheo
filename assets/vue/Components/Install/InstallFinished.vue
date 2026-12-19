@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Site installé : connexion et commandes à programmer, état de messenger:consume relu toutes les dix secondes
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -18,6 +18,7 @@ const copied = ref<string | null>(null);
 let timer: number | undefined;
 
 const workerStatus = computed(() => {
+  const visits = worker.value?.visitTasks === true;
   switch (worker.value?.state) {
     case 'active':
       return { tone: 'success' as const, label: t('installation.finished.worker_active'), help: '' };
@@ -25,16 +26,21 @@ const workerStatus = computed(() => {
       const date = new Date(worker.value.lastSeenAt ?? '');
       const text = date.toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' });
       return {
-        tone: 'danger' as const,
+        tone: visits ? ('neutral' as const) : ('danger' as const),
         label: t('installation.finished.worker_stopped'),
-        help: t('installation.finished.worker_stopped_help', { date: text }),
+        help: [
+          t('installation.finished.worker_stopped_help', { date: text }),
+          visits ? t('installation.finished.worker_visits_help') : '',
+        ]
+          .filter(Boolean)
+          .join('. '),
       };
     }
     case 'never_started':
       return {
-        tone: 'warning' as const,
+        tone: visits ? ('neutral' as const) : ('warning' as const),
         label: t('installation.finished.worker_never'),
-        help: t('installation.finished.worker_never_help'),
+        help: visits ? t('installation.finished.worker_visits_help') : t('installation.finished.worker_never_help'),
       };
     default:
       return null;

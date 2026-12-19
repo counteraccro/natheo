@@ -19,6 +19,7 @@ use App\Api\V2\Output\Global\WorkerInformation;
 use App\Api\V2\Resource\Admin\System\Information\AdminSystemInformation;
 use App\Service\Api\Admin\System\Information\ApiAdminInformationService;
 use App\Service\Api\Admin\Tools\Database\ApiAdminDatabaseService;
+use App\Service\Global\BackgroundTask\VisitTasks;
 use App\Service\Global\WorkerStatus;
 use Doctrine\DBAL\Exception;
 use Psr\Container\ContainerExceptionInterface;
@@ -33,6 +34,7 @@ final readonly class AdminSystemInformationProvider implements ProviderInterface
         private ApiAdminInformationService $informationService,
         private ApiAdminDatabaseService $databaseService,
         private WorkerStatus $workerStatus,
+        private VisitTasks $visitTasks,
     ) {}
 
     /**
@@ -60,7 +62,11 @@ final readonly class AdminSystemInformationProvider implements ProviderInterface
             $this->informationService->getCommands(),
         );
         $worker = $this->workerStatus->get();
-        $information->worker = new WorkerInformation($worker['state']->getSlug(), $worker['lastSeenAt']);
+        $information->worker = new WorkerInformation(
+            $worker['state']->getSlug(),
+            $worker['lastSeenAt'],
+            $this->visitTasks->isEnabled(),
+        );
         return $information;
     }
 }
