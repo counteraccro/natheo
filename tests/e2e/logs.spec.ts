@@ -57,6 +57,36 @@ test.describe('super administrateur', () => {
     await expect(page.getByRole('link', { name: logFile() })).toHaveCount(0);
   });
 
+  test('filtre les tâches en arrière-plan et consulte une tâche en échec', async ({ page }) => {
+    const taskRow = (label: string) =>
+      atelier()
+        ? page.getByRole('list', { name: 'Tâches en arrière-plan' }).getByRole('listitem').filter({ hasText: label })
+        : page.getByRole('row').filter({ hasText: label });
+    await page.goto('/admin/fr/logs/tasks');
+    await currentTheme().search(page, 'e2e');
+    await expect(taskRow('Email e2e envoyé')).toBeVisible();
+    await expect(taskRow('e2e-echec.sql')).toBeVisible();
+
+    if (atelier()) {
+      await page.getByRole('group', { name: 'État' }).getByRole('button', { name: 'En échec' }).click();
+    } else {
+      await page.getByRole('combobox', { name: 'État' }).selectOption({ label: 'En échec' });
+    }
+    await expect(page).toHaveURL(/state=failed/);
+    await expect(taskRow('Email e2e envoyé')).toHaveCount(0);
+
+    const row = taskRow('e2e-echec.sql');
+    await (
+      atelier()
+        ? row.getByRole('link', { name: 'e2e-echec.sql', exact: true })
+        : row.getByRole('button', { name: 'Consulter' })
+    ).click();
+    await expect(page).toHaveURL(/\/admin\/fr\/logs\/tasks\/\d+/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('e2e-echec.sql');
+    await expect(page.getByRole('definition').filter({ hasText: 'Disque plein e2e' })).toBeVisible();
+    await expect(page.getByRole('definition').filter({ hasText: 'Visite' })).toBeVisible();
+  });
+
   test('filtre le journal, consulte une action et ses champs modifiés', async ({ page }) => {
     await page.goto('/admin/fr/logs/actions');
     await currentTheme().search(page, 'Journal e2e');

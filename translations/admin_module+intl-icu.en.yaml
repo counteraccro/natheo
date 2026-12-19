@@ -19,6 +19,7 @@ admin_module.menu.info.label: Information
 admin_module.menu.log.label: Logs
 admin_module.menu.log_index.label: 'Log files'
 admin_module.menu.log_actions.label: 'Action log'
+admin_module.menu.log_tasks.label: 'Background tasks'
 admin_module.menu.mail.label: Emails
 admin_module.menu.mail_index.label: 'Email management'
 admin_module.menu.media.label: 'Media library'
