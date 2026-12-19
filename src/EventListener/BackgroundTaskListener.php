@@ -12,6 +12,7 @@ namespace App\EventListener;
 use App\Enum\Admin\System\BackgroundTask\BackgroundTaskType;
 use App\Enum\Admin\Tools\DatabaseManager\DatabaseManagerData;
 use App\Message\Tools\DumpSql;
+use App\Messenger\BackgroundTaskException;
 use App\Messenger\BackgroundTaskStamp;
 use App\Service\Global\BackgroundTask\BackgroundTaskRecorder;
 use App\Service\Global\WorkerStatus;
@@ -92,7 +93,11 @@ final readonly class BackgroundTaskListener
         if ($exception instanceof HandlerFailedException) {
             $exception = array_values($exception->getWrappedExceptions())[0] ?? $exception;
         }
-        $this->recorder->fail($this->getTaskId($event->getEnvelope()), $exception->getMessage(), $event->willRetry());
+        $this->recorder->fail(
+            $this->getTaskId($event->getEnvelope()),
+            $exception instanceof BackgroundTaskException ? $exception->error : $exception->getMessage(),
+            $event->willRetry(),
+        );
     }
 
     /**

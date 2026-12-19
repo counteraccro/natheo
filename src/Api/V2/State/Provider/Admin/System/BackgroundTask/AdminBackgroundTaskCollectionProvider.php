@@ -51,12 +51,12 @@ final readonly class AdminBackgroundTaskCollectionProvider implements ProviderIn
             type: BackgroundTaskTypeFilter::getValue($operation),
             status: BackgroundTaskStatusFilter::getValue($operation),
         );
-        $mapper = new AdminBackgroundTaskMapper();
+        $mapper = new AdminBackgroundTaskMapper($this->translator);
         return $this->paginator->paginate(
             $operation,
             $query,
             $this->backgroundTaskService->getCollection($query, $filters),
-            fn(array $row) => $mapper->map($row, $row['type']->label()->trans($this->translator)),
+            $mapper->map(...),
         );
     }
 }

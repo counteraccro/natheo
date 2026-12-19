@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Tests\Api\V2\Admin\System\BackgroundTask;
 
 use App\Api\V2\Resource\Admin\System\BackgroundTask\AdminBackgroundTask;
+use App\Enum\Admin\System\BackgroundTask\BackgroundTaskError;
 use App\Enum\Admin\System\BackgroundTask\BackgroundTaskSource;
 use App\Enum\Admin\System\BackgroundTask\BackgroundTaskStatus;
 use App\Enum\Admin\System\BackgroundTask\BackgroundTaskType;
@@ -90,6 +91,23 @@ class AdminBackgroundTaskTest extends AppApiV2TestCase
         $this->assertMatchesResourceItemJsonSchema(AdminBackgroundTask::class);
         $this->assertSame('Mot de passe', $this->decode($response)['label']);
         $this->assertProblem($this->get('/admin/background_tasks/999999'), 404);
+    }
+
+    /**
+     * Une erreur connue est traduite dans la langue demandée, un autre message est rendu tel quel
+     * @return void
+     */
+    public function testError(): void
+    {
+        $known = $this->createBackgroundTask(['error' => BackgroundTaskError::INTERRUPTED->value])->getId();
+        $other = $this->createBackgroundTask(['error' => 'Connection timed out'])->getId();
+        $error = fn(?int $id, string $locale) => $this->decode(
+            $this->get('/admin/background_tasks/' . $id . '?locale=' . $locale),
+        )['error'];
+
+        $this->assertStringStartsWith('Le serveur a interrompu', $error($known, 'fr'));
+        $this->assertStringStartsWith('The server interrupted', $error($known, 'en'));
+        $this->assertSame('Connection timed out', $error($other, 'en'));
     }
 
     /**

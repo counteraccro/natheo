@@ -10,24 +10,29 @@ declare(strict_types=1);
 namespace App\Api\V2\Mapper\Admin\System\BackgroundTask;
 
 use App\Api\V2\Resource\Admin\System\BackgroundTask\AdminBackgroundTask;
+use App\Enum\Admin\System\BackgroundTask\BackgroundTaskError;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class AdminBackgroundTaskMapper
 {
+    public function __construct(private TranslatorInterface $translator) {}
+
     /**
      * @param array<string, mixed> $row ligne de BackgroundTaskRepository
-     * @param string $typeLabel nom de la tâche, libellé d'une tâche qui n'en a pas
      * @return AdminBackgroundTask
      */
-    public function map(array $row, string $typeLabel): AdminBackgroundTask
+    public function map(array $row): AdminBackgroundTask
     {
         $resource = new AdminBackgroundTask();
         $resource->id = (int) $row['id'];
         $resource->type = $row['type']->getSlug();
-        $resource->label = (string) $row['label'] === '' ? $typeLabel : $row['label'];
+        $resource->label =
+            (string) $row['label'] === '' ? $row['type']->label()->trans($this->translator) : $row['label'];
         $resource->status = $row['status']->getSlug();
         $resource->source = $row['source']?->getSlug();
         $resource->attempts = (int) $row['attempts'];
-        $resource->error = $row['error'];
+        $error = BackgroundTaskError::tryFrom((string) $row['error']);
+        $resource->error = $error?->label()->trans($this->translator) ?? $row['error'];
         $resource->createdAt = $row['createdAt']->format(\DateTimeInterface::ATOM);
         $resource->startedAt = $row['startedAt']?->format(\DateTimeInterface::ATOM);
         $resource->finishedAt = $row['finishedAt']?->format(\DateTimeInterface::ATOM);

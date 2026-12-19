@@ -12,6 +12,7 @@ namespace App\Tests\Service\Global\BackgroundTask;
 use App\Entity\Admin\Notification;
 use App\Entity\Admin\System\BackgroundTask;
 use App\Entity\Admin\System\WorkerHeartbeat;
+use App\Enum\Admin\System\BackgroundTask\BackgroundTaskError;
 use App\Enum\Admin\System\BackgroundTask\BackgroundTaskSource;
 use App\Enum\Admin\System\BackgroundTask\BackgroundTaskStatus;
 use App\Enum\Admin\System\BackgroundTask\BackgroundTaskType;
@@ -66,7 +67,10 @@ class VisitTasksTest extends AppWebTestCase
     protected function tearDown(): void
     {
         $this->state->release();
-        (new Filesystem())->remove([$this->getStateFile(), self::getContainer()->getParameter('app.dump_directory')]);
+        (new Filesystem())->remove([
+            $this->getStateFile(),
+            rtrim(self::getContainer()->getParameter('app.dump_directory'), '/'),
+        ]);
         parent::tearDown();
     }
 
@@ -193,13 +197,63 @@ class VisitTasksTest extends AppWebTestCase
         $this->assertSame([], $this->handled);
         $task = $this->getTasks()[0];
         $this->assertSame(BackgroundTaskStatus::FAILED, $task->getStatus());
-        $this->assertStringContainsString('interrompu', (string) $task->getError());
+        $this->assertSame(BackgroundTaskError::INTERRUPTED->value, $task->getError());
         $this->assertSame(0, $this->countMessages('async'));
         $this->assertSame(1, $this->countMessages('failed'));
         $this->assertNull($this->state->read()['messageId']);
         $notifications = $this->em->getRepository(Notification::class)->findAll();
         $this->assertCount(1, $notifications);
         $this->assertStringContainsString('coupee.sql', (string) $notifications[0]->getParameters());
+    }
+
+    /**
+     * Une sauvegarde en échec va dans la file des échecs même si son auteur a été supprimé
+     * @return void
+     */
+    public function testFailureWithoutUser(): void
+    {
+        $directory = self::getContainer()->getParameter('app.dump_directory');
+        (new Filesystem())->remove($directory);
+        (new Filesystem())->dumpFile(rtrim($directory, '/'), '');
+        $this->dispatchDump('orpheline', 999999);
+
+        $this->createVisitTasks(realBus: true)->run(true);
+
+        $task = $this->getTasks()[0];
+        $this->assertSame(
+            [BackgroundTaskStatus::FAILED, BackgroundTaskError::BACKUP_NOT_WRITABLE->value],
+            [$task->getStatus(), $task->getError()],
+        );
+        $this->assertSame([0, 1], [$this->countMessages('async'), $this->countMessages('failed')]);
+        $this->assertNull($this->state->read()['messageId']);
+        $this->assertSame([], $this->em->getRepository(Notification::class)->findAll());
+    }
+
+    /**
+     * Une sauvegarde réussie reste réussie si son auteur a été supprimé
+     * @return void
+     */
+    public function testSuccessWithoutUser(): void
+    {
+        $this->dispatchDump('orpheline', 999999);
+        $this->createVisitTasks(realBus: true)->run(true);
+
+        $this->assertSame(BackgroundTaskStatus::SUCCESS, $this->getTasks()[0]->getStatus());
+    }
+
+    /**
+     * L'historique donne le nom du fichier écrit, pas celui demandé
+     * @return void
+     */
+    public function testWrittenFileName(): void
+    {
+        $directory = self::getContainer()->getParameter('app.dump_directory');
+        (new Filesystem())->dumpFile($directory . 'double.sql.part', '');
+        $this->dispatchDump('double');
+        $this->createVisitTasks(realBus: true)->run(true);
+
+        $this->assertFileExists($directory . 'double-2.sql');
+        $this->assertSame('double-2.sql', $this->getTasks()[0]->getLabel());
     }
 
     /**
@@ -307,17 +361,18 @@ class VisitTasksTest extends AppWebTestCase
 
     /**
      * @param string $name
+     * @param int|null $userId auteur, un nouveau compte par défaut
      * @return void
      */
-    private function dispatchDump(string $name): void
+    private function dispatchDump(string $name, ?int $userId = null): void
     {
-        $user = $this->createUserSuperAdmin();
+        $userId ??= (int) $this->createUserSuperAdmin()->getId();
         self::getContainer()
             ->get(MessageBusInterface::class)
             ->dispatch(
                 new DumpSql(
                     ['filename' => $name, 'all' => false, 'tables' => ['api_token'], 'data' => 'table'],
-                    (int) $user->getId(),
+                    $userId,
                 ),
             );
     }

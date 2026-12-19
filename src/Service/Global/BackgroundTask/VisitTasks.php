@@ -9,14 +9,15 @@ declare(strict_types=1);
 
 namespace App\Service\Global\BackgroundTask;
 
+use App\Enum\Admin\System\BackgroundTask\BackgroundTaskError;
 use App\Enum\Admin\System\BackgroundTask\BackgroundTaskSource;
 use App\Enum\Admin\System\Information\WorkerState;
+use App\Messenger\BackgroundTaskException;
 use App\Service\Global\WorkerStatus;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
-use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
@@ -158,7 +159,8 @@ class VisitTasks
             new WorkerMessageFailedEvent(
                 $envelope,
                 WorkerStatus::TRANSPORT,
-                new UnrecoverableMessageHandlingException(
+                new BackgroundTaskException(
+                    BackgroundTaskError::INTERRUPTED,
                     'Traitement interrompu par le serveur (durée ou mémoire maximale dépassée)',
                 ),
             ),

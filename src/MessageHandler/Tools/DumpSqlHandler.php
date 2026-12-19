@@ -11,10 +11,13 @@ namespace App\MessageHandler\Tools;
 
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Global\Notification\Notification;
+use App\Enum\Admin\System\BackgroundTask\BackgroundTaskError;
 use App\Enum\Admin\Tools\DatabaseManager\DatabaseBackupContent;
 use App\Enum\Admin\Tools\DatabaseManager\DatabaseManagerData;
 use App\Message\Tools\DumpSql;
+use App\Messenger\BackgroundTaskException;
 use App\Service\Admin\NotificationService;
+use App\Service\Global\BackgroundTask\BackgroundTaskRecorder;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
@@ -54,6 +57,7 @@ class DumpSqlHandler
         private EntityManagerInterface $entityManager,
         private ParameterBagInterface $parameterBag,
         private UrlGeneratorInterface $router,
+        private BackgroundTaskRecorder $recorder,
     ) {}
 
     /**
@@ -74,19 +78,23 @@ class DumpSqlHandler
         $directory = $this->parameterBag->get('app.dump_directory');
         $fileName = $this->getAvailableFileName($directory, $name);
         $path = $directory . $fileName;
+        $this->recorder->relabel($fileName);
 
         $this->removeAbandonedFiles($directory);
         try {
             $this->writeDump($path . self::PART_EXTENSION, $options);
             (new Filesystem())->rename($path . self::PART_EXTENSION, $path);
+        } catch (IOException $e) {
+            throw new BackgroundTaskException(BackgroundTaskError::BACKUP_NOT_WRITABLE, $e->getMessage(), $e);
         } catch (\Throwable $e) {
-            throw new UnrecoverableMessageHandlingException(
-                'Echec de la génération du dump SQL ' . $fileName . ' : ' . $e->getMessage(),
-                previous: $e,
-            );
+            throw new UnrecoverableMessageHandlingException($e->getMessage(), previous: $e);
         }
 
         $user = $this->notificationService->findOneById(User::class, $dumpSql->getUserId());
+        // Compte supprimé depuis la demande
+        if ($user === null) {
+            return;
+        }
         $this->notificationService->add($user, Notification::DUMP_SQL->value, [
             'file' => $fileName,
             'url' => $this->router->generate('admin_app', [

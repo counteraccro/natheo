@@ -24,7 +24,7 @@ When the worker is not active, `VisitTasks` (`src/Service/Global/BackgroundTask/
 - `VisitTasksState` holds the lock and the state in `var/visit_tasks.json`. A message found there at the next run was cut by the server: it goes to the `failed` queue without a new try.
 - `VisitTasksDispatcher` keeps the worker heartbeat out of these runs.
 
-`BackgroundTaskListener` records each queued message and each purge in `background_task`, shown in « Tâches en arrière-plan » (`/admin/{locale}/logs/tasks`). Only the subject of an email is kept, not its recipient.
+`BackgroundTaskListener` records each queued message and each purge in `background_task`, shown in « Tâches en arrière-plan » (`/admin/{locale}/logs/tasks`). Only the subject of an email is kept, not its recipient; email addresses quoted by an error are masked. A known failure throws `BackgroundTaskException` with a `BackgroundTaskError`, stored by its value and translated when read; other messages are stored as they are.
 
 ### Tests
 `NotInstalledTrait` starts a PHPUnit test on a site that is not installed, its files in `var/installation_test`. The Playwright journey (`tests/e2e/installation.spec.ts`, project `installation`) runs on a second PHP server with `NATHEO_INSTALLED=0` and simulates the whole API. An unexpected call is aborted.

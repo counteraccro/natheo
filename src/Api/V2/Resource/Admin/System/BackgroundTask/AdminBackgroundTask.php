@@ -126,7 +126,7 @@ final class AdminBackgroundTask
     public int $attempts = 0;
 
     /**
-     * Message de la dernière erreur
+     * Message de la dernière erreur, traduit quand elle est connue
      */
     #[ApiProperty(required: true)]
     #[Groups(['admin_background_task:read'])]

@@ -82,6 +82,32 @@ class BackgroundTaskRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param int $id
+     * @param string $label
+     * @return void
+     * @throws Exception
+     */
+    public function relabel(int $id, string $label): void
+    {
+        $this->getEntityManager()
+            ->getConnection()
+            ->update($this->getClassMetadata()->getTableName(), ['label' => mb_substr($label, 0, 255)], ['id' => $id]);
+    }
+
+    /**
+     * @param int $id
+     * @return string|null null pour une tâche absente ou sans libellé
+     * @throws Exception
+     */
+    public function findLabel(int $id): ?string
+    {
+        $label = $this->getEntityManager()
+            ->getConnection()
+            ->fetchOne('SELECT label FROM ' . $this->getClassMetadata()->getTableName() . ' WHERE id = ?', [$id]);
+        return is_string($label) ? $label : null;
+    }
+
+    /**
      * Enregistre le résultat d'un essai
      * @param int $id
      * @param BackgroundTaskStatus $status

@@ -49,7 +49,7 @@ class BackgroundTask
     private int $attempts = 0;
 
     /**
-     * Message de la dernière erreur
+     * Message de la dernière erreur ou valeur de BackgroundTaskError
      */
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $error = null;

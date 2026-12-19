@@ -13,7 +13,9 @@ use App\Entity\Admin\System\User;
 use App\Enum\Admin\Global\Notification\Notification;
 use App\Enum\Admin\Tools\DatabaseManager\DatabaseManagerData;
 use App\Message\Tools\DumpSql;
+use App\Messenger\BackgroundTaskStamp;
 use App\Service\Admin\NotificationService;
+use App\Service\Global\BackgroundTask\BackgroundTaskRecorder;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
@@ -26,7 +28,11 @@ use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
 #[AsEventListener(priority: -10)]
 final readonly class DumpSqlFailureListener
 {
-    public function __construct(private NotificationService $notificationService, private LoggerInterface $logger) {}
+    public function __construct(
+        private NotificationService $notificationService,
+        private BackgroundTaskRecorder $recorder,
+        private LoggerInterface $logger,
+    ) {}
 
     /**
      * @param WorkerMessageFailedEvent $event
@@ -44,8 +50,14 @@ final readonly class DumpSqlFailureListener
         $this->logger->error($exception->getMessage(), ['exception' => $exception]);
 
         $user = $this->notificationService->findOneById(User::class, $message->getUserId());
+        // Compte supprimé depuis la demande
+        if ($user === null) {
+            return;
+        }
+        $label = $this->recorder->getLabel($event->getEnvelope()->last(BackgroundTaskStamp::class)?->taskId);
         $this->notificationService->add($user, Notification::DUMP_SQL_ERROR->value, [
-            'file' => ($message->getOptions()['filename'] ?? '') . DatabaseManagerData::FILE_DUMP_EXTENSION->value,
+            'file' =>
+                $label ?? ($message->getOptions()['filename'] ?? '') . DatabaseManagerData::FILE_DUMP_EXTENSION->value,
         ]);
     }
 }

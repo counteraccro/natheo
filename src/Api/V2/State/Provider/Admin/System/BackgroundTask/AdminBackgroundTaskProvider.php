@@ -43,6 +43,6 @@ final readonly class AdminBackgroundTaskProvider implements ProviderInterface
         if ($row === null) {
             throw new NotFoundException($this->translator->trans('log.error.task_not_found', domain: 'log'));
         }
-        return (new AdminBackgroundTaskMapper())->map($row, $row['type']->label()->trans($this->translator));
+        return (new AdminBackgroundTaskMapper($this->translator))->map($row);
     }
 }
