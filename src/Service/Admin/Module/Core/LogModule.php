@@ -3,8 +3,8 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
- * Module des logs : fichiers de log de l'application et journal des actions du back-office
+ * @version 1.3
+ * Module des logs : fichiers de log, journal des actions et tâches en arrière-plan
  */
 
 namespace App\Service\Admin\Module\Core;
@@ -71,6 +71,16 @@ final class LogModule implements AdminModuleInterface
                 route: 'log_actions',
                 path: 'logs/actions',
                 operation: 'admin_action_log_get_collection',
+            ),
+            new AdminMenuItem(
+                id: 'log_tasks',
+                label: t('admin_module.menu.log_tasks.label', domain: 'admin_module'),
+                icon: 'M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
+                parent: self::ID,
+                position: 30,
+                route: 'log_tasks',
+                path: 'logs/tasks',
+                operation: 'admin_background_task_get_collection',
             ),
         ];
     }

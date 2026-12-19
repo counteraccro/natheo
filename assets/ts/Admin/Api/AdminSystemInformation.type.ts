@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Ressource des informations système de l'API v2
  */
 
@@ -21,6 +21,8 @@ export interface AdminInformationCommand {
 export interface AdminWorkerInformation {
   state: 'active' | 'stopped' | 'never_started';
   lastSeenAt: string | null;
+  /** Vrai quand les visites traitent les tâches si la commande ne tourne pas */
+  visitTasks: boolean;
 }
 
 /** GET /admin/system_information ; une limite vaut null quand elle est retirée, les tailles sont en octets */

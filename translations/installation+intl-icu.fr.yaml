@@ -138,3 +138,4 @@ installation.finished.worker_stopped: 'Arrêtée'
 installation.finished.worker_stopped_help: 'Vue pour la dernière fois le {date}'
 installation.finished.worker_never: 'Jamais lancée'
 installation.finished.worker_never_help: "Les emails partiront après son lancement."
+installation.finished.worker_visits_help: 'Commande recommandée. Sans elle, les emails et les sauvegardes sont traités pendant les visites du site.'

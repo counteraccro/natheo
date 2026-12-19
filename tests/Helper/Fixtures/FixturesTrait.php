@@ -15,6 +15,7 @@ use App\Tests\Helper\Fixtures\Content\MenuFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\PageFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\TagFixturesTrait;
 use App\Tests\Helper\Fixtures\System\ActionLogFixturesTrait;
+use App\Tests\Helper\Fixtures\System\BackgroundTaskFixturesTrait;
 use App\Tests\Helper\Fixtures\System\ApiTokenFixturesTrait;
 use App\Tests\Helper\Fixtures\System\MailFixturesTrait;
 use App\Tests\Helper\Fixtures\System\NotificationFixturesTrait;
@@ -41,6 +42,7 @@ trait FixturesTrait
         ApiTokenFixturesTrait,
         TranslationOverrideFixturesTrait,
         ActionLogFixturesTrait,
+        BackgroundTaskFixturesTrait,
         SqlManagerFixturesTrait,
         FaqFixturesTrait,
         MediaFolderFixturesTrait,

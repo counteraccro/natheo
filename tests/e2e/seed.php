@@ -20,6 +20,9 @@ use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Global\Notification\Notification as NotificationKey;
 use App\Enum\Admin\Global\Notification\NotificationKeyConfig;
+use App\Enum\Admin\System\BackgroundTask\BackgroundTaskSource;
+use App\Enum\Admin\System\BackgroundTask\BackgroundTaskStatus;
+use App\Enum\Admin\System\BackgroundTask\BackgroundTaskType;
 use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Kernel;
@@ -152,6 +155,14 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
             'action' => 'delete',
             'resourceId' => '999999',
             'label' => 'Journal e2e supprimé',
+        ]);
+        $this->createBackgroundTask(['label' => 'Email e2e envoyé']);
+        $this->createBackgroundTask([
+            'type' => BackgroundTaskType::DATABASE_BACKUP,
+            'label' => 'e2e-echec.sql',
+            'status' => BackgroundTaskStatus::FAILED,
+            'source' => BackgroundTaskSource::VISIT,
+            'error' => 'Disque plein e2e',
         ]);
     }
 

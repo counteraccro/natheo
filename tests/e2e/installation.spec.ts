@@ -86,7 +86,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         '/steps/data': () => step('data'),
         '/steps/demo': () => step('demo'),
         '/steps/finish': () => step('finish', 'worker'),
-        '/worker': () => ({ body: { state: workerState, lastSeenAt: null } }),
+        '/worker': () => ({ body: { state: workerState, lastSeenAt: null, visitTasks: true } }),
       });
 
       await page.goto('/');
@@ -138,6 +138,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       ]);
       await expect(page.getByText('php bin/console messenger:consume async')).toBeVisible();
       await expect(page.getByRole('status')).toContainText('Jamais lancée');
+      await expect(page.getByRole('status')).toContainText('pendant les visites du site');
       workerState = 'active';
       await expect(page.getByRole('status')).toHaveText('Active', { timeout: 15_000 });
       await expect(page.getByRole('link', { name: 'Se connecter' })).toHaveAttribute('href', '/fr/admin/login');

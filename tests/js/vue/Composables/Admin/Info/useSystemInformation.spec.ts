@@ -42,7 +42,7 @@ const INFO: AdminSystemInformation = {
     { name: 'natheo:action-log:purge', description: 'Supprime les anciennes actions.', usage: 'schedule' },
     { name: 'messenger:consume async', description: 'Traite les tâches.', usage: 'worker' },
   ],
-  worker: { state: 'active', lastSeenAt: '2026-12-18T09:00:00+00:00' },
+  worker: { state: 'active', lastSeenAt: '2026-12-18T09:00:00+00:00', visitTasks: false },
 };
 
 /** Traducteur de test : la clé suivie de ses paramètres */
@@ -72,8 +72,21 @@ describe('informationSections', () => {
     const stopped = rowOf({ ...INFO, worker: { ...INFO.worker, state: 'stopped' } }, 'info.natheo.worker');
     expect(stopped?.badge).toBe('danger');
     expect(stopped?.value).toMatch(/stopped\|18\/12\/2026/);
-    const never = rowOf({ ...INFO, worker: { state: 'never_started', lastSeenAt: null } }, 'info.natheo.worker');
+    const never = rowOf(
+      { ...INFO, worker: { state: 'never_started', lastSeenAt: null, visitTasks: false } },
+      'info.natheo.worker'
+    );
     expect(never).toMatchObject({ badge: 'warning', value: 'info.natheo.worker_value(never_started|)' });
+  });
+
+  it('dit ce qui traite les tâches en arrière-plan', () => {
+    const tasks = (worker: Partial<AdminSystemInformation['worker']>) =>
+      rowOf({ ...INFO, worker: { ...INFO.worker, ...worker } }, 'info.natheo.tasks');
+    expect(tasks({})?.value).toBe('info.natheo.tasks_value(command)');
+    expect(tasks({ state: 'stopped' })?.value).toBe('info.natheo.tasks_value(none)');
+    expect(tasks({ state: 'stopped', visitTasks: true })?.value).toBe('info.natheo.tasks_value(visit)');
+    const stopped = { ...INFO, worker: { ...INFO.worker, state: 'stopped' as const, visitTasks: true } };
+    expect(rowOf(stopped, 'info.natheo.worker')?.badge).toBe('neutral');
   });
 
   it('rapporte la plus petite taille d’envoi dans la note', () => {

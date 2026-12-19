@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 2.6
+ * @version 2.7
  * Client de l'API v2, commun au site public et au back-office
  */
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
@@ -52,7 +52,13 @@ interface ApiRequest {
   signal?: AbortSignal;
 }
 
+/** En-tête d'une réponse qui demande de lancer les tâches en arrière-plan */
+const BACKGROUND_TASKS_HEADER = 'X-Background-Tasks';
+
 export class ApiClient {
+  /** Une seule demande à la fois par page */
+  private static runningTasks = false;
+
   constructor(private readonly options: ApiClientOptions) {}
 
   get locale(): string {
@@ -210,6 +216,7 @@ export class ApiClient {
     retried: boolean = false
   ): Promise<Response> {
     const response = await perform(await this.authorization());
+    if (response.headers.has(BACKGROUND_TASKS_HEADER)) void this.runBackgroundTasks();
     if (response.status === 401 && !retried && this.options.onUnauthorized && (await this.options.onUnauthorized())) {
       return this.authorized(perform, true);
     }
@@ -217,6 +224,25 @@ export class ApiClient {
       throw await ApiError.fromResponse(response);
     }
     return response;
+  }
+
+  /**
+   * Lance les tâches en arrière-plan sans faire attendre l'appelant ; un échec est ignoré, la page suivante réessaie
+   */
+  private async runBackgroundTasks(): Promise<void> {
+    if (ApiClient.runningTasks) return;
+    ApiClient.runningTasks = true;
+    try {
+      await fetch(this.buildUrl('/background_task_runs'), {
+        method: 'POST',
+        headers: { Accept: 'application/ld+json' },
+        keepalive: true,
+      });
+    } catch {
+      // Réseau coupé ou page quittée
+    } finally {
+      ApiClient.runningTasks = false;
+    }
   }
 
   private static async resourceOf<T>(response: Response): Promise<ApiResource<T>> {

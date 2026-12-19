@@ -59,6 +59,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Un site existant doit ajouter `NATHEO_INSTALLED=1` dans son `.env.local`. Sans cette ligne, ses pages renvoient vers l'installation ([#607](https://github.com/counteraccro/natheo/issues/607))
 - Un mot de passe encodé dans `DATABASE_URL` s'écrit avec un seul `%` (`%40` pour `@`), une adresse écrite avec `%%40` est à corriger ([#607](https://github.com/counteraccro/natheo/issues/607))
 - Les routes `installation_*` (étapes et appels AJAX) sont remplacées par la seule route `installation`, ainsi que `InstallationService`, `InstallRequirementsChecker`, `InstallationTranslate`, les templates `installation/`, les écrans Vue `InstallationStep*.vue` et les styles `assets/styles/admin/`. La méthode `EnvFile::write()` écrit dans `.env.local` ([#607](https://github.com/counteraccro/natheo/issues/607))
+- `DumpSqlHandler`, `PurgeActionLogCommand` et `PurgeNotificationCommand` changent de constructeur, une surcharge de ces classes est à adapter ([#612](https://github.com/counteraccro/natheo/issues/612))
 
 ### Ajouté
 
@@ -110,6 +111,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Journal des actions : option système de durée de conservation (3 mois à 2 ans, 1 an par défaut, ou illimitée) et commande `natheo:action-log:purge` qui supprime les actions plus anciennes, à lancer une fois par jour par une tâche planifiée de l'hébergement. Les purges du journal et des notifications sont tracées dans un nouveau fichier de log `maintenance` ([#602](https://github.com/counteraccro/natheo/issues/602))
 - Informations : liste des commandes à lancer sur le serveur, avec leur rôle et le moment où les lancer, aussi servie par `GET /api/v2/admin/system_information` (`commands`) ([#602](https://github.com/counteraccro/natheo/issues/602))
 - État de la commande `messenger:consume` (active, arrêtée, jamais lancée) à la fin de l'installation et dans l'écran Informations ([#607](https://github.com/counteraccro/natheo/issues/607))
+- Emails, sauvegardes de la base et purges traités pendant les visites du site quand `messenger:consume` ne tourne pas, pour les hébergements sans console. Un front qui n'utilise pas `ApiClient` appelle `POST /api/v2/background_task_runs` quand une réponse porte l'en-tête `X-Background-Tasks` ([#612](https://github.com/counteraccro/natheo/issues/612))
+- Écran « Tâches en arrière-plan » dans les logs : historique des emails, sauvegardes et purges, avec leur état et la cause des échecs. La commande `natheo:background-task:purge` et l'option « durée de conservation » limitent cet historique à 90 jours par défaut ([#612](https://github.com/counteraccro/natheo/issues/612))
 
 ### Modifié
 
@@ -169,6 +172,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - L'installation hors mode debug ne charge plus les valeurs de démonstration des options (adresse locale, scripts, liens des réseaux de l'auteur, bandeau de consentement) ([#594](https://github.com/counteraccro/natheo/issues/594))
 - Utilisateurs : les emails de désactivation et de réactivation du compte partent quand un administrateur change l'état d'un compte ([#593](https://github.com/counteraccro/natheo/issues/593))
 - Informations : la taille maximale d'envoi restait vide. Sous PostgreSQL ou sans port, le type et le serveur de la base étaient faux, et un serveur web sans nom provoquait un avertissement PHP ([#601](https://github.com/counteraccro/natheo/issues/601))
+- Une sauvegarde de base interrompue n'apparaît plus dans la liste des sauvegardes, et une sauvegarde en échec rejoint la file des échecs avec une notification ([#612](https://github.com/counteraccro/natheo/issues/612))
 
 ### Sécurité
 

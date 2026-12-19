@@ -158,6 +158,19 @@ class LoggerService extends AppService
     }
 
     /**
+     * Trace la purge de l'historique des tâches en arrière-plan
+     * @param int $count nombre de tâches supprimées
+     * @param int $days durée de conservation
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function logBackgroundTaskPurge(int $count, int $days): void
+    {
+        $this->logMaintenance(t('log.message.purge_background_task', ['count' => $count, 'days' => $days], 'log'));
+    }
+
+    /**
      * Trace la purge des notifications lues
      * @param int $count nombre de notifications supprimées
      * @param int $days durée de conservation en jours

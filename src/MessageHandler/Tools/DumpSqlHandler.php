@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Gestionnaire de Message qui permet de créer un dump SQL en fonction des options
  */
 
@@ -11,10 +11,13 @@ namespace App\MessageHandler\Tools;
 
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Global\Notification\Notification;
+use App\Enum\Admin\System\BackgroundTask\BackgroundTaskError;
 use App\Enum\Admin\Tools\DatabaseManager\DatabaseBackupContent;
 use App\Enum\Admin\Tools\DatabaseManager\DatabaseManagerData;
 use App\Message\Tools\DumpSql;
+use App\Messenger\BackgroundTaskException;
 use App\Service\Admin\NotificationService;
+use App\Service\Global\BackgroundTask\BackgroundTaskRecorder;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
@@ -24,11 +27,11 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[AsMessageHandler]
@@ -39,17 +42,28 @@ class DumpSqlHandler
      */
     private const int INSERT_BATCH_SIZE = 500;
 
+    /**
+     * Extension d'un dump en cours d'écriture
+     */
+    private const string PART_EXTENSION = '.part';
+
+    /**
+     * Secondes après lesquelles un dump encore en cours d'écriture est abandonné
+     */
+    private const int PART_LIFETIME = 86400;
+
     public function __construct(
         private NotificationService $notificationService,
         private EntityManagerInterface $entityManager,
         private ParameterBagInterface $parameterBag,
         private UrlGeneratorInterface $router,
-        private LoggerInterface $logger,
+        private BackgroundTaskRecorder $recorder,
     ) {}
 
     /**
      * @param DumpSql $dumpSql
      * @return void
+     * @throws UnrecoverableMessageHandlingException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -64,19 +78,23 @@ class DumpSqlHandler
         $directory = $this->parameterBag->get('app.dump_directory');
         $fileName = $this->getAvailableFileName($directory, $name);
         $path = $directory . $fileName;
+        $this->recorder->relabel($fileName);
 
-        $user = $this->notificationService->findOneById(User::class, $dumpSql->getUserId());
-
+        $this->removeAbandonedFiles($directory);
         try {
-            $this->writeDump($path, $options);
+            $this->writeDump($path . self::PART_EXTENSION, $options);
+            (new Filesystem())->rename($path . self::PART_EXTENSION, $path);
+        } catch (IOException $e) {
+            throw new BackgroundTaskException(BackgroundTaskError::BACKUP_NOT_WRITABLE, $e->getMessage(), $e);
         } catch (\Throwable $e) {
-            $this->logger->error('Echec de la génération du dump SQL ' . $fileName . ' : ' . $e->getMessage(), [
-                'exception' => $e,
-            ]);
-            $this->notificationService->add($user, Notification::DUMP_SQL_ERROR->value, ['file' => $fileName]);
-            return;
+            throw new UnrecoverableMessageHandlingException($e->getMessage(), previous: $e);
         }
 
+        $user = $this->notificationService->findOneById(User::class, $dumpSql->getUserId());
+        // Compte supprimé depuis la demande
+        if ($user === null) {
+            return;
+        }
         $this->notificationService->add($user, Notification::DUMP_SQL->value, [
             'file' => $fileName,
             'url' => $this->router->generate('admin_app', [
@@ -98,12 +116,29 @@ class DumpSqlHandler
         $extension = DatabaseManagerData::FILE_DUMP_EXTENSION->value;
         $candidate = $name;
         $i = 1;
-        while (is_file($directory . $candidate . $extension)) {
+        while (
+            is_file($directory . $candidate . $extension) ||
+            is_file($directory . $candidate . $extension . self::PART_EXTENSION)
+        ) {
             $suffix = '-' . ++$i;
             // Le nom suffixé doit rester valide pour pouvoir être téléchargé et supprimé
             $candidate = substr($name, 0, 100 - strlen($suffix)) . $suffix;
         }
         return $candidate . $extension;
+    }
+
+    /**
+     * Supprime les fichiers laissés par une écriture interrompue avec le processus
+     * @param string $directory
+     * @return void
+     */
+    private function removeAbandonedFiles(string $directory): void
+    {
+        foreach (glob($directory . '*' . self::PART_EXTENSION) ?: [] as $file) {
+            if (time() - (int) filemtime($file) > self::PART_LIFETIME) {
+                (new Filesystem())->remove($file);
+            }
+        }
     }
 
     /**

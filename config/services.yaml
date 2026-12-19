@@ -35,6 +35,8 @@ parameters:
     app.installed: '%env(bool:NATHEO_INSTALLED)%' # faux tant que le site n'est pas installé
     app.env_directory: '%kernel.project_dir%' # dossier du fichier .env.local
     app.installation.lock_file: '%kernel.project_dir%/var/installation.lock' # installation en cours
+    app.visit_tasks.enabled: true # tâches en arrière-plan traitées pendant les visites quand messenger:consume ne tourne pas
+    app.visit_tasks.state_file: '%kernel.project_dir%/var/visit_tasks.json'
     app.folder.upload.avatar: '%kernel.project_dir%/public/uploads/avatars'
     app.path.avatar: 'uploads/avatars/'
 
@@ -79,6 +81,9 @@ when@test:
         # Fichiers de l'installation écrits hors de ceux du poste
         app.env_directory: '%kernel.project_dir%/var/installation_test'
         app.installation.lock_file: '%kernel.project_dir%/var/installation_test/installation.lock'
+        # Les tests lancent eux-mêmes le traitement des tâches
+        app.visit_tasks.enabled: false
+        app.visit_tasks.state_file: '%kernel.project_dir%/var/visit_tasks_test.json'
         # Surcharges des ressources de test (tests/Api/V2/Resource) en plus de celles du projet
         app.overwrite_files:
             - '%kernel.project_dir%/config/cms/overwrite.yaml'

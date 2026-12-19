@@ -12,6 +12,7 @@ use App\MessageHandler\Tools\DumpSqlHandler;
 use App\Repository\Admin\NotificationRepository;
 use App\Tests\AppWebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 
 class DumpSqlHandlerTest extends AppWebTestCase
 {
@@ -35,7 +36,7 @@ class DumpSqlHandlerTest extends AppWebTestCase
     public function tearDown(): void
     {
         // Dossier propre à l'environnement de test, il peut être vidé sans risque
-        (new Filesystem())->remove($this->getDumpDirectory());
+        (new Filesystem())->remove(rtrim($this->getDumpDirectory(), '/'));
         parent::tearDown();
     }
 
@@ -258,6 +259,50 @@ class DumpSqlHandlerTest extends AppWebTestCase
         $this->assertStringStartsWith(DatabaseManagerData::FILE_NAME_DUMP->value, $parameters[0]['file']);
         $this->assertFileExists($this->getPath($parameters[0]['file']));
         $this->assertFileDoesNotExist(self::$kernel->getProjectDir() . '/public/evil.sql');
+    }
+
+    /**
+     * Une erreur d'écriture passe la tâche en échec, sans fichier incomplet dans les sauvegardes
+     * @return void
+     */
+    public function testInvokeFailure(): void
+    {
+        $userAdm = $this->createUserSuperAdmin();
+        // Un fichier à la place du dossier des dumps empêche l'écriture
+        $this->fileSystem->remove($this->getDumpDirectory());
+        $this->fileSystem->dumpFile(rtrim($this->getDumpDirectory(), '/'), '');
+
+        $this->expectException(UnrecoverableMessageHandlingException::class);
+        $this->dumpSqlHandler->__invoke(
+            new DumpSql(
+                ['filename' => 'test', 'all' => false, 'tables' => ['api_token'], 'data' => 'table'],
+                $userAdm->getId(),
+            ),
+        );
+    }
+
+    /**
+     * Un fichier abandonné en cours d'écriture est supprimé après un jour, un plus récent est gardé
+     * @return void
+     */
+    public function testAbandonedFiles(): void
+    {
+        $userAdm = $this->createUserSuperAdmin();
+        $this->fileSystem->dumpFile($this->getPath('ancien.sql.part'), '');
+        $this->fileSystem->touch($this->getPath('ancien.sql.part'), time() - 90000);
+        $this->fileSystem->dumpFile($this->getPath('test.sql.part'), '');
+
+        $this->dumpSqlHandler->__invoke(
+            new DumpSql(
+                ['filename' => 'test', 'all' => false, 'tables' => ['api_token'], 'data' => 'table'],
+                $userAdm->getId(),
+            ),
+        );
+
+        $this->assertFileDoesNotExist($this->getPath('ancien.sql.part'));
+        $this->assertFileExists($this->getPath('test.sql.part'));
+        $this->assertFileExists($this->getPath('test-2.sql'));
+        $this->assertFileDoesNotExist($this->getPath('test-2.sql.part'));
     }
 
     /**

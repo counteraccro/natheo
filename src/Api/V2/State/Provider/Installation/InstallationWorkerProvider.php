@@ -15,6 +15,7 @@ use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Output\Global\WorkerInformation;
 use App\Service\Api\Installation\InstallationRunner;
 use App\Service\Api\Installation\InstallationWorkerToken;
+use App\Service\Global\BackgroundTask\VisitTasks;
 use App\Service\Global\WorkerStatus;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -27,6 +28,7 @@ final readonly class InstallationWorkerProvider implements ProviderInterface
     public function __construct(
         private InstallationWorkerToken $workerToken,
         private WorkerStatus $workerStatus,
+        private VisitTasks $visitTasks,
         private TranslatorInterface $translator,
     ) {}
 
@@ -44,6 +46,10 @@ final readonly class InstallationWorkerProvider implements ProviderInterface
             throw new NotFoundException($this->translator->trans('api_errors.not.found', domain: 'api_errors'));
         }
         $status = $this->workerStatus->get();
-        return new WorkerInformation($status['state']->getSlug(), $status['lastSeenAt']);
+        return new WorkerInformation(
+            $status['state']->getSlug(),
+            $status['lastSeenAt'],
+            $this->visitTasks->isEnabled(),
+        );
     }
 }

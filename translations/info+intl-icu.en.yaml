@@ -15,6 +15,8 @@ info.natheo.site_url: "Site address"
 info.natheo.symfony: "Symfony"
 info.natheo.worker: "messenger:consume command"
 info.natheo.worker_value: "{state, select, active {Running} stopped {Stopped, last seen on {date}} never_started {Never started} other {{state}}}"
+info.natheo.tasks: 'Background tasks'
+info.natheo.tasks_value: '{mode, select, command {Processed by the command} visit {Processed during visits, command recommended} other {Waiting for the command to be started}}'
 info.server.title: "Server"
 info.server.web_server: "Web server"
 info.server.php_version: "PHP version"
@@ -51,6 +53,7 @@ info.command_role.install: "Creates the database and its tables, then loads the 
 info.command_role.migrations_migrate: "Updates the structure of the database."
 info.command_role.messenger_consume: "Processes the tasks run in the background (emails, database backups)."
 info.command_role.action_log_purge: "Deletes the log actions older than the retention period."
+info.command_role.background_task_purge: 'Deletes the background tasks older than the retention period.'
 info.command_role.notification_purge: "Deletes the read notifications older than the option's period."
 info.command_role.translations_update: "Updates the translation files of every language."
 info.command_role.install_test_database: "Creates or updates the test database."

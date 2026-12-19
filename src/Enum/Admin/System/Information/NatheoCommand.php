@@ -25,6 +25,8 @@ enum NatheoCommand: string
 
     case NOTIFICATION_PURGE = 'natheo:notification:purge';
 
+    case BACKGROUND_TASK_PURGE = 'natheo:background-task:purge';
+
     case TRANSLATIONS_UPDATE = 'natheo:translations:update';
 
     case INSTALL_TEST_DATABASE = 'natheo:install-bdd-test';
@@ -41,6 +43,7 @@ enum NatheoCommand: string
             self::MESSENGER_CONSUME => t('info.command_role.messenger_consume', domain: 'info'),
             self::ACTION_LOG_PURGE => t('info.command_role.action_log_purge', domain: 'info'),
             self::NOTIFICATION_PURGE => t('info.command_role.notification_purge', domain: 'info'),
+            self::BACKGROUND_TASK_PURGE => t('info.command_role.background_task_purge', domain: 'info'),
             self::TRANSLATIONS_UPDATE => t('info.command_role.translations_update', domain: 'info'),
             self::INSTALL_TEST_DATABASE => t('info.command_role.install_test_database', domain: 'info'),
         };
@@ -55,7 +58,10 @@ enum NatheoCommand: string
             self::INSTALL => NatheoCommandUsage::INSTALL,
             self::MIGRATIONS_MIGRATE => NatheoCommandUsage::UPDATE,
             self::MESSENGER_CONSUME => NatheoCommandUsage::WORKER,
-            self::ACTION_LOG_PURGE, self::NOTIFICATION_PURGE => NatheoCommandUsage::SCHEDULE,
+            self::ACTION_LOG_PURGE,
+            self::NOTIFICATION_PURGE,
+            self::BACKGROUND_TASK_PURGE
+                => NatheoCommandUsage::SCHEDULE,
             self::TRANSLATIONS_UPDATE, self::INSTALL_TEST_DATABASE => NatheoCommandUsage::DEVELOPMENT,
         };
     }

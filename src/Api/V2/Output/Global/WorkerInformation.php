@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * État de la commande messenger:consume async
  */
 
@@ -19,6 +19,7 @@ final readonly class WorkerInformation
     /**
      * @param string $state slug de WorkerState
      * @param \DateTimeImmutable|null $lastSeenAt dernier signe de vie, null si la commande n'a jamais été lancée
+     * @param bool $visitTasks vrai quand les visites traitent les tâches si la commande ne tourne pas
      */
     public function __construct(
         #[
@@ -34,5 +35,6 @@ final readonly class WorkerInformation
             ApiProperty(required: true),
         ]
         public ?\DateTimeImmutable $lastSeenAt,
+        #[Groups(['admin_system_information:read']), ApiProperty(required: true)] public bool $visitTasks,
     ) {}
 }

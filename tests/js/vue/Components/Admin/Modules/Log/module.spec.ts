@@ -27,13 +27,15 @@ const usedKeys = (): string[] =>
   );
 
 describe('module Logs', () => {
-  it('déclare les fichiers, le journal et la consultation d’une action', () => {
+  it('déclare les fichiers, le journal, les tâches et leur consultation', () => {
     expect(logModule.id).toBe('log');
     expect(logModule.domains).toEqual(['log']);
     expect(logModule.routes.map((route) => [route.name, route.path])).toEqual([
       ['log_index', '/logs'],
       ['log_actions', '/logs/actions'],
       ['log_action_view', '/logs/actions/:id(\\d+)'],
+      ['log_tasks', '/logs/tasks'],
+      ['log_task_view', '/logs/tasks/:id(\\d+)'],
     ]);
   });
 

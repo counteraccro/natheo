@@ -100,4 +100,6 @@ enum SystemOption: string
     case LOG_DATABASE_CHANGES = 'log_database_changes';
 
     case ACTION_LOG_PURGE_DAYS = 'action_log_purge_days';
+
+    case BACKGROUND_TASK_PURGE_DAYS = 'background_task_purge_days';
 }

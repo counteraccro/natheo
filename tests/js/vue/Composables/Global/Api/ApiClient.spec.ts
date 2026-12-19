@@ -126,6 +126,30 @@ describe('ApiClient', () => {
     expect(headersOf(fetchMock)).not.toHaveProperty('Authorization');
   });
 
+  it('lance les tâches en arrière-plan demandées par une réponse, une fois à la fois, sans token', async () => {
+    const asked = () => new Response('{"id":1}', { status: 200, headers: { 'X-Background-Tasks': '1' } });
+    let finish: (response: Response) => void = () => {};
+    const fetchMock = vi.fn((url: string, init?: RequestInit) =>
+      url.startsWith('/api/v2/background_task_runs') && init?.method === 'POST'
+        ? new Promise<Response>((resolve) => (finish = resolve))
+        : Promise.resolve(asked())
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const runs = () => fetchMock.mock.calls.filter(([url]) => url.startsWith('/api/v2/background_task_runs'));
+
+    await expect(client().get('/a')).resolves.toEqual({ id: 1 });
+    await client().get('/b');
+    expect(runs()).toHaveLength(1);
+    expect(runs()[0][1]?.headers).not.toHaveProperty('Authorization');
+
+    finish(new Response(null, { status: 204 }));
+    await new Promise((resolve) => setTimeout(resolve));
+    await client().get('/c');
+    expect(runs()).toHaveLength(2);
+    finish(new Response(null, { status: 204 }));
+    await new Promise((resolve) => setTimeout(resolve));
+  });
+
   it('n’envoie pas If-Match sans ETag', async () => {
     const fetchMock = mockFetch(json({}));
     await client().patch('/admin/tags/4', {});

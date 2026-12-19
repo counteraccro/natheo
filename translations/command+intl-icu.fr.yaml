@@ -39,6 +39,8 @@ command.install_test.warning.change.env: 'Cette commande doit être exécutée e
 command.install.env.prod: 'Vous êtes en environnement de production : passez par l''installateur classique pour installer l''application'
 command.action_log_purge.unlimited: "Journal des actions conservé sans limite (action_log_purge_days = 0)."
 command.action_log_purge.success: "{count, plural, =0 {Aucune action de plus de {days} jours à supprimer du journal.} one {# action de plus de {days} jours supprimée du journal.} other {# actions de plus de {days} jours supprimées du journal.}}"
+command.background_task_purge.unlimited: 'Historique des tâches conservé sans limite (background_task_purge_days = 0).'
+command.background_task_purge.success: '{count, plural, =0 {Aucune tâche de plus de {days} jours à supprimer de l’historique.} one {# tâche de plus de {days} jours supprimée de l’historique.} other {# tâches de plus de {days} jours supprimées de l’historique.}}'
 command.notification_purge.stopped: "Purge des notifications arrêtée (notification_purge_days = 0)."
 command.notification_purge.success: "{count, plural, =0 {Aucune notification lue depuis plus de {days} jours à supprimer.} one {# notification lue depuis plus de {days} jours supprimée.} other {# notifications lues depuis plus de {days} jours supprimées.}}"
 command.fixtures_load.refused: "La commande doctrine:fixtures:load est réservée aux environnements dev et test, car elle vide la base de données."

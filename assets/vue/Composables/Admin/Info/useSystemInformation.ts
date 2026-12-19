@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Informations système : lecture, sections affichées, filtre des extensions, commandes et rapport en texte brut
  */
 import { computed, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
@@ -65,6 +65,14 @@ const WORKER_TONES: Record<AdminWorkerInformation['state'], BadgeTone> = {
   never_started: 'warning',
 };
 
+type TasksMode = 'command' | 'visit' | 'none';
+
+/** Ce qui traite les tâches en arrière-plan */
+const tasksMode = (worker: AdminWorkerInformation): TasksMode => {
+  if (worker.state === 'active') return 'command';
+  return worker.visitTasks ? 'visit' : 'none';
+};
+
 /**
  * Sections de l'écran, dans l'ordre d'affichage
  * @param info
@@ -106,7 +114,11 @@ export function informationSections(
               ? new Date(info.worker.lastSeenAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })
               : '',
           }),
-          badge: WORKER_TONES[info.worker.state],
+          badge: info.worker.visitTasks && info.worker.state !== 'active' ? 'neutral' : WORKER_TONES[info.worker.state],
+        },
+        {
+          label: t('info.natheo.tasks'),
+          value: t('info.natheo.tasks_value', { mode: tasksMode(info.worker) }),
         },
       ],
       note: null,

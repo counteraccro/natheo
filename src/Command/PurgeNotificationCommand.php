@@ -3,15 +3,14 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Supprime les notifications lues depuis plus de jours que l'option notification_purge_days, pour tous les utilisateurs
  */
 
 namespace App\Command;
 
 use App\Enum\Admin\System\Information\NatheoCommand;
-use App\Service\Api\Admin\Global\Notification\ApiAdminNotificationService;
-use App\Service\LoggerService;
+use App\Service\Global\BackgroundTask\MaintenancePurges;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -27,8 +26,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class PurgeNotificationCommand extends Command
 {
     public function __construct(
-        private readonly ApiAdminNotificationService $notificationService,
-        private readonly LoggerService $loggerService,
+        private readonly MaintenancePurges $purges,
         private readonly TranslatorInterface $translator,
     ) {
         parent::__construct();
@@ -36,17 +34,15 @@ class PurgeNotificationCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $days = $this->notificationService->getPurgeDays();
-        if ($days === 0) {
+        $result = $this->purges->purgeNotifications();
+        if ($result->days === 0) {
             $output->writeln($this->translator->trans('command.notification_purge.stopped', domain: 'command'));
             return Command::SUCCESS;
         }
-        $count = $this->notificationService->purge();
-        $this->loggerService->logNotificationPurge($count, $days);
         $output->writeln(
             $this->translator->trans(
                 'command.notification_purge.success',
-                ['count' => $count, 'days' => $days],
+                ['count' => $result->count, 'days' => $result->days],
                 'command',
             ),
         );
