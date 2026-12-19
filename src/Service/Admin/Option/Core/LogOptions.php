@@ -74,6 +74,17 @@ final class LogOptions implements OptionProviderInterface
                 choices: self::purgeDelays(),
                 role: Role::SUPER_ADMIN->value,
             ),
+            new OptionDefinition(
+                key: SystemOption::BACKGROUND_TASK_PURGE_DAYS,
+                category: self::CATEGORY,
+                position: 30,
+                type: OptionType::CHOICE,
+                label: t('option_system.option.background_task_purge_days.label', domain: 'option_system'),
+                default: '90',
+                help: t('option_system.option.background_task_purge_days.help', domain: 'option_system'),
+                choices: self::taskPurgeDelays(),
+                role: Role::SUPER_ADMIN->value,
+            ),
         ];
     }
 
@@ -89,6 +100,20 @@ final class LogOptions implements OptionProviderInterface
             '365' => t('option_system.option.action_log_purge_days.year', domain: 'option_system'),
             '730' => t('option_system.option.action_log_purge_days.two_years', domain: 'option_system'),
             '0' => t('option_system.option.action_log_purge_days.unlimited', domain: 'option_system'),
+        ];
+    }
+
+    /**
+     * Durées de conservation de l'historique des tâches, indexées par nombre de jours, 0 pour illimitée
+     * @return array<string, TranslatableMessage>
+     */
+    private static function taskPurgeDelays(): array
+    {
+        return [
+            '30' => t('option_system.option.background_task_purge_days.month', domain: 'option_system'),
+            '90' => t('option_system.option.background_task_purge_days.three_months', domain: 'option_system'),
+            '365' => t('option_system.option.background_task_purge_days.year', domain: 'option_system'),
+            '0' => t('option_system.option.background_task_purge_days.unlimited', domain: 'option_system'),
         ];
     }
 }

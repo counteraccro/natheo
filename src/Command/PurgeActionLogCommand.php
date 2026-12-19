@@ -3,15 +3,14 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Supprime les actions du journal plus anciennes que la durée de l'option action_log_purge_days
  */
 
 namespace App\Command;
 
 use App\Enum\Admin\System\Information\NatheoCommand;
-use App\Service\Api\Admin\System\Log\ApiAdminActionLogService;
-use App\Service\LoggerService;
+use App\Service\Global\BackgroundTask\MaintenancePurges;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -27,8 +26,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class PurgeActionLogCommand extends Command
 {
     public function __construct(
-        private readonly ApiAdminActionLogService $actionLogService,
-        private readonly LoggerService $loggerService,
+        private readonly MaintenancePurges $purges,
         private readonly TranslatorInterface $translator,
     ) {
         parent::__construct();
@@ -36,17 +34,15 @@ class PurgeActionLogCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $days = $this->actionLogService->getPurgeDays();
-        if ($days === 0) {
+        $result = $this->purges->purgeActionLog();
+        if ($result->days === 0) {
             $output->writeln($this->translator->trans('command.action_log_purge.unlimited', domain: 'command'));
             return Command::SUCCESS;
         }
-        $count = $this->actionLogService->purge();
-        $this->loggerService->logActionLogPurge($count, $days);
         $output->writeln(
             $this->translator->trans(
                 'command.action_log_purge.success',
-                ['count' => $count, 'days' => $days],
+                ['count' => $result->count, 'days' => $result->days],
                 'command',
             ),
         );
