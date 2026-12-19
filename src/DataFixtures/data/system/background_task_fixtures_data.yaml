@@ -1,0 +1,57 @@
+# Historique de démonstration des tâches en arrière-plan. date relative, wait et duration en secondes
+background_task:
+    -   type: EMAIL
+        label: 'Votre compte est prêt'
+        status: SUCCESS
+        source: COMMAND
+        date: '-9 days 09:58'
+        wait: 1
+        duration: 2
+    -   type: DATABASE_BACKUP
+        label: 'avant-mise-a-jour.sql'
+        status: SUCCESS
+        source: COMMAND
+        date: '-6 days 18:20'
+        wait: 2
+        duration: 14
+    -   type: DATABASE_BACKUP
+        label: 'sauvegarde-complete.sql'
+        status: FAILED
+        source: VISIT
+        error: INTERRUPTED
+        date: '-4 days 11:05'
+        wait: 12
+        duration: 60
+    -   type: DATABASE_BACKUP
+        label: 'sauvegarde-contenus.sql'
+        status: SUCCESS
+        source: VISIT
+        date: '-4 days 11:32'
+        wait: 8
+        duration: 6
+    -   type: EMAIL
+        label: 'Votre demande de nouveau mot de passe'
+        status: SUCCESS
+        source: VISIT
+        attempts: 2
+        date: '-2 days 15:41'
+        wait: 25
+        duration: 1
+    -   type: ACTION_LOG_PURGE
+        status: SUCCESS
+        source: VISIT
+        date: '-1 day 08:12'
+        wait: 0
+        duration: 1
+    -   type: NOTIFICATION_PURGE
+        status: SUCCESS
+        source: VISIT
+        date: '-1 day 08:12'
+        wait: 0
+        duration: 0
+    -   type: BACKGROUND_TASK_PURGE
+        status: SUCCESS
+        source: VISIT
+        date: '-1 day 08:12'
+        wait: 0
+        duration: 0
