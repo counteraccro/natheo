@@ -112,6 +112,19 @@ class LocaleSubscriberTest extends AppWebTestCase
     }
 
     /**
+     * Page d'erreur : aucune lecture de la langue du site ou de l'utilisateur
+     * @return void
+     */
+    public function testErrorPageIsIgnored(): void
+    {
+        $request = new Request();
+        $request->attributes->set('exception', new \RuntimeException('base en panne'));
+        $this->localeSwitcher->expects($this->never())->method('setLocale');
+
+        $this->createSubscriber()->onKernelController($this->createEvent($request));
+    }
+
+    /**
      * @param bool $installed
      * @return LocaleSubscriber
      */
