@@ -62,7 +62,10 @@ class VisitTasksState
      */
     public function read(): array
     {
-        $data = json_decode((string) @file_get_contents($this->path), true);
+        // Windows refuse un second accès au fichier pendant le verrou
+        $content =
+            $this->handle === null ? @file_get_contents($this->path) : stream_get_contents($this->handle, offset: 0);
+        $data = json_decode((string) $content, true);
         return [
             'ranAt' => (int) ($data['ranAt'] ?? 0),
             'messageId' => isset($data['messageId']) ? (string) $data['messageId'] : null,
