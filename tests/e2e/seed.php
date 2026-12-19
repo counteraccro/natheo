@@ -109,6 +109,16 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         $this->createNotifications($users['admin']);
         $this->createLogs($used, $users['admin'], $users['contributor']);
         $this->createBackups();
+        $this->createEnvDirectory();
+    }
+
+    /**
+     * Dossier du fichier .env.local de test : sans lui, l'effacement de la base est verrouillé
+     * @return void
+     */
+    private function createEnvDirectory(): void
+    {
+        (new Filesystem())->mkdir($this->container->getParameter('app.env_directory'));
     }
 
     /**
