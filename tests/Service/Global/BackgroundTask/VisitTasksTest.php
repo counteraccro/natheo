@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Global\BackgroundTask;
 
+use App\Dto\Global\PurgeResult;
 use App\Entity\Admin\Notification;
 use App\Entity\Admin\System\BackgroundTask;
 use App\Entity\Admin\System\WorkerHeartbeat;
@@ -303,15 +304,17 @@ class VisitTasksTest extends AppWebTestCase
     }
 
     /**
-     * Une erreur du passage est journalisée et libère le verrou
+     * Une purge en erreur est journalisée, les suivantes sont faites et le verrou est libéré
      * @return void
      */
     public function testErrorIsLogged(): void
     {
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->once())->method('error');
-        $purges = $this->createStub(MaintenancePurges::class);
+        $purges = $this->createMock(MaintenancePurges::class);
         $purges->method('purgeActionLog')->willThrowException(new \RuntimeException('purge'));
+        $purges->expects($this->once())->method('purgeNotifications')->willReturn(new PurgeResult(0, 0));
+        $purges->expects($this->once())->method('purgeBackgroundTasks')->willReturn(new PurgeResult(0, 0));
 
         $this->createVisitTasks(logger: $logger, purges: $purges)->run(true);
         $this->assertTrue($this->state->acquire());

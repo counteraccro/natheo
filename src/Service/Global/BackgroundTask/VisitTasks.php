@@ -117,9 +117,7 @@ class VisitTasks
                 }),
             );
         } catch (\Throwable $exception) {
-            $this->logger->error('Tâches en arrière-plan pendant une visite : ' . $exception->getMessage(), [
-                'exception' => $exception,
-            ]);
+            $this->logError($exception);
         } finally {
             $this->state->release();
         }
@@ -169,8 +167,8 @@ class VisitTasks
     }
 
     /**
+     * Purges du jour, chacune faite même si une autre échoue
      * @return void
-     * @throws \Throwable
      */
     private function purge(): void
     {
@@ -178,9 +176,29 @@ class VisitTasks
             return;
         }
         $this->state->update(['purgedAt' => $this->now()]);
-        $this->purges->purgeActionLog();
-        $this->purges->purgeNotifications();
-        $this->purges->purgeBackgroundTasks();
+        $purges = [
+            $this->purges->purgeActionLog(...),
+            $this->purges->purgeNotifications(...),
+            $this->purges->purgeBackgroundTasks(...),
+        ];
+        foreach ($purges as $purge) {
+            try {
+                $purge();
+            } catch (\Throwable $exception) {
+                $this->logError($exception);
+            }
+        }
+    }
+
+    /**
+     * @param \Throwable $exception
+     * @return void
+     */
+    private function logError(\Throwable $exception): void
+    {
+        $this->logger->error('Tâches en arrière-plan pendant une visite : ' . $exception->getMessage(), [
+            'exception' => $exception,
+        ]);
     }
 
     /**
