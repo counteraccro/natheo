@@ -1,13 +1,15 @@
-{# templates/bundles/TwigBundle/Exception/error404.html.twig #}
-{% extends 'base.html.twig' %}
+{% extends '@Twig/Exception/layout.html.twig' %}
 
-{% block body %}
-    <h1>Page not found totto</h1>
+{% block title %}{{ 'front_error.error_page.server_title'|trans({}, 'front_error', error_page_locale()) }}{% endblock %}
+{% block text %}{{ 'front_error.error_page.server_text'|trans({}, 'front_error', error_page_locale()) }}{% endblock %}
+{% block retry %}<a href="">{{ 'front_error.error_page.retry'|trans({}, 'front_error', error_page_locale()) }}</a>{% endblock %}
 
-    <p>
-        The requested page couldn't be located. Checkout for any URL
-        misspelling or <a href="{{ path('homepage') }}">return to the homepage</a>.
-    </p>
-
-    Erreur custom à personnalisé ici templates/bundles/TwigBundle/Exception/error500.html.twig
+{# Des blocs ont glissé de la grille #}
+{% block blocks %}
+    <rect x="4" y="4" width="56" height="17" rx="3" fill="#c9b8ff" transform="rotate(-9 4 21)"/>
+    <rect x="4" y="24" width="26.5" height="17" rx="3" fill="#8f6cff"/>
+    <rect x="33.5" y="24" width="26.5" height="17" rx="3" fill="#8f6cff" transform="translate(2.5 1.5) rotate(7 46 41)"/>
+    <rect x="4" y="44" width="16.6" height="16" rx="3" fill="#6a45ec"/>
+    <rect x="23.7" y="44" width="16.6" height="16" rx="3" fill="#6a45ec"/>
+    <rect x="43.4" y="44" width="16.6" height="16" rx="3" fill="#5cc8f0" transform="translate(1.5 3) rotate(5 52 60)"/>
 {% endblock %}

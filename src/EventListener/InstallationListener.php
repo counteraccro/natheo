@@ -10,11 +10,10 @@ declare(strict_types=1);
 namespace App\EventListener;
 
 use App\Api\V2\Resource\Installation\Installation;
-use App\Service\Global\SupportedLocales;
+use App\Service\Global\RequestLocale;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
@@ -31,8 +30,7 @@ final readonly class InstallationListener
 
     public function __construct(
         #[Autowire('%app.installed%')] private bool $installed,
-        #[Autowire('%app.default_locale%')] private string $defaultLocale,
-        private SupportedLocales $supportedLocales,
+        private RequestLocale $requestLocale,
         private UrlGeneratorInterface $urlGenerator,
     ) {}
 
@@ -67,24 +65,8 @@ final readonly class InstallationListener
         }
         $event->setResponse(
             new RedirectResponse(
-                $this->urlGenerator->generate(self::PAGE_ROUTE, ['_locale' => $this->getLocale($request)]),
+                $this->urlGenerator->generate(self::PAGE_ROUTE, ['_locale' => $this->requestLocale->get($request)]),
             ),
         );
-    }
-
-    /**
-     * Langue de l'adresse demandée, sinon celle du navigateur
-     * @param Request $request
-     * @return string
-     */
-    private function getLocale(Request $request): string
-    {
-        $locales = $this->supportedLocales->getAll();
-        $locale = $request->attributes->get('_locale') ?? $request->attributes->get('locale');
-        if (in_array($locale, $locales, true)) {
-            return $locale;
-        }
-        $default = [$this->defaultLocale, ...array_diff($locales, [$this->defaultLocale])];
-        return $request->getPreferredLanguage($default) ?? $this->defaultLocale;
     }
 }

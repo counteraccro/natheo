@@ -4,3 +4,12 @@ front_error.closed_site.block_title: Sitio en mantenimiento
 front_error.closed_site.block_text: 'No se preocupe, no es nada grave: el administrador ha puesto el sitio en mantenimiento por un tiempo indefinido, pero no debería durar mucho.'
 front_error.index.no_script_tag: El scriptTag front_{template} para la plantilla {template} no existe
 front_error.closed_site.admin_link: Administración
+front_error.error_page.not_found_title: "Esta página no existe"
+front_error.error_page.not_found_text: "Es posible que la dirección contenga un error o que la página se haya movido o eliminado."
+front_error.error_page.server_title: "El sitio tiene un problema"
+front_error.error_page.server_text: "No se ha podido mostrar la página. Inténtelo de nuevo en unos minutos."
+front_error.error_page.other_title: "Esta página no se puede mostrar"
+front_error.error_page.other_text: "El sitio no ha aceptado esta solicitud. Puede continuar su visita desde la página de inicio."
+front_error.error_page.home: "Ir a la página de inicio"
+front_error.error_page.retry: "Reintentar"
+front_error.error_page.code: "Error {code}"
