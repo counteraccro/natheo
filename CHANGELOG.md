@@ -54,6 +54,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 ### Sécurité
 
 - Sessions API d'un utilisateur révoquées au changement de mot de passe et à la désactivation du compte ([#505](https://github.com/counteraccro/natheo/issues/505))
+- Dépendances mises à jour pour leurs correctifs de sécurité : Symfony 8.2.2, API Platform 5.1, league/commonmark 2.10.15, Twig 3.32 et DOMPurify 3.5 ; lancer `composer install` et `yarn install` à la mise à jour ([#621](https://github.com/counteraccro/natheo/issues/621))
 
 ## [2.0.1] - 2026-11-07
 
