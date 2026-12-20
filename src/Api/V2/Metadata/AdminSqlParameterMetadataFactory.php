@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Ajoute SqlParameter à chaque collection d'administration, réservé au super administrateur quand il est envoyé (403
  * documenté)
  */
@@ -46,8 +46,10 @@ final readonly class AdminSqlParameterMetadataFactory implements ResourceMetadat
                 if (!($operation instanceof GetCollection) || !$isAdmin) {
                     continue;
                 }
-                $parameters = $operation->getParameters() ?? new Parameters();
-                $parameters->add(SqlParameter::KEY, new SqlParameter());
+                $parameters = ($operation->getParameters() ?? new Parameters())->with(
+                    SqlParameter::KEY,
+                    new SqlParameter(),
+                );
                 // Liste des valeurs fausses plutôt que des vraies : toute autre écriture exige le rôle
                 $condition = sprintf(
                     "((request.query.get('%s') ?? '') matches '/^(false|0)?$/i' or is_granted('%s'))",
