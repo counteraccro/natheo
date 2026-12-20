@@ -103,10 +103,19 @@ class LogControllerTest extends AppWebTestCase
         $this->assertArrayHasKey('data', $content['grid']);
         $this->assertCount(1, $content['grid']['data']);
 
-        foreach (['toto.log', '*', '../../.env'] as $file) {
+        $this->client->request(
+            'GET',
+            $this->generateUrlWithDotSegments('admin_log_ajax_load_log_file', 'file', '../../.env', [
+                'page' => 1,
+                'limit' => 1,
+            ]),
+        );
+        $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+
+        foreach (['toto.log', '*'] as $file) {
             $this->client->request(
                 'GET',
-                $this->generateUrlWithDotSegments('admin_log_ajax_load_log_file', 'file', $file, ['page' => 1, 'limit' => 1]),
+                $this->router->generate('admin_log_ajax_load_log_file', ['file' => $file, 'page' => 1, 'limit' => 1]),
             );
             $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
             $content = json_decode($this->client->getResponse()->getContent(), true);
