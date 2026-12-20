@@ -17,7 +17,11 @@ test.describe('administrateur', () => {
     await expect(operations.locator('.opblock-tag').first()).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/^OpenAPI 3\./)).toBeVisible();
 
+    const otherTag = operations.locator('.opblock-tag[data-tag="AdminTag"]');
+    await expect(otherTag).toBeVisible();
     await operations.getByRole('textbox').first().fill('AdminAccount');
+    // Swagger UI filtre avec un délai : un clic plus tôt tomberait à côté
+    await expect(otherTag).toHaveCount(0);
     await operations.locator('.opblock-tag[data-tag="AdminAccount"]').click();
     const operation = operations.locator('.opblock-get').filter({ hasText: '/api/v2/admin/account' }).first();
     await operation.locator('.opblock-summary-control').click();
