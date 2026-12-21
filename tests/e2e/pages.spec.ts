@@ -70,9 +70,7 @@ test.describe('administrateur', () => {
     await expect(toasts(page)).toContainText(`Page « ${title} Français » créée.`);
 
     // Natheo-Studio : toutes les actions dans la colonne ; Natheo-Atelier : actions principales dans l'en-tête
-    const actions = studio
-      ? page.locator('aside').filter({ has: page.getByRole('button', { name: 'Retour' }) })
-      : page.getByRole('main');
+    const actions = studio ? page.getByRole('complementary', { name: 'Actions de la page' }) : page.getByRole('main');
     await expect(actions.getByRole('button', { name: 'Publier', exact: true })).toBeVisible();
     await expect(actions.getByRole('button', { name: 'Retour' })).toHaveCount(studio ? 1 : 0);
     const openAction = async (name: string): Promise<void> => {

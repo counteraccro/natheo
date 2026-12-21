@@ -50,7 +50,7 @@ const global = {
 const texts = (elements: { text: () => string }[]): string[] => elements.map((element) => element.text());
 
 describe('PageActionPanel', () => {
-  it('place retour et la première action côte à côte, les autres en dessous, la suppression à part', async () => {
+  it('place retour à côté de l’action la plus importante, les autres en dessous, la suppression à part', async () => {
     const actions = pageActions();
     const wrapper = mount(PageActionPanel, {
       props: {
@@ -61,11 +61,12 @@ describe('PageActionPanel', () => {
       global,
     });
     const panel = wrapper.findAll('section')[0];
+    expect(wrapper.get('aside').attributes('aria-label')).toBe('page.actions.panel');
     expect(panel.get('[role="status"]').text()).toBe('Enregistré');
     expect(texts(panel.findAll('button, a'))).toEqual([
       'page.actions.back',
-      'save',
       'publish',
+      'save',
       'preview',
       'view_online',
       'archive',
