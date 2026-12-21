@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Service global pour l'administration
  */
 
 namespace App\Service\Admin;
 
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\System\Option\SystemOption;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityRepository;
 use Psr\Container\ContainerExceptionInterface;
@@ -291,6 +292,21 @@ class AppAdminService extends AppAdminHandlerService
             return $request->getLocale();
         }
         return $this->getSystemOptions()->defaultLanguage();
+    }
+
+    /**
+     * Adresse du site public : l'option site_address une fois renseignée, sinon l'accueil de cette instance
+     * @return string
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getPublicSiteUrl(): string
+    {
+        $systemOptions = $this->getSystemOptions();
+        if ($systemOptions->isDefault(SystemOption::SITE_ADDRESS)) {
+            return $this->getRouter()->generate('front_no_local');
+        }
+        return $systemOptions->string(SystemOption::SITE_ADDRESS);
     }
 
     /**

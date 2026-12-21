@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Données de démarrage des pages d'authentification : écran, textes, adresses, formulaire de connexion
  */
 
@@ -127,7 +127,7 @@ class AuthPageService extends AppAdminService
             'api' => $this->getParameterBag()->get('app.api_v2.prefix'),
             'site' => [
                 'name' => $systemOptions->string(SystemOption::SITE_NAME),
-                'url' => $router->generate('front_no_local'),
+                'url' => $this->getPublicSiteUrl(),
             ],
             'urls' => [
                 'login' => $router->generate('auth_user_login', $parameters),

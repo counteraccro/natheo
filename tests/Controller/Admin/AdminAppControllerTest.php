@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Tests de la page de l'application Vue du back-office et du renouvellement de son access token
  */
 
@@ -89,6 +89,7 @@ class AdminAppControllerTest extends AppWebTestCase
         $this->assertEqualsCanonicalizing(['ROLE_CONTRIBUTEUR', 'ROLE_USER'], $bootstrap['user']['roles']);
         $this->assertSame('Contributeur', $bootstrap['user']['role']);
         $this->assertNull($bootstrap['user']['impersonating']);
+        $this->assertSame($this->router->generate('front_no_local'), $bootstrap['site']['url']);
         $this->assertNull($bootstrap['urls']['impersonationExit']);
         $this->assertSame(
             $this->router->generate('admin_app', ['path' => 'dashboard']),
@@ -160,6 +161,19 @@ class AdminAppControllerTest extends AppWebTestCase
         $bootstrap = $this->getBootstrap();
         $this->assertSame('/bundles/apiplatform/swagger-ui/', $bootstrap['urls']['swaggerUi']);
         $this->assertNull($bootstrap['urls']['apiDocs']);
+    }
+
+    /**
+     * Adresse du site renseignée : lien « Voir le site » vers cette adresse
+     * @return void
+     */
+    public function testIndexSiteAddress(): void
+    {
+        $this->setSystemOption(SystemOption::SITE_ADDRESS, 'https://www.example.org');
+        $this->client->loginUser($this->createUserFounder(['disabled' => false, 'anonymous' => false]), 'admin');
+        $this->client->request('GET', '/admin/fr/dashboard', server: self::HTML);
+
+        $this->assertSame('https://www.example.org', $this->getBootstrap()['site']['url']);
     }
 
     /**

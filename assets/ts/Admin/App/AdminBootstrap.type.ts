@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.5
+ * @version 1.6
  * Données de démarrage de l'application du back-office, lues dans la page (AdminAppBootstrapService)
  */
 
@@ -127,6 +127,7 @@ export interface AdminBootstrap {
   /** /admin/<langue>/ */
   basePath: string;
   user: AdminBootstrapUser;
+  /** url : option site_address une fois renseignée, sinon accueil de cette instance */
   site: { name: string; version: string; url: string; theme: AdminBootstrapSiteTheme | null };
   urls: AdminBootstrapUrls;
   options: AdminBootstrapOptions;
