@@ -3,7 +3,8 @@
  * @author Gourdon Aymeric
  * @version 1.0
  * Rendu Natheo-Atelier de l'éditeur d'une page, dans le volet à côté de la liste : en-tête avec le parcours de
- * publication et les actions, corps de l'éditeur, informations de la page en bas
+ * publication et l'état de la sauvegarde sous la description, actions à droite, corps de l'éditeur, informations de la
+ * page en bas
  */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -43,17 +44,16 @@ const backHref = computed(() => router.resolve({ name: 'page_index', query: rout
       <div class="min-w-0 flex-1 basis-[280px]">
         <h1 class="m-0 text-[22px] leading-tight font-[650] tracking-[-0.01em]">{{ title }}</h1>
         <p class="m-0 mt-1.5 max-w-[60ch] text-fg-muted">{{ description }}</p>
-        <div v-if="editor.page.value" class="mt-3">
-          <PagePublicationRail :page="editor.page.value" />
+        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <PagePublicationRail v-if="editor.page.value" :page="editor.page.value" />
+          <PageAutosaveStatus
+            v-if="ready && actions.showsAutosave.value"
+            :text="actions.autosaveText.value"
+            :tone="actions.autosaveTone.value"
+          />
         </div>
       </div>
       <div v-if="ready" class="flex flex-wrap items-center gap-2">
-        <PageAutosaveStatus
-          v-if="actions.showsAutosave.value"
-          :text="actions.autosaveText.value"
-          :tone="actions.autosaveTone.value"
-          class="mr-1"
-        />
         <PageMoreMenu :actions="actions" placement="bottom-end" />
         <PageActionButton v-if="actions.preview.value" :action="actions.preview.value" :form-id="formId" />
         <PageActionButton v-for="action in actions.main.value" :key="action.id" :action="action" :form-id="formId" />
