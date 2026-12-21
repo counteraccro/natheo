@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.6
+ * @version 1.7
  * Thème Natheo-Atelier : navigation en haut, palette de commandes, liste et élément côte à côte
  */
 import { defineAdminTheme } from '@/vue/Composables/Admin/defineAdminTheme';
@@ -10,6 +10,7 @@ import '@admin/Themes/NatheoAtelier/atelier.css';
 const translationScreen = () => import('@admin/Themes/NatheoAtelier/Pages/TranslationScreen.vue');
 const databaseScreen = () => import('@admin/Themes/NatheoAtelier/Pages/DatabaseScreen.vue');
 const sqlQueryEditor = () => import('@admin/Themes/NatheoAtelier/Pages/SqlQueryEditorScreen.vue');
+const pageEditor = () => import('@admin/Themes/NatheoAtelier/Pages/PageEditorScreen.vue');
 
 export default defineAdminTheme({
   id: 'natheo_atelier',
@@ -34,6 +35,8 @@ export default defineAdminTheme({
     sql_manager_edit: sqlQueryEditor,
     database_manager_index: databaseScreen,
     database_manager_backups: databaseScreen,
+    page_new: pageEditor,
+    page_edit: pageEditor,
     advanced_options: () => import('@admin/Themes/NatheoAtelier/Pages/AdvancedOptionsScreen.vue'),
   },
 });

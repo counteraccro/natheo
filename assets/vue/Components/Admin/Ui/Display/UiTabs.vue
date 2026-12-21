@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Onglets (motif « tabs ») : focus itinérant, flèches, Début et Fin, activation par Entrée ou Espace ;
  * chaque panneau est monté à sa première ouverture (emplacement nommé par l'id de l'onglet) ; dans un UiForm,
  * errorPrefixes marque les onglets dont un champ est en erreur et les ouvre depuis le récapitulatif ;
- * l'emplacement « end » se place à droite de la barre d'onglets
+ * l'emplacement « end » se place à droite de la barre d'onglets ; la barre passe à la ligne quand la place manque
  */
 import { computed, nextTick, onBeforeUnmount, reactive, ref, useId, watch } from 'vue';
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
@@ -87,7 +87,7 @@ const onKeydown = (event: KeyboardEvent): void => {
         ref="list"
         role="tablist"
         :aria-label="label"
-        class="flex gap-0.5 rounded-md border border-line bg-surface p-[3px]"
+        class="flex max-w-full flex-wrap gap-0.5 rounded-md border border-line bg-surface p-[3px]"
         @keydown="onKeydown"
       >
         <button

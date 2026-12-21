@@ -1,8 +1,9 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Parcours du module Pages dans l'application d'administration, joué dans chaque thème du back-office : création,
- * publication, brouillon d'une page en ligne, archivage et suppression refusée d'une page d'un menu
+ * publication, brouillon d'une page en ligne, actions de l'éditeur, archivage et suppression refusée d'une page d'un
+ * menu
  */
 import { expect, test, type Page } from '@playwright/test';
 import { storageState } from './accounts';
@@ -56,6 +57,35 @@ test.describe('administrateur', () => {
     await confirmDialog(page).getByRole('button', { name: 'Publier' }).click();
     await expect(toasts(page)).toContainText(`Page « ${title} modifiée » publiée.`);
     await expect(page.getByText('Vous modifiez le brouillon de cette page')).toHaveCount(0);
+  });
+
+  test('actions de l’éditeur : colonne en Natheo-Studio, en-tête et menu « Plus » en Natheo-Atelier', async ({
+    page,
+  }) => {
+    const studio = test.info().project.name === 'natheo_studio';
+    const title = labelFor('Page des actions');
+    await page.goto('/admin/fr/pages/new');
+    await fillTitles(page, title);
+    await page.getByRole('button', { name: 'Créer la page' }).click();
+    await expect(toasts(page)).toContainText(`Page « ${title} Français » créée.`);
+    // L'écran est remonté à l'adresse de la page créée
+    await expect(page).toHaveURL(/\/admin\/fr\/pages\/\d+$/);
+
+    // Natheo-Studio : toutes les actions dans la colonne ; Natheo-Atelier : actions principales dans l'en-tête
+    const actions = studio ? page.getByRole('complementary', { name: 'Actions de la page' }) : page.getByRole('main');
+    await expect(actions.getByRole('button', { name: 'Publier', exact: true })).toBeVisible();
+    await expect(actions.getByRole('button', { name: 'Retour' })).toHaveCount(studio ? 1 : 0);
+    const openAction = async (name: string): Promise<void> => {
+      if (!studio) await page.getByRole('button', { name: 'Plus', exact: true }).click();
+      await (studio ? actions.getByRole('button', { name }) : page.getByRole('menuitem', { name })).click();
+    };
+
+    await openAction('Désactiver');
+    await confirmDialog(page).getByRole('button', { name: 'Désactiver' }).click();
+    await expect(toasts(page)).toContainText(`Page « ${title} Français » désactivée.`);
+    await openAction('Activer');
+    await expect(toasts(page)).toContainText(`Page « ${title} Français » activée.`);
+    await expect(page.getByRole('term').filter({ hasText: 'Auteur' })).toBeVisible();
   });
 
   test('une erreur d’une autre langue ouvre la langue du champ', async ({ page }) => {
