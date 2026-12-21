@@ -148,6 +148,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Informations et documentation de l'API dans le nouveau back-office. L'écran des informations montre aussi les extensions PHP chargées, la durée d'exécution, la taille maximale d'une requête ainsi que la taille et le nombre de lignes de la base. Un bouton copie ces informations en texte, à joindre à un signalement de bug. Dans la documentation, « Try it out » appelle l'API avec la session de l'utilisateur connecté ([#601](https://github.com/counteraccro/natheo/issues/601))
 - Installation sur le design du back-office, en clair ou en sombre, en français, anglais ou espagnol. La base de données choisie doit être vide. Une étape en échec peut être relancée, et le contenu de démonstration est proposé en production ([#607](https://github.com/counteraccro/natheo/issues/607))
 - `natheo:install` crée les comptes de démonstration même sans `NATHEO_DEBUG`, alors que seul le compte fondateur l'était auparavant ([#607](https://github.com/counteraccro/natheo/issues/607))
+- Pages : les actions de l'éditeur sont placées comme dans les autres formulaires, dans une colonne à droite en Natheo-Studio (barre en bas sur écran étroit) et dans l'en-tête en Natheo-Atelier, dont l'éditeur prend la largeur des autres formulaires. L'éditeur affiche aussi les informations de la page (auteur, dates, lectures, commentaires) ([#629](https://github.com/counteraccro/natheo/issues/629))
 
 ### Déprécié
 
