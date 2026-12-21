@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Menu « Plus » de l'éditeur de page : actions secondaires, puis suppression après un séparateur
  */
 import { UiDropdown, UiDropdownItem, UiDropdownSeparator, type FloatingPlacement } from '@ui';
@@ -33,7 +33,12 @@ const { t } = useAdminContext();
     </UiDropdownItem>
     <template v-if="actions.remove.value">
       <UiDropdownSeparator v-if="actions.secondary.value.length" />
-      <UiDropdownItem icon="trash" danger @select="actions.remove.value.run?.()">
+      <UiDropdownItem
+        icon="trash"
+        danger
+        :disabled="actions.remove.value.disabled"
+        @select="actions.remove.value.run?.()"
+      >
         {{ actions.remove.value.label }}
       </UiDropdownItem>
     </template>
