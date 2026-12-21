@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Éditeur d'une page, le même dans chaque thème : en-tête avec le parcours de publication, bandeaux, langue commune
  * aux onglets traduits, onglets Informations, Contenu, Référencement, Tags, Menus, Commentaires et Historique (ceux
  * d'un module masqué n'apparaissent pas), barre d'actions selon l'état de la page
@@ -24,6 +24,7 @@ import { useCan } from '@/vue/Composables/Admin/useCan';
 import { localeName } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { pageCategoryLabel } from '@/vue/Composables/Admin/Page/pageStates';
 import { createPageEditor, PAGE_EDITOR } from '@/vue/Composables/Admin/Page/usePageEditor';
+import { usePageActions } from '@/vue/Composables/Admin/Page/usePageActions';
 import PageActionBar from '@admin/Modules/Page/PageActionBar.vue';
 import PageCommentsTab from '@admin/Modules/Page/PageCommentsTab.vue';
 import PageContentTab from '@admin/Modules/Page/PageContentTab.vue';
@@ -32,6 +33,7 @@ import PageHistoryTab from '@admin/Modules/Page/PageHistoryTab.vue';
 import PageInfoTab from '@admin/Modules/Page/PageInfoTab.vue';
 import PageMenusTab from '@admin/Modules/Page/PageMenusTab.vue';
 import PageNotes from '@admin/Modules/Page/PageNotes.vue';
+import PageRefuseDialog from '@admin/Modules/Page/PageRefuseDialog.vue';
 import PagePublicationRail from '@admin/Modules/Page/PagePublicationRail.vue';
 import PageSeoTab from '@admin/Modules/Page/PageSeoTab.vue';
 import PageTagsTab from '@admin/Modules/Page/PageTagsTab.vue';
@@ -40,8 +42,7 @@ import type { SegmentedOption } from '@/ts/Admin/Ui/Form/UiSegmentedControl.type
 
 const props = defineProps<{ id: number | null }>();
 
-const context = useAdminContext();
-const { t, bootstrap, api } = context;
+const { t, bootstrap, api } = useAdminContext();
 const { canOperation } = useCan();
 const router = useRouter();
 const formId = useId();
@@ -58,7 +59,9 @@ const locale = ref(bootstrap.locales.includes(bootstrap.locale) ? bootstrap.loca
 const localeIndex = computed(() => Math.max(0, bootstrap.locales.indexOf(locale.value)));
 const tab = ref('info');
 const slot = ref(1);
-provide(PAGE_EDITOR, { editor, locale, localeIndex, tab, slot });
+const context = { editor, locale, localeIndex, tab, slot };
+provide(PAGE_EDITOR, context);
+const actions = usePageActions(context);
 
 /** Onglets d'un autre module, masqués sans sa liste */
 const tabs = computed<TabItem[]>(() => {
@@ -216,7 +219,8 @@ const submit = async (): Promise<void> => {
         </template>
       </UiTabs>
 
-      <PageActionBar :form-id="formId" />
+      <PageActionBar :actions="actions" :form-id="formId" />
+      <PageRefuseDialog v-model:open="actions.refusing.value" :busy="actions.busy.value" @refuse="actions.refuse" />
     </UiForm>
   </div>
 </template>
