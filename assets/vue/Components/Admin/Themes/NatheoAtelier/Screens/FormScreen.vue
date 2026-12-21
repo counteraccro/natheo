@@ -1,18 +1,18 @@
 <script setup lang="ts" generic="T extends ScreenItem">
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Rendu Natheo-Atelier d'un écran de formulaire, dans le volet : actions en haut (celles du module comprises), sections séparées par des filets,
  * sections wide après les autres, titre au-dessus du contenu, informations de l'élément en pied ; lien de retour à la
  * liste sur écran étroit
  */
-import { computed, useId } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { UiAlert, UiButton, UiErrorSummary, UiForm, UiIcon, UiSkeleton } from '@ui';
+import { useId } from 'vue';
+import { UiAlert, UiButton, UiErrorSummary, UiForm, UiSkeleton } from '@ui';
 import ScreenFormFields from '@admin/App/Screen/ScreenFormFields.vue';
+import ScreenMetaList from '@admin/Themes/NatheoAtelier/Screens/ScreenMetaList.vue';
+import ScreenPane from '@admin/Themes/NatheoAtelier/Screens/ScreenPane.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useFormMeta } from '@/vue/Composables/Admin/Screen/useFormMeta';
-import { useScreenGroup } from '@/vue/Composables/Admin/Screen/useScreenGroup';
 import type { AdminScreenProps } from '@/ts/Admin/Theme/AdminTheme.type';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
 import type { ScreenItem } from '@/ts/Admin/Screen/Screen.type';
@@ -20,9 +20,6 @@ import type { ScreenItem } from '@/ts/Admin/Screen/Screen.type';
 const props = defineProps<AdminScreenProps<FormScreenState<T>>>();
 
 const { t } = useAdminContext();
-const router = useRouter();
-const route = useRoute();
-const group = useScreenGroup();
 const descriptor = props.screen.descriptor;
 const { data, errors, loading, saving, conflict } = props.screen.resource;
 const {
@@ -41,19 +38,10 @@ const {
 } = props.screen;
 const meta = useFormMeta(props.screen);
 const formId = useId();
-const backHref = computed(() => router.resolve({ name: descriptor.back, query: route.query }).href);
 </script>
 
 <template>
-  <div class="max-w-[760px] px-10 pt-[26px] pb-10 max-md:p-5">
-    <a
-      :href="backHref"
-      class="mb-3 hidden items-center gap-1.5 font-semibold text-fg-muted no-underline max-[860px]:inline-flex"
-    >
-      <UiIcon name="chevron-left" class="size-4" />
-      {{ group ? t(group.descriptor.title) : t('admin_app.screen.form_back') }}
-    </a>
-
+  <ScreenPane :back="descriptor.back" :back-label="t('admin_app.screen.form_back')">
     <div class="flex flex-wrap items-start gap-4 pb-5">
       <div class="min-w-0 flex-1 basis-[280px]">
         <h1 class="m-0 text-[22px] leading-tight font-[650] tracking-[-0.01em]">{{ title }}</h1>
@@ -150,20 +138,6 @@ const backHref = computed(() => router.resolve({ name: descriptor.back, query: r
       </template>
     </UiForm>
 
-    <dl
-      v-if="!isNew && data && meta.length"
-      class="m-0 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-[18px]"
-      :aria-label="t('admin_app.screen.meta_title')"
-    >
-      <div v-for="item in meta" :key="item.name" class="grid gap-0.5">
-        <dt class="text-[12.5px] text-fg-subtle">{{ item.label }}</dt>
-        <dd class="m-0 text-[13.5px] font-semibold [overflow-wrap:anywhere]" :title="item.title">
-          <a v-if="item.href" :href="item.href" class="ui-ring rounded-sm text-primary underline underline-offset-3">{{
-            item.value
-          }}</a>
-          <template v-else>{{ item.value }}</template>
-        </dd>
-      </div>
-    </dl>
-  </div>
+    <ScreenMetaList v-if="!isNew && data && meta.length" :meta="meta" />
+  </ScreenPane>
 </template>
