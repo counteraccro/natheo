@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Élément d'un UiDropdown : action, lien, case (menuitemcheckbox) ou choix unique (menuitemradio)
  */
 import { computed, inject } from 'vue';
@@ -16,6 +16,8 @@ const props = withDefaults(
     /** Tracé SVG reçu de l'API (entrée du menu), à la place d'une icône du registre */
     iconPath?: string;
     href?: string;
+    /** Cible du lien, _blank pour un nouvel onglet */
+    target?: string;
     danger?: boolean;
     disabled?: boolean;
     type?: DropdownItemType;
@@ -36,7 +38,8 @@ const select = (event: Event): void => {
   }
   emit('select');
   // Une case reste ouverte pour en cocher plusieurs
-  if (props.type !== 'checkbox') menu?.close(!props.href);
+  // Un lien ouvert dans un autre onglet laisse la page en place : le focus revient au bouton
+  if (props.type !== 'checkbox') menu?.close(!props.href || props.target === '_blank');
 };
 </script>
 
@@ -44,6 +47,8 @@ const select = (event: Event): void => {
   <component
     :is="href && !disabled ? 'a' : 'button'"
     :href="href && !disabled ? href : undefined"
+    :target="href && !disabled ? target : undefined"
+    :rel="href && !disabled && target === '_blank' ? 'noopener' : undefined"
     :type="href ? undefined : 'button'"
     :role="role"
     tabindex="-1"

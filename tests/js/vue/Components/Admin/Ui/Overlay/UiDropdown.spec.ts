@@ -89,6 +89,34 @@ describe('UiDropdown', () => {
     expect(menu()).toBeNull();
   });
 
+  it('ouvre un lien dans un nouvel onglet et rend le focus au bouton', async () => {
+    const wrapper = mount(
+      UiDropdown,
+      withLabels({
+        props: { label: 'Compte' },
+        slots: {
+          default: () => [
+            h(UiDropdownItem, { icon: 'globe', href: '/', target: '_blank' }, () => 'Voir le site'),
+            h(UiDropdownItem, { href: '/compte' }, () => 'Mon compte'),
+          ],
+        },
+        attachTo: document.body,
+      })
+    );
+    await wrapper.get('button').trigger('click');
+    await flush();
+    const [site, account] = [...menu()!.querySelectorAll<HTMLAnchorElement>('a[role="menuitem"]')];
+    expect(site.getAttribute('target')).toBe('_blank');
+    expect(site.getAttribute('rel')).toBe('noopener');
+    expect(account.hasAttribute('target')).toBe(false);
+    expect(account.hasAttribute('rel')).toBe(false);
+    site.addEventListener('click', (event) => event.preventDefault());
+    site.click();
+    await flush();
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(wrapper.get('button').element);
+  });
+
   it('rend le panneau dans body en position fixe, avec sa flèche', async () => {
     const wrapper = mountMenu();
     await wrapper.get('button').trigger('click');
