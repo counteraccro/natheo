@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Éditeur d'une page : lecture de la page et de son brouillon, enregistrement dans la bonne ressource (page jamais
  * publiée, brouillon d'une page publiée), publication, validation, archivage, suppression et sauvegardes automatiques
  */
@@ -424,10 +424,10 @@ export interface PageEditorContext {
 export const PAGE_EDITOR: InjectionKey<PageEditorContext> = Symbol('natheo.admin.page_editor');
 
 /**
- * Éditeur fourni par PageEditor.vue
+ * Éditeur fourni par l'écran d'édition (usePageEditorScreen)
  */
 export function usePageEditor(): PageEditorContext {
   const context = inject(PAGE_EDITOR, null);
-  if (context === null) throw new Error('usePageEditor() hors de PageEditor.vue');
+  if (context === null) throw new Error("usePageEditor() hors de l'écran d'édition d'une page");
   return context;
 }
