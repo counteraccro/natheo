@@ -68,6 +68,8 @@ test.describe('administrateur', () => {
     await fillTitles(page, title);
     await page.getByRole('button', { name: 'Créer la page' }).click();
     await expect(toasts(page)).toContainText(`Page « ${title} Français » créée.`);
+    // L'écran est remonté à l'adresse de la page créée
+    await expect(page).toHaveURL(/\/admin\/fr\/pages\/\d+$/);
 
     // Natheo-Studio : toutes les actions dans la colonne ; Natheo-Atelier : actions principales dans l'en-tête
     const actions = studio ? page.getByRole('complementary', { name: 'Actions de la page' }) : page.getByRole('main');
