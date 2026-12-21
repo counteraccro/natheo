@@ -3,13 +3,14 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 2.0
+ * @version 2.1
  * Pages d'authentification
  */
 
 namespace App\Tests\Controller;
 
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Admin\System\User\UserDataService;
 use App\Tests\AppWebTestCase;
 use App\Enum\Admin\System\User\UserDataKey;
@@ -35,6 +36,7 @@ class SecurityControllerTest extends AppWebTestCase
         );
         $bootstrap = $this->getAuthBootstrap();
         $this->assertSame('login', $bootstrap['screen']);
+        $this->assertSame($this->router->generate('front_no_local'), $bootstrap['site']['url']);
         $this->assertTrue($bootstrap['login']['passwordChanged']);
         $this->assertNull($bootstrap['login']['connectedAs']);
         $this->assertArrayHasKey('admin_auth.login.title', $bootstrap['messages']['admin_auth']);
@@ -60,6 +62,18 @@ class SecurityControllerTest extends AppWebTestCase
         $this->client->loginUser($user, 'admin');
         $this->client->request('GET', $this->router->generate('auth_user_login'));
         $this->assertSame($user->getLogin(), $this->getAuthBootstrap()['login']['connectedAs']);
+    }
+
+    /**
+     * Adresse du site renseignée : logo et lien « Accueil » vers cette adresse
+     * @return void
+     */
+    public function testLoginSiteAddress(): void
+    {
+        $this->setSystemOption(SystemOption::SITE_ADDRESS, 'https://www.example.org');
+        $this->client->request('GET', $this->router->generate('auth_user_login'));
+
+        $this->assertSame('https://www.example.org', $this->getAuthBootstrap()['site']['url']);
     }
 
     /**

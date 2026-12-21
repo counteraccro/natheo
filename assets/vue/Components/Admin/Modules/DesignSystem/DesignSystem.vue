@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 2.1
+ * @version 2.2
  * Catalogue des composants du design system (environnement dev) : chaque composant dans ses états, dans le layout du
  * thème ; couleur et mode depuis le menu Apparence de la barre du haut
  */
@@ -378,6 +378,7 @@ const PANEL_TITLE = 'm-0 text-md font-[650]';
           <UiDropdownItem icon="edit">Modifier</UiDropdownItem>
           <UiDropdownItem icon="copy" shortcut="Ctrl D">Dupliquer</UiDropdownItem>
           <UiDropdownItem icon="eye" disabled>Prévisualiser</UiDropdownItem>
+          <UiDropdownItem icon="globe" href="/" target="_blank">Voir le site</UiDropdownItem>
           <UiDropdownSeparator />
           <UiDropdownItem icon="trash" danger>Supprimer</UiDropdownItem>
         </UiDropdown>

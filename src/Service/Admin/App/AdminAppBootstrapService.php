@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Données de démarrage de l'application Vue du back-office : session API, utilisateur, site, liens, options et textes
  */
 
@@ -110,7 +110,7 @@ class AdminAppBootstrapService extends AppAdminService
             'site' => [
                 'name' => $systemOptions->string(SystemOption::SITE_NAME),
                 'version' => $this->getParameterBag()->get('app.version'),
-                'url' => $router->generate('front_no_local'),
+                'url' => $this->getPublicSiteUrl(),
                 'theme' => $this->getSiteTheme(),
             ],
             'urls' => [

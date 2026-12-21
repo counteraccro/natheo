@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Données de démarrage des pages d'authentification, écrites par AuthPageService
  */
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
@@ -32,6 +32,7 @@ export interface AdminAuthBootstrap {
   locale: string;
   /** Préfixe de l'API v2 */
   api: string;
+  /** url : option site_address une fois renseignée, sinon accueil de cette instance */
   site: { name: string; url: string };
   urls: { login: string; forgot: string; logout: string };
   /** Durée de validité d'un lien, en minutes */
