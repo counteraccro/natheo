@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Parcours de Mon compte et de Mes options, joué dans chaque thème du back-office
+ * @version 1.1
+ * Parcours de Mon compte, de Mes options et du lien vers le site, joué dans chaque thème du back-office
  */
 import { expect, test, type Page } from '@playwright/test';
 import { storageState } from './accounts';
@@ -41,5 +41,24 @@ test.describe('contributeur', () => {
 
     await display.selectOption(initial);
     await expect(page.getByText('Enregistré', { exact: true })).toBeVisible();
+  });
+
+  test('Voir le site ouvre le site public dans un nouvel onglet', async ({ page, context }) => {
+    await page.goto('/admin/fr/account');
+    // Natheo-Studio a ce menu dans la barre latérale et dans l'en-tête
+    await page.getByRole('button', { name: 'Menu utilisateur' }).first().click();
+    const site = page.getByRole('menuitem', { name: 'Voir le site (nouvel onglet)' });
+    await expect(site).toHaveAttribute('target', '_blank');
+    const href = (await site.getAttribute('href')) ?? '';
+    expect(href).not.toBe('');
+    // L'adresse du site peut viser un autre hôte que le serveur de test : sa réponse est simulée
+    const address = new URL(href, page.url()).href;
+    await context.route(address, (route) => route.fulfill({ contentType: 'text/html', body: 'site' }));
+
+    const [popup] = await Promise.all([page.waitForEvent('popup'), site.click()]);
+    await popup.waitForLoadState();
+    expect(popup.url()).toBe(address);
+    await expect(page.getByRole('heading', { level: 1, name: 'Mon compte' })).toBeVisible();
+    await popup.close();
   });
 });
