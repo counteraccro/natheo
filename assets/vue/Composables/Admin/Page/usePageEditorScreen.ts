@@ -2,12 +2,13 @@
  * @author Gourdon Aymeric
  * @version 1.0
  * Écran d'édition d'une page, commun aux dispositions des thèmes : éditeur fourni aux parties de l'écran, chargement,
- * enregistrement, titre, description, actions et informations de la page
+ * enregistrement, titre (déclaré aussi à l'application), description, actions et informations de la page
  */
 import { computed, onBeforeUnmount, provide, ref, useId, watch, type ComputedRef } from 'vue';
 import { useRouter } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
 import { formatDateTime, formatRelative } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { pageCategoryLabel } from '@/vue/Composables/Admin/Page/pageStates';
 import {
@@ -69,6 +70,8 @@ export function usePageEditorScreen(id: () => number | null): PageEditorScreen {
       login: page.author?.login ?? t('page.editor.author_deleted_inline'),
     });
   });
+
+  usePageTitle(() => ({ title: title.value, icon: 'file' }));
 
   const meta = computed<FormMetaItem[]>(() => {
     const page = editor.page.value;
