@@ -176,6 +176,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Options avancées : « Réinstaller les données d'origine » est refusée avant toute suppression quand `APP_ENV` ne vaut pas `dev`. En production avec le mode debug, elle vidait la base sans la recharger ([#615](https://github.com/counteraccro/natheo/issues/615))
 - Site public : en production, une adresse inconnue répond 404 au lieu de 500. Les pages d'erreur s'affichent en français, anglais ou espagnol, même quand la base de données est en panne ([#614](https://github.com/counteraccro/natheo/issues/614))
 - Logs : en production, le log principal (`var/log/prod-<date>.log`) ne garde que les requêtes en erreur, avec les messages qui les précèdent, et n'est plus recopié sur la sortie d'erreur du serveur ([#611](https://github.com/counteraccro/natheo/issues/611))
+- Back-office : le menu utilisateur propose de nouveau « Voir le site », ouvert dans un nouvel onglet, vers l'adresse du site des options système ou, tant qu'elle n'est pas renseignée, vers l'accueil du site. Le logo et le lien « Accueil » de la page de connexion suivent la même adresse ([#628](https://github.com/counteraccro/natheo/issues/628))
 
 ### Sécurité
 
