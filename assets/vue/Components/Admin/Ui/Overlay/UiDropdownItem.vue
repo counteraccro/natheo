@@ -16,8 +16,8 @@ const props = withDefaults(
     /** Tracé SVG reçu de l'API (entrée du menu), à la place d'une icône du registre */
     iconPath?: string;
     href?: string;
-    /** Cible du lien, _blank pour un nouvel onglet */
-    target?: string;
+    /** Cible du lien : _blank ouvre un nouvel onglet */
+    target?: '_blank' | '_self';
     danger?: boolean;
     disabled?: boolean;
     type?: DropdownItemType;
