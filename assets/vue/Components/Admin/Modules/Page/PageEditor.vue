@@ -1,11 +1,10 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 2.0
+ * @version 2.1
  * Éditeur d'une page, disposition par défaut (Natheo-Studio) : en-tête avec le parcours de publication, corps de
  * l'éditeur et colonne d'actions et d'informations à droite sur écran large, barre d'actions en bas en dessous
  */
-import { computed } from 'vue';
 import { AdminPageHeader } from '@ui';
 import { usePageEditorScreen } from '@/vue/Composables/Admin/Page/usePageEditorScreen';
 import PageActionBar from '@admin/Modules/Page/PageActionBar.vue';
@@ -16,8 +15,7 @@ import PageRefuseDialog from '@admin/Modules/Page/PageRefuseDialog.vue';
 
 const props = defineProps<{ id: number | null }>();
 
-const { editor, formId, title, description, actions, meta, submit } = usePageEditorScreen(() => props.id);
-const ready = computed(() => !editor.error.value && !editor.loading.value && editor.form.value !== null);
+const { editor, formId, ready, title, description, actions, meta, submit } = usePageEditorScreen(() => props.id);
 </script>
 
 <template>

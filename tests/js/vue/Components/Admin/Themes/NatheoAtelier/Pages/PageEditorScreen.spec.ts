@@ -40,6 +40,7 @@ vi.mock('@/vue/Composables/Admin/Page/usePageEditorScreen', () => ({
       loading: ref(false),
     },
     formId: 'page-form',
+    ready: computed(() => true),
     title: computed(() => 'Modifier la page #4'),
     description: computed(() => 'Page de admin'),
     actions,

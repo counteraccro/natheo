@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Écran d'édition d'une page, commun aux dispositions des thèmes : éditeur fourni aux parties de l'écran, chargement,
  * enregistrement, titre (déclaré aussi à l'application), description, actions et informations de la page
  */
@@ -9,7 +9,6 @@ import { useRouter } from 'vue-router';
 import { notify } from '@/vue/Composables/Global/toast';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { usePageTitle } from '@/vue/Composables/Admin/usePageTitle';
-import { formatDateTime, formatRelative } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { pageCategoryLabel } from '@/vue/Composables/Admin/Page/pageStates';
 import {
   createPageEditor,
@@ -18,13 +17,15 @@ import {
   type PageEditorContext,
 } from '@/vue/Composables/Admin/Page/usePageEditor';
 import { usePageActions, type PageActions } from '@/vue/Composables/Admin/Page/usePageActions';
-import type { FormMetaItem } from '@/vue/Composables/Admin/Screen/useFormMeta';
+import { metaAuthor, metaDate, type FormMetaItem } from '@/vue/Composables/Admin/Screen/useFormMeta';
 
 export interface PageEditorScreen {
   editor: PageEditor;
   context: PageEditorContext;
   /** Identifiant du formulaire, visé par les boutons d'envoi placés hors de lui */
   formId: string;
+  /** Page chargée sans erreur, prête à recevoir ses actions */
+  ready: ComputedRef<boolean>;
   title: ComputedRef<string>;
   description: ComputedRef<string>;
   actions: PageActions;
@@ -76,20 +77,10 @@ export function usePageEditorScreen(id: () => number | null): PageEditorScreen {
   const meta = computed<FormMetaItem[]>(() => {
     const page = editor.page.value;
     if (page === null) return [];
-    const date = (name: string, label: string, iso: string | null): FormMetaItem => ({
-      name,
-      label,
-      value: formatRelative(iso, bootstrap.locale) || '—',
-      title: iso ? formatDateTime(iso, bootstrap.locale) : undefined,
-    });
     return [
-      {
-        name: 'author',
-        label: t('admin_app.screen.meta_author'),
-        value: page.author?.login ?? t('admin_app.screen.author_deleted'),
-      },
-      date('createdAt', t('admin_app.screen.meta_created_at'), page.createdAt),
-      date('updatedAt', t('admin_app.screen.meta_updated_at'), page.updatedAt),
+      metaAuthor(t, page.author),
+      metaDate('createdAt', t('admin_app.screen.meta_created_at'), page.createdAt, bootstrap.locale),
+      metaDate('updatedAt', t('admin_app.screen.meta_updated_at'), page.updatedAt, bootstrap.locale),
       { name: 'readCount', label: t('page.meta.read_count'), value: page.readCount.toLocaleString(bootstrap.locale) },
       {
         name: 'commentCount',
@@ -98,6 +89,8 @@ export function usePageEditorScreen(id: () => number | null): PageEditorScreen {
       },
     ];
   });
+
+  const ready = computed(() => !editor.error.value && !editor.loading.value && editor.form.value !== null);
 
   const load = async (value: number | null): Promise<void> => {
     await editor.load(value);
@@ -134,6 +127,7 @@ export function usePageEditorScreen(id: () => number | null): PageEditorScreen {
     editor,
     context,
     formId,
+    ready,
     title,
     description,
     actions: usePageActions(context),

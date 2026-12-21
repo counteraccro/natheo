@@ -59,4 +59,10 @@ describe('useFormMeta', () => {
     expect(date.value).toBe('—');
     expect(text.value).toBe('—');
   });
+
+  it('affiche « — » sans date au survol pour une date de modification vide', () => {
+    const [item] = metaOf(['updatedAt'], { updatedAt: null } as Partial<Item>);
+    expect(item.value).toBe('—');
+    expect(item.title).toBeUndefined();
+  });
 });
