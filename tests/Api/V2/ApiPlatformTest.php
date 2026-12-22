@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Tests du socle de l'API v2 : sécurité, formats, erreurs et documentation
  */
 
@@ -92,7 +92,7 @@ class ApiPlatformTest extends AppApiV2TestCase
     }
 
     /**
-     * Un token back-office n'ouvre ni les opérations publiques de la v2 ni la v1. Les opérations partagées
+     * Un token back-office n'ouvre pas les opérations publiques. Les opérations partagées
      * (sessions, infos) restent ouvertes aux deux types
      * @return void
      */
@@ -102,15 +102,18 @@ class ApiPlatformTest extends AppApiV2TestCase
         $this->assertProblem($this->requestV2('GET', '/probes', headers: $backOffice), 403);
         $this->assertEquals(200, $this->requestV2('GET', '/info', headers: $backOffice)->getStatusCode());
         $this->assertEquals(200, $this->requestV2('GET', '/info', self::HEADER_READ)->getStatusCode());
+    }
 
-        $this->client->request(
-            'GET',
-            '/api/v1/options-systems',
-            server: ['HTTP_Accept' => 'application/json', ...$backOffice],
-        );
-        $this->assertEquals(403, $this->client->getResponse()->getStatusCode());
-        $this->client->request('GET', '/api/v1/options-systems', server: $this->getCustomHeaders());
-        $this->assertEquals(200, $this->client->getResponse()->getStatusCode());
+    /**
+     * Les anciennes adresses de l'API v1 n'existent plus
+     * @return void
+     */
+    public function testApiV1Removed(): void
+    {
+        $this->client->request('GET', '/api/v1/page/find', server: $this->getCustomHeaders());
+        $response = $this->client->getResponse();
+        $this->assertEquals(404, $response->getStatusCode());
+        $this->assertJson((string) $response->getContent());
     }
 
     /**

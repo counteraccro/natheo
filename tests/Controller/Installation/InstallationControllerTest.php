@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Page d'installation et redirections avant et après l'installation
  */
 
@@ -51,10 +51,8 @@ class InstallationControllerTest extends AppWebTestCase
         $this->client->request('GET', '/en/admin/login', server: ['HTTP_ACCEPT_LANGUAGE' => 'es']);
         $this->assertResponseRedirects('/en/installation');
 
-        foreach (['/api/v2/info', '/api/v1/page/find'] as $path) {
-            $this->client->request('GET', $path);
-            $this->assertResponseStatusCodeSame(503, $path);
-        }
+        $this->client->request('GET', '/api/v2/info');
+        $this->assertResponseStatusCodeSame(503);
     }
 
     /**
