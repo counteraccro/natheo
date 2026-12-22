@@ -69,17 +69,6 @@ faq-api:
                         es: |
                             La API sirve únicamente las páginas publicadas y activas. Una página en borrador, pendiente de validación o desactivada devuelve un error 404, y un menú no muestra los enlaces a esas páginas. Para ver un borrador tal y como se publicará, use la previsualización desde el editor de páginas.
                 -   title:
-                        fr: 'Mon application utilise l''API v1. Que va-t-il se passer ?'
-                        en: 'My application uses the API v1. What will happen?'
-                        es: 'Mi aplicación usa la API v1. ¿Qué va a pasar?'
-                    answer:
-                        fr: |
-                            L'API v1 reste disponible sous `/api/v1` jusqu'à Nathéo 3.0, sans nouvelles fonctionnalités. Ses réponses portent l'en-tête `Deprecation` et un en-tête `Link` qui mène au guide de migration. Le [guide de migration](https://counteraccro.github.io/natheo.doc/Docs/API/migration_v2.html) détaille les changements pour passer à la v2.
-                        en: |
-                            The API v1 remains available under `/api/v1` until Nathéo 3.0, without new features. Its responses carry the `Deprecation` header and a `Link` header that leads to the migration guide. The [migration guide](https://counteraccro.github.io/natheo.doc/Docs/API/migration_v2.html) describes the changes needed to move to the v2.
-                        es: |
-                            La API v1 sigue disponible en `/api/v1` hasta Nathéo 3.0, sin nuevas funcionalidades. Sus respuestas llevan la cabecera `Deprecation` y una cabecera `Link` que lleva a la guía de migración. La [guía de migración](https://counteraccro.github.io/natheo.doc/Docs/API/migration_v2.html) detalla los cambios para pasar a la v2.
-                -   title:
                         fr: 'Où trouver la documentation des ressources ?'
                         en: 'Where can I find the documentation of the resources?'
                         es: '¿Dónde encuentro la documentación de los recursos?'

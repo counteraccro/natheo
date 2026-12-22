@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Manager qui permet d'executer des RawQuery en fonction du SGBD
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  */
 
 namespace App\Service\Global\Database;
@@ -37,24 +37,5 @@ class RawQueryManager
     public function getQueryExistTable(bool $withSchema = true): string
     {
         return $this->rawClass::getQueryExistTable($withSchema);
-    }
-
-    /**
-     * Calcul un nombre de valeur en fonction d'une clée
-     * @return string
-     */
-    public function getQueryTotalStatByKey(): string
-    {
-        return $this->rawClass::getQueryTotalStatByKey();
-    }
-
-    /**
-     * Retourne les ids de page triés par la valeur (numérique) d'une statistique, du plus grand au plus petit
-     * @param int $limit
-     * @return string
-     */
-    public function getQueryPageMostViewedByKey(int $limit): string
-    {
-        return $this->rawClass::getQueryPageMostViewedByKey($limit);
     }
 }

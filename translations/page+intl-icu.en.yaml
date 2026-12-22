@@ -1,6 +1,3 @@
-page.status.draft: Draft
-page.status.publish: Published
-page.status.unknown: Unknown
 page.category.page: Page
 page.category.project: Project
 page.category.article: Article
@@ -11,7 +8,6 @@ page.category.evolution: Update
 page.category.documentation: Documentation
 page.category.faq: FAQ
 page.content.listing.title: List of pages for the category "{category}"
-page.status.archived: Archived
 page.error.forbidden: You are not allowed to perform this action on this page.
 page.error.not_found: This page does not exist or has been deleted.
 page.error.landing.delete: 'The landing page cannot be deleted until another page takes its place.'

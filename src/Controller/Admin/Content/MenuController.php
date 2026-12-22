@@ -3,24 +3,24 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Controller de l'aperçu des menus au rendu du thème du site
  */
 
 namespace App\Controller\Admin\Content;
 
-use App\Controller\Admin\AppAdminController;
 use App\Service\Front\FrontThemeService;
 use App\Translation\Front\FrontTranslate;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/{_locale}/menu', name: 'admin_menu_', requirements: ['_locale' => '%app.supported_locales%'])]
 #[IsGranted('ROLE_CONTRIBUTEUR')]
-class MenuController extends AppAdminController
+class MenuController extends AbstractController
 {
     /**
      * Aperçu d'un menu avec le thème du site public, affiché dans une iframe de l'éditeur qui lui envoie le menu

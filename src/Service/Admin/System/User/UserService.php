@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Service lier à l'objet user
  */
 
@@ -103,17 +103,6 @@ class UserService extends AppAdminService
             return false;
         }
         return $role !== Role::SUPER_ADMIN || $currentUser->isFounder();
-    }
-
-    /**
-     * Vérifie que le mot de passe respecte la politique de sécurité
-     * (8 caractères minimum, une majuscule, une minuscule, un chiffre et un caractère spécial)
-     * @param string $password
-     * @return bool
-     */
-    public function isValidPassword(string $password): bool
-    {
-        return $this->getMissingPasswordRules($password) === [];
     }
 
     /**

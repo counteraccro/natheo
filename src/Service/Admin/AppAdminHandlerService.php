@@ -3,29 +3,25 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.3
  * Class qui charge les class nécessaire en autowrite
  */
 
 namespace App\Service\Admin;
 
 use App\Service\Admin\Content\Page\PageService;
-use App\Service\Admin\Content\Tag\TagRender;
 use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\Option\UserOptions;
 use App\Service\Admin\System\User\UserDataService;
 use App\Service\Global\Database\DataBase;
-use App\Service\Global\EnvFile;
 use App\Service\Global\SupportedLocales;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\Persistence\ManagerRegistry;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
-use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -34,7 +30,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class AppAdminHandlerService
@@ -45,7 +40,6 @@ class AppAdminHandlerService
     public const array HANDLERS = [
         'logger' => LoggerInterface::class,
         'entityManager' => EntityManagerInterface::class,
-        'containerBag' => ContainerBagInterface::class,
         'translator' => TranslatorInterface::class,
         'router' => UrlGeneratorInterface::class,
         'security' => Security::class,
@@ -58,14 +52,10 @@ class AppAdminHandlerService
         'mailer' => MailerInterface::class,
         'kernel' => KernelInterface::class,
         'database' => Database::class,
-        'envFile' => EnvFile::class,
         'userData' => UserDataService::class,
         'pageService' => PageService::class,
         'accessDecisionManager' => AccessDecisionManagerInterface::class,
         'csrfTokenManager' => CsrfTokenManagerInterface::class,
-        'tagRender' => TagRender::class,
-        'managerRegistry' => ManagerRegistry::class,
-        'validator' => ValidatorInterface::class,
         'supportedLocales' => SupportedLocales::class,
     ];
 
@@ -192,17 +182,6 @@ class AppAdminHandlerService
     }
 
     /**
-     * Retourne l'interface ContainerBagInterface
-     * @return ContainerBagInterface
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getContainerBag(): ContainerBagInterface
-    {
-        return $this->handlers->get('containerBag');
-    }
-
-    /**
      * Retourne l'interface Translator
      * @return TranslatorInterface
      * @throws ContainerExceptionInterface
@@ -211,17 +190,6 @@ class AppAdminHandlerService
     protected function getTranslator(): TranslatorInterface
     {
         return $this->handlers->get('translator');
-    }
-
-    /**
-     * Retourne le EnvFile
-     * @return EnvFile
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getEnvFile(): EnvFile
-    {
-        return $this->handlers->get('envFile');
     }
 
     /**
@@ -277,39 +245,6 @@ class AppAdminHandlerService
     protected function getCsrfTokenManager(): CsrfTokenManagerInterface
     {
         return $this->handlers->get('csrfTokenManager');
-    }
-
-    /**
-     * Retourne le service de rendu HTML des tags
-     * @return TagRender
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getTagRender(): TagRender
-    {
-        return $this->handlers->get('tagRender');
-    }
-
-    /**
-     * Retourne le ManagerRegistry de Doctrine
-     * @return ManagerRegistry
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getManagerRegistry(): ManagerRegistry
-    {
-        return $this->handlers->get('managerRegistry');
-    }
-
-    /**
-     * Retourne le validateur Symfony
-     * @return ValidatorInterface
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getValidator(): ValidatorInterface
-    {
-        return $this->handlers->get('validator');
     }
 
     /**

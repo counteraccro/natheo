@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Sessions API des utilisateurs du back-office : authentification, création, renouvellement et révocation
  */
 
@@ -325,18 +325,6 @@ class UserSessionService extends AppApiService
         $entityManager = $this->getEntityManager();
         $entityManager->remove($session);
         $entityManager->flush();
-    }
-
-    /**
-     * Révoque toutes les sessions de l'utilisateur
-     * @param User $user
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function revokeAll(User $user): void
-    {
-        $this->getUserSessionRepository()->deleteByUser($user);
     }
 
     /**

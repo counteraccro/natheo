@@ -187,20 +187,6 @@ class UserServiceTest extends AppWebTestCase
     }
 
     /**
-     * Test méthode isValidPassword()
-     * @return void
-     */
-    public function testIsValidPassword(): void
-    {
-        $this->assertTrue($this->userService->isValidPassword('Azerty123!'));
-        $this->assertFalse($this->userService->isValidPassword('Az1!'));
-        $this->assertFalse($this->userService->isValidPassword('azerty123!'));
-        $this->assertFalse($this->userService->isValidPassword('AZERTY123!'));
-        $this->assertFalse($this->userService->isValidPassword('Azertyuiop!'));
-        $this->assertFalse($this->userService->isValidPassword('Azerty1234'));
-    }
-
-    /**
      * Suppression d'un utilisateur : ses contenus restent sans auteur, les révisions de sa page pas encore créée partent
      * @return void
      * @throws ContainerExceptionInterface

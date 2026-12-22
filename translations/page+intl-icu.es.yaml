@@ -1,6 +1,3 @@
-page.status.draft: Borrador
-page.status.publish: Publicada
-page.status.unknown: Desconocido
 page.category.page: Página
 page.category.project: Proyecto
 page.category.article: Artículo
@@ -11,7 +8,6 @@ page.category.evolution: Evolución
 page.category.documentation: Documentación
 page.category.faq: FAQ
 page.content.listing.title: Lista de las páginas de la categoría "{category}"
-page.status.archived: Archivada
 page.error.forbidden: No tiene permisos para realizar esta acción en esta página.
 page.error.not_found: Esta página no existe o ha sido eliminada.
 page.error.landing.delete: 'La landing page no se puede eliminar mientras otra página no ocupe su lugar.'

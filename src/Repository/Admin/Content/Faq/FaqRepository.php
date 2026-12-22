@@ -14,7 +14,6 @@ use App\Entity\Admin\Content\Page\PageContent;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\LikeQueryTrait;
-use App\Repository\Trait\OrderedQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -33,7 +32,6 @@ class FaqRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
     use LikeQueryTrait;
-    use OrderedQueryTrait;
     use TranslatedFieldQueryTrait;
     use AdminSearchQueryTrait;
 
@@ -140,52 +138,6 @@ class FaqRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
         return array_column($rows, null, 'id');
-    }
-
-    /**
-     * Retourne une liste de user Paginé
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams
-     * @return Paginator
-     */
-    public function getAllPaginate(int $page, int $limit, array $queryParams): Paginator
-    {
-        $orderField = $queryParams['orderField'] ?? '';
-        $search = (string) ($queryParams['search'] ?? '');
-
-        // Jointure limitée à la locale : une ligne par FAQ, tri et recherche sur le titre affiché
-        $query = $this->createQueryBuilder(Faq::DEFAULT_ALIAS)
-            ->leftJoin(
-                Faq::DEFAULT_ALIAS . '.faqTranslations',
-                FaqTranslation::DEFAULT_ALIAS,
-                'WITH',
-                FaqTranslation::DEFAULT_ALIAS . '.locale = :locale',
-            )
-            ->setParameter('locale', (string) ($queryParams['locale'] ?? ''));
-
-        if ($orderField === 'title') {
-            $this->applyOrdering($query, FaqTranslation::class, $queryParams);
-        } else {
-            $this->applyOrdering($query, Faq::class, $queryParams);
-        }
-
-        if ($search !== '') {
-            $query
-                ->andWhere(FaqTranslation::DEFAULT_ALIAS . '.title like :search')
-                ->setParameter('search', '%' . $this->escapeLike($search) . '%');
-        }
-
-        if (isset($queryParams['userId']) && $queryParams['userId'] !== '') {
-            $query->andWhere(Faq::DEFAULT_ALIAS . '.user = :userId');
-            $query->setParameter('userId', $queryParams['userId']);
-        }
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
     }
 
     /**

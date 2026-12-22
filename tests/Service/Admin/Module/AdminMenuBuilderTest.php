@@ -93,8 +93,8 @@ class AdminMenuBuilderTest extends AppWebTestCase
         $probe = fn() => $this->createTestModule(
             'probe',
             items: [
-                $this->createTestMenuItem('probe', 'content', 30, 'admin_markdown_load-datas'),
-                $this->createTestMenuItem('probe_new', 'probe', 10, 'admin_markdown_load-datas', [
+                $this->createTestMenuItem('probe', 'content', 30, 'admin_app_token'),
+                $this->createTestMenuItem('probe_new', 'probe', 10, 'admin_app_token', [
                     'shortcut' => true,
                     'operation' => 'admin_probe_post',
                 ]),
@@ -240,8 +240,8 @@ class AdminMenuBuilderTest extends AppWebTestCase
                 'page',
                 items: [
                     $this->createTestMenuItem('page', 'content', 10),
-                    $this->createTestMenuItem('page_index', 'page', 10, 'admin_markdown_load-datas'),
-                    $this->createTestMenuItem('page_new', 'page', 20, 'admin_markdown_internal_links', [
+                    $this->createTestMenuItem('page_index', 'page', 10, 'admin_app_token'),
+                    $this->createTestMenuItem('page_new', 'page', 20, 'front_no_local', [
                         'role' => 'ROLE_ADMIN',
                         'shortcut' => true,
                     ]),

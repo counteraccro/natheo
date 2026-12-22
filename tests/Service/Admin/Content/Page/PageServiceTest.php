@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace App\Tests\Service\Admin\Content\Page;
 
 use App\Enum\Admin\Content\Page\PageCategory;
-use App\Enum\Admin\Content\Page\PageStatus;
 use App\Service\Admin\Content\Page\PageService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
@@ -31,29 +30,6 @@ class PageServiceTest extends AppWebTestCase
     {
         parent::setUp();
         $this->pageService = $this->container->get(PageService::class);
-    }
-
-    /**
-     * Test méthode getStatusStr()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testGetStatusStr(): void
-    {
-        $translator = $this->container->get(TranslatorInterface::class);
-
-        $result = $this->pageService->getStatusStr(PageStatus::DRAFT->value);
-        $this->assertIsString($result);
-        $this->assertEquals($translator->trans('page.status.draft', domain: 'page'), $result);
-
-        $result = $this->pageService->getStatusStr(PageStatus::PUBLISH->value);
-        $this->assertIsString($result);
-        $this->assertEquals($translator->trans('page.status.publish', domain: 'page'), $result);
-
-        $result = $this->pageService->getStatusStr(1000);
-        $this->assertIsString($result);
-        $this->assertEquals($translator->trans('page.status.unknown', domain: 'page'), $result);
     }
 
     /**
@@ -84,37 +60,5 @@ class PageServiceTest extends AppWebTestCase
         $result = $this->pageService->getCategoryById(PageCategory::FAQ->value);
         $this->assertIsString($result);
         $this->assertEquals($translator->trans('page.category.faq', domain: 'page'), $result);
-    }
-
-    /**
-     * Test méthode getFormatedListePageForInternalLink()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testGetFormatedListePageForInternalLink(): void
-    {
-        $page = $this->createPage(customData: ['disabled' => false]);
-        foreach ($this->locales as $locale) {
-            $this->createPageTranslation($page, ['locale' => $locale]);
-        }
-
-        $page2 = $this->createPage(customData: ['disabled' => false]);
-        foreach ($this->locales as $locale) {
-            $this->createPageTranslation($page2, ['locale' => $locale]);
-        }
-
-        $page3 = $this->createPage(customData: ['disabled' => true]);
-        foreach ($this->locales as $locale) {
-            $this->createPageTranslation($page3, ['locale' => $locale]);
-        }
-
-        $result = $this->pageService->getFormatedListePageForInternalLink('fr');
-        $this->assertIsArray($result);
-        $this->assertCount(2, $result);
-        $this->assertArrayHasKey($page->getId(), $result);
-        $this->assertArrayHasKey($page2->getId(), $result);
-        $this->assertArrayHasKey('title', $result[$page->getId()]);
-        $this->assertArrayHasKey('id', $result[$page->getId()]);
     }
 }

@@ -63,22 +63,6 @@ class MediaFolderRepository extends ServiceEntityRepository
     }
 
     /**
-     * Sous-dossiers hors corbeille d'un dossier (racine si null), triés par nom
-     * @param MediaFolder|null $parent
-     * @return MediaFolder[]
-     */
-    public function findChildren(?MediaFolder $parent): array
-    {
-        $qb = $this->createQueryBuilder('mediaFolder')
-            ->where('mediaFolder.trashedAt IS NULL')
-            ->orderBy('mediaFolder.name', 'ASC');
-        $parent === null
-            ? $qb->andWhere('mediaFolder.parent IS NULL')
-            : $qb->andWhere('mediaFolder.parent = :parent')->setParameter('parent', $parent);
-        return $qb->getQuery()->getResult();
-    }
-
-    /**
      * Nom de chaque dossier demandé, indexé par identifiant
      * @param int[] $ids
      * @return array<int, string>

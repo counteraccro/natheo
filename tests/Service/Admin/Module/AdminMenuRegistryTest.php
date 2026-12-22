@@ -30,13 +30,13 @@ class AdminMenuRegistryTest extends TestCase
                     'page',
                     items: [
                         $this->createTestMenuItem('page', 'content', 20),
-                        $this->createTestMenuItem('page_new', 'page', 20, 'admin_markdown_internal_links'),
-                        $this->createTestMenuItem('page_index', 'page', 10, 'admin_markdown_load-datas'),
+                        $this->createTestMenuItem('page_new', 'page', 20, 'front_no_local'),
+                        $this->createTestMenuItem('page_index', 'page', 10, 'admin_app_token'),
                     ],
                 ),
                 $this->createTestModule(
                     'tag',
-                    items: [$this->createTestMenuItem('tag', 'content', 20, 'admin_markdown_load-datas')],
+                    items: [$this->createTestMenuItem('tag', 'content', 20, 'admin_app_token')],
                 ),
             ],
             [
@@ -185,7 +185,7 @@ class AdminMenuRegistryTest extends TestCase
     {
         return [
             'deux liens' => [
-                ['legacyRoute' => 'admin_markdown_internal_links', 'route' => 'tag_new', 'path' => 'tags/new'],
+                ['legacyRoute' => 'front_no_local', 'route' => 'tag_new', 'path' => 'tags/new'],
                 'a une route Twig et une route de l\'application',
             ],
             'route sans chemin' => [['route' => 'tag_new'], 'doit avoir sa route et son chemin'],

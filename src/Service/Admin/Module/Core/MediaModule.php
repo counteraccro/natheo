@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Module de la médiathèque
  */
 
@@ -36,7 +36,6 @@ final class MediaModule implements AdminModuleInterface
             role: 'ROLE_CONTRIBUTEUR',
             label: t('admin_module.module.media.label', domain: 'admin_module'),
             description: t('admin_module.module.media.description', domain: 'admin_module'),
-            routePrefixes: ['admin_media_'],
         );
     }
 

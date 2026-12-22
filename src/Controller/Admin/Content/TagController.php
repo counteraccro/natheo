@@ -3,15 +3,15 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 3.0
+ * @version 3.1
  * Aperçu d'un tag au rendu du thème du site public, affiché dans le formulaire du module Tags
  */
 
 namespace App\Controller\Admin\Content;
 
-use App\Controller\Admin\AppAdminController;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -20,7 +20,7 @@ use App\Translation\Front\FrontTranslate;
 
 #[Route('/admin/{_locale}/tag', name: 'admin_tag_', requirements: ['_locale' => '%app.supported_locales%'])]
 #[IsGranted('ROLE_CONTRIBUTEUR')]
-class TagController extends AppAdminController
+class TagController extends AbstractController
 {
     /**
      * Aperçu d'un tag au rendu du thème du site public, affiché dans une iframe du formulaire qui lui envoie le tag

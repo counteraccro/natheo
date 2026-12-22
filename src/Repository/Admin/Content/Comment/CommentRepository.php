@@ -3,18 +3,16 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 2.1
+ * @version 2.2
  * Repository pour les commentaires
  */
 namespace App\Repository\Admin\Content\Comment;
 
 use App\Dto\Api\Admin\AdminCollectionQuery;
-use App\Dto\Api\Content\Comment\ApiCommentByPageDto;
 use App\Entity\Admin\Content\Comment\Comment;
 use App\Entity\Admin\Content\Page\Page;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Repository\Trait\AdminCollectionQueryTrait;
-use App\Repository\Trait\OrderedQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -27,7 +25,6 @@ use App\Repository\Trait\AdminSearchQueryTrait;
 class CommentRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
-    use OrderedQueryTrait;
     use TranslatedFieldQueryTrait;
     use AdminSearchQueryTrait;
 
@@ -112,43 +109,6 @@ class CommentRepository extends ServiceEntityRepository
             ->select('COUNT(' . Comment::DEFAULT_ALIAS . '.id) as nb', Comment::DEFAULT_ALIAS . '.status')
             ->groupBy(Comment::DEFAULT_ALIAS . '.status');
         return $query->getQuery()->getArrayResult();
-    }
-
-    /**
-     * Retourne une liste de commentaires en fonction du Dto
-     * Seuls les commentaires actifs d'une page active dont le status est dans $pageStatus sont retournés
-     * @param ApiCommentByPageDto $dto
-     * @param array $pageStatus
-     * @return Paginator
-     */
-    public function getCommentsByPageForApi(ApiCommentByPageDto $dto, array $pageStatus): Paginator
-    {
-        $query = $this->createQueryBuilder('c')
-            ->join('c.page', 'p')
-            ->andWhere('c.disabled = false')
-            ->andWhere('p.disabled = false')
-            ->andWhere('p.status IN (:pageStatus)')
-            ->setParameter('pageStatus', $pageStatus);
-
-        if ($dto->getId() !== 0) {
-            $query->andWhere('c.page = :id')->setParameter('id', $dto->getId());
-        } else {
-            $query
-                ->join('p.pageTranslations', 'pt')
-                ->andWhere('pt.url = :slug')
-                ->setParameter('slug', $dto->getPageSlug())
-                ->andWhere('pt.locale = :locale')
-                ->setParameter('locale', $dto->getLocale());
-        }
-
-        $query->orderBy('c.' . $dto->getOrderBy(), $this->toSortDirection($dto->getOrder()));
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($dto->getLimit() * ($dto->getPage() - 1))
-            ->setMaxResults($dto->getLimit());
-        return $paginator;
     }
 
     /**

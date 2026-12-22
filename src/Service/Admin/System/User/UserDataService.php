@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.4
+ * @version 1.5
  * Service gérant les données de l'utilisateur
  */
 
@@ -45,20 +45,6 @@ class UserDataService extends AppAdminService
     {
         $repo = $this->getRepository(UserData::class);
         return $repo->findOneBy(['key' => $key, 'user' => $user]);
-    }
-
-    /**
-     * Renvoi une UserData en fonction de sa clé et sa valeur
-     * @param string $key
-     * @param string $value
-     * @return UserData|null
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function findKeyAndValue(string $key, string $value): ?UserData
-    {
-        $repo = $this->getRepository(UserData::class);
-        return $repo->findByKeyValue($key, $value);
     }
 
     /**

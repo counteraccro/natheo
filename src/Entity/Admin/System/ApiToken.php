@@ -18,10 +18,6 @@ class ApiToken
 {
     use LastUsedAtTrait;
 
-    public const string DEFAULT_ALIAS = 'api_token';
-
-    public const array ALLOWED_ORDER_FIELDS = ['id', 'name', 'createdAt', 'updateAt'];
-
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]

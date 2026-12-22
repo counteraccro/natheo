@@ -64,31 +64,4 @@ class MenuElementRepository extends ServiceEntityRepository
             $this->getEntityManager()->flush();
         }
     }
-
-    /**
-     * Retourne une liste de menuElements d'un menu et de son parent.
-     * Si parent = null, retourne la liste de premier niveau de menuElement
-     * Si showDisabled est à true, affiche aussi les elements masqués
-     * @param int $idMenu
-     * @param int|null $parent
-     * @param bool $showDisabled
-     * @return mixed
-     */
-    public function getMenuElementByMenuAndParent(int $idMenu, ?int $parent = null, bool $showDisabled = true): mixed
-    {
-        $queryB = $this->createQueryBuilder('me')->where('me.menu =  :idMenu')->setParameter('idMenu', $idMenu);
-        if ($parent === null) {
-            $queryB->andWhere('me.parent IS NULL');
-        } else {
-            $queryB->andWhere('me.parent =  :parent')->setParameter('parent', $parent);
-        }
-
-        if (!$showDisabled) {
-            $queryB->andWhere('me.disabled = :disabled')->setParameter('disabled', false);
-        }
-
-        $queryB->addOrderBy('me.renderOrder', \SortDirection::Ascending);
-
-        return $queryB->getQuery()->getResult();
-    }
 }

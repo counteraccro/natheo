@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.4
  * Service global pour l'administration
  */
 
@@ -16,30 +16,10 @@ use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityRepository;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
-use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
-use Symfony\Component\PropertyInfo\PropertyInfoExtractor;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
-use Symfony\Component\Serializer\Encoder\JsonEncoder;
-use Symfony\Component\Serializer\Exception\ExceptionInterface;
-use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
-use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
-use Symfony\Component\Serializer\Normalizer\ArrayDenormalizer;
-use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
-use Symfony\Component\Serializer\Serializer;
 
 class AppAdminService extends AppAdminHandlerService
 {
-    /**
-     * @var ObjectNormalizer|null
-     */
-    private ?ObjectNormalizer $entityNormalizer = null;
-
-    /**
-     * @var PropertyInfoExtractor|null
-     */
-    private ?PropertyInfoExtractor $propertyInfoExtractor = null;
-
     /**
      * Structure de la réponse d'un appel AJAX
      * @var array|
@@ -205,54 +185,6 @@ class AppAdminService extends AppAdminHandlerService
     }
 
     /**
-     * Convertie une entité en tableau PHP
-     * @param object $object
-     * @param array $ignoredAttributes
-     * @return array
-     * @throws ExceptionInterface
-     */
-    public function convertEntityToArray(object $object, array $ignoredAttributes = []): array
-    {
-        $serializer = new Serializer([$this->getEntityNormalizer()], []);
-        return $serializer->normalize($object, null, [
-            AbstractNormalizer::IGNORED_ATTRIBUTES => $ignoredAttributes,
-        ]);
-    }
-
-    /**
-     * Convertie tout type de donnée en Json
-     * @param $objects
-     * @param array $ignoredAttributes
-     * @return string
-     * @throws ExceptionInterface
-     */
-    public function convertObjectsToJson($objects, array $ignoredAttributes = []): string
-    {
-        $serializer = new Serializer([$this->getEntityNormalizer()], [new JsonEncoder()]);
-        return $serializer->serialize($objects, 'json', [
-            AbstractNormalizer::IGNORED_ATTRIBUTES => $ignoredAttributes,
-        ]);
-    }
-
-    /**
-     * Met à jour l'objet entity avec les données de $array
-     * @param array $array
-     * @param string $objectClass
-     * @param object $object
-     * @return object
-     */
-    public function convertArrayToEntity(array $array, string $objectClass, object $object): object
-    {
-        $normalizer = new ObjectNormalizer(null, null, null, $this->getPropertyInfoExtractor());
-        $serializer = new Serializer([$normalizer, new ArrayDenormalizer()]);
-
-        return $serializer->denormalize($array, $objectClass, null, [
-            AbstractObjectNormalizer::DISABLE_TYPE_ENFORCEMENT => true,
-            AbstractNormalizer::OBJECT_TO_POPULATE => $object,
-        ]);
-    }
-
-    /**
      * Retourne un tableau contenant 3 données en fonctions des locales <br />
      *  ['locales'] => liste des locales du site <br />
      *  ['localesTranslate'] => listes des locales avec traduction dans la langue courante<br />
@@ -307,26 +239,5 @@ class AppAdminService extends AppAdminHandlerService
             return $this->getRouter()->generate('front_no_local');
         }
         return $systemOptions->string(SystemOption::SITE_ADDRESS);
-    }
-
-    /**
-     * @return ObjectNormalizer
-     */
-    private function getEntityNormalizer(): ObjectNormalizer
-    {
-        return $this->entityNormalizer ??= new ObjectNormalizer(null, null, null, null, null, null, [
-            AbstractNormalizer::CIRCULAR_REFERENCE_HANDLER => fn($object) => $object->getId(),
-        ]);
-    }
-
-    /**
-     * @return PropertyInfoExtractor
-     */
-    private function getPropertyInfoExtractor(): PropertyInfoExtractor
-    {
-        return $this->propertyInfoExtractor ??= new PropertyInfoExtractor(
-            [],
-            [new PhpDocExtractor(), new ReflectionExtractor()],
-        );
     }
 }

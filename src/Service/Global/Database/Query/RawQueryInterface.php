@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Interface des RawQuery en fonction du SGBD
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  */
 
 namespace App\Service\Global\Database\Query;
@@ -18,17 +18,4 @@ interface RawQueryInterface
      * @return string
      */
     public static function getQueryExistTable(bool $withSchema = true): string;
-
-    /**
-     * Calcul une somme de value en fonction d'une Key
-     * @return string
-     */
-    public static function getQueryTotalStatByKey(): string;
-
-    /**
-     * Retourne les ids des pages publiées ayant au moins 1 vue, triés par la valeur (numérique) d'une statistique
-     * @param int $limit
-     * @return string
-     */
-    public static function getQueryPageMostViewedByKey(int $limit): string;
 }

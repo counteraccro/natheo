@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Entité SQLmanager, données associées au user
  */
 namespace App\Entity\Admin\Tools;
@@ -19,8 +19,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\HasLifecycleCallbacks]
 class SqlManager
 {
-    public const string DEFAULT_ALIAS = 'sql_manager';
-
     /**
      * Longueur maximale du nom
      * @var int

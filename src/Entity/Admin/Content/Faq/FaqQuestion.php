@@ -17,7 +17,6 @@ class FaqQuestion
 {
     use TranslationByLocaleTrait;
 
-    public const string DEFAULT_ALIAS = 'faq_question';
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]
@@ -125,8 +124,10 @@ class FaqQuestion
      * @param string|null $defaultLocale
      * @return FaqQuestionTranslation|null
      */
-    public function getFaqQuestionTranslationByLocale(string $locale, ?string $defaultLocale = null): ?FaqQuestionTranslation
-    {
+    public function getFaqQuestionTranslationByLocale(
+        string $locale,
+        ?string $defaultLocale = null,
+    ): ?FaqQuestionTranslation {
         return $this->findTranslationByLocale($this->faqQuestionTranslations, $locale, $defaultLocale);
     }
 }

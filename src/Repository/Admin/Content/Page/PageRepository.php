@@ -16,7 +16,6 @@ use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Repository\Trait\AdminCollectionQueryTrait;
-use App\Repository\Trait\OrderedQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -36,7 +35,6 @@ use App\Entity\Admin\Content\Page\PageContentTranslation;
 class PageRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
-    use OrderedQueryTrait;
     use TranslatedFieldQueryTrait;
     use AdminSearchQueryTrait;
 
@@ -157,35 +155,6 @@ class PageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne une liste de page en fonction de la catégorie
-     * Si la catégorie vaux zero, renvoi toutes les pages
-     * @param int $page
-     * @param int $limit
-     * @param int $categoryId
-     * @return Paginator
-     */
-    public function getPagesByCategoryPaginate(int $page, int $limit, int $categoryId = 0): Paginator
-    {
-        $query = $this->createQueryBuilder('p')
-            ->where('p.disabled = :disabled')
-            ->setParameter('disabled', false)
-            ->andWhere('p.status = :status')
-            ->setParameter('status', PageStatus::PUBLISH->value)
-            ->orderBy('p.updateAt', \SortDirection::Descending);
-
-        if ($categoryId !== 0) {
-            $query->andWhere('p.category = :categoryId')->setParameter('categoryId', $categoryId);
-        }
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
-    }
-
-    /**
      * Retourne les pages publiées et actives, filtrées par catégorie, tag actif, id ou page d'accueil,
      * les plus récemment modifiées en premier
      * @param int $page
@@ -250,34 +219,6 @@ class PageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne une liste de page en fonction du tag
-     * @param int $page
-     * @param int $limit
-     * @param string $tag
-     * @return Paginator
-     */
-    public function getPagesByTagPaginate(int $page, int $limit, string $tag): Paginator
-    {
-        $query = $this->createQueryBuilder('p')
-            ->join('p.tags', 't')
-            ->join('t.tagTranslations', 'tt')
-            ->where('LOWER(tt.label) like :tag')
-            ->setParameter('tag', '%' . addcslashes(strtolower($tag), '%_\\') . '%')
-            ->andWhere('p.disabled = :disabled')
-            ->setParameter('disabled', false)
-            ->andWhere('p.status = :status')
-            ->setParameter('status', PageStatus::PUBLISH->value)
-            ->orderBy('p.updateAt', \SortDirection::Descending);
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
-    }
-
-    /**
      * Retourne une page en fonction de son slug
      * Si le slug est vide, renvoi la landingPage
      * L'URL n'est unique que par locale : la page dont le slug est celui de $locale est prioritaire,
@@ -311,25 +252,6 @@ class PageRepository extends ServiceEntityRepository
             ->setParameter('status', $status)
             ->setMaxResults(1);
         return $query->getQuery()->getOneOrNullResult();
-    }
-
-    /**
-     * Retourne les pages en attente de validation, les plus anciennes soumissions en premier
-     * @param int $limit
-     * @return Page[]
-     */
-    public function findPendingValidation(int $limit): array
-    {
-        return $this->createQueryBuilder('p')
-            ->addSelect('vu')
-            ->leftJoin('p.validationUser', 'vu')
-            ->where('p.validationStatus = :validationStatus')
-            ->setParameter('validationStatus', PageValidationStatus::PENDING->value)
-            ->orderBy('p.validationAt', \SortDirection::Ascending)
-            ->addOrderBy('p.id', \SortDirection::Ascending)
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
     }
 
     /**

@@ -8,7 +8,6 @@ use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Faq\FaqQuestionTranslation;
 use App\Entity\Admin\Content\Media\Media;
-use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageContentTranslation;
 use App\Entity\Admin\Content\Page\PageDraft;
@@ -64,32 +63,6 @@ class MediaRepository extends ServiceEntityRepository
         if ($flush) {
             $this->getEntityManager()->flush();
         }
-    }
-
-    /**
-     * Médias hors corbeille d'un dossier (racine si null), avec leurs traductions
-     * @param MediaFolder|null $mediaFolder
-     * @param string $orderField name ou createdAt
-     * @param string $direction ASC ou DESC
-     * @return Media[]
-     */
-    public function findInFolder(
-        ?MediaFolder $mediaFolder,
-        string $orderField = 'createdAt',
-        string $direction = 'ASC',
-    ): array {
-        $qb = $this->createQueryBuilder('media')
-            ->addSelect('mediaTranslation')
-            ->leftJoin('media.mediaTranslations', 'mediaTranslation')
-            ->where('media.trashedAt IS NULL')
-            ->orderBy(
-                'media.' . ($orderField === 'name' ? 'name' : 'createdAt'),
-                $direction === 'DESC' ? 'DESC' : 'ASC',
-            );
-        $mediaFolder === null
-            ? $qb->andWhere('media.mediaFolder IS NULL')
-            : $qb->andWhere('media.mediaFolder = :folder')->setParameter('folder', $mediaFolder);
-        return $qb->getQuery()->getResult();
     }
 
     /**

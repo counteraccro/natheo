@@ -14,10 +14,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\UniqueConstraint(name: 'UNIQ_TAG_TRANSLATION_LOCALE_LABEL', columns: ['locale', 'label'])]
 class TagTranslation
 {
-    public const DEFAULT_ALIAS = 'tagTranslation';
-
-    public const array ALLOWED_ORDER_FIELDS = ['label'];
-
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]
