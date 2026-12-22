@@ -6,4 +6,4 @@ web_profiler:
 framework:
     profiler:
         enabled: true
-        collect: true
+        collect: false
