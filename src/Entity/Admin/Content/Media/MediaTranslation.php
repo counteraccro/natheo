@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Titre et texte alternatif d'un média dans une langue
  */
 
@@ -18,8 +18,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'UNIQ_MEDIA_TRANSLATION_MEDIA_LOCALE', columns: ['media_id', 'locale'])]
 class MediaTranslation
 {
-    public const string DEFAULT_ALIAS = 'mediaTranslation';
-
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]

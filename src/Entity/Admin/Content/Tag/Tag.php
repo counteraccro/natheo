@@ -22,10 +22,6 @@ class Tag
 {
     use TranslationByLocaleTrait;
 
-    public const string DEFAULT_ALIAS = 'tag';
-
-    public const array ALLOWED_ORDER_FIELDS = ['id', 'color', 'createdAt', 'updateAt'];
-
     /**
      * Format attendu pour la couleur d'un tag (#rrggbb)
      * @var string

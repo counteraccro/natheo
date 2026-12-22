@@ -22,9 +22,6 @@ class Faq
 {
     use TranslationByLocaleTrait;
 
-    public const string DEFAULT_ALIAS = 'faq';
-
-    public const array ALLOWED_ORDER_FIELDS = ['id', 'createdAt', 'updateAt'];
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]

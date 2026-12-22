@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Page de l'application Vue du back-office et renouvellement de son access token
  */
 
@@ -13,6 +13,7 @@ use App\Service\Admin\App\AdminAppBootstrapService;
 use App\Service\Admin\App\ContentSecurityPolicyService;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +21,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
-class AdminAppController extends AppAdminController
+class AdminAppController extends AbstractController
 {
     /**
      * Page de l'application pour toute navigation sous /admin/<langue>/ qu'aucune page Twig ne sert. La racine renvoie

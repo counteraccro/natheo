@@ -26,10 +26,6 @@ class Page
 {
     use TranslationByLocaleTrait;
 
-    public const string DEFAULT_ALIAS = 'page';
-
-    public const array ALLOWED_ORDER_FIELDS = ['id', 'page_translation.titre', 'status', 'updateAt'];
-
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]

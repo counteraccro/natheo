@@ -13,9 +13,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'faq_translation')]
 class FaqTranslation
 {
-    public const string DEFAULT_ALIAS = 'faq_translation';
-
-    public const array ALLOWED_ORDER_FIELDS = ['title'];
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]

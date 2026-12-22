@@ -143,52 +143,6 @@ class FaqRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne une liste de user Paginé
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams
-     * @return Paginator
-     */
-    public function getAllPaginate(int $page, int $limit, array $queryParams): Paginator
-    {
-        $orderField = $queryParams['orderField'] ?? '';
-        $search = (string) ($queryParams['search'] ?? '');
-
-        // Jointure limitée à la locale : une ligne par FAQ, tri et recherche sur le titre affiché
-        $query = $this->createQueryBuilder(Faq::DEFAULT_ALIAS)
-            ->leftJoin(
-                Faq::DEFAULT_ALIAS . '.faqTranslations',
-                FaqTranslation::DEFAULT_ALIAS,
-                'WITH',
-                FaqTranslation::DEFAULT_ALIAS . '.locale = :locale',
-            )
-            ->setParameter('locale', (string) ($queryParams['locale'] ?? ''));
-
-        if ($orderField === 'title') {
-            $this->applyOrdering($query, FaqTranslation::class, $queryParams);
-        } else {
-            $this->applyOrdering($query, Faq::class, $queryParams);
-        }
-
-        if ($search !== '') {
-            $query
-                ->andWhere(FaqTranslation::DEFAULT_ALIAS . '.title like :search')
-                ->setParameter('search', '%' . $this->escapeLike($search) . '%');
-        }
-
-        if (isset($queryParams['userId']) && $queryParams['userId'] !== '') {
-            $query->andWhere(Faq::DEFAULT_ALIAS . '.user = :userId');
-            $query->setParameter('userId', $queryParams['userId']);
-        }
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
-    }
-
-    /**
      * Page de la recherche globale : FAQ dont le titre, une catégorie, une question ou une réponse de $locale, ou le
      * login de l'auteur, contient $term. Chaque ligne vaut ['id', 'title' (titre de $locale, à défaut de
      * $defaultLocale), 'authorId', 'authorLogin', 'createdAt', 'updatedAt']

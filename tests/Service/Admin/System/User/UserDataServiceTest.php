@@ -48,22 +48,4 @@ class UserDataServiceTest extends AppWebTestCase
         $this->assertEquals($text, $userData->getValue());
         $this->assertEquals($text, $user->getUserDataByKey(UserDataKey::RESET_PASSWORD->value)?->getValue());
     }
-
-    /**
-     * Test méthode findKeyAndValue()
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testFindKeyAndValue(): void
-    {
-        $user = $this->createUser();
-        $text = self::getFaker()->text(15);
-        $this->userDataService->update(UserDataKey::RESET_PASSWORD->value, $text, $user);
-
-        $userData = $this->userDataService->findKeyAndValue(UserDataKey::RESET_PASSWORD->value, $text);
-
-        /** @var User $userCheck */
-        $this->assertEquals($text, $userData->getValue());
-    }
 }

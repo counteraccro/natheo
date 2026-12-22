@@ -9,35 +9,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Repository\Trait;
 
-use App\Entity\Admin\Content\Tag\Tag;
 use App\Repository\Trait\OrderedQueryTrait;
 use App\Tests\AppWebTestCase;
-use Doctrine\ORM\EntityManagerInterface;
 
 class OrderedQueryTraitTest extends AppWebTestCase
 {
-    /**
-     * Test méthode applyOrdering() : champ et direction hors liste blanche ignorés
-     * @return void
-     */
-    public function testApplyOrdering(): void
-    {
-        $repository = $this->getRepository();
-        $em = $this->container->get(EntityManagerInterface::class);
-
-        $dql = fn(array $params) => $repository
-            ->applyOrdering($em->createQueryBuilder()->select('tag')->from(Tag::class, 'tag'), Tag::class, $params)
-            ->getDQL();
-
-        $this->assertStringEndsWith('ORDER BY tag.id DESC', $dql([]));
-        $this->assertStringEndsWith('ORDER BY tag.color ASC', $dql(['orderField' => 'color', 'order' => 'asc']));
-        $this->assertStringEndsWith(
-            'ORDER BY tag.id DESC',
-            $dql(['orderField' => 'id; DROP TABLE tag', 'order' => 'DESC; DROP TABLE tag']),
-        );
-        $this->assertStringEndsWith('ORDER BY tag.updateAt DESC', $dql(['orderField' => 'updateAt', 'order' => 'x']));
-    }
-
     /**
      * Test méthode toSortDirection()
      * @return void

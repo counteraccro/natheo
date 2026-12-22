@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Class Qui permet d'obtenir des informations sur la base de donnée
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  */
 
 namespace App\Service\Global\Database;
@@ -141,43 +141,6 @@ class DataBase
             return false;
         }
         return true;
-    }
-
-    /**
-     * Merge les champs d'associations dans le tableau de champs
-     * @param array $tables
-     * @return array
-     */
-    private function mergeAssociationColumnsInColumns(array $tables): array
-    {
-        foreach ($tables as &$table) {
-            foreach ($table['assocationMapping'] as $associationMapping) {
-                if (isset($associationMapping['joinColumnFieldNames'])) {
-                    $i = 1;
-                    foreach ($associationMapping['joinColumnFieldNames'] as $field) {
-                        array_splice($table['columns'], $i, 0, $field);
-                        $i++;
-                    }
-                }
-                unset($table['assocationMapping']);
-            }
-        }
-        return $tables;
-    }
-
-    /**
-     * Convertie les noms des champs en snake_case
-     * @param array $tables
-     * @return array
-     */
-    private function convertFieldCamelCaseToSnakeCase(array $tables): array
-    {
-        foreach ($tables as &$table) {
-            foreach ($table['columns'] as $key => $column) {
-                $table['columns'][$key] = self::convertCamelCaseToSnakeCase($column);
-            }
-        }
-        return $tables;
     }
 
     /**

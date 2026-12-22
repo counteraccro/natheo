@@ -314,25 +314,6 @@ class PageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne les pages en attente de validation, les plus anciennes soumissions en premier
-     * @param int $limit
-     * @return Page[]
-     */
-    public function findPendingValidation(int $limit): array
-    {
-        return $this->createQueryBuilder('p')
-            ->addSelect('vu')
-            ->leftJoin('p.validationUser', 'vu')
-            ->where('p.validationStatus = :validationStatus')
-            ->setParameter('validationStatus', PageValidationStatus::PENDING->value)
-            ->orderBy('p.validationAt', \SortDirection::Ascending)
-            ->addOrderBy('p.id', \SortDirection::Ascending)
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
      * Requête des pages publiées et actives, les plus récemment modifiées en premier
      * @return QueryBuilder
      */

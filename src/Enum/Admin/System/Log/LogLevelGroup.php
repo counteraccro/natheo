@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Groupe de niveaux de log, filtre de la lecture d'un fichier
  */
 
@@ -28,13 +28,4 @@ enum LogLevelGroup: string
     case INFO = 'info';
 
     case DEBUG = 'debug';
-
-    /**
-     * Niveaux du groupe
-     * @return LogLevel[]
-     */
-    public function getLevels(): array
-    {
-        return array_values(array_filter(LogLevel::cases(), fn(LogLevel $level) => $level->getGroup() === $this));
-    }
 }

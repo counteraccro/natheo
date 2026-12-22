@@ -1,6 +1,3 @@
-page.status.draft: Brouillon
-page.status.publish: Publiée
-page.status.unknown: Inconnu
 page.category.page: Page
 page.category.project: Projet
 page.category.article: Article
@@ -11,7 +8,6 @@ page.category.evolution: Évolution
 page.category.documentation: Documentation
 page.category.faq: FAQ
 page.content.listing.title: 'Liste des pages pour la catégorie "{category}"'
-page.status.archived: Archivée
 page.error.forbidden: 'Vous n''avez pas les droits pour effectuer cette action sur cette page.'
 page.error.not_found: 'Cette page n''existe pas ou a été supprimée.'
 page.error.landing.delete: 'La landing page ne peut pas être supprimée tant qu''une autre page n''a pas pris sa place.'

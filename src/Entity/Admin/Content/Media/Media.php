@@ -22,8 +22,6 @@ class Media
 {
     use TranslationByLocaleTrait;
 
-    public const string DEFAULT_ALIAS = 'media';
-
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: DoctrineStrategy::CURRENT)]
     #[ORM\Column]

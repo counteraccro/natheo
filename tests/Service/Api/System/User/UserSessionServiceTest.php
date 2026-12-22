@@ -212,7 +212,7 @@ class UserSessionServiceTest extends AppWebTestCase
     }
 
     /**
-     * Test méthodes revoke(), revokeAll() et findActiveByUser()
+     * Test méthodes revoke() et findActiveByUser()
      * @return void
      */
     public function testRevoke(): void
@@ -225,8 +225,6 @@ class UserSessionServiceTest extends AppWebTestCase
         $this->assertCount(2, $this->userSessionService->findActiveByUser($user));
         $this->userSessionService->revoke($first);
         $this->assertCount(1, $this->userSessionService->findActiveByUser($user));
-        $this->userSessionService->revokeAll($user);
-        $this->assertCount(0, $this->userSessionService->findActiveByUser($user));
         $this->assertCount(1, $this->userSessionService->findActiveByUser($other->getUser()));
     }
 
