@@ -3,13 +3,12 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Test du UserDataService
  */
 
 namespace App\Tests\Service\Admin\System\User;
 
-use App\Entity\Admin\System\User;
 use App\Service\Admin\System\User\UserDataService;
 use App\Tests\AppWebTestCase;
 use App\Enum\Admin\System\User\UserDataKey;

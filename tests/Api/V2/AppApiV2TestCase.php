@@ -24,25 +24,25 @@ class AppApiV2TestCase extends AppWebTestCase
      * Code pour générer un header avec un mauvais token
      * @var int
      */
-    protected const HEADER_WRONG = 1;
+    protected const int HEADER_WRONG = 1;
 
     /**
      * Code pour générer un header avec un token accès lecture
      * @var int
      */
-    protected const HEADER_READ = 2;
+    protected const int HEADER_READ = 2;
 
     /**
      * Code pour générer un header avec un token accès écriture
      * @var int
      */
-    protected const HEADER_WRITE = 3;
+    protected const int HEADER_WRITE = 3;
 
     /**
      * Code pour générer un header avec un token accès admin
      * @var int
      */
-    protected const HEADER_ADMIN = 4;
+    protected const int HEADER_ADMIN = 4;
 
     /**
      * Préfixe des routes de l'API v2
