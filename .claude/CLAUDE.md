@@ -47,7 +47,7 @@ Read the matching file of `.claude/docs/` before working on its subject:
 | `front-themes.md` | Public site: shared base, composables, adding a theme |
 | `overwrite.md` | Project customization in `src/Overwrite/` and `assets/overwrite/` |
 | `installation.md` | Web installation: installed flag, API steps and token, page, state of the messenger worker |
-| `twig-legacy.md` | Remaining Twig pages (public site, previews): Vue islands, CSRF of admin controllers |
+| `twig-legacy.md` | Remaining Twig pages (public site, previews): Vue islands, error pages |
 | `translations.md` | Translation domains and key conventions, multilingual entities |
 | `database.md` | Migrations on MySQL / MariaDB and PostgreSQL |
 | `fixtures.md` | Demo fixtures in `src/DataFixtures/data/` |
@@ -55,7 +55,7 @@ Read the matching file of `.claude/docs/` before working on its subject:
 
 ## Architecture
 
-- **Backend layering**: thin controllers, logic in services extending `AppAdminService` (admin), `AppApiService` (API) or `AppFrontService` (front). Sub-dependencies come through the `#[AutowireLocator(self::HANDLERS)]` lazy locator: check `HANDLERS` on the base class before adding a collaborator; controllers (`AppAdminController`…) use the same pattern for their cross-cutting deps. `src/` mirrors the domain across `Controller/`, `Service/`, `Repository/`, `Entity/`, `Enum/` (`Admin/Content/<Domain>/…`, `Admin/System/…`, `Admin/Tools/…`, plus `Api/` and `Front/`). `Translation/<Layer>/<Section>/<Domain>Translate.php` builds the translation arrays given to Twig/Vue.
+- **Backend layering**: thin controllers, logic in services extending `AppAdminService` (admin), `AppApiService` (API) or `AppFrontService` (front). Sub-dependencies come through the `#[AutowireLocator(self::HANDLERS)]` lazy locator: check `HANDLERS` on the base class before adding a collaborator; controllers (`AppFrontController`…) use the same pattern for their cross-cutting deps. `src/` mirrors the domain across `Controller/`, `Service/`, `Repository/`, `Entity/`, `Enum/` (`Admin/Content/<Domain>/…`, `Admin/System/…`, `Admin/Tools/…`, plus `Api/` and `Front/`). `Translation/<Layer>/<Section>/<Domain>Translate.php` builds the translation arrays given to Twig/Vue.
 - **Where non-service code goes** (`src/Utils/` and `assets/utils/` were removed, never recreate them): constants as backed enums in `src/Enum/`; `src/Factory/`, `src/Populate/`, `src/Formatter/` `<Layer>/<Domain>/` and route requirements in `src/Routing/Requirement/` (excluded from autowiring); traits in `src/Entity/Trait/`, `src/Repository/Trait/`, `src/Enum/Trait/`; front runtime helpers in `assets/vue/Composables/` (`Admin/`, `Front/`, `Global/`).
 - **Back-office**: every screen is in one Vue application with Vue Router (`assets/admin_app.ts`, `admin-app.md`); the old Twig back-office is removed and only previews (`admin_menu_preview`, `admin_tag_preview`) stay Twig. Modules and themes import the design system from `@ui` only; inside `Components/Admin/` a file is imported with `@admin/<path>` so its override is seen.
 - **Public site**: several themes on one shared base; only the base calls the API (`front-themes.md`).
@@ -63,13 +63,13 @@ Read the matching file of `.claude/docs/` before working on its subject:
 
 ## Cross-cutting rules
 
-- **API**: the v1 (`/api/v1`) is deprecated and gets no new feature; new work goes to API v2 (`/api/v2`, API Platform, code in `src/Api/V2/`, logic in `src/Service/Api/`), never copying v1 names or formats. DTO resources (never entities), explicit operations with `name`, `security`, OpenAPI summary and `errors:`; camelCase, ISO 8601, enum slugs from `EnumSlugTrait`; admin operations under `/admin/` with their module. Details in `api-v2.md`.
+- **API**: the only API is the v2 (`/api/v2`, API Platform, code in `src/Api/V2/`, logic in `src/Service/Api/`); the v1 was removed. DTO resources (never entities), explicit operations with `name`, `security`, OpenAPI summary and `errors:`; camelCase, ISO 8601, enum slugs from `EnumSlugTrait`; admin operations under `/admin/` with their module. Details in `api-v2.md`.
 - **Queries**: select only the columns the caller reads, related entities as scalars, no to-many join in a paginated summary (`setUseOutputWalkers(false)`). Dates are `Types::DATETIME_IMMUTABLE` / `\DateTimeImmutable`.
 - **Migrations**: every migration exists twice with the same version, in `migrations/<version>/Mysql/` and `migrations/<version>/Postgresql/`, in portable or per-platform SQL; run them up and down on both platforms (`database.md`).
 - **Translations**: keys `<domain>.<screen>.<element>` (lowercase, English level names, a key is never the prefix of another), explicit domain on every `trans()`, one key per domain for common labels, every key translated in fr/en/es, new compliant domains added to `DOMAINS` of `TranslationKeyConventionTest`. Vue code writes each key as a literal string (`VueExtractor`). Details in `translations.md`.
 - **Back-office design system**: colors from the tokens of `assets/styles/admin_app/tokens.css` (no hexadecimal value in a component), texts from the `admin_ui` / `admin_app` domains, never hard-coded; a new component goes into `@ui` and the design-system catalogue.
 - **Tests**: tests mirror `src/` (`tests/`) and `assets/` (`tests/js/`); every API operation has its PHPUnit test with a JSON schema check; a module journey has its Playwright test in each back-office theme (`tests.md`).
-- **Security**: content rights through `ContentVoter`, checked on the entity in the service or processor; user-entered values escaped before `v-html`; Twig AJAX writes check a CSRF token (`twig-legacy.md`).
+- **Security**: content rights through `ContentVoter`, checked on the entity in the service or processor; user-entered values escaped before `v-html`.
 
 ## Code style
 
