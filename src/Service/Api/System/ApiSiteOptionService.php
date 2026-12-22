@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 2.1
+ * @version 2.2
  * Options système publiques, servies par l'API au site public
  */
 
@@ -17,35 +17,6 @@ use App\Service\Admin\Option\SystemOptions;
 
 final readonly class ApiSiteOptionService
 {
-    /**
-     * Clés de l'API v1 et option correspondante
-     * @var array<string, SystemOption>
-     */
-    private const array V1_KEYS = [
-        'OS_SITE_NAME' => SystemOption::SITE_NAME,
-        'OS_FRONT_SCRIPT_TOP' => SystemOption::SCRIPT_HEAD,
-        'OS_FRONT_SCRIPT_START_BODY' => SystemOption::SCRIPT_BODY_START,
-        'OS_FRONT_SCRIPT_END_BODY' => SystemOption::SCRIPT_BODY_END,
-        'OS_OPEN_COMMENT' => SystemOption::COMMENTS_OPEN,
-        'OS_ADRESSE_SITE' => SystemOption::SITE_ADDRESS,
-        'OS_THEME_FRONT_SITE' => SystemOption::SITE_THEME,
-        'OS_FRONT_FOOTER_TEXTE' => SystemOption::FOOTER_TEXT,
-        'OS_FRONT_CONSENT_ENABLED' => SystemOption::CONSENT_ENABLED,
-        'OS_FRONT_CONSENT_RESET_AT' => SystemOption::CONSENT_RESET_AT,
-        'OS_FRONT_CONSENT_TEXT' => SystemOption::CONSENT_TEXT,
-        'OS_FRONT_CONSENT_ACCEPT_LABEL' => SystemOption::CONSENT_ACCEPT_LABEL,
-        'OS_FRONT_CONSENT_REFUSE_LABEL' => SystemOption::CONSENT_REFUSE_LABEL,
-        'OS_FRONT_FOOTER_SOCIAL_FACEBOOK_URL' => SystemOption::SOCIAL_FACEBOOK_URL,
-        'OS_FRONT_FOOTER_SOCIAL_INSTAGRAM_URL' => SystemOption::SOCIAL_INSTAGRAM_URL,
-        'OS_FRONT_FOOTER_SOCIAL_GITHUB_URL' => SystemOption::SOCIAL_GITHUB_URL,
-        'OS_FRONT_FOOTER_SOCIAL_TIKTOK_URL' => SystemOption::SOCIAL_TIKTOK_URL,
-        'OS_FRONT_FOOTER_SOCIAL_LINKEDIN_URL' => SystemOption::SOCIAL_LINKEDIN_URL,
-        'OS_FRONT_FOOTER_SOCIAL_YOUTUBE_URL' => SystemOption::SOCIAL_YOUTUBE_URL,
-        'OS_FRONT_FOOTER_SOCIAL_X_URL' => SystemOption::SOCIAL_X_URL,
-        'OS_FRONT_ROBOT_NO_INDEX' => SystemOption::ROBOTS_NOINDEX,
-        'OS_FRONT_ROBOT_NO_FOLLOW' => SystemOption::ROBOTS_NOFOLLOW,
-    ];
-
     public function __construct(private OptionRegistry $registry, private SystemOptions $systemOptions) {}
 
     /**

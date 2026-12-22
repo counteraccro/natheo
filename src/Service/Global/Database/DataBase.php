@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Class Qui permet d'obtenir des informations sur la base de donnée
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  */
 
 namespace App\Service\Global\Database;
@@ -184,20 +184,5 @@ class DataBase
             'header' => $header,
             'error' => '',
         ];
-    }
-
-    /**
-     * Convertit un nom camelCase en snake_case
-     * @param string $camelCase
-     * @return string
-     */
-    private static function convertCamelCaseToSnakeCase(string $camelCase): string
-    {
-        $result = '';
-        for ($i = 0; $i < strlen($camelCase); $i++) {
-            $char = $camelCase[$i];
-            $result .= ctype_upper($char) ? '_' . strtolower($char) : $char;
-        }
-        return ltrim($result, '_');
     }
 }

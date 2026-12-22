@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Service global pour l'administration
  */
 
@@ -16,25 +16,10 @@ use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityRepository;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
-use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
-use Symfony\Component\PropertyInfo\PropertyInfoExtractor;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
-use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
-use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
 
 class AppAdminService extends AppAdminHandlerService
 {
-    /**
-     * @var ObjectNormalizer|null
-     */
-    private ?ObjectNormalizer $entityNormalizer = null;
-
-    /**
-     * @var PropertyInfoExtractor|null
-     */
-    private ?PropertyInfoExtractor $propertyInfoExtractor = null;
-
     /**
      * Structure de la réponse d'un appel AJAX
      * @var array|
@@ -254,26 +239,5 @@ class AppAdminService extends AppAdminHandlerService
             return $this->getRouter()->generate('front_no_local');
         }
         return $systemOptions->string(SystemOption::SITE_ADDRESS);
-    }
-
-    /**
-     * @return ObjectNormalizer
-     */
-    private function getEntityNormalizer(): ObjectNormalizer
-    {
-        return $this->entityNormalizer ??= new ObjectNormalizer(null, null, null, null, null, null, [
-            AbstractNormalizer::CIRCULAR_REFERENCE_HANDLER => fn($object) => $object->getId(),
-        ]);
-    }
-
-    /**
-     * @return PropertyInfoExtractor
-     */
-    private function getPropertyInfoExtractor(): PropertyInfoExtractor
-    {
-        return $this->propertyInfoExtractor ??= new PropertyInfoExtractor(
-            [],
-            [new PhpDocExtractor(), new ReflectionExtractor()],
-        );
     }
 }

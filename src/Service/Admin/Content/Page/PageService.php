@@ -4,12 +4,11 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 3.1
- * Libellés des statuts et des catégories de page, pages proposées par le lien interne de l'éditeur Markdown
+ * Libellés des catégories de page
  */
 
 namespace App\Service\Admin\Content\Page;
 
-use App\Entity\Admin\Content\Page\Page;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Service\Admin\AppAdminService;
 use Psr\Container\ContainerExceptionInterface;
