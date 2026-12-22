@@ -14,7 +14,6 @@ use App\Entity\Admin\Content\Page\PageContent;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\LikeQueryTrait;
-use App\Repository\Trait\OrderedQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -33,7 +32,6 @@ class FaqRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
     use LikeQueryTrait;
-    use OrderedQueryTrait;
     use TranslatedFieldQueryTrait;
     use AdminSearchQueryTrait;
 

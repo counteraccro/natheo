@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.3
+ * @version 1.4
  * Class qui charge les class nécessaire en autowrite pour l'API front
  */
 namespace App\Service\Api;
@@ -19,8 +19,6 @@ use App\Service\Admin\Option\SystemOptions;
 use App\Service\Admin\Option\UserOptions;
 use App\Service\Admin\System\User\UserService;
 use App\Service\Api\Admin\Content\Page\PageContentWriter;
-use App\Service\Api\Content\ApiMenuService;
-use App\Service\Api\Content\Page\ApiPageContentService;
 use App\Service\Api\System\User\UserSessionService;
 use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
@@ -34,7 +32,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
-use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -51,7 +48,6 @@ class AppApiHandlerService
             AutowireLocator([
                 'logger' => LoggerInterface::class,
                 'entityManager' => EntityManagerInterface::class,
-                'containerBag' => ContainerBagInterface::class,
                 'translator' => TranslatorInterface::class,
                 'router' => UrlGeneratorInterface::class,
                 'security' => Security::class,
@@ -64,8 +60,6 @@ class AppApiHandlerService
                 'pageService' => PageService::class,
                 'pageDraftService' => PageDraftService::class,
                 'pageContentWriter' => PageContentWriter::class,
-                'apiMenuService' => ApiMenuService::class,
-                'apiPageContentService' => ApiPageContentService::class,
                 'kernel' => KernelInterface::class,
                 'markdownEditorService' => MarkdownEditorService::class,
                 'accessDecisionManager' => AccessDecisionManagerInterface::class,
@@ -219,17 +213,6 @@ class AppApiHandlerService
     }
 
     /**
-     * Retourne l'interface ContainerBagInterface
-     * @return ContainerBagInterface
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getContainerBag(): ContainerBagInterface
-    {
-        return $this->handlers->get('containerBag');
-    }
-
-    /**
      * Retourne l'interface Translator
      * @return TranslatorInterface
      * @throws ContainerExceptionInterface
@@ -271,28 +254,6 @@ class AppApiHandlerService
     protected function getPageContentWriter(): PageContentWriter
     {
         return $this->handlers->get('pageContentWriter');
-    }
-
-    /**
-     * Retourne ApiMenuService
-     * @return ApiMenuService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getApiMenuService(): ApiMenuService
-    {
-        return $this->handlers->get('apiMenuService');
-    }
-
-    /**
-     * Retourne ApiPageContentService
-     * @return ApiPageContentService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getApiPageContentService(): ApiPageContentService
-    {
-        return $this->handlers->get('apiPageContentService');
     }
 
     /**

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 2.0
+ * @version 2.1
  * Options système publiques, servies par l'API au site public
  */
 
@@ -74,18 +74,6 @@ final readonly class ApiSiteOptionService
     {
         $definition = $this->registry->find(OptionScope::SYSTEM, $key);
         return $definition !== null && $definition->public ? $this->toPublicOption($definition, $locale) : null;
-    }
-
-    /**
-     * Valeurs de l'API v1 indexées par ancienne clé, booléens en « 1 » ou « 0 »
-     * @return array<string, string>
-     */
-    public function getV1Options(): array
-    {
-        return array_map(function (SystemOption $key) {
-            $value = $this->systemOptions->get($key);
-            return is_bool($value) ? ($value ? '1' : '0') : $value;
-        }, self::V1_KEYS);
     }
 
     /**

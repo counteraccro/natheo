@@ -8,7 +8,6 @@ use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Menu\MenuElement;
 use App\Repository\Trait\AdminCollectionQueryTrait;
-use App\Repository\Trait\OrderedQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
@@ -21,7 +20,6 @@ use App\Entity\Admin\Content\Menu\MenuElementTranslation;
 class MenuRepository extends ServiceEntityRepository
 {
     use AdminCollectionQueryTrait;
-    use OrderedQueryTrait;
     use AdminSearchQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
@@ -172,43 +170,6 @@ class MenuRepository extends ServiceEntityRepository
         if ($flush) {
             $this->getEntityManager()->flush();
         }
-    }
-
-    /**
-     * Retourne un menu en fonction de l'url de la page auquel il est rattaché
-     * @param string $url
-     * @param int $position
-     * @return array
-     */
-    public function getByPageUrlAndPositionForApi(string $url, int $position): array
-    {
-        $query = $this->createQueryBuilder('m')
-            ->select(['m.position', 'm.id', 'm.type'])
-            ->join('m.pages', 'p')
-            ->join('p.pageTranslations', 'pt')
-            ->where('pt.url = :url')
-            ->setParameter('url', $url)
-            ->andWhere('m.position = :position')
-            ->setParameter('position', $position)
-            ->andWhere('m.disabled = :disabled')
-            ->setParameter('disabled', false);
-        return $query->getQuery()->getResult();
-    }
-
-    /**
-     * Retourne un menu avec uniquement les menuElements sans parent
-     * @param int $id
-     * @return array
-     */
-    public function getByIdForApi(int $id): array
-    {
-        $query = $this->createQueryBuilder('m')
-            ->select(['m.position', 'm.id', 'm.type'])
-            ->where('m.id = :id')
-            ->setParameter('id', $id)
-            ->andWhere('m.disabled = :disabled')
-            ->setParameter('disabled', false);
-        return $query->getQuery()->getResult();
     }
 
     /**
