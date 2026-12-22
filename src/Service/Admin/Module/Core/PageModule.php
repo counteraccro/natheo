@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Module des pages du site public
  */
 
@@ -56,7 +56,6 @@ final class PageModule implements AdminModuleInterface, AdminMenuBadgeInterface
             role: 'ROLE_CONTRIBUTEUR',
             label: t('admin_module.module.page.label', domain: 'admin_module'),
             description: t('admin_module.module.page.description', domain: 'admin_module'),
-            routePrefixes: ['admin_markdown_internal_links'],
         );
     }
 
