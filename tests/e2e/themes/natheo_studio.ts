@@ -46,7 +46,11 @@ export const natheoStudio: ThemeScreens = {
   rowActions: (page, label) =>
     natheoStudio.row(page, label).getByRole('button', { name: /^(Modifier|Activer|Désactiver)$/ }),
   async openRow(page, label) {
-    await natheoStudio.row(page, label).getByRole('button', { name: 'Modifier' }).click();
+    // « Consulter » remplace « Modifier » pour un élément que l'utilisateur ne peut pas modifier
+    await natheoStudio
+      .row(page, label)
+      .getByRole('button', { name: /^(Modifier|Consulter)$/ })
+      .click();
   },
   async backToList(page) {
     await page.getByRole('button', { name: 'Retour' }).first().click();
