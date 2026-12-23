@@ -387,6 +387,28 @@ class IndexControllerTest extends AppWebTestCase
     }
 
     /**
+     * Métas SEO de la page d'accueil publiée, sans slug dans l'adresse
+     * @return void
+     */
+    public function testIndexMetaSeoLandingPage(): void
+    {
+        $page = $this->createPage(customData: ['disabled' => false, 'landingPage' => true]);
+        $meta = $this->createPageMeta($page, ['name' => 'description']);
+        foreach ($this->locales as $locale) {
+            $this->createPageTranslation($page, ['locale' => $locale]);
+            $this->createPageMetaTranslation($meta, ['locale' => $locale, 'value' => 'Accueil ' . $locale]);
+        }
+
+        foreach ($this->locales as $locale) {
+            $crawler = $this->client->request('GET', $this->homeUrl($locale));
+            $this->assertResponseIsSuccessful();
+            $metas = $crawler->filter('meta[name="description"]');
+            $this->assertCount(1, $metas);
+            $this->assertSame('Accueil ' . $locale, $metas->attr('content'));
+        }
+    }
+
+    /**
      * Slug inconnu : 404 dans chaque langue et chaque thème, avec l'affichage du thème
      * @return void
      */
@@ -401,9 +423,7 @@ class IndexControllerTest extends AppWebTestCase
                     $crawler = $this->client->request('GET', '/' . $locale . '/' . $category . '/slug-inconnu');
                     $this->assertResponseStatusCodeSame(404);
                     $this->assertSelectorExists('html[data-front-theme="' . $template->value . '"]');
-                    $root = $crawler->filter('[data-symfony--ux-vue--vue-props-value]');
-                    $this->assertCount(1, $root);
-                    $props = json_decode((string) $root->attr('data-symfony--ux-vue--vue-props-value'), true);
+                    $props = $this->decodeVueProps($crawler);
                     $this->assertSame('slug-inconnu', $props['datas']['slug']);
                     $this->assertNull($props['datas']['preview']);
                 }
@@ -521,6 +541,16 @@ class IndexControllerTest extends AppWebTestCase
     private function getVueProps(Crawler $crawler): array
     {
         $this->assertResponseIsSuccessful();
+        return $this->decodeVueProps($crawler);
+    }
+
+    /**
+     * Props du composant Vue racine, quel que soit le statut de la réponse
+     * @param Crawler $crawler
+     * @return array
+     */
+    private function decodeVueProps(Crawler $crawler): array
+    {
         return json_decode(
             (string) $crawler
                 ->filter('[data-symfony--ux-vue--vue-props-value]')
