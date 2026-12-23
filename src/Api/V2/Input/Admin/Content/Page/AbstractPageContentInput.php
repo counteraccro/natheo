@@ -78,15 +78,6 @@ abstract class AbstractPageContentInput
     }
 
     /**
-     * Vrai quand headerImage est envoyée, même à null
-     * @return bool
-     */
-    public function isHeaderImageSent(): bool
-    {
-        return $this->headerImageSent;
-    }
-
-    /**
      * Vrai quand un champ du contenu est envoyé
      * @return bool
      */

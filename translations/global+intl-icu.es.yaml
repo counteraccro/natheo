@@ -1,9 +1,1 @@
 global.footer.licence: Copyright &copy; 2023-{year} &mdash; Desarrollado con Nathéo CMS
-global.error.csrf: Token de seguridad no válido, vuelva a cargar la página e inténtelo de nuevo.
-global.a11y.close: 'Cerrar'
-global.a11y.loading: 'Cargando…'
-global.a11y.first: 'Primera página'
-global.a11y.previous: 'Página anterior'
-global.a11y.next: 'Página siguiente'
-global.error.generic: 'Se ha producido un error, inténtelo de nuevo.'
-global.a11y.last: 'Última página'

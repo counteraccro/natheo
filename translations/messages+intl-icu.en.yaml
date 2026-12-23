@@ -1,22 +1,6 @@
-date.diff.and: and
-date.diff.day: "{days, plural,\n    =1    {day}\n    other {days}\n}"
-date.diff.hour: "{hours, plural,\n    =1    {hour}\n    other {hours}\n}"
-date.diff.instant: a few moments
-date.diff.minute: "{minutes, plural,\n    =1    {minute}\n    other {minutes}\n}"
-date.diff.month: month(s)
-date.diff.no_data: No data
-date.diff.second: "{secondes, plural,\n    =1    {second}\n    other {seconds}\n}"
-date.diff.start: 'Elapsed:'
-date.diff.start_short: About
-date.diff.year: "{years, plural,\n    =1    {year}\n    other {years}\n}"
-global.color.blue: Blue
-global.color.green: Green
-global.color.purple: Purple
-global.color.red: Red
 global.locale.en: English
 global.locale.es: Spanish
 global.locale.fr: French
-global.options.loading_save: Saving
 mail.account_adm_disable.description: 'Sent when an administrator disables an account.'
 mail.account_adm_disable.title: 'Account deactivation'
 mail.account_adm_enable.description: 'Sent when an administrator enables an account again.'

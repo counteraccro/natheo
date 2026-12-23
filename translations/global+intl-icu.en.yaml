@@ -1,9 +1,1 @@
 global.footer.licence: Copyright &copy; 2023-{year} &mdash; Powered by Nathéo CMS
-global.error.csrf: Invalid security token, reload the page and try again.
-global.a11y.close: 'Close'
-global.a11y.loading: 'Loading…'
-global.a11y.first: 'First page'
-global.a11y.previous: 'Previous page'
-global.a11y.next: 'Next page'
-global.error.generic: 'An error occurred, please try again.'
-global.a11y.last: 'Last page'
