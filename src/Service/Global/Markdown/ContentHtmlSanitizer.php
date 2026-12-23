@@ -22,7 +22,6 @@ final class ContentHtmlSanitizer
     private const array DROPPED_ELEMENTS = [
         'applet',
         'base',
-        'button',
         'embed',
         'form',
         'frame',
@@ -34,6 +33,7 @@ final class ContentHtmlSanitizer
         'meta',
         'noscript',
         'object',
+        'portal',
         'script',
         'select',
         'style',
@@ -44,16 +44,23 @@ final class ContentHtmlSanitizer
     ];
 
     /**
-     * Attributs gardés en plus de ceux que Symfony juge sûrs
-     * @var string[]
+     * Attributs gardés en plus de ceux que Symfony juge sûrs, avec les éléments qui les acceptent
+     * @var array<string, string|string[]>
      */
     private const array EXTRA_ATTRIBUTES = [
-        'class',
-        'style',
-        'aria-hidden',
-        'aria-label',
-        'data-video-id',
-        'data-video-provider',
+        'class' => '*',
+        'style' => '*',
+        'hidden' => '*',
+        'aria-describedby' => '*',
+        'aria-expanded' => '*',
+        'aria-hidden' => '*',
+        'aria-label' => '*',
+        'aria-labelledby' => '*',
+        'data-video-id' => '*',
+        'data-video-provider' => '*',
+        'download' => ['a'],
+        'name' => ['a'],
+        'value' => ['li', 'progress'],
     ];
 
     private ?HtmlSanitizer $sanitizer = null;
@@ -76,13 +83,14 @@ final class ContentHtmlSanitizer
         $config = (new HtmlSanitizerConfig())
             ->defaultAction(HtmlSanitizerAction::Block)
             ->allowSafeElements()
-            ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
+            ->allowLinkSchemes(['http', 'https', 'mailto', 'tel', 'sms'])
             ->allowMediaSchemes(['http', 'https', 'data'])
             ->allowRelativeLinks()
             ->allowRelativeMedias()
+            ->withAttributeSanitizer(new StyleAttributeSanitizer())
             ->withMaxInputLength(-1);
-        foreach (self::EXTRA_ATTRIBUTES as $attribute) {
-            $config = $config->allowAttribute($attribute, '*');
+        foreach (self::EXTRA_ATTRIBUTES as $attribute => $elements) {
+            $config = $config->allowAttribute($attribute, $elements);
         }
         foreach (self::DROPPED_ELEMENTS as $element) {
             $config = $config->dropElement($element);
