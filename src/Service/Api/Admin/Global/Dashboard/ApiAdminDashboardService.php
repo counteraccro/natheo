@@ -22,6 +22,7 @@ use App\Enum\Admin\Global\Dashboard\SiteStatistic;
 use App\Enum\Admin\Module\CoreModuleId;
 use App\Enum\Admin\System\ApiToken\ApiTokenDefault;
 use App\Enum\Admin\System\Option\SystemOption;
+use App\Enum\Admin\System\User\Role;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Repository\Admin\Content\Comment\CommentRepository;
 use App\Repository\Admin\Content\Page\PageStatistiqueRepository;
@@ -90,7 +91,8 @@ class ApiAdminDashboardService extends AppApiService
     }
 
     /**
-     * Résultat de chaque vérification du guide de configuration, dans l'ordre de SetupCheck
+     * Résultat de chaque vérification du guide de configuration, dans l'ordre de SetupCheck, sans celles que
+     * l'utilisateur ne peut pas régler
      * @return array<string, array{ok: bool, tokens: string[]}> slug de la vérification => résultat et noms des
      *   tokens par défaut encore présents
      * @throws ContainerExceptionInterface
@@ -103,6 +105,9 @@ class ApiAdminDashboardService extends AppApiService
 
         $checks = [];
         foreach (SetupCheck::cases() as $check) {
+            if ($check === SetupCheck::SITE_ADDRESS && !$this->getSecurity()->isGranted(Role::SUPER_ADMIN->value)) {
+                continue;
+            }
             $tokens = [];
             $ok = match ($check) {
                 SetupCheck::SITE_NAME => $isChanged(SystemOption::SITE_NAME),

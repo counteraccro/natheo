@@ -32,7 +32,7 @@ class AdminSetupGuideTest extends AppApiV2TestCase
      */
     public function testChecksToDo(): void
     {
-        $headers = $this->adminHeaders();
+        $headers = $this->superAdminHeaders();
         foreach ([SystemOption::SITE_NAME, SystemOption::SITE_ADDRESS, SystemOption::SITE_OPEN] as $option) {
             $this->setSystemOption($option, $this->container->get(SystemOptions::class)->definition($option)->default);
         }
@@ -59,12 +59,13 @@ class AdminSetupGuideTest extends AppApiV2TestCase
     }
 
     /**
-     * Options changées et tokens de test supprimés : configuration terminée
+     * Options changées et tokens de test supprimés : configuration terminée. Un administrateur ne voit pas l'adresse
+     * du site, qu'il ne peut pas régler
      * @return void
      */
     public function testChecksComplete(): void
     {
-        $headers = $this->adminHeaders();
+        $headers = $this->superAdminHeaders();
         $this->setSystemOption(SystemOption::SITE_NAME, 'Mon site');
         $this->setSystemOption(SystemOption::SITE_ADDRESS, 'https://example.org');
         $this->setSystemOption(SystemOption::SITE_OPEN, true);
@@ -73,6 +74,9 @@ class AdminSetupGuideTest extends AppApiV2TestCase
         $content = $this->decode($this->requestV2('GET', '/admin/setup_guide', headers: $headers));
         $this->assertTrue($content['complete']);
         $this->assertSame([true, true, true, true], array_column($content['checks'], 'ok'));
+
+        $content = $this->decode($this->requestV2('GET', '/admin/setup_guide', headers: $this->adminHeaders()));
+        $this->assertSame(['site_name', 'site_open', 'api_token'], array_column($content['checks'], 'id'));
     }
 
     /**
@@ -148,6 +152,15 @@ class AdminSetupGuideTest extends AppApiV2TestCase
     {
         $user = $this->createUserAdmin(['disabled' => false, 'anonymous' => false]);
         return $this->adminSessionHeaders($user);
+    }
+
+    /**
+     * En-têtes d'une session back-office d'un nouveau super administrateur
+     * @return array<string, string>
+     */
+    private function superAdminHeaders(): array
+    {
+        return $this->adminSessionHeaders($this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]));
     }
 
     /**

@@ -178,6 +178,15 @@ class KeyWord
     }
 
     /**
+     * Indique si l'email contient le lien de choix du mot de passe
+     * @return bool
+     */
+    public function hasPasswordLink(): bool
+    {
+        return isset($this->currentTabKeyWord[self::GLOBAL_URL_CHANGE_PASSWORD]);
+    }
+
+    /**
      * Renvoi sous la forme d'un tableau les keyWords + leurs valeurs associés
      * @param User $user
      * @param SystemOptions $systemOptions

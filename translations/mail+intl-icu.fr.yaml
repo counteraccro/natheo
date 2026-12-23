@@ -1,6 +1,7 @@
 mail.error.locale: 'Langue non prise en charge : {locale}.'
 mail.template.footer: 'Email envoyé automatiquement par {site}.'
 mail.error.not_found: 'Cet email n''existe pas.'
+mail.error.forbidden: 'Seul un super administrateur modifie un email qui contient le lien de choix du mot de passe.'
 mail.error.locale_duplicate: 'La langue {locale} est envoyée deux fois.'
 mail.error.title_blank: 'L''objet de l''email est obligatoire.'
 mail.error.title_length: 'L''objet ne peut pas dépasser {max} caractères.'

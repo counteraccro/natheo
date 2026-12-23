@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Mapper\Admin\System\Mail\AdminMailMapper;
+use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Resource\Admin\System\Mail\AdminMail;
 use App\Entity\Admin\System\Mail;
 use App\Service\Api\Admin\System\Mail\ApiAdminMailService;
@@ -74,6 +75,7 @@ final readonly class AdminMailProvider implements ProviderInterface
             $this->mailService->getTitle($mail),
             $this->mailService->getDescription($mail),
             $this->mailService->getKeyWords($mail),
+            new Permissions(edit: $this->mailService->canEdit($mail), disable: false, delete: false),
         );
     }
 }
