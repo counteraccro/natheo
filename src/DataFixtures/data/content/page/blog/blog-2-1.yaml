@@ -16,7 +16,7 @@ blog-2-1:
         es: { titre: 'Nathéo 2.1 ya está disponible', url: natheo-2-1-ya-esta-disponible }
     metas:
         description:
-            fr: 'Brouillons et validation des pages, API v2, trois thèmes et nouvel éditeur : la 2.1 est sortie.'
+            fr: 'La 2.1 apporte une nouvelle administration, des brouillons pour les pages en ligne, une API v2 et trois thèmes.'
             en: 'Page drafts and validation, API v2, three themes and a new editor: 2.1 is out.'
             es: 'Borradores y validación de páginas, API v2, tres temas y un nuevo editor: ya salió la 2.1.'
         keywords:

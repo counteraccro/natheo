@@ -16,7 +16,7 @@ docs-install:
         es: { titre: 'Instalación', url: instalacion }
     metas:
         description:
-            fr: 'Installer Nathéo en développement en quelques commandes.'
+            fr: 'Installer Nathéo en développement et en production.'
             en: 'Install Nathéo for development in a few commands.'
             es: 'Instalar Nathéo en desarrollo con unos pocos comandos.'
         keywords:

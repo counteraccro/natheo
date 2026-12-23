@@ -112,7 +112,7 @@ faq-product:
                         es: '¿Puedo modificar una página publicada sin que los visitantes vean mis cambios?'
                     answer:
                         fr: |
-                            Oui. Quand une page est publiée, vos enregistrements vont dans un brouillon et la version en ligne ne change pas. Un bandeau en haut de l'éditeur signale ce brouillon. Vous pouvez le prévisualiser sur le site, le publier pour remplacer la version en ligne, ou l'abandonner.
+                            Oui. Quand une page est publiée, vos enregistrements vont dans un brouillon et la version en ligne ne change pas. Un bandeau en haut de l'éditeur signale ce brouillon. Il se prévisualise sur le site avant sa publication.
                         en: |
                             Yes. When a page is published, your saves go into a draft and the live version does not change. A banner at the top of the editor flags this draft. You can preview it on the site, publish it to replace the live version, or discard it.
                         es: |
@@ -145,7 +145,7 @@ faq-product:
                         es: '¿Cómo se moderan los comentarios?'
                     answer:
                         fr: |
-                            Les commentaires s'ouvrent pour tout le site dans les options système, puis page par page. Chaque page indique si un nouveau commentaire est publié tout de suite ou s'il attend une validation, et l'option « Forcer la validation des nouveaux commentaires » impose la validation partout. La modération se fait dans l'écran « Commentaires » de l'administration, ou directement sous la page pour un administrateur connecté.
+                            Les commentaires s'ouvrent pour tout le site dans les options système, puis page par page. Chaque page indique si un nouveau commentaire est publié tout de suite ou s'il attend une validation, et l'option « Modération avant publication » impose la validation partout. La modération se fait dans l'écran « Commentaires » de l'administration, ou directement sous la page pour un administrateur connecté.
                         en: |
                             Comments are opened for the whole site in the system options, then page by page. Each page says whether a new comment is published right away or waits for approval, and the "Require approval of new comments" option enforces approval everywhere. Moderation happens in the "Comments" screen of the administration, or directly under the page for a logged-in administrator.
                         es: |
@@ -169,7 +169,7 @@ faq-product:
                         es: '¿Cuántos temas se incluyen?'
                     answer:
                         fr: |
-                            Trois. Natheo-Horizon est le thème par défaut, celui de ce site. StormFront est un deuxième thème complet. Natheo-Base affiche tout le contenu en HTML sémantique, sans style, et sert de point de départ pour écrire votre propre thème. Le thème actif se choisit dans l'option « Thème de votre site », et le guide [Créer un thème](/fr/documentation/creer-un-theme) explique comment en ajouter un.
+                            Trois. Natheo-Horizon est le thème par défaut, celui de ce site. StormFront est un deuxième thème complet. Natheo-Base affiche tout le contenu en HTML sémantique, sans style, et sert de point de départ pour écrire votre propre thème. Le thème actif se choisit dans l'option « Thème du site », et le guide [Créer un thème](/fr/documentation/creer-un-theme) explique comment en ajouter un.
                         en: |
                             Three. Natheo-Horizon is the default theme, the one on this site. StormFront is a second complete theme. Natheo-Base displays all the content in semantic HTML, without styling, and is the starting point for writing your own theme. The active theme is chosen in the "Theme of your site" option, and the [Creating a theme](/en/documentation/creating-a-theme) guide explains how to add one.
                         es: |

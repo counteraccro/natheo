@@ -539,18 +539,78 @@ media:
             fr: 'Méga menu des fonctionnalités, interface en espagnol'
             en: 'Features mega menu, interface in Spanish'
             es: 'Megamenú de funcionalidades, interfaz en español'
-    cap-admin-options:
+    cap-admin-options-fr:
         folder: Folder_captures_admin
         user: User
-        file: cap-admin-options.jpg
+        file: cap-admin-options-fr.jpg
         title:
-            fr: 'Options système'
-            en: 'System options'
-            es: 'Opciones del sistema'
+            fr: 'Options système FR'
+            en: 'System options FR'
+            es: 'Opciones del sistema FR'
         alt:
-            fr: 'Options système'
-            en: 'System options'
-            es: 'Opciones del sistema'
+            fr: 'Options système, interface en français'
+            en: 'System options, interface in French'
+            es: 'Opciones del sistema, interfaz en francés'
+    cap-admin-options-en:
+        folder: Folder_captures_admin
+        user: User
+        file: cap-admin-options-en.jpg
+        title:
+            fr: 'Options système EN'
+            en: 'System options EN'
+            es: 'Opciones del sistema EN'
+        alt:
+            fr: 'Options système, interface en anglais'
+            en: 'System options, interface in English'
+            es: 'Opciones del sistema, interfaz en inglés'
+    cap-admin-options-es:
+        folder: Folder_captures_admin
+        user: User
+        file: cap-admin-options-es.jpg
+        title:
+            fr: 'Options système ES'
+            en: 'System options ES'
+            es: 'Opciones del sistema ES'
+        alt:
+            fr: 'Options système, interface en espagnol'
+            en: 'System options, interface in Spanish'
+            es: 'Opciones del sistema, interfaz en español'
+    cap-admin-atelier-fr:
+        folder: Folder_captures_admin
+        user: User
+        file: cap-admin-atelier-fr.jpg
+        title:
+            fr: 'Natheo-Atelier FR'
+            en: 'Natheo-Atelier FR'
+            es: 'Natheo-Atelier FR'
+        alt:
+            fr: 'Édition d''une page avec Natheo-Atelier, interface en français'
+            en: 'Editing a page with Natheo-Atelier, interface in French'
+            es: 'Edición de una página con Natheo-Atelier, interfaz en francés'
+    cap-admin-atelier-en:
+        folder: Folder_captures_admin
+        user: User
+        file: cap-admin-atelier-en.jpg
+        title:
+            fr: 'Natheo-Atelier EN'
+            en: 'Natheo-Atelier EN'
+            es: 'Natheo-Atelier EN'
+        alt:
+            fr: 'Édition d''une page avec Natheo-Atelier, interface en anglais'
+            en: 'Editing a page with Natheo-Atelier, interface in English'
+            es: 'Edición de una página con Natheo-Atelier, interfaz en inglés'
+    cap-admin-atelier-es:
+        folder: Folder_captures_admin
+        user: User
+        file: cap-admin-atelier-es.jpg
+        title:
+            fr: 'Natheo-Atelier ES'
+            en: 'Natheo-Atelier ES'
+            es: 'Natheo-Atelier ES'
+        alt:
+            fr: 'Édition d''une page avec Natheo-Atelier, interface en espagnol'
+            en: 'Editing a page with Natheo-Atelier, interface in Spanish'
+            es: 'Edición de una página con Natheo-Atelier, interfaz en español'
     cap-api-docs:
         folder: Folder_captures_admin
         user: User
