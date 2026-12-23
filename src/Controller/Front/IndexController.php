@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Front;
 
+use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageMeta;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageCategory;
@@ -67,7 +68,7 @@ class IndexController extends AppFrontController
     }
 
     /**
-     * Affiche une page du site
+     * Affiche une page du site, en 404 quand aucune page visible ne correspond au slug
      * @param Request $request
      * @param UserSessionService $userSessionService
      * @param ApiPageService $apiPageService
@@ -153,6 +154,8 @@ class IndexController extends AppFrontController
             );
         }
 
+        $displayedPage = $editablePage ?? $apiPageService->findPublishedPageBySlug((string) $slug, $locale);
+
         // Une prévisualisation n'exécute aucun script, et n'a donc pas de bandeau
         $frontScripts = [];
         $consentRequired = false;
@@ -164,30 +167,40 @@ class IndexController extends AppFrontController
             }
         }
 
-        return $this->render($this->getPathTemplate() . DIRECTORY_SEPARATOR . 'index.html.twig', [
-            'urls' => $urls,
-            'datas' => $datas,
-            'translate' => $frontTranslate->getTranslate($locale),
-            'scriptsTag' => $this->getScriptTags(),
-            'theme' => $this->getThemeId(),
-            'frontScripts' => $frontScripts,
-            'consentRequired' => $consentRequired,
-            'metaSeo' => $this->getMetaSeo($locale, $slug),
-            'locale' => $locale,
-        ]);
+        // Le thème affiche lui-même le message d'une page introuvable ; l'accueil sans page publiée reste en 200
+        $notFound = $slug !== null && $displayedPage === null;
+
+        return $this->render(
+            $this->getPathTemplate() . DIRECTORY_SEPARATOR . 'index.html.twig',
+            [
+                'urls' => $urls,
+                'datas' => $datas,
+                'translate' => $frontTranslate->getTranslate($locale),
+                'scriptsTag' => $this->getScriptTags(),
+                'theme' => $this->getThemeId(),
+                'frontScripts' => $frontScripts,
+                'consentRequired' => $consentRequired,
+                'metaSeo' => $this->getMetaSeo($locale, $displayedPage),
+                'locale' => $locale,
+            ],
+            new Response(status: $notFound ? Response::HTTP_NOT_FOUND : Response::HTTP_OK),
+        );
     }
 
     /**
-     * Balises meta de la page (SEO de la page et consignes aux robots)
+     * Balises meta de la page affichée (SEO de la page et consignes aux robots)
      * @param string $locale
-     * @param string|null $slug
+     * @param Page|null $page
      * @return array
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function getMetaSeo(string $locale, ?string $slug): array
+    private function getMetaSeo(string $locale, ?Page $page): array
     {
-        $seoPage = $this->getRepository(PageMeta::class)->getMetasByPageAndLocale($locale, $slug);
+        $seoPage =
+            $page === null
+                ? []
+                : $this->getRepository(PageMeta::class)->getMetasByPageAndLocale((int) $page->getId(), $locale);
         return array_merge($seoPage, $this->optionSystemFrontService->getMetaRobots());
     }
 }
