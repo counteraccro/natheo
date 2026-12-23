@@ -17,13 +17,13 @@ faq-api:
 
                             Pour agir au nom d'un utilisateur, ouvrez une session avec `POST /api/v2/user_sessions`. Avec un token de type back-office, cette session donne aussi accès aux opérations d'administration, selon les droits du compte. La réponse contient un access token valable 15 minutes et un refresh token pour le renouveler.
                         en: |
-                            Each call sends a token in the `Authorization: Bearer <token>` header. For an application or a script, this token is an API token, created in the administration from the "API tokens" menu, with a read, write or admin role.
+                            Each call sends a token in the `Authorization: Bearer <token>` header. For an application or a script, this token is a public API token, created in the administration from the "API tokens" menu, with a read, write or admin role.
 
-                            To act on behalf of a user, open a session with `POST /api/v2/user_sessions`. The response holds an access token valid for 15 minutes and a refresh token to renew it.
+                            To act on behalf of a user, open a session with `POST /api/v2/user_sessions`. With a back-office token, this session also gives access to the administration operations, within the rights of the account. The response holds an access token valid for 15 minutes and a refresh token to renew it.
                         es: |
-                            Cada llamada envía un token en la cabecera `Authorization: Bearer <token>`. Para una aplicación o un script, este token es un token de API, creado en la administración desde el menú «Tokens API», con un rol de lectura, de escritura o de administración.
+                            Cada llamada envía un token en la cabecera `Authorization: Bearer <token>`. Para una aplicación o un script, este token es un token de API de tipo público, creado en la administración desde el menú «Tokens API», con un rol de lectura, de escritura o de administración.
 
-                            Para actuar en nombre de un usuario, abra una sesión con `POST /api/v2/user_sessions`. La respuesta contiene un access token válido durante 15 minutos y un refresh token para renovarlo.
+                            Para actuar en nombre de un usuario, abra una sesión con `POST /api/v2/user_sessions`. Con un token de tipo back-office, esta sesión da también acceso a las operaciones de administración, según los permisos de la cuenta. La respuesta contiene un access token válido durante 15 minutos y un refresh token para renovarlo.
                 -   title:
                         fr: 'Quel format renvoie l''API ?'
                         en: 'What format does the API return?'
@@ -76,6 +76,6 @@ faq-api:
                         fr: |
                             Sur `/api/v2/docs`, avec Swagger UI. Chaque opération y décrit ses paramètres, sa réponse et ses erreurs, et peut être essayée avec votre token. La page reste accessible tant que l'option « API ouverte » est activée.
                         en: |
-                            On `/api/v2/docs`, with Swagger UI. Each operation describes its parameters, its response and its errors, and can be tried with your token. The page stays available as long as the "Open the API?" option is on.
+                            On `/api/v2/docs`, with Swagger UI. Each operation describes its parameters, its response and its errors, and can be tried with your token. The page stays available as long as the "API open" option is on.
                         es: |
-                            En `/api/v2/docs`, con Swagger UI. Cada operación describe sus parámetros, su respuesta y sus errores, y se puede probar con su token. La página está disponible mientras la opción «¿Abrir la API?» esté activada.
+                            En `/api/v2/docs`, con Swagger UI. Cada operación describe sus parámetros, su respuesta y sus errores, y se puede probar con su token. La página está disponible mientras la opción «API abierta» esté activada.

@@ -16,8 +16,8 @@ features:
     metas:
         description:
             fr: 'Pages, menus, FAQ, médiathèque, traductions, validation et API v2 dans Nathéo.'
-            en: 'Everything Nathéo can do: pages, menus, FAQ, media library, multilingual content, validation and API v2.'
-            es: 'Todo lo que Nathéo sabe hacer: páginas, menús, FAQ, mediateca, multilingüe, validación y API v2.'
+            en: 'Pages, menus, FAQs, media library, translations, page approval and API v2 in Nathéo.'
+            es: 'Páginas, menús, FAQ, mediateca, traducciones, validación y API v2 en Nathéo.'
         keywords:
             fr: 'CMS, fonctionnalités, Symfony, multilingue, API'
             en: 'CMS, features, Symfony, multilingual, API'
