@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Front;
 
+use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageMeta;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\Content\Page\PageCategory;
@@ -153,6 +154,11 @@ class IndexController extends AppFrontController
             );
         }
 
+        $displayedPage =
+            $datas['preview'] === null
+                ? $apiPageService->findPublishedPageBySlug((string) $slug, $locale)
+                : $editablePage;
+
         // Une prévisualisation n'exécute aucun script, et n'a donc pas de bandeau
         $frontScripts = [];
         $consentRequired = false;
@@ -172,22 +178,25 @@ class IndexController extends AppFrontController
             'theme' => $this->getThemeId(),
             'frontScripts' => $frontScripts,
             'consentRequired' => $consentRequired,
-            'metaSeo' => $this->getMetaSeo($locale, $slug),
+            'metaSeo' => $this->getMetaSeo($locale, $displayedPage),
             'locale' => $locale,
         ]);
     }
 
     /**
-     * Balises meta de la page (SEO de la page et consignes aux robots)
+     * Balises meta de la page affichée (SEO de la page et consignes aux robots)
      * @param string $locale
-     * @param string|null $slug
+     * @param Page|null $page
      * @return array
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function getMetaSeo(string $locale, ?string $slug): array
+    private function getMetaSeo(string $locale, ?Page $page): array
     {
-        $seoPage = $this->getRepository(PageMeta::class)->getMetasByPageAndLocale($locale, $slug);
+        $seoPage =
+            $page === null
+                ? []
+                : $this->getRepository(PageMeta::class)->getMetasByPageAndLocale((int) $page->getId(), $locale);
         return array_merge($seoPage, $this->optionSystemFrontService->getMetaRobots());
     }
 }

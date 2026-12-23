@@ -20,30 +20,22 @@ class PageMetaRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne l'ensemble des metas en fonction de la page et de la locale.
-     * $page peut être un id ou un slug
-     * @param mixed $page
+     * Métas d'une page dans une langue
+     * @param int $pageId
      * @param string $locale
-     * @return array
+     * @return array<int, array{name: string, value: string}>
      */
-    public function getMetasByPageAndLocale(string $locale, mixed $page = null): array
+    public function getMetasByPageAndLocale(int $pageId, string $locale): array
     {
-        $query = $this->createQueryBuilder('pm')
+        return $this->createQueryBuilder('pm')
             ->select('pm.name', 'pmt.value')
-            ->join('pm.page', 'p')
             ->join('pm.pageMetaTranslations', 'pmt')
+            ->andWhere('pm.page = :pageId')
+            ->setParameter('pageId', $pageId)
             ->andWhere('pmt.locale = :locale')
-            ->setParameter('locale', $locale);
-
-        if (is_int($page)) {
-            $query->andWhere('p.id = :id')->setParameter('id', $page);
-        } elseif (is_string($page)) {
-            $query->join('p.pageTranslations', 'pt')->andWhere('pt.url = :url')->setParameter('url', $page);
-        } else {
-            $query->andWhere('p.landingPage = true');
-        }
-
-        return $query->getQuery()->getResult();
+            ->setParameter('locale', $locale)
+            ->getQuery()
+            ->getResult();
     }
 
     //    /**

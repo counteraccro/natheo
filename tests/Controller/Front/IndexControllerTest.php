@@ -365,6 +365,28 @@ class IndexControllerTest extends AppWebTestCase
     }
 
     /**
+     * Métas SEO de la page affichée, présentes une seule fois quand le slug est commun à toutes les langues
+     * @return void
+     */
+    public function testIndexMetaSeo(): void
+    {
+        $page = $this->createPage(customData: ['disabled' => false]);
+        $meta = $this->createPageMeta($page, ['name' => 'description']);
+        foreach ($this->locales as $locale) {
+            $this->createPageTranslation($page, ['locale' => $locale, 'url' => 'slug-commun']);
+            $this->createPageMetaTranslation($meta, ['locale' => $locale, 'value' => 'Description ' . $locale]);
+        }
+
+        foreach ($this->locales as $locale) {
+            $crawler = $this->client->request('GET', '/' . $locale . '/page/slug-commun');
+            $this->assertResponseIsSuccessful();
+            $metas = $crawler->filter('meta[name="description"]');
+            $this->assertCount(1, $metas);
+            $this->assertSame('Description ' . $locale, $metas->attr('content'));
+        }
+    }
+
+    /**
      * Prévisualisation d'un brouillon : aucun script injecté, pas de bandeau
      * @return void
      */
