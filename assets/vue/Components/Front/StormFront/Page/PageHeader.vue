@@ -63,10 +63,12 @@ const author = computed(() => props.page.author?.name ?? translate.main.listing.
       <div class="mt-5 text-[0.98rem] text-fg-muted">
         <p>
           <template v-if="article">
-            {{ translate.main.listing.by }} <strong class="font-semibold text-fg">{{ author }}</strong>.
+            {{ translate.main.listing.by }} <strong class="font-semibold text-fg">{{ author }}</strong
+            >.
           </template>
           <template v-if="updatedAt">
-            {{ translate.main.updatedAt }} <time :datetime="page.updatedAt ?? undefined">{{ updatedAt }}</time>.
+            {{ translate.main.updatedAt }} <time :datetime="page.updatedAt ?? undefined">{{ updatedAt }}</time
+            >.
           </template>
         </p>
         <p v-if="article">

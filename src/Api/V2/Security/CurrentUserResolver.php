@@ -19,10 +19,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class CurrentUserResolver
 {
-    public function __construct(
-        private Security $security,
-        private TranslatorInterface $translator,
-    ) {}
+    public function __construct(private Security $security, private TranslatorInterface $translator) {}
 
     /**
      * Session de la requête, null pour un appel fait avec un token d'API seul

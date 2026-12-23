@@ -46,10 +46,7 @@ class FaqFactoryTest extends AppWebTestCase
                 $faqQuestionTranslation->getTitle(),
             );
         }
-        $this->assertEquals(
-            'New category',
-            $faqCategory->getFaqCategoryTranslationByLocale('en')->getTitle(),
-        );
+        $this->assertEquals('New category', $faqCategory->getFaqCategoryTranslationByLocale('en')->getTitle());
     }
 
     /**

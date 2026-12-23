@@ -17,12 +17,7 @@
         --video-play-bg: var(--mod-full);
         --video-play-fg: var(--night);
         --video-focus: var(--focus-on-night);
-        --video-pattern: linear-gradient(
-                to right,
-                var(--mod-full) 0 50%,
-                var(--mod-half) 50% 83%,
-                var(--mod-third) 83%
-            )
+        --video-pattern: linear-gradient(to right, var(--mod-full) 0 50%, var(--mod-half) 50% 83%, var(--mod-third) 83%)
             bottom / 100% 6px no-repeat;
     }
 

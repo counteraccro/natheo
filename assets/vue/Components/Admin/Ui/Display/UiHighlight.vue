@@ -15,10 +15,9 @@ const parts = computed(() => highlightParts(props.text, props.term));
 <template>
   <span
     ><template v-for="(part, index) in parts" :key="index"
-      ><mark
-        v-if="part.match"
-        class="rounded-xs bg-primary-soft px-px font-bold text-on-primary-soft"
-        >{{ part.text }}</mark
+      ><mark v-if="part.match" class="rounded-xs bg-primary-soft px-px font-bold text-on-primary-soft">{{
+        part.text
+      }}</mark
       ><template v-else>{{ part.text }}</template></template
     ></span
   >

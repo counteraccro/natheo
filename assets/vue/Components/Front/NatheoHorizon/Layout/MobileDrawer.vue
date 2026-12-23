@@ -59,7 +59,8 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 const link = 'flex min-h-13 items-center gap-2.5 font-semibold text-on-night no-underline';
-const subLink = 'flex min-h-11 items-center gap-2.5 font-medium text-on-night-muted no-underline aria-[current=page]:text-on-night';
+const subLink =
+  'flex min-h-11 items-center gap-2.5 font-medium text-on-night-muted no-underline aria-[current=page]:text-on-night';
 </script>
 
 <template>
@@ -95,7 +96,10 @@ const subLink = 'flex min-h-11 items-center gap-2.5 font-medium text-on-night-mu
         <ul>
           <li v-for="element in menu.elements" :key="element.id" class="border-b border-night-line">
             <details v-if="element.children.length" :open="isActive(element)" class="group">
-              <summary :class="link" class="cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden">
+              <summary
+                :class="link"
+                class="cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden"
+              >
                 {{ element.label }}
                 <UiIcon name="chevron-down" class="size-5.5 transition-transform group-open:rotate-180" />
               </summary>
@@ -113,7 +117,12 @@ const subLink = 'flex min-h-11 items-center gap-2.5 font-medium text-on-night-mu
       </nav>
 
       <div class="mt-auto grid gap-3">
-        <div v-if="languages.length > 1" class="grid grid-cols-3 gap-1.5" role="group" :aria-label="translate.header.localeLabel">
+        <div
+          v-if="languages.length > 1"
+          class="grid grid-cols-3 gap-1.5"
+          role="group"
+          :aria-label="translate.header.localeLabel"
+        >
           <a
             v-for="language in languages"
             :key="language.locale"

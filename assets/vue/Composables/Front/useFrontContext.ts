@@ -71,7 +71,7 @@ export function createFrontContext(props: FrontThemeProps): FrontContext {
           loader().catch((error: unknown) => {
             loads.delete(key);
             throw error;
-          }),
+          })
         );
       }
       return loads.get(key) as Promise<T>;
@@ -113,7 +113,10 @@ function slugFromPath(pathname: string, home: string): string | null {
   if (!pathname.startsWith(home)) {
     return null;
   }
-  const segments = pathname.slice(home.length).split('/').filter((segment) => segment !== '');
+  const segments = pathname
+    .slice(home.length)
+    .split('/')
+    .filter((segment) => segment !== '');
   return segments[1] === undefined ? null : decodeURIComponent(segments[1]);
 }
 

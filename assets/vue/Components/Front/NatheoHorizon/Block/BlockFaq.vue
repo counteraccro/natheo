@@ -24,7 +24,9 @@ defineProps<{ content: FaqContent }>();
           class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden"
         >
           {{ question.title }}
-          <span class="grid size-6.5 shrink-0 place-items-center rounded-nh bg-surface text-primary transition-transform group-open:rotate-45">
+          <span
+            class="grid size-6.5 shrink-0 place-items-center rounded-nh bg-surface text-primary transition-transform group-open:rotate-45"
+          >
             <UiIcon name="plus" class="size-4" />
           </span>
         </summary>

@@ -86,8 +86,12 @@ class AppWebTestCase extends WebTestCase
      * @param array $params Autres paramètres de la route
      * @return string
      */
-    protected function generateUrlWithDotSegments(string $route, string $name, string $value, array $params = []): string
-    {
+    protected function generateUrlWithDotSegments(
+        string $route,
+        string $name,
+        string $value,
+        array $params = [],
+    ): string {
         $placeholder = 'dot-segments-placeholder';
         $segments = array_map(
             fn(string $segment) => in_array($segment, ['.', '..'], true) ? str_replace('.', '%2E', $segment) : $segment,

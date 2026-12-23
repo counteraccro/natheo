@@ -49,7 +49,7 @@ class NatheoEditorFidelityTest extends TestCase
         foreach ([false, true] as $strict) {
             $this->assertSame(
                 $this->normalize($markdown->convertMarkdownToHtml($before, $strict)),
-                $this->normalize($markdown->convertMarkdownToHtml($after, $strict))
+                $this->normalize($markdown->convertMarkdownToHtml($after, $strict)),
             );
         }
     }

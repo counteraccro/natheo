@@ -40,7 +40,9 @@ function choose(event: MouseEvent, summary: PageSummary): void {
   >
     <div class="sticky top-0 z-2 border-b border-line bg-thread px-6 pt-6 pb-4">
       <h2 :id="titleId" class="text-[1.9rem]">{{ translate.categories[page.category] ?? page.category }}</h2>
-      <p v-if="total" class="mt-1 text-[0.92rem] text-fg-muted">{{ format.plural(total, translate.main.listing.pages) }}</p>
+      <p v-if="total" class="mt-1 text-[0.92rem] text-fg-muted">
+        {{ format.plural(total, translate.main.listing.pages) }}
+      </p>
       <p class="text-[0.92rem] text-fg-muted">{{ translate.thread.order }}</p>
     </div>
 
@@ -51,7 +53,11 @@ function choose(event: MouseEvent, summary: PageSummary): void {
         class="relative border-b border-line px-6 pt-4.5 pb-5 focus-within:outline-3 focus-within:-outline-offset-3 focus-within:outline-(--focus)"
         :class="{ 'bg-page shadow-[inset_4px_0_0_var(--primary)]': summary.id === page.id }"
       >
-        <time v-if="summary.updatedAt" :datetime="summary.updatedAt" class="mb-1 block font-mono text-[0.82rem] text-fg-muted">
+        <time
+          v-if="summary.updatedAt"
+          :datetime="summary.updatedAt"
+          class="mb-1 block font-mono text-[0.82rem] text-fg-muted"
+        >
           {{ format.date(summary.updatedAt) }}
         </time>
         <h3 class="text-[1.3rem] leading-[1.18]">

@@ -55,11 +55,7 @@ class MenuPositionLayoutsTest extends TestCase
      */
     public function testElementLayoutsMatchServer(): void
     {
-        $layouts = json_decode(
-            (string) file_get_contents(self::ELEMENT_LAYOUTS),
-            true,
-            flags: JSON_THROW_ON_ERROR,
-        );
+        $layouts = json_decode((string) file_get_contents(self::ELEMENT_LAYOUTS), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(MenuType::getElementLayoutSlugs(), $layouts);
     }
 }
