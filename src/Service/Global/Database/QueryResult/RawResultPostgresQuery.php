@@ -12,7 +12,6 @@ use App\Service\Global\Database\QueryResult\RawResultQueryInterface;
 
 class RawResultPostgresQuery implements RawResultQueryInterface
 {
-
     /**
      * @inheritDoc
      */

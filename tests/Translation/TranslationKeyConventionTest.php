@@ -57,7 +57,7 @@ class TranslationKeyConventionTest extends TestCase
     /**
      * Préfixes d'origine des clés du domaine messages, traduites sans domaine
      */
-    private const MESSAGES_PREFIXES = ['date', 'global', 'mail', 'response'];
+    private const MESSAGES_PREFIXES = ['global', 'mail', 'response'];
 
     private const LOCALES = ['fr', 'en', 'es'];
 

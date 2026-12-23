@@ -48,7 +48,7 @@ function labelLinks(root: ParentNode, translate: FrontVideoTranslate): void {
     const provider = link.querySelector('.natheo-video-provider')?.textContent ?? '';
     // Un seul passage avec une fonction : ni motif `$&` ni paramètre recopié depuis le titre
     const label = translate.play.replace(/\{(title|provider)\}/g, (_, name: string) =>
-      name === 'title' ? title : provider,
+      name === 'title' ? title : provider
     );
     link.setAttribute('aria-label', label);
   });

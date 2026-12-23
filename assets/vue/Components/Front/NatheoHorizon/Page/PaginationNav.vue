@@ -11,7 +11,10 @@ import type { FrontPaginationTranslate } from '@/ts/Front/FrontTranslate.type';
 const props = defineProps<{ page: number; lastPage: number; translate: FrontPaginationTranslate; compact?: boolean }>();
 const emit = defineEmits<{ go: [page: number] }>();
 
-const numbers = usePaginationNumbers(() => props.page, () => props.lastPage);
+const numbers = usePaginationNumbers(
+  () => props.page,
+  () => props.lastPage
+);
 
 const button =
   'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-nh px-4 font-semibold text-fg shadow-[inset_0_0_0_1.5px_currentColor] disabled:cursor-default disabled:opacity-45';

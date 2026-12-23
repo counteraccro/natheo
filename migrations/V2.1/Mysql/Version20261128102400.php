@@ -66,6 +66,8 @@ final class Version20261128102400 extends AbstractMigration
 
         $this->addSql('DELETE FROM media_translation');
         $this->addSql('DELETE FROM media');
+        // MySQL refuse de supprimer un dossier avant ses sous-dossiers
+        $this->addSql('UPDATE media_folder SET parent_id = NULL');
         $this->addSql('DELETE FROM media_folder');
         $this->addSql('ALTER TABLE media_translation DROP FOREIGN KEY FK_430137FCEA9FDD75');
         $this->addSql('DROP TABLE media_translation');

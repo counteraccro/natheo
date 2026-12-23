@@ -43,7 +43,7 @@ class VideoSourceParserTest extends TestCase
     #[DataProvider('videos')]
     public function testParse(string $url, ?array $expected): void
     {
-        $source = new VideoSourceParser()->parse($url);
+        $source = (new VideoSourceParser())->parse($url);
 
         if ($expected === null) {
             $this->assertNull($source);
@@ -61,7 +61,7 @@ class VideoSourceParserTest extends TestCase
      */
     public function testParseTrimsUrl(): void
     {
-        $source = new VideoSourceParser()->parse("  https://youtu.be/aqz-KE-bpKQ\n");
+        $source = (new VideoSourceParser())->parse("  https://youtu.be/aqz-KE-bpKQ\n");
 
         $this->assertSame('aqz-KE-bpKQ', $source?->id);
         $this->assertSame('https://youtu.be/aqz-KE-bpKQ', $source?->url);

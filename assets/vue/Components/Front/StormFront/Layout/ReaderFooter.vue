@@ -50,8 +50,12 @@ const consent = useConsent();
 
     <div class="mt-10 flex flex-wrap justify-between gap-x-6 gap-y-3 border-t border-line pt-5">
       <ul class="flex flex-wrap gap-x-5 gap-y-1">
-        <li><a :href="urls.sitemap" class="text-fg-muted hover:text-fg">{{ translate.footer.sitemapLink }}</a></li>
-        <li><a :href="urls.adminAuth" class="text-fg-muted hover:text-fg">{{ translate.footer.adminLink }}</a></li>
+        <li>
+          <a :href="urls.sitemap" class="text-fg-muted hover:text-fg">{{ translate.footer.sitemapLink }}</a>
+        </li>
+        <li>
+          <a :href="urls.adminAuth" class="text-fg-muted hover:text-fg">{{ translate.footer.adminLink }}</a>
+        </li>
         <li v-if="consent.required">
           <button type="button" class="cursor-pointer text-fg-muted underline hover:text-fg" @click="consent.reopen()">
             {{ translate.footer.consentLink }}

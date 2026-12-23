@@ -13,7 +13,6 @@ use App\Service\Global\Database\QueryResult\RawResultQueryInterface;
 
 class RawResultMysqlQuery implements RawResultQueryInterface
 {
-
     /**
      * @inheritDoc
      */

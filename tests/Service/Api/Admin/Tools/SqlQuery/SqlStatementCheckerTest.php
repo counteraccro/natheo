@@ -124,7 +124,7 @@ class SqlStatementCheckerTest extends TestCase
         $this->assertSame('forbidden', $this->key('SELECT pg_catalog."pg_read_file"(\'/etc/passwd\')', true));
         $this->assertSame('forbidden', $this->key('SELECT "set_config"(\'a\', \'b\', false)', true));
         $this->assertSame('forbidden', $this->key("SELECT pg_stat_file('/etc/passwd')", true));
-        $this->assertSame('forbidden', $this->key("SELECT pg_ls_logdir()", true));
+        $this->assertSame('forbidden', $this->key('SELECT pg_ls_logdir()', true));
         $this->assertSame(
             'multiple_statements',
             $this->key('SELECT 1 AS a$x$ ; COMMIT; DELETE FROM page; SELECT 1 AS b$x$', true),

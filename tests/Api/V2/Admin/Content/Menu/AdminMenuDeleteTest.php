@@ -68,10 +68,7 @@ class AdminMenuDeleteTest extends AdminMenuTestCase
             $this->requestV2('DELETE', '/admin/menus/' . $used->getId(), headers: $headers),
             409,
         );
-        $this->assertSame(
-            $this->translator->trans('menu.error.delete_pages', ['nb' => 1], 'menu'),
-            $content['detail'],
-        );
+        $this->assertSame($this->translator->trans('menu.error.delete_pages', ['nb' => 1], 'menu'), $content['detail']);
         $this->assertProblem($this->requestV2('DELETE', '/admin/menus/' . $offline->getId(), headers: $headers), 409);
         $this->assertProblem($this->requestV2('DELETE', '/admin/menus/' . $other->getId(), headers: $headers), 403);
 

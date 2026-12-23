@@ -49,12 +49,18 @@ class RawResultQueryManagerTest extends AppWebTestCase
     public function testGetResultExistTable(): void
     {
         $sql = $this->rawQueryManager->getQueryExistTable();
-        $result = $this->database->executeRawQuery($sql, ['schema' => $this->database->getSchemaName(), 'table' => 'user']);
+        $result = $this->database->executeRawQuery($sql, [
+            'schema' => $this->database->getSchemaName(),
+            'table' => 'user',
+        ]);
         $result = $this->rawResultQueryManager->getResultExistTable($result);
         $this->assertTrue($result);
 
         $sql = $this->rawQueryManager->getQueryExistTable();
-        $result = $this->database->executeRawQuery($sql, ['schema' => $this->database->getSchemaName(), 'table' => 'test-unit']);
+        $result = $this->database->executeRawQuery($sql, [
+            'schema' => $this->database->getSchemaName(),
+            'table' => 'test-unit',
+        ]);
         $result = $this->rawResultQueryManager->getResultExistTable($result);
         $this->assertFalse($result);
     }

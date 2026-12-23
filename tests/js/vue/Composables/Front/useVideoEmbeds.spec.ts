@@ -97,7 +97,7 @@ describe('useVideoEmbeds', () => {
     document.body.innerHTML = figure('youtube', 'dQw4w9WgXcQ', "Prix 5$& HT $' {provider}");
     stop = useVideoEmbeds(translate);
     expect(document.querySelector('a')?.getAttribute('aria-label')).toBe(
-      "Lire « Prix 5$& HT $' {provider} » sur YouTube",
+      "Lire « Prix 5$& HT $' {provider} » sur YouTube"
     );
   });
 });

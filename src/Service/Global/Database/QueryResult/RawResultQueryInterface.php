@@ -8,10 +8,8 @@ declare(strict_types=1);
  */
 namespace App\Service\Global\Database\QueryResult;
 
-
 interface RawResultQueryInterface
 {
-
     /**
      * Renvoi true si la table existe, false sinon
      * @param array $result
