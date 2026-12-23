@@ -23,6 +23,8 @@ export interface AdminSetupCheck {
   ok: boolean;
   /** Noms des tokens d'API créés à l'installation encore présents */
   tokens: string[];
+  /** L'utilisateur peut faire ce réglage */
+  editable: boolean;
 }
 
 export interface AdminSetupGuide {

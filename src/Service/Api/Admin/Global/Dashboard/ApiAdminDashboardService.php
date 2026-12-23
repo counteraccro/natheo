@@ -22,7 +22,6 @@ use App\Enum\Admin\Global\Dashboard\SiteStatistic;
 use App\Enum\Admin\Module\CoreModuleId;
 use App\Enum\Admin\System\ApiToken\ApiTokenDefault;
 use App\Enum\Admin\System\Option\SystemOption;
-use App\Enum\Admin\System\User\Role;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Repository\Admin\Content\Comment\CommentRepository;
 use App\Repository\Admin\Content\Page\PageStatistiqueRepository;
@@ -91,10 +90,9 @@ class ApiAdminDashboardService extends AppApiService
     }
 
     /**
-     * Résultat de chaque vérification du guide de configuration, dans l'ordre de SetupCheck, sans celles que
-     * l'utilisateur ne peut pas régler
-     * @return array<string, array{ok: bool, tokens: string[]}> slug de la vérification => résultat et noms des
-     *   tokens par défaut encore présents
+     * Résultat de chaque vérification du guide de configuration, dans l'ordre de SetupCheck
+     * @return array<string, array{ok: bool, tokens: string[], editable: bool}> slug de la vérification => résultat,
+     *   noms des tokens par défaut encore présents et droit de l'utilisateur sur le réglage
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -102,12 +100,13 @@ class ApiAdminDashboardService extends AppApiService
     {
         $systemOptions = $this->getSystemOptions();
         $isChanged = fn(SystemOption $option) => !$systemOptions->isDefault($option);
+        $isEditable = function (SystemOption $option) use ($systemOptions): bool {
+            $role = $systemOptions->definition($option)->role;
+            return $role === null || $this->getSecurity()->isGranted($role);
+        };
 
         $checks = [];
         foreach (SetupCheck::cases() as $check) {
-            if ($check === SetupCheck::SITE_ADDRESS && !$this->getSecurity()->isGranted(Role::SUPER_ADMIN->value)) {
-                continue;
-            }
             $tokens = [];
             $ok = match ($check) {
                 SetupCheck::SITE_NAME => $isChanged(SystemOption::SITE_NAME),
@@ -116,7 +115,16 @@ class ApiAdminDashboardService extends AppApiService
                 SetupCheck::API_TOKEN => ($tokens = $this->getDefaultTokenNames()) === [] &&
                     $this->getRepository(ApiToken::class)->count(['internal' => false]) > 0,
             };
-            $checks[$check->getSlug()] = ['ok' => $ok, 'tokens' => $tokens];
+            $checks[$check->getSlug()] = [
+                'ok' => $ok,
+                'tokens' => $tokens,
+                'editable' => match ($check) {
+                    SetupCheck::SITE_NAME => $isEditable(SystemOption::SITE_NAME),
+                    SetupCheck::SITE_ADDRESS => $isEditable(SystemOption::SITE_ADDRESS),
+                    SetupCheck::SITE_OPEN => $isEditable(SystemOption::SITE_OPEN),
+                    SetupCheck::API_TOKEN => true,
+                },
+            ];
         }
         return $checks;
     }

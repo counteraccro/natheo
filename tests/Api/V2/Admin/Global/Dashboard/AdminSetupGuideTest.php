@@ -49,18 +49,18 @@ class AdminSetupGuideTest extends AppApiV2TestCase
         $this->assertSame([true, false], [$content['dismissed'], $content['complete']]);
         $this->assertSame(
             [
-                ['id' => 'site_name', 'ok' => false, 'tokens' => []],
-                ['id' => 'site_address', 'ok' => false, 'tokens' => []],
-                ['id' => 'site_open', 'ok' => false, 'tokens' => []],
-                ['id' => 'api_token', 'ok' => false, 'tokens' => ['Token de lecture']],
+                ['id' => 'site_name', 'ok' => false, 'tokens' => [], 'editable' => true],
+                ['id' => 'site_address', 'ok' => false, 'tokens' => [], 'editable' => true],
+                ['id' => 'site_open', 'ok' => false, 'tokens' => [], 'editable' => true],
+                ['id' => 'api_token', 'ok' => false, 'tokens' => ['Token de lecture'], 'editable' => true],
             ],
             array_map(fn(array $check) => array_diff_key($check, ['@type' => 0]), $content['checks']),
         );
     }
 
     /**
-     * Options changées et tokens de test supprimés : configuration terminée. Un administrateur ne voit pas l'adresse
-     * du site, qu'il ne peut pas régler
+     * Options changées et tokens de test supprimés : configuration terminée. Pour un administrateur, l'adresse du
+     * site reste à régler par un super administrateur
      * @return void
      */
     public function testChecksComplete(): void
@@ -76,7 +76,16 @@ class AdminSetupGuideTest extends AppApiV2TestCase
         $this->assertSame([true, true, true, true], array_column($content['checks'], 'ok'));
 
         $content = $this->decode($this->requestV2('GET', '/admin/setup_guide', headers: $this->adminHeaders()));
-        $this->assertSame(['site_name', 'site_open', 'api_token'], array_column($content['checks'], 'id'));
+        $this->assertTrue($content['complete']);
+        $this->assertSame([true, false, true, true], array_column($content['checks'], 'editable'));
+
+        $this->setSystemOption(
+            SystemOption::SITE_ADDRESS,
+            $this->container->get(SystemOptions::class)->definition(SystemOption::SITE_ADDRESS)->default,
+        );
+        $content = $this->decode($this->requestV2('GET', '/admin/setup_guide', headers: $this->adminHeaders()));
+        $this->assertFalse($content['complete']);
+        $this->assertSame([true, false, true, true], array_column($content['checks'], 'ok'));
     }
 
     /**

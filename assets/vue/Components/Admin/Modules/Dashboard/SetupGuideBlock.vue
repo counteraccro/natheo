@@ -37,7 +37,12 @@ const lineOf = (check: AdminSetupCheck) => {
   const tokens = check.id === 'api_token';
   const texts = {
     site_name: [t('dashboard.setup_guide.site_name_ok'), t('dashboard.setup_guide.site_name_todo')],
-    site_address: [t('dashboard.setup_guide.site_address_ok'), t('dashboard.setup_guide.site_address_todo')],
+    site_address: [
+      t('dashboard.setup_guide.site_address_ok'),
+      check.editable
+        ? t('dashboard.setup_guide.site_address_todo')
+        : t('dashboard.setup_guide.site_address_todo_super_admin'),
+    ],
     site_open: [t('dashboard.setup_guide.site_open_ok'), t('dashboard.setup_guide.site_open_todo')],
     api_token: [t('dashboard.setup_guide.api_token_ok'), t('dashboard.setup_guide.api_token_todo')],
   }[check.id];
@@ -120,7 +125,7 @@ const hide = async (): Promise<void> => {
             </small>
           </p>
           <a
-            v-if="!line.ok && line.href"
+            v-if="!line.ok && line.editable && line.href"
             :href="line.href"
             class="ui-ring rounded-xs text-sm font-semibold whitespace-nowrap text-primary no-underline hover:underline"
             >{{ line.link }}</a
