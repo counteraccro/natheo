@@ -67,7 +67,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 
 - Brouillon d'une page publiée : modifications enregistrées sans toucher la version en ligne, prévisualisées puis publiées ([#460](https://github.com/counteraccro/natheo/issues/460))
 - Option système « Validation des pages » : les contributeurs soumettent leurs pages, un administrateur les valide ou les refuse ([#461](https://github.com/counteraccro/natheo/issues/461))
-- Bloc « Pages à valider » sur le tableau de bord ([#489](https://github.com/counteraccro/natheo/issues/489))
+- Bloc « Pages en attente de validation » sur le tableau de bord ([#489](https://github.com/counteraccro/natheo/issues/489))
 - API v2 avec API Platform sous `/api/v2` : JSON-LD / Hydra ou JSON, erreurs `application/problem+json`, documentation Swagger sur `/api/v2/docs` quand l'API est ouverte ([#469](https://github.com/counteraccro/natheo/issues/469))
 - Ressources de l'API v2 : pages, contenus et menus ([#470](https://github.com/counteraccro/natheo/issues/470)), commentaires ([#471](https://github.com/counteraccro/natheo/issues/471)), options système et sitemap ([#472](https://github.com/counteraccro/natheo/issues/472))
 - Sessions API des utilisateurs : connexion, access token de 15 minutes dans `Authorization: Bearer`, renouvellement par refresh token, liste des sessions, déconnexion et `/me` ([#505](https://github.com/counteraccro/natheo/issues/505))

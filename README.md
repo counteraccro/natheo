@@ -181,7 +181,7 @@ php bin/console doctrine:database:create
 
 ##### 6. Créer le schéma de base de données
 ```bash
-php bin/console doctrine:schema:create
+php bin/console doctrine:migrations:migrate
 ```
 
 ##### 7. Charger les données de test
@@ -238,7 +238,7 @@ Pour accéder au CMS en développement :
 
 Une fois l'installation terminée :
 
-1. Accédez à : `http://natheo.local/admin/fr/dashboard/index`
+1. Accédez à : `http://natheo.local/admin/fr/dashboard`
 2. Connectez-vous avec les identifiants par défaut :
 - **Email** : `user.demo@mail.fr`
 - **Mot de passe** : `user.demo@mail.fr`
@@ -307,7 +307,7 @@ Modifiez les variables suivantes dans `.env.test.local` :
 APP_ENV=test
 APP_DEBUG=1
 NATHEO_DBNAME=natheo_test
-DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo?serverVersion=8.4.0&charset=utf8mb4"
+DATABASE_URL="mysql://user:password@127.0.0.1:3306/natheo_test?serverVersion=8.4.0&charset=utf8mb4"
 ```
 
 #### 3. Installation / Réinitialisation automatique de la DB de test
@@ -322,7 +322,7 @@ Installation de la base de données de test
 
 #### 4. Réinitialiser de la base de données de test
 ```bash
-# Création de la base de données
+# Suppression de la base de données
 php bin/console --env=test doctrine:database:drop --force
 ```
 
@@ -335,7 +335,7 @@ php bin/console --env=test doctrine:database:create
 #### 6. Créer le schéma de base de données de test
 ```bash
 # Création des tables/colonnes
-php bin/console --env=test doctrine:schema:create
+php bin/console --env=test doctrine:migrations:migrate
 ```
 </details>
 
