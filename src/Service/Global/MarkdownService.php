@@ -11,6 +11,7 @@ namespace App\Service\Global;
 
 use App\Service\Global\Markdown\Video\VideoExtension;
 use App\Service\Global\Markdown\Video\VideoPosterResolver;
+use App\Service\Global\Markdown\ContentHtmlSanitizer;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Exception\CommonMarkException;
 use League\CommonMark\Extension\Attributes\AttributesExtension;
@@ -21,13 +22,18 @@ use League\CommonMark\MarkdownConverter;
 
 class MarkdownService
 {
+    private readonly ContentHtmlSanitizer $sanitizer;
+
     /**
      * @param VideoPosterResolver|null $videoPosterResolver couverture des vidéos de la médiathèque, absente sans lui
      */
-    public function __construct(private readonly ?VideoPosterResolver $videoPosterResolver = null) {}
+    public function __construct(private readonly ?VideoPosterResolver $videoPosterResolver = null)
+    {
+        $this->sanitizer = new ContentHtmlSanitizer();
+    }
 
     /**
-     * Permet de convertir du Markdown en HTML
+     * Permet de convertir du Markdown en HTML, sans script ni formulaire
      * Le mode strict est à utiliser pour les contenus saisis par les visiteurs (commentaires) :
      * HTML échappé, liens dangereux (javascript:, data:...) supprimés, attributs personnalisés et vidéos interdits
      * @param string $text
@@ -37,7 +43,8 @@ class MarkdownService
      */
     public function convertMarkdownToHtml(string $text, bool $strict = false): string
     {
-        return $this->convert($text, $strict, false);
+        $html = $this->convert($text, $strict, false);
+        return $strict ? $html : $this->sanitizer->sanitize($html);
     }
 
     /**

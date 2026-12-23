@@ -54,6 +54,43 @@ class MarkdownServiceTest extends AppWebTestCase
     }
 
     /**
+     * Texte du site : scripts, formulaires et adresses exécutables retirés, mise en forme gardée
+     * @return void
+     * @throws CommonMarkException
+     */
+    public function testConvertMarkdownToHtmlSanitized(): void
+    {
+        $html = (new MarkdownService())->convertMarkdownToHtml(
+            <<<'MARKDOWN'
+            <img src="/a.png" onerror="alert(1)">
+
+            [lien](javascript:alert(2)) <a href="java&#10;script:alert(3)">html</a>
+
+            <svg onload="alert(4)"></svg><iframe src="https://example.org"></iframe>
+
+            <form action="https://example.org"><input name="alert"></form>
+
+            <p class="note" style="color: red" id="ancre">Texte <u>gardé</u></p>
+
+            ![Image](/b.png){.image-medium}
+
+            <script>alert(5)</script>
+            MARKDOWN
+            ,
+        );
+
+        foreach (['alert', 'onerror', 'onload', 'script', '<svg', '<iframe', '<form', '<input'] as $removed) {
+            $this->assertStringNotContainsString($removed, $html);
+        }
+        $this->assertStringContainsString('<img src="/a.png" />', $html);
+        $this->assertStringContainsString(
+            '<p class="note" style="color: red" id="ancre">Texte <u>gardé</u></p>',
+            $html,
+        );
+        $this->assertStringContainsString('class="image-medium"', $html);
+    }
+
+    /**
      * Test méthode convertMarkdownToText()
      * @return void
      * @throws CommonMarkException
