@@ -16,9 +16,9 @@ blog-2-0:
         es: { titre: 'Nathéo 2.0 ya está disponible', url: natheo-2-0-ya-esta-disponible }
     metas:
         description:
-            fr: 'Nouveau back-office, PostgreSQL, interface traduite et audit de sécurité : la 2.0 est sortie le 7 novembre 2026.'
-            en: 'New back office, PostgreSQL, translated interface and security audit: 2.0 was released on 7 November 2026.'
-            es: 'Nuevo back-office, PostgreSQL, interfaz traducida y auditoría de seguridad: la 2.0 salió el 7 de noviembre de 2026.'
+            fr: 'La 2.0, sortie le 7 novembre 2026, apporte un nouveau back-office, une interface traduite et le support de PostgreSQL.'
+            en: 'Version 2.0, released on November 7, 2026, brings a new back office, a translated interface and PostgreSQL support.'
+            es: 'La 2.0, publicada el 7 de noviembre de 2026, trae un nuevo back-office, una interfaz traducida y el soporte de PostgreSQL.'
         keywords:
             fr: 'Nathéo 2.0, Tailwind CSS, PostgreSQL, audit de sécurité'
             en: 'Nathéo 2.0, Tailwind CSS, PostgreSQL, security audit'

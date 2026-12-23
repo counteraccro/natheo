@@ -15,9 +15,9 @@ features:
         es: { titre: 'Funcionalidades', url: funcionalidades }
     metas:
         description:
-            fr: 'Tout ce que Nathéo sait faire : pages, menus, FAQ, médiathèque, multilingue, validation et API v2.'
-            en: 'Everything Nathéo can do: pages, menus, FAQ, media library, multilingual content, validation and API v2.'
-            es: 'Todo lo que Nathéo sabe hacer: páginas, menús, FAQ, mediateca, multilingüe, validación y API v2.'
+            fr: 'Pages, menus, FAQ, médiathèque, traductions, validation et API v2 dans Nathéo.'
+            en: 'Pages, menus, FAQs, media library, translations, page approval and API v2 in Nathéo.'
+            es: 'Páginas, menús, FAQ, mediateca, traducciones, validación y API v2 en Nathéo.'
         keywords:
             fr: 'CMS, fonctionnalités, Symfony, multilingue, API'
             en: 'CMS, features, Symfony, multilingual, API'

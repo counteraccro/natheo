@@ -15,9 +15,9 @@ blog:
         es: { titre: 'Blog', url: blog }
     metas:
         description:
-            fr: 'Les nouveautés de Nathéo, version après version.'
-            en: 'What''s new in Nathéo, release after release.'
-            es: 'Las novedades de Nathéo, versión tras versión.'
+            fr: 'Les annonces de versions et les articles techniques de Nathéo.'
+            en: 'Nathéo release announcements and technical posts.'
+            es: 'Los anuncios de versiones y los artículos técnicos de Nathéo.'
         keywords:
             fr: 'blog, versions, nouveautés, Nathéo'
             en: 'blog, releases, news, Nathéo'

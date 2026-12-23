@@ -151,6 +151,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Installation sur le design du back-office, en clair ou en sombre, en français, anglais ou espagnol. La base de données choisie doit être vide. Une étape en échec peut être relancée, et le contenu de démonstration est proposé en production ([#607](https://github.com/counteraccro/natheo/issues/607))
 - `natheo:install` crée les comptes de démonstration même sans `NATHEO_DEBUG`, alors que seul le compte fondateur l'était auparavant ([#607](https://github.com/counteraccro/natheo/issues/607))
 - Pages : les actions de l'éditeur sont placées comme dans les autres formulaires, dans une colonne à droite en Natheo-Studio (barre en bas sur écran étroit) et dans l'en-tête en Natheo-Atelier, dont l'éditeur prend la largeur des autres formulaires. L'éditeur affiche aussi les informations de la page (auteur, dates, lectures, commentaires), et ses onglets passent à la ligne quand la place manque ([#629](https://github.com/counteraccro/natheo/issues/629))
+- Contenu de démonstration mis à jour avec la 2.1 : textes en français, anglais et espagnol sur le nouveau back-office, l'API d'administration et les modules, et captures refaites ([#620](https://github.com/counteraccro/natheo/issues/620))
 
 ### Corrigé
 

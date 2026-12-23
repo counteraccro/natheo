@@ -19,8 +19,8 @@ roadmap:
             en: 'The next Nathéo releases.'
             es: 'Las próximas versiones de Nathéo.'
         keywords:
-            fr: 'feuille de route, version 2.1, API v2, Nathéo 3.0'
-            en: 'roadmap, version 2.1, API v2, Nathéo 3.0'
-            es: 'hoja de ruta, versión 2.1, API v2, Nathéo 3.0'
+            fr: 'feuille de route, version 2.1, version 2.2, API v2'
+            en: 'roadmap, version 2.1, version 2.2, API v2'
+            es: 'hoja de ruta, versión 2.1, versión 2.2, API v2'
     blocks:
         - { block: 1, type: TEXT }
