@@ -68,7 +68,7 @@ class IndexController extends AppFrontController
     }
 
     /**
-     * Affiche une page du site
+     * Affiche une page du site, en 404 quand aucune page visible ne correspond au slug
      * @param Request $request
      * @param UserSessionService $userSessionService
      * @param ApiPageService $apiPageService
@@ -170,17 +170,24 @@ class IndexController extends AppFrontController
             }
         }
 
-        return $this->render($this->getPathTemplate() . DIRECTORY_SEPARATOR . 'index.html.twig', [
-            'urls' => $urls,
-            'datas' => $datas,
-            'translate' => $frontTranslate->getTranslate($locale),
-            'scriptsTag' => $this->getScriptTags(),
-            'theme' => $this->getThemeId(),
-            'frontScripts' => $frontScripts,
-            'consentRequired' => $consentRequired,
-            'metaSeo' => $this->getMetaSeo($locale, $displayedPage),
-            'locale' => $locale,
-        ]);
+        // Le thème affiche lui-même le message d'une page introuvable ; l'accueil sans page publiée reste en 200
+        $notFound = $slug !== null && $displayedPage === null;
+
+        return $this->render(
+            $this->getPathTemplate() . DIRECTORY_SEPARATOR . 'index.html.twig',
+            [
+                'urls' => $urls,
+                'datas' => $datas,
+                'translate' => $frontTranslate->getTranslate($locale),
+                'scriptsTag' => $this->getScriptTags(),
+                'theme' => $this->getThemeId(),
+                'frontScripts' => $frontScripts,
+                'consentRequired' => $consentRequired,
+                'metaSeo' => $this->getMetaSeo($locale, $displayedPage),
+                'locale' => $locale,
+            ],
+            new Response(status: $notFound ? Response::HTTP_NOT_FOUND : Response::HTTP_OK),
+        );
     }
 
     /**

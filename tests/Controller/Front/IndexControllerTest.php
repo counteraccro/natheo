@@ -387,6 +387,79 @@ class IndexControllerTest extends AppWebTestCase
     }
 
     /**
+     * Slug inconnu : 404 dans chaque langue et chaque thème, avec l'affichage du thème
+     * @return void
+     */
+    public function testIndexUnknownSlug(): void
+    {
+        $this->createPageAllDataDefault();
+
+        foreach (Template::cases() as $template) {
+            $this->setTheme($template);
+            foreach ($this->locales as $locale) {
+                foreach (['page', 'blog'] as $category) {
+                    $crawler = $this->client->request('GET', '/' . $locale . '/' . $category . '/slug-inconnu');
+                    $this->assertResponseStatusCodeSame(404);
+                    $this->assertSelectorExists('html[data-front-theme="' . $template->value . '"]');
+                    $root = $crawler->filter('[data-symfony--ux-vue--vue-props-value]');
+                    $this->assertCount(1, $root);
+                    $props = json_decode((string) $root->attr('data-symfony--ux-vue--vue-props-value'), true);
+                    $this->assertSame('slug-inconnu', $props['datas']['slug']);
+                    $this->assertNull($props['datas']['preview']);
+                }
+            }
+        }
+    }
+
+    /**
+     * Page non publiée ou désactivée : 404 sans ses métas, sauf la page non publiée pour qui peut la modifier
+     * @return void
+     */
+    public function testIndexHiddenPage(): void
+    {
+        $owner = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
+        $other = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
+        $draft = $this->createPageAllDataDefault($owner);
+        $this->persistAndFlush($draft->setStatus(PageStatus::DRAFT->value));
+        $archived = $this->createPageAllDataDefault($owner);
+        $this->persistAndFlush($archived->setStatus(PageStatus::ARCHIVED->value));
+        $disabled = $this->createPageAllDataDefault($owner);
+        $this->persistAndFlush($disabled->setDisabled(true));
+
+        foreach ([$draft, $archived, $disabled] as $page) {
+            $crawler = $this->client->request('GET', $this->pageUrl($page));
+            $this->assertResponseStatusCodeSame(404);
+            $name = $page->getPageMetas()->first()->getName();
+            $this->assertNotContains($name, $crawler->filter('meta[name]')->extract(['name']));
+        }
+
+        $this->client->loginUser($other, 'admin');
+        $this->client->request('GET', $this->pageUrl($draft));
+        $this->assertResponseStatusCodeSame(404);
+
+        $this->client->loginUser($owner, 'admin');
+        $crawler = $this->client->request('GET', $this->pageUrl($draft));
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertNotNull($this->getVueProps($crawler)['datas']['preview']);
+        $this->client->request('GET', $this->pageUrl($disabled));
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * Page publiée : 200, y compris avec son slug d'une autre langue
+     * @return void
+     */
+    public function testIndexPublishedPage(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $this->client->request('GET', $this->pageUrl($page));
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->client->request('GET', '/fr/page/' . $page->getPageTranslationByLocale('en')->getUrl());
+        $this->assertResponseStatusCodeSame(200);
+    }
+
+    /**
      * Prévisualisation d'un brouillon : aucun script injecté, pas de bandeau
      * @return void
      */
