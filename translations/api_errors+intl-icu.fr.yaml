@@ -3,7 +3,6 @@ api_errors.authentication.required: 'Token d''API manquant'
 api_errors.access.denied: 'Ressource non accessible'
 api_errors.not.found: 'Ressource non disponible'
 api_errors.access.unauthorized: 'Accès non autorisé'
-api_errors.params.name.not.found: "Le paramètre attendu {param} n'est pas présent"
 api_errors.find.menu.not.found: 'Menu non disponible'
 api_errors.find.page.not.found: 'Page non disponible'
 api_errors.find.page.content.not.found: 'Contenu de page non disponible'
