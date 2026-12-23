@@ -154,10 +154,7 @@ class IndexController extends AppFrontController
             );
         }
 
-        $displayedPage =
-            $datas['preview'] === null
-                ? $apiPageService->findPublishedPageBySlug((string) $slug, $locale)
-                : $editablePage;
+        $displayedPage = $editablePage ?? $apiPageService->findPublishedPageBySlug((string) $slug, $locale);
 
         // Une prévisualisation n'exécute aucun script, et n'a donc pas de bandeau
         $frontScripts = [];
