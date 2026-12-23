@@ -51,6 +51,9 @@ class AdminSystemOptionTest extends AppApiV2TestCase
 
         $members = array_column($this->decode($response)['member'], null, 'id');
         $this->assertSame('site_name', array_key_first($members));
+        foreach (['site_address', 'mail_from', 'mail_reply_to', 'mail_signature'] as $id) {
+            $this->assertArrayNotHasKey($id, $members);
+        }
         $this->assertArrayNotHasKey('script_head', $members);
         $this->assertArrayNotHasKey('api_open', $members);
         $this->assertArrayHasKey('comments_open', $members);
@@ -99,6 +102,17 @@ class AdminSystemOptionTest extends AppApiV2TestCase
         );
 
         $this->assertProblem($this->requestV2('GET', '/admin/system_options/script_head', headers: $headers), 403);
+        foreach (['mail_from', 'mail_reply_to', 'mail_signature'] as $id) {
+            $this->assertProblem(
+                $this->requestV2(
+                    'PATCH',
+                    '/admin/system_options/' . $id,
+                    body: ['value' => 'a@b.fr'],
+                    headers: $headers,
+                ),
+                403,
+            );
+        }
         $this->assertProblem($this->requestV2('GET', '/admin/system_options/inconnue', headers: $headers), 404);
     }
 
@@ -115,7 +129,7 @@ class AdminSystemOptionTest extends AppApiV2TestCase
             'PATCH',
             '/admin/system_options/site_address',
             body: ['value' => 'https://example.org'],
-            headers: $headers,
+            headers: $this->superAdminHeaders(),
         );
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertMatchesResourceItemJsonSchema(AdminSystemOption::class);
@@ -142,9 +156,7 @@ class AdminSystemOptionTest extends AppApiV2TestCase
         );
 
         $cases = [
-            ['site_address', ['value' => 'pas une adresse'], 'option_system.error.url'],
             ['site_name', ['value' => ''], 'option_system.error.required'],
-            ['mail_from', ['value' => 'pas un e-mail'], 'option_system.error.email'],
             ['site_theme', ['value' => 'inconnu'], 'option_system.error.choice'],
             ['page_validation', ['value' => '1'], 'option_system.error.value'],
             ['site_name', [], 'option_system.error.value'],
@@ -161,6 +173,42 @@ class AdminSystemOptionTest extends AppApiV2TestCase
                 $id,
             );
         }
+        $content = $this->assertProblem(
+            $this->requestV2(
+                'PATCH',
+                '/admin/system_options/mail_from',
+                body: ['value' => 'pas un e-mail'],
+                headers: $this->superAdminHeaders(),
+            ),
+            422,
+        );
+        $this->assertSame(
+            $this->translator->trans('option_system.error.email', domain: 'option_system'),
+            $content['violations'][0]['message'],
+        );
+        $content = $this->assertProblem(
+            $this->requestV2(
+                'PATCH',
+                '/admin/system_options/site_address',
+                body: ['value' => 'pas une adresse'],
+                headers: $this->superAdminHeaders(),
+            ),
+            422,
+        );
+        $this->assertSame(
+            $this->translator->trans('option_system.error.url', domain: 'option_system'),
+            $content['violations'][0]['message'],
+        );
+
+        $this->assertProblem(
+            $this->requestV2(
+                'PATCH',
+                '/admin/system_options/site_address',
+                body: ['value' => 'https://autre.example.org'],
+                headers: $headers,
+            ),
+            403,
+        );
         $this->assertSame('https://example.org', $this->options()->get(SystemOption::SITE_ADDRESS));
 
         $this->assertProblem(

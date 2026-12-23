@@ -1,15 +1,16 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Parcours du module Emails : envoi de test depuis la liste, objet enregistré, aperçu, joué dans chaque thème du
- * back-office
+ * Parcours du module Emails : envoi de test depuis la liste, objet enregistré, aperçu, email réservé au super
+ * administrateur, joué dans chaque thème du back-office
  */
 import { expect, test, type Page } from '@playwright/test';
 import { accounts, storageState } from './accounts';
 import { currentTheme } from './themes';
 import { MAIL_LIST } from './themes/theme';
 
-const MAIL = 'Changement de mot de passe';
+const MAIL = 'Réactivation de compte';
+const PASSWORD_MAIL = 'Changement de mot de passe';
 const toasts = (page: Page) => page.getByRole('region', { name: 'Notifications' });
 
 test.describe('administrateur', () => {
@@ -47,6 +48,23 @@ test.describe('administrateur', () => {
     await expect(toasts(page)).toContainText(`Email « ${MAIL} » enregistré.`);
   });
 });
+
+for (const [role, account, saves] of [
+  ['administrateur', 'admin', 0],
+  ['super administrateur', 'superAdmin', 1],
+] as const) {
+  test.describe(`email du lien de mot de passe, ${role}`, () => {
+    test.use({ storageState: storageState(account) });
+
+    test(saves ? 'il se modifie' : 'il se consulte sans se modifier', async ({ page }) => {
+      const theme = currentTheme();
+      await theme.openList(page, MAIL_LIST);
+      await theme.openRow(page, PASSWORD_MAIL, MAIL_LIST);
+      await expect(page.getByRole('button', { name: 'Aperçu', exact: true }).first()).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Enregistrer', exact: true })).toHaveCount(saves);
+    });
+  });
+}
 
 test.describe('contributeur', () => {
   test.use({ storageState: storageState('contributor') });

@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\TraversablePaginator;
 use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Mapper\Admin\System\Mail\AdminMailMapper;
+use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Resource\Admin\System\Mail\AdminMail;
 use App\Api\V2\State\Provider\Admin\AdminCollectionQueryReader;
 use App\Entity\Admin\System\Mail;
@@ -50,6 +51,7 @@ final readonly class AdminMailCollectionProvider implements ProviderInterface
                         $mail,
                         $this->mailService->getTitle($mail),
                         $this->mailService->getDescription($mail),
+                        new Permissions(edit: $this->mailService->canEdit($mail), disable: false, delete: false),
                     ),
                     $result['items'],
                 ),

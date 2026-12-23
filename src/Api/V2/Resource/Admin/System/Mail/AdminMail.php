@@ -18,6 +18,7 @@ use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\Api\V2\Concurrency\VersionedResourceInterface;
+use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Exception\PreconditionFailedException;
 use App\Api\V2\Filter\Admin\AdminOrderFilter;
@@ -27,6 +28,7 @@ use App\Api\V2\Metadata\AcceptLanguageParameter;
 use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Api\V2\Metadata\LocaleParameter;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
+use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Output\Admin\System\Mail\AdminMailKeyWord;
 use App\Api\V2\Output\Admin\System\Mail\AdminMailTranslation;
 use App\Api\V2\Resource\Admin\Trait\AdminTranslationsTrait;
@@ -43,7 +45,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
         shortName: 'AdminMail',
         extraProperties: [OperationSecurityMetadataFactory::MODULE => CoreModuleId::MAIL->value],
         normalizationContext: [
-            'groups' => ['admin_mail:read', AdminMailTranslation::GROUP, AdminMailKeyWord::GROUP],
+            'groups' => ['admin_mail:read', AdminMailTranslation::GROUP, AdminMailKeyWord::GROUP, Permissions::GROUP],
         ],
         operations: [
             new GetCollection(
@@ -55,7 +57,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                     description: 'Titre et description dans la langue de l\'interface, recherche et tri sur ' .
                         'ces textes. La liste est fixe : le module ne crée ni ne supprime d\'email.',
                 ),
-                normalizationContext: ['groups' => ['admin_mail:list']],
+                normalizationContext: ['groups' => ['admin_mail:list', Permissions::GROUP]],
                 provider: AdminMailCollectionProvider::class,
                 parameters: [
                     SearchFilter::PARAMETER => new QueryParameter(
@@ -88,11 +90,17 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 name: 'admin_mail_patch',
                 uriTemplate: '/admin/mails/{id}',
                 requirements: ['id' => '\d+'],
-                errors: [NotFoundException::class, PreconditionFailedException::class, ValidationException::class],
+                errors: [
+                    ForbiddenException::class,
+                    NotFoundException::class,
+                    PreconditionFailedException::class,
+                    ValidationException::class,
+                ],
                 openapi: new OpenApiOperation(
                     summary: 'Modifie l\'objet et le texte d\'un email',
                     description: 'Une langue absente reste inchangée. Un mot-clé [[…]] qui n\'appartient pas à ' .
-                        'l\'email est refusé.',
+                        'l\'email est refusé. Un email qui contient le lien de choix du mot de passe est réservé ' .
+                        'au super administrateur.',
                 ),
                 input: UpdateMailInput::class,
                 provider: AdminMailProvider::class,
@@ -155,6 +163,10 @@ final class AdminMail implements VersionedResourceInterface
     #[ApiProperty(required: true, genId: false)]
     #[Groups(['admin_mail:read'])]
     public array $translations = [];
+
+    #[ApiProperty(required: true, genId: false)]
+    #[Groups(['admin_mail:read', 'admin_mail:list'])]
+    public ?Permissions $permissions = null;
 
     #[ApiProperty(required: true)]
     #[Groups(['admin_mail:read', 'admin_mail:list'])]

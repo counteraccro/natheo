@@ -89,6 +89,36 @@ class MailServiceTest extends AppWebTestCase
     }
 
     /**
+     * Pied de page : HTML d'une traduction affiché en texte, lien du site gardé
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws CommonMarkException
+     * @throws TransportExceptionInterface
+     */
+    public function testSendMailFooter(): void
+    {
+        $this->translator
+            ->getCatalogue('fr')
+            ->set('mail.template.footer', '<a href="https://piege.test">Choisir</a> {site}', 'mail+intl-icu');
+        $this->setSystemOption(SystemOption::SITE_NAME, 'Mon & site');
+
+        $this->mailService->sendMail([
+            MailService::TITLE => 'titre',
+            MailService::CONTENT => 'texte',
+            MailService::TO => 'to@natheo.test',
+            MailService::TEMPLATE => MailTemplate::SIMPLE->value,
+            MailService::LOCALE => 'fr',
+        ]);
+
+        $email = $this->getMailerMessages()[0];
+        $this->assertEmailHtmlBodyNotContains($email, '<a href="https://piege.test');
+        $this->assertEmailHtmlBodyContains($email, '&lt;a href="https://piege.test"&gt;');
+        $this->assertEmailHtmlBodyContains($email, '>Mon &amp; site</a>');
+        $this->assertEmailHtmlBodyContains($email, '— Propulsé par Nathéo CMS');
+    }
+
+    /**
      * Test des valeurs des mots-clés rendues en texte : ni HTML ni Markdown interprétés
      * @return void
      * @throws ContainerExceptionInterface

@@ -91,8 +91,8 @@ class ApiAdminDashboardService extends AppApiService
 
     /**
      * Résultat de chaque vérification du guide de configuration, dans l'ordre de SetupCheck
-     * @return array<string, array{ok: bool, tokens: string[]}> slug de la vérification => résultat et noms des
-     *   tokens par défaut encore présents
+     * @return array<string, array{ok: bool, tokens: string[], editable: bool}> slug de la vérification => résultat,
+     *   noms des tokens par défaut encore présents et droit de l'utilisateur sur le réglage
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -100,6 +100,10 @@ class ApiAdminDashboardService extends AppApiService
     {
         $systemOptions = $this->getSystemOptions();
         $isChanged = fn(SystemOption $option) => !$systemOptions->isDefault($option);
+        $isEditable = function (SystemOption $option) use ($systemOptions): bool {
+            $role = $systemOptions->definition($option)->role;
+            return $role === null || $this->getSecurity()->isGranted($role);
+        };
 
         $checks = [];
         foreach (SetupCheck::cases() as $check) {
@@ -111,7 +115,16 @@ class ApiAdminDashboardService extends AppApiService
                 SetupCheck::API_TOKEN => ($tokens = $this->getDefaultTokenNames()) === [] &&
                     $this->getRepository(ApiToken::class)->count(['internal' => false]) > 0,
             };
-            $checks[$check->getSlug()] = ['ok' => $ok, 'tokens' => $tokens];
+            $checks[$check->getSlug()] = [
+                'ok' => $ok,
+                'tokens' => $tokens,
+                'editable' => match ($check) {
+                    SetupCheck::SITE_NAME => $isEditable(SystemOption::SITE_NAME),
+                    SetupCheck::SITE_ADDRESS => $isEditable(SystemOption::SITE_ADDRESS),
+                    SetupCheck::SITE_OPEN => $isEditable(SystemOption::SITE_OPEN),
+                    SetupCheck::API_TOKEN => true,
+                },
+            ];
         }
         return $checks;
     }

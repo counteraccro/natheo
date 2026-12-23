@@ -32,7 +32,7 @@ class AdminSetupGuideTest extends AppApiV2TestCase
      */
     public function testChecksToDo(): void
     {
-        $headers = $this->adminHeaders();
+        $headers = $this->superAdminHeaders();
         foreach ([SystemOption::SITE_NAME, SystemOption::SITE_ADDRESS, SystemOption::SITE_OPEN] as $option) {
             $this->setSystemOption($option, $this->container->get(SystemOptions::class)->definition($option)->default);
         }
@@ -49,22 +49,23 @@ class AdminSetupGuideTest extends AppApiV2TestCase
         $this->assertSame([true, false], [$content['dismissed'], $content['complete']]);
         $this->assertSame(
             [
-                ['id' => 'site_name', 'ok' => false, 'tokens' => []],
-                ['id' => 'site_address', 'ok' => false, 'tokens' => []],
-                ['id' => 'site_open', 'ok' => false, 'tokens' => []],
-                ['id' => 'api_token', 'ok' => false, 'tokens' => ['Token de lecture']],
+                ['id' => 'site_name', 'ok' => false, 'tokens' => [], 'editable' => true],
+                ['id' => 'site_address', 'ok' => false, 'tokens' => [], 'editable' => true],
+                ['id' => 'site_open', 'ok' => false, 'tokens' => [], 'editable' => true],
+                ['id' => 'api_token', 'ok' => false, 'tokens' => ['Token de lecture'], 'editable' => true],
             ],
             array_map(fn(array $check) => array_diff_key($check, ['@type' => 0]), $content['checks']),
         );
     }
 
     /**
-     * Options changées et tokens de test supprimés : configuration terminée
+     * Options changées et tokens de test supprimés : configuration terminée. Pour un administrateur, l'adresse du
+     * site reste à régler par un super administrateur
      * @return void
      */
     public function testChecksComplete(): void
     {
-        $headers = $this->adminHeaders();
+        $headers = $this->superAdminHeaders();
         $this->setSystemOption(SystemOption::SITE_NAME, 'Mon site');
         $this->setSystemOption(SystemOption::SITE_ADDRESS, 'https://example.org');
         $this->setSystemOption(SystemOption::SITE_OPEN, true);
@@ -73,6 +74,18 @@ class AdminSetupGuideTest extends AppApiV2TestCase
         $content = $this->decode($this->requestV2('GET', '/admin/setup_guide', headers: $headers));
         $this->assertTrue($content['complete']);
         $this->assertSame([true, true, true, true], array_column($content['checks'], 'ok'));
+
+        $content = $this->decode($this->requestV2('GET', '/admin/setup_guide', headers: $this->adminHeaders()));
+        $this->assertTrue($content['complete']);
+        $this->assertSame([true, false, true, true], array_column($content['checks'], 'editable'));
+
+        $this->setSystemOption(
+            SystemOption::SITE_ADDRESS,
+            $this->container->get(SystemOptions::class)->definition(SystemOption::SITE_ADDRESS)->default,
+        );
+        $content = $this->decode($this->requestV2('GET', '/admin/setup_guide', headers: $this->adminHeaders()));
+        $this->assertFalse($content['complete']);
+        $this->assertSame([true, false, true, true], array_column($content['checks'], 'ok'));
     }
 
     /**
@@ -148,6 +161,15 @@ class AdminSetupGuideTest extends AppApiV2TestCase
     {
         $user = $this->createUserAdmin(['disabled' => false, 'anonymous' => false]);
         return $this->adminSessionHeaders($user);
+    }
+
+    /**
+     * En-têtes d'une session back-office d'un nouveau super administrateur
+     * @return array<string, string>
+     */
+    private function superAdminHeaders(): array
+    {
+        return $this->adminSessionHeaders($this->createUserSuperAdmin(['disabled' => false, 'anonymous' => false]));
     }
 
     /**

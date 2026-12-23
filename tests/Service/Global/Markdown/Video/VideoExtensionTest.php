@@ -72,7 +72,7 @@ class VideoExtensionTest extends TestCase
 
         $this->assertSame(
             '<figure class="natheo-video natheo-video-embed" data-video-provider="youtube" data-video-id="dQw4w9WgXcQ">' .
-                '<a class="natheo-video-link" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;t=10" ' .
+                '<a class="natheo-video-link" href="https://www.youtube.com/watch?v&#61;dQw4w9WgXcQ&amp;t&#61;10" ' .
                 'target="_blank" rel="noopener"><span class="natheo-video-play" aria-hidden="true"></span>' .
                 '<span class="natheo-video-title">Présentation</span>' .
                 '<span class="natheo-video-provider">YouTube</span></a></figure>',
@@ -114,10 +114,10 @@ class VideoExtensionTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            '<span class="natheo-video-title">&lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;</span>',
+            '<span class="natheo-video-title">&lt;b&gt;x&lt;/b&gt; &amp; &#34;y&#34;</span>',
             $html,
         );
-        $this->assertStringContainsString('aria-label="a&quot;b&lt;"', $html);
+        $this->assertStringContainsString('aria-label="a&#34;b&lt;"', $html);
         $this->assertStringNotContainsString('<b>', $html);
     }
 
@@ -179,7 +179,7 @@ class VideoExtensionTest extends TestCase
     {
         $html = (new MarkdownService())->convertMarkdownToHtml('![a \*b\* \_c\_ \`d\` \~e\~ R\&D](' . self::FILE . ')');
 
-        $this->assertStringContainsString('aria-label="a *b* _c_ `d` ~e~ R&amp;D"', $html);
+        $this->assertStringContainsString('aria-label="a *b* _c_ &#96;d&#96; ~e~ R&amp;D "', $html);
     }
 
     /**

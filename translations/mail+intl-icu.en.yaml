@@ -1,6 +1,7 @@
 mail.error.locale: 'Unsupported language: {locale}.'
 mail.template.footer: 'Email sent automatically by {site}.'
 mail.error.not_found: 'This email does not exist.'
+mail.error.forbidden: 'Only a super administrator can edit an email that contains the link to choose a password.'
 mail.error.locale_duplicate: 'The language {locale} is sent twice.'
 mail.error.title_blank: 'The email subject is required.'
 mail.error.title_length: 'The subject cannot be longer than {max} characters.'

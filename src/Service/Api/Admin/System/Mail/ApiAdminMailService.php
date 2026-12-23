@@ -14,6 +14,7 @@ use App\Entity\Admin\System\Mail;
 use App\Entity\Admin\System\MailTranslation;
 use App\Entity\Admin\System\User;
 use App\Enum\Admin\System\Mail\MailKey;
+use App\Enum\Admin\System\User\Role;
 use App\Service\Admin\System\Mail\KeyWord;
 use App\Service\Admin\System\MailService;
 use App\Service\Api\AppApiService;
@@ -131,6 +132,19 @@ class ApiAdminMailService extends AppApiService
             $keyWords[$key] = $this->getTranslator()->trans('mail.keyword.' . $key);
         }
         return $keyWords;
+    }
+
+    /**
+     * Droit de modifier l'email : le lien de choix du mot de passe est réservé au super administrateur
+     * @param Mail $mail
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function canEdit(Mail $mail): bool
+    {
+        return !(new KeyWord((string) $mail->getKey()))->hasPasswordLink() ||
+            $this->getSecurity()->isGranted(Role::SUPER_ADMIN->value);
     }
 
     /**

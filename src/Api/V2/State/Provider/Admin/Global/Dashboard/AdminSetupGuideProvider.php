@@ -52,7 +52,7 @@ final readonly class AdminSetupGuideProvider implements ProviderInterface
         $guide = new AdminSetupGuide();
         $guide->dismissed = $this->dashboardService->isSetupGuideDismissed($user);
         foreach ($this->dashboardService->getSetupChecks() as $id => $check) {
-            $guide->checks[] = new AdminSetupCheck($id, $check['ok'], $check['tokens']);
+            $guide->checks[] = new AdminSetupCheck($id, $check['ok'], $check['tokens'], $check['editable']);
         }
         $guide->complete = array_all($guide->checks, fn(AdminSetupCheck $check) => $check->ok);
         return $guide;

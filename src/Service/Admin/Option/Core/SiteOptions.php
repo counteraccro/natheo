@@ -12,6 +12,7 @@ namespace App\Service\Admin\Option\Core;
 use App\Enum\Admin\System\Option\OptionScope;
 use App\Enum\Admin\System\Option\OptionType;
 use App\Enum\Admin\System\Option\SystemOption;
+use App\Enum\Admin\System\User\Role;
 use App\Enum\Front\Template;
 use App\Service\Admin\Option\AsOptionProvider;
 use App\Service\Admin\Option\OptionCategory;
@@ -79,6 +80,7 @@ final readonly class SiteOptions implements OptionProviderInterface
                 placeholder: t('option_system.option.site_address.placeholder', domain: 'option_system'),
                 required: true,
                 public: true,
+                role: Role::SUPER_ADMIN->value,
             ),
             new OptionDefinition(
                 key: SystemOption::SITE_OPEN,

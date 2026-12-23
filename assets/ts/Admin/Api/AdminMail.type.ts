@@ -30,6 +30,8 @@ export interface AdminMail {
   /** Lecture d'un élément seulement */
   keyWords: AdminMailKeyWord[];
   translations: AdminMailTranslation[];
+  /** Un email avec le lien de choix du mot de passe se modifie par un super administrateur */
+  permissions: { edit: boolean; disable: boolean; delete: boolean };
   updatedAt: string | null;
 }
 

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Api\V2\Mapper\Admin\System\Mail;
 
 use App\Api\V2\Mapper\Admin\AdminTranslationMapper;
+use App\Api\V2\Output\Admin\Global\Permissions;
 use App\Api\V2\Output\Admin\System\Mail\AdminMailKeyWord;
 use App\Api\V2\Output\Admin\System\Mail\AdminMailTranslation;
 use App\Api\V2\Resource\Admin\System\Mail\AdminMail;
@@ -30,11 +31,17 @@ final readonly class AdminMailMapper
      * @param string $title
      * @param string $description
      * @param array<string, string> $keyWords libellé de chaque mot-clé
+     * @param Permissions $permissions
      * @return AdminMail
      */
-    public function map(Mail $mail, string $title, string $description, array $keyWords): AdminMail
-    {
-        $resource = $this->mapSummary($mail, $title, $description);
+    public function map(
+        Mail $mail,
+        string $title,
+        string $description,
+        array $keyWords,
+        Permissions $permissions,
+    ): AdminMail {
+        $resource = $this->mapSummary($mail, $title, $description, $permissions);
         $resource->keyWords = array_map(
             fn(string $key) => new AdminMailKeyWord($key, $keyWords[$key]),
             array_keys($keyWords),
@@ -56,9 +63,10 @@ final readonly class AdminMailMapper
      * @param Mail $mail
      * @param string $title
      * @param string $description
+     * @param Permissions $permissions
      * @return AdminMail
      */
-    public function mapSummary(Mail $mail, string $title, string $description): AdminMail
+    public function mapSummary(Mail $mail, string $title, string $description, Permissions $permissions): AdminMail
     {
         $key = MailKey::from((string) $mail->getKey());
         $resource = new AdminMail();
@@ -67,6 +75,7 @@ final readonly class AdminMailMapper
         $resource->title = $title;
         $resource->description = $description;
         $resource->recipients = $key->recipient()->getSlug();
+        $resource->permissions = $permissions;
         $resource->updatedAt = $mail->getUpdateAt()?->format(\DateTimeInterface::ATOM);
         return $resource;
     }

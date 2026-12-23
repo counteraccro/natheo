@@ -33,6 +33,7 @@
         "symfony/flex": "^2",
         "symfony/form": "8.2.*",
         "symfony/framework-bundle": "8.2.*",
+        "symfony/html-sanitizer": "8.2.*",
         "symfony/http-client": "8.2.*",
         "symfony/intl": "8.2.*",
         "symfony/mailer": "8.2.*",

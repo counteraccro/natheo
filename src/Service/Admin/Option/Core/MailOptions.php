@@ -12,6 +12,7 @@ namespace App\Service\Admin\Option\Core;
 use App\Enum\Admin\System\Option\OptionScope;
 use App\Enum\Admin\System\Option\OptionType;
 use App\Enum\Admin\System\Option\SystemOption;
+use App\Enum\Admin\System\User\Role;
 use App\Service\Admin\Option\AsOptionProvider;
 use App\Service\Admin\Option\OptionCategory;
 use App\Service\Admin\Option\OptionDefinition;
@@ -71,6 +72,7 @@ final class MailOptions implements OptionProviderInterface
                 help: t('option_system.option.mail_from.help', domain: 'option_system'),
                 placeholder: t('option_system.option.mail_from.placeholder', domain: 'option_system'),
                 required: true,
+                role: Role::SUPER_ADMIN->value,
             ),
             new OptionDefinition(
                 key: SystemOption::MAIL_REPLY_TO,
@@ -82,6 +84,7 @@ final class MailOptions implements OptionProviderInterface
                 help: t('option_system.option.mail_reply_to.help', domain: 'option_system'),
                 placeholder: t('option_system.option.mail_reply_to.placeholder', domain: 'option_system'),
                 required: true,
+                role: Role::SUPER_ADMIN->value,
             ),
             new OptionDefinition(
                 key: SystemOption::MAIL_SIGNATURE,
@@ -91,6 +94,7 @@ final class MailOptions implements OptionProviderInterface
                 label: t('option_system.option.mail_signature.label', domain: 'option_system'),
                 help: t('option_system.option.mail_signature.help', domain: 'option_system'),
                 placeholder: t('option_system.option.mail_signature.placeholder', domain: 'option_system'),
+                role: Role::SUPER_ADMIN->value,
             ),
             new OptionDefinition(
                 key: SystemOption::PASSWORD_RESET_LIFETIME,

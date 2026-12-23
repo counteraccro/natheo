@@ -1,6 +1,7 @@
 mail.error.locale: 'Idioma no admitido: {locale}.'
 mail.template.footer: 'Correo enviado automáticamente por {site}.'
 mail.error.not_found: 'Este correo no existe.'
+mail.error.forbidden: 'Solo un superadministrador puede modificar un correo que contiene el enlace para elegir la contraseña.'
 mail.error.locale_duplicate: 'El idioma {locale} se envía dos veces.'
 mail.error.title_blank: 'El asunto del correo es obligatorio.'
 mail.error.title_length: 'El asunto no puede superar los {max} caracteres.'

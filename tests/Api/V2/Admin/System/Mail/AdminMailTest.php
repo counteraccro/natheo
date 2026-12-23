@@ -134,6 +134,34 @@ class AdminMailTest extends AppApiV2TestCase
     }
 
     /**
+     * Email avec le lien de choix du mot de passe : lu par un administrateur, modifié par un super administrateur
+     * @return void
+     */
+    public function testPatchPasswordLink(): void
+    {
+        $body = ['translations' => [['locale' => 'fr', 'title' => 'Objet', 'content' => 'Texte']]];
+        $superAdmin = $this->adminSessionHeaders($this->createUserSuperAdmin(['disabled' => false]));
+
+        foreach ([MailKey::CHANGE_PASSWORD, MailKey::RESET_PASSWORD, MailKey::CREATE_ACCOUNT_ADM] as $key) {
+            $path = '/admin/mails/' . $this->findMail($key)->getId();
+            $initial = $this->decode($this->get($path));
+            $this->assertFalse($initial['permissions']['edit'], $key->value);
+            $this->assertProblem($this->patch($path, $body), 403);
+            $this->assertSame($initial['translations'], $this->decode($this->get($path))['translations']);
+
+            $response = $this->requestV2('PATCH', $path, body: $body, headers: $superAdmin);
+            $this->assertEquals(200, $response->getStatusCode());
+            $content = $this->decode($response);
+            $this->assertTrue($content['permissions']['edit']);
+            $this->assertSame('Objet', $content['translations'][0]['title']);
+        }
+
+        $editable = array_column($this->decode($this->get('/admin/mails'))['member'], 'permissions', 'key');
+        $this->assertFalse($editable['change_password']['edit']);
+        $this->assertTrue($editable['account_adm_enable']['edit']);
+    }
+
+    /**
      * Données invalides : langue, doublon, objet et texte vides, mot-clé d'un autre email
      * @return void
      */

@@ -20,6 +20,7 @@ final readonly class AdminSetupCheck
      * @param string $id slug de SetupCheck
      * @param bool $ok
      * @param string[] $tokens noms des tokens d'installation encore présents (vérification api_token)
+     * @param bool $editable l'utilisateur peut faire ce réglage
      */
     public function __construct(
         #[
@@ -32,5 +33,6 @@ final readonly class AdminSetupCheck
         public string $id,
         #[Groups(['admin_setup_guide:read'])] #[ApiProperty(required: true)] public bool $ok,
         #[Groups(['admin_setup_guide:read'])] #[ApiProperty(required: true)] public array $tokens,
+        #[Groups(['admin_setup_guide:read'])] #[ApiProperty(required: true)] public bool $editable,
     ) {}
 }

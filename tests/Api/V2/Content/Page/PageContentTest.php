@@ -155,6 +155,41 @@ class PageContentTest extends AppApiV2TestCase
     }
 
     /**
+     * HTML d'un bloc texte et d'une réponse de FAQ servi sans script, mise en forme gardée
+     * @return void
+     */
+    public function testFilteredHtml(): void
+    {
+        $text = '<p class="note">Texte</p><script>alert(1)</script><img src="/a.png" onerror="alert(2)">';
+        $page = $this->createPage(customData: ['status' => PageStatus::PUBLISH->value, 'disabled' => false]);
+        $this->createPageTranslation($page, ['locale' => 'fr']);
+        $textBlock = $this->createPageContent($page);
+        $this->createPageContentTranslation($textBlock, ['locale' => 'fr', 'text' => $text]);
+        $faq = $this->createFaq(customData: ['disabled' => false]);
+        $category = $this->createFaqCategory($faq, customData: ['disabled' => false]);
+        $question = $this->createFaqQuestion($category, customData: ['disabled' => false]);
+        $this->createFaqQuestionTranslation($question, ['locale' => 'fr', 'answer' => $text]);
+        $faqBlock = $this->createPageContent($page, [
+            'type' => PageContentType::FAQ->value,
+            'typeId' => $faq->getId(),
+            'renderOrder' => 2,
+        ]);
+
+        $read = fn(int $id) => $this->decode($this->requestV2('GET', '/page_contents/' . $id . '?locale=fr'))[
+            'content'
+        ];
+        $htmls = [
+            $read($textBlock->getId())['html'],
+            $read($faqBlock->getId())['categories'][0]['questions'][0]['answer'],
+        ];
+        foreach ($htmls as $html) {
+            $this->assertStringContainsString('<p class="note">Texte</p>', $html);
+            $this->assertStringContainsString('<img src="/a.png" />', $html);
+            $this->assertStringNotContainsString('alert', $html);
+        }
+    }
+
+    /**
      * Bloc d'une page au statut brouillon ou inexistant : 404
      * @return void
      */
