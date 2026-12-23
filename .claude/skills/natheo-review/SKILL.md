@@ -55,7 +55,7 @@ Contrôles spécifiques à ce skill :
 - **Mode sombre** : pour les écrans admin modifiés, vérifier qu'aucune couleur n'est codée en dur (hex, `text-gray-*`, `bg-white`, `text-black`…) là où une variable de thème existe, et que chaque fond a un texte de thème lisible dans les deux modes.
 
 ### Sécurité
-Appliquer « Admin security conventions » (`.claude/docs/twig-legacy.md`) et la sécurité de l'API (`.claude/docs/api-v2.md`), plus : SQL brut paramétré, `|raw` Twig et `v-html` sur une donnée non maîtrisée, données sensibles dans les logs ou les réponses, droits vérifiés sur l'entité. Une faille trouvée ne se décrit jamais publiquement : la signaler dans le rapport et rappeler `SECURITY.md`.
+Appliquer la règle « Security » de `.claude/CLAUDE.md` et la sécurité de l'API (`.claude/docs/api-v2.md`), plus : SQL brut paramétré, `|raw` Twig et `v-html` sur une donnée non maîtrisée, données sensibles dans les logs ou les réponses, droits vérifiés sur l'entité. Une faille trouvée ne se décrit jamais publiquement : la signaler dans le rapport et rappeler `SECURITY.md`.
 
 ### Bugs et logique
 **Tout bug doit être prouvé par le code.** Un bug n'est signalé que si le chemin qui le déclenche est démontré : citer les lignes en cause (`fichier:ligne`), l'entrée ou l'état concret qui le provoque, et le résultat faux obtenu (exception, mauvaise valeur, donnée exposée). Si possible, le confirmer par un test existant en échec ou une commande en lecture seule. Ce qui n'est pas démontré n'est pas un bug : le mettre dans « Suggestions » comme point à vérifier en disant ce qui manque pour conclure, ou ne pas le mentionner.
