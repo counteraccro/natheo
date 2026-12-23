@@ -10,7 +10,8 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:e2e": "playwright test",
-        "test:e2e:ui": "playwright test --ui"
+        "test:e2e:ui": "playwright test --ui",
+        "demo:captures": "node tools/demo-captures/capture.mjs"
     },
     "devDependencies": {
         "@hotwired/stimulus": "^3.0.0",
