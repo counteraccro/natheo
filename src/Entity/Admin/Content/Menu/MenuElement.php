@@ -6,6 +6,8 @@ namespace App\Entity\Admin\Content\Menu;
 
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Trait\TranslationByLocaleTrait;
+use App\Enum\Admin\Content\Menu\MenuElementLink;
+use App\Enum\Admin\Content\Menu\MenuType;
 use App\Enum\Installation\DoctrineStrategy;
 use App\Repository\Admin\Content\Menu\MenuElementRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -35,7 +37,7 @@ class MenuElement
      * @var Collection<int, self>
      */
     #[ORM\OneToMany(mappedBy: 'parent', targetEntity: self::class, cascade: ['remove', 'persist'])]
-    #[ORM\OrderBy(['columnPosition' => \SortDirection::Ascending, 'rowPosition' => \SortDirection::Ascending])]
+    #[ORM\OrderBy(['renderOrder' => \SortDirection::Ascending])]
     private Collection $children;
 
     /**
@@ -54,17 +56,20 @@ class MenuElement
     #[ORM\ManyToOne(cascade: ['persist'], inversedBy: 'menuElements')]
     private ?Page $page = null;
 
-    #[ORM\Column]
-    private ?int $columnPosition = null;
-
-    #[ORM\Column]
-    private ?int $rowPosition = null;
+    #[ORM\Column(name: 'render_order')]
+    private ?int $renderOrder = null;
 
     #[ORM\Column(length: 100)]
     private ?string $linkTarget = null;
 
     #[ORM\Column]
     private ?bool $disabled = null;
+
+    /**
+     * Mise en page du sous-menu (valeur de MenuType), null pour celle du menu
+     */
+    #[ORM\Column(nullable: true)]
+    private ?int $layout = null;
 
     public function __construct()
     {
@@ -137,8 +142,10 @@ class MenuElement
      * @param string|null $defaultLocale
      * @return MenuElementTranslation|null
      */
-    public function getMenuElementTranslationByLocale(string $locale, ?string $defaultLocale = null): ?MenuElementTranslation
-    {
+    public function getMenuElementTranslationByLocale(
+        string $locale,
+        ?string $defaultLocale = null,
+    ): ?MenuElementTranslation {
         return $this->findTranslationByLocale($this->getMenuElementTranslations(), $locale, $defaultLocale);
     }
 
@@ -196,28 +203,61 @@ class MenuElement
         return $this;
     }
 
-    public function getColumnPosition(): ?int
+    public function getRenderOrder(): ?int
     {
-        return $this->columnPosition;
+        return $this->renderOrder;
     }
 
-    public function setColumnPosition(int $columnPosition): static
+    public function setRenderOrder(int $renderOrder): static
     {
-        $this->columnPosition = $columnPosition;
+        $this->renderOrder = $renderOrder;
 
         return $this;
     }
 
-    public function getRowPosition(): ?int
+    public function getLayout(): ?int
     {
-        return $this->rowPosition;
+        return $this->layout;
     }
 
-    public function setRowPosition(int $rowPosition): static
+    public function setLayout(?int $layout): static
     {
-        $this->rowPosition = $rowPosition;
+        $this->layout = $layout;
 
         return $this;
+    }
+
+    /**
+     * Mise en page du sous-menu appliquée : celle de l'élément s'il est au premier niveau d'un menu dont le type
+     * admet un choix par élément, null sinon
+     * @return MenuType|null
+     */
+    public function getAppliedLayout(): ?MenuType
+    {
+        $layouts = MenuType::getElementLayouts();
+        $menuType = MenuType::tryFrom((int) $this->menu?->getType());
+        if ($this->layout === null || $this->parent !== null || !in_array($menuType, $layouts, true)) {
+            return null;
+        }
+        $layout = MenuType::tryFrom($this->layout);
+        return in_array($layout, $layouts, true) ? $layout : null;
+    }
+
+    /**
+     * Destination : la page liée, à défaut un lien externe dès qu'une langue en a un, sinon aucun lien
+     * @return MenuElementLink
+     */
+    public function getLink(): MenuElementLink
+    {
+        if ($this->page !== null) {
+            return MenuElementLink::PAGE;
+        }
+        foreach ($this->menuElementTranslations as $translation) {
+            if (trim((string) $translation->getExternalLink()) !== '') {
+                return MenuElementLink::URL;
+            }
+        }
+        return MenuElementLink::NONE;
     }
 
     public function getLinkTarget(): ?string

@@ -3,13 +3,12 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * EventListener qui va intercepter toute exception
  */
 
 namespace App\EventListener;
 
-use App\Http\Api\ApiHttpException;
 use App\Http\Api\ApiResponse;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -125,10 +124,6 @@ class ExceptionListener
      */
     private function getErrors(HttpExceptionInterface $exception): array
     {
-        if ($exception instanceof ApiHttpException) {
-            return $exception->getErrors();
-        }
-
         // Message anglais du composant Security (#[IsGranted]) remplacé par un message traduit
         if ($exception->getPrevious() instanceof AccessDeniedException) {
             return [$this->handlers->get('translator')->trans('api_errors.access.role.denied', domain: 'api_errors')];

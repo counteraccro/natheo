@@ -4,22 +4,20 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Test API ApiMenuService
+ * Test du service ApiMenuService
  */
 
-namespace Service\Api\Content;
+namespace App\Tests\Service\Api\Content;
 
-use App\Dto\Api\Content\Menu\ApiFindMenuDto;
 use App\Service\Api\Content\ApiMenuService;
 use App\Tests\AppWebTestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Symfony\Component\DependencyInjection\Container;
 
 class ApiMenuServiceTest extends AppWebTestCase
 {
     /**
-     * @var ApiMenuService|mixed|object|Container|null
+     * @var ApiMenuService
      */
     private ApiMenuService $apiMenuService;
 
@@ -30,33 +28,18 @@ class ApiMenuServiceTest extends AppWebTestCase
     }
 
     /**
-     * test méthode getMenuForApi()
+     * Test méthode findActiveMenu() : menu actif seulement
      * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function testGetMenuForApi(): void
+    public function testFindActiveMenu(): void
     {
-        $menu = $this->createMenuAllDataDefault();
+        $active = $this->createMenu(customData: ['disabled' => false]);
+        $disabled = $this->createMenu(customData: ['disabled' => true]);
 
-        $dto = new ApiFindMenuDto($menu->getId(), '', 1, 'fr', '');
-
-        $nb = 0;
-        foreach ($menu->getMenuElements() as $menuElement) {
-            if ($menuElement->getParent() === null && !$menuElement->isDisabled()) {
-                $nb++;
-            }
-        }
-
-        $result = $this->apiMenuService->getMenuForApi($dto);
-        $this->assertIsArray($result);
-        $this->assertArrayHasKey('id', $result);
-        $this->assertEquals($menu->getId(), $result['id']);
-        $this->assertArrayHasKey('position', $result);
-        $this->assertEquals('HEADER', $result['position']);
-        $this->assertArrayHasKey('type', $result);
-        $this->assertEquals($menu->getType(), $result['type']);
-        $this->assertArrayHasKey('elements', $result);
-        $this->assertCount($nb, $result['elements']);
+        $this->assertEquals($active->getId(), $this->apiMenuService->findActiveMenu($active->getId())?->getId());
+        $this->assertNull($this->apiMenuService->findActiveMenu($disabled->getId()));
+        $this->assertNull($this->apiMenuService->findActiveMenu(999999));
     }
 }

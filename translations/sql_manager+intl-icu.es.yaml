@@ -1,64 +1,66 @@
-sql_manager.index.modal.help.title: Ayuda
-sql_manager.index.modal.help.disabled: Desactivar
-sql_manager.index.modal.help.enable: Activar
-sql_manager.index.modal.help.delete: Eliminar
-sql_manager.index.modal.help.edit: Modificar
-sql_manager.index.title: Gestor SQL
-sql_manager.index.button.new: Nueva consulta SQL
-sql_manager.index.description: Cree / modifique consultas SQL para consultar la base de datos
-sql_manager.grid.id: ID
-sql_manager.grid.name: Nombre
-sql_manager.grid.query: Consulta
-sql_manager.grid.update_at: Última modificación
-sql_manager.confirm.disabled.message: ¿Confirma la desactivación de la consulta SQL <b>{label}</b>? Esta consulta ya no se podrá utilizar
-sql_manager.confirm.delete.message: ¿Confirma la eliminación de la consulta SQL <b>{label}</b>? Esta acción es definitiva
-sql_manager.remove.success: La consulta <b>{label}</b> se ha eliminado correctamente
-sql_manager.success.no.disabled: La consulta <b>{label}</b> se ha activado correctamente
-sql_manager.success.disabled: La consulta <b>{label}</b> se ha desactivado correctamente
-sql_manager.add.title: Nueva consulta
-sql_manager.add.description: Cree una nueva consulta SQL con la ayuda de los nombres de las tablas y de los campos.
-sql_manager.execute.title_id: 'Ejecución de la consulta #{id}'
-sql_manager.execute.title: Ejecución de la consulta
-sql_manager.execute.description: Pruebe y modifique la consulta SQL según sus necesidades
-sql_manager.update.title_id: 'Edición de la consulta #{id}'
-sql_manager.update.title: Edición de la consulta
-sql_manager.update.description: Modifique la consulta SQL según sus necesidades
-sql_manager.label.textarea.query: Consulta
-sql_manager.button.execute.query: Ejecutar
-sql_manager.button.save.query: Guardar
-sql_manager.block.query: Asistente de construcción de consultas
-sql_manager.label.list.table: Tablas
-sql_manager.button.add.table: Añadir
-sql_manager.label.list.field: Seleccione una tabla
-sql_manager.placeholder.table: Buscar una tabla
-sql_manager.placeholder.field: Buscar un campo
-sql_manager.block.result: Resultado
-sql_manager.label.list.field_2: Campos de la tabla
-sql_manager.toast.message.exec.error: Se ha producido un error en su consulta SQL
-sql_manager.toast.message.exec.success: Consulta SQL ejecutada correctamente
-sql_manager.toast.message.save.error: Se ha producido un error al guardar
-sql_manager.toast.message.load.error: Se ha producido un error al cargar los datos
-sql_manager.error.not.only.select.query: La consulta SQL debe ser únicamente de tipo SELECT
-sql_manager.help.text.1: 'Solo se ejecutan las consultas de tipo SELECT, las siguientes palabras clave: [UPDATE, DELETE, INSERT, CREATE, ALTER, DROP] están bloqueadas para evitar cualquier intento malintencionado sobre la base de datos'
-sql_manager.help.select.table: Haga clic en el botón «Añadir» para añadir la tabla seleccionada a la consulta
-sql_manager.help.select.field: Haga clic en el botón «Añadir» para añadir el campo seleccionado a la consulta
-sql_manager.label.name: Nombre
-sql_manager.label.name_placeholder: El nombre de la consulta SQL
-sql_manager.save.error.validate: Error de validación, compruebe sus datos
-sql_manager.save.success: Consulta guardada correctamente
-sql_manager.save.error.no.select: La consulta no es de tipo SELECT
-sql_manager.error.query.empty: El campo SQL no puede estar vacío
-sql_manager.error.name.empty: El nombre no puede estar vacío
-sql_manager.index.modal.help.execute: Ejecutar
-sql_manager.name.generic.query.success: -- Consulta genérica --
-sql_manager.save.generic.query.success: Consulta guardada correctamente
-sql_manager.title.my_query: Mi consulta SQL
-sql_manager.sub.title.my_query: Construya su consulta SQL según sus necesidades
-sql_manager.block.query_sub_title: Para ayudarle a conocer las tablas y las columnas
-sql_manager.block.result_sub_title: Los datos devueltos por su consulta SQL
-sql_manager.no_result.query: Ningún resultado por el momento
-sql_manager.no_result.help: Ejecute una consulta para ver los resultados aquí
-sql_manager.no.query.manager.title: No se ha encontrado ninguna consulta
-sql_manager.no.query.manager.text: Esta consulta no existe o ha sido eliminada. Puede volver a la lista o crear una nueva
-sql_manager.button.back: Volver
-sql_manager.button.new: Crear una consulta SQL
+sql_manager.api.default_name: "Consulta sin nombre"
+sql_manager.error.forbidden: 'No tiene permiso para modificar o eliminar esta consulta.'
+sql_manager.validation.executable_comment: "Los comentarios ejecutables /*! … */ y /*M! … */ no se aceptan."
+sql_manager.validation.multiple_statements: "Una sola instrucción por ejecución."
+sql_manager.validation.statement: "{statement} no es una instrucción de lectura (SELECT, WITH, SHOW, DESCRIBE, DESC o EXPLAIN)."
+sql_manager.validation.explain_analyze: "EXPLAIN ANALYZE se rechaza porque ejecuta la consulta."
+sql_manager.validation.forbidden: "{keyword} se rechaza porque actúa sobre los archivos o el servidor de base de datos."
+sql_manager.collection.title: "Gestor SQL"
+sql_manager.collection.description: "Consultas de lectura guardadas."
+sql_manager.collection.column_name: "Consulta"
+sql_manager.collection.column_author: "Autor"
+sql_manager.collection.column_updated_at: "Modificada el"
+sql_manager.collection.button_new: "Nueva consulta"
+sql_manager.dialog.confirm_disable: "¿Desactivar la consulta «{label}»?"
+sql_manager.dialog.confirm_delete: "¿Eliminar la consulta «{label}»?"
+sql_manager.dialog.delete_detail: "Los datos de la base no se modifican."
+sql_manager.notify.created: "Consulta «{label}» guardada"
+sql_manager.notify.saved: "Consulta «{label}» actualizada"
+sql_manager.notify.disabled: "Consulta «{label}» desactivada"
+sql_manager.notify.enabled: "Consulta «{label}» activada"
+sql_manager.notify.deleted: "Consulta «{label}» eliminada"
+sql_manager.editor.title_new: "Nueva consulta"
+sql_manager.editor.description_new: "Consulta que se ejecuta sin guardarse."
+sql_manager.editor.description_saved: "Consulta guardada"
+sql_manager.editor.description_disabled: "Consulta desactivada"
+sql_manager.editor.byline: "{author}, modificada el {date}"
+sql_manager.editor.name: "Nombre"
+sql_manager.editor.name_help: "Opcional, «Consulta sin nombre» por defecto."
+sql_manager.editor.query: "Consulta"
+sql_manager.editor.query_help: "Una instrucción de lectura (SELECT, WITH, SHOW, DESCRIBE, DESC o EXPLAIN), 10 segundos y 500 filas como máximo."
+sql_manager.editor.run: "Ejecutar"
+sql_manager.editor.enter_key: "Intro"
+sql_manager.editor.save: "Guardar"
+sql_manager.editor.facts: "Información"
+sql_manager.editor.author: "Autor"
+sql_manager.editor.author_deleted: "Cuenta eliminada"
+sql_manager.editor.created_at: "Creada el"
+sql_manager.editor.updated_at: "Modificada el"
+sql_manager.editor.enabled: "Consulta activa"
+sql_manager.editor.enabled_help: "Una consulta desactivada sigue siendo editable y ejecutable desde esta pantalla."
+sql_manager.editor.disabled: "Desactivada"
+sql_manager.editor.disabled_note: "Consulta desactivada, todavía editable y ejecutable desde esta pantalla."
+sql_manager.editor.enable: "Activar"
+sql_manager.editor.disable: "Desactivar"
+sql_manager.editor.delete: "Eliminar la consulta"
+sql_manager.editor.missing: "Consulta no encontrada"
+sql_manager.editor.missing_text: "Esta consulta se ha eliminado o su dirección es incorrecta."
+sql_manager.schema.title: "Tablas y columnas"
+sql_manager.schema.search: "Filtrar tablas y columnas"
+sql_manager.schema.help: "Un clic en un nombre lo inserta en la posición del cursor."
+sql_manager.schema.loading: "Leyendo el esquema de la base…"
+sql_manager.schema.insert: "Insertar {name}"
+sql_manager.schema.column_count: "{count, plural, one {# columna} other {# columnas}}"
+sql_manager.schema.columns_of: "Columnas de {name}"
+sql_manager.schema.empty: "Ninguna tabla ni columna coincide."
+sql_manager.result.title: "Resultado"
+sql_manager.result.rows: "{count, plural, one {# fila} other {# filas}}"
+sql_manager.result.columns: "{count, plural, one {# columna} other {# columnas}}"
+sql_manager.result.duration: "{duration} ms"
+sql_manager.result.running: "Ejecución en modo de solo lectura…"
+sql_manager.result.error: "La consulta no se ha ejecutado"
+sql_manager.result.empty: "Ejecute la consulta para ver aquí su resultado."
+sql_manager.result.truncated: "Resultado limitado a las 500 primeras filas."
+sql_manager.result.no_rows: "La consulta no devuelve ninguna fila."
+sql_manager.result.table: "Filas del resultado"
+sql_manager.result.line: "Fila"

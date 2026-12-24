@@ -46,6 +46,20 @@ class PageMeta
         $this->pageMetaTranslations = new ArrayCollection();
     }
 
+    /**
+     * Copie avec ses propres traductions, rattachées à la copie
+     */
+    public function __clone()
+    {
+        $translations = $this->pageMetaTranslations;
+        $this->pageMetaTranslations = new ArrayCollection();
+        foreach ($translations as $translation) {
+            $copy = clone $translation;
+            $copy->setPageMeta($this);
+            $this->pageMetaTranslations->add($copy);
+        }
+    }
+
     public function getId(): ?int
     {
         return $this->id;

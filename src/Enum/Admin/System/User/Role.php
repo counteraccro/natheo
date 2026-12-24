@@ -4,18 +4,21 @@ declare(strict_types=1);
 /**
  * Rôles des utilisateurs du back-office
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  */
 
 namespace App\Enum\Admin\System\User;
 
 use App\Entity\Admin\System\User;
+use App\Enum\Trait\EnumSlugTrait;
 
 enum Role: string
 {
+    use EnumSlugTrait;
+
     case USER = 'ROLE_USER';
 
-    case CONTRIBUTEUR = 'ROLE_CONTRIBUTEUR';
+    case CONTRIBUTOR = 'ROLE_CONTRIBUTEUR';
 
     case ADMIN = 'ROLE_ADMIN';
 
@@ -32,16 +35,17 @@ enum Role: string
     }
 
     /**
-     * Retourne la liste des rôles pour les formulaires [clé de traduction => rôle]
-     * @return array<string, string>
+     * Rôle du back-office le plus élevé parmi des rôles bruts
+     * @param string[] $roles
+     * @return self|null
      */
-    public static function choices(): array
+    public static function highest(array $roles): ?self
     {
-        return [
-            'user.form_update.role.user' => self::USER->value,
-            'user.form_update.role.contributor' => self::CONTRIBUTEUR->value,
-            'user.form_update.role.admin' => self::ADMIN->value,
-            'user.form_update.role.super_admin' => self::SUPER_ADMIN->value,
-        ];
+        foreach (array_reverse(self::cases()) as $role) {
+            if (in_array($role->value, $roles, true)) {
+                return $role;
+            }
+        }
+        return null;
     }
 }

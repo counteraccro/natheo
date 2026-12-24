@@ -56,12 +56,6 @@ class AppFixtures extends Fixture
     protected const GROUP_DEVTOOLS = 'devTools';
 
     /**
-     * Lié à tous les éléments de sidebar
-     * @var string
-     */
-    protected const GROUP_SIDEBAR_ELEMENT = 'sidebarElement';
-
-    /**
      * Lié à tous les éléments de system
      * @var string
      */
@@ -264,10 +258,10 @@ class AppFixtures extends Fixture
     }
 
     /**
-     * Retourne l'utilisateur $ref, ou le fondateur quand $ref est un compte de démonstration non chargé
+     * Retourne l'utilisateur $ref, ou le fondateur du site quand $ref est un compte de démonstration non chargé
      * @param string $ref
      * @return User
-     * @throws \RuntimeException si $ref n'est ni chargé ni un compte de démonstration
+     * @throws \RuntimeException si $ref n'est ni chargé ni un compte de démonstration, ou si le site n'a pas de fondateur
      */
     protected function getUserReference(string $ref): User
     {
@@ -277,7 +271,11 @@ class AppFixtures extends Fixture
             if (!isset($this->demoUsers[$ref])) {
                 throw new \RuntimeException(sprintf('Utilisateur inconnu dans les fixtures : %s', $ref));
             }
-            $ref = 'User';
+            return $this->referenceRepository
+                ->getManager()
+                ->getRepository(User::class)
+                ->findOneBy(['founder' => true]) ??
+                throw new \RuntimeException(sprintf('Aucun compte fondateur pour remplacer « %s »', $ref));
         }
         return $this->getReference($ref, User::class);
     }
@@ -285,7 +283,7 @@ class AppFixtures extends Fixture
     /**
      * Antidate les entités de $dates (création et modification), sans passer par leurs callbacks de cycle de vie
      * @param ObjectManager $manager
-     * @param array<array{0: object, 1: string}> $dates entité persistée et date lisible par \DateTime
+     * @param array<array{0: object, 1: string}> $dates entité persistée et date lisible par \DateTimeImmutable
      * @return void
      */
     protected function backdate(ObjectManager $manager, array $dates): void
@@ -300,7 +298,7 @@ class AppFixtures extends Fixture
                 ->set('e.createdAt', ':date')
                 ->set('e.updateAt', ':date')
                 ->where('e.id = :id')
-                ->setParameter('date', new \DateTime($date))
+                ->setParameter('date', new \DateTimeImmutable($date))
                 ->setParameter('id', $entity->getId())
                 ->getQuery()
                 ->execute();

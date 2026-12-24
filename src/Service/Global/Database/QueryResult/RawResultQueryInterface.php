@@ -8,26 +8,8 @@ declare(strict_types=1);
  */
 namespace App\Service\Global\Database\QueryResult;
 
-use Symfony\Contracts\Translation\TranslatorInterface;
-
 interface RawResultQueryInterface
 {
-    /**
-     * Retourne de façon formaté l'ensemble des informations de la bdd
-     * @param array $result
-     * @param TranslatorInterface $translator
-     * @return array
-     */
-    public static function getResultAllInformationSchema(array $result, TranslatorInterface $translator): array;
-
-    /**
-     * Retourne la structure d'une table
-     * @param array $result
-     * @param TranslatorInterface $translator
-     * @return array
-     */
-    public static function getResultStructureTable(array $result, TranslatorInterface $translator): array;
-
     /**
      * Renvoi true si la table existe, false sinon
      * @param array $result

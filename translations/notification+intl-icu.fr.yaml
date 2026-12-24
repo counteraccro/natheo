@@ -1,5 +1,5 @@
 notification.msg.welcome.title: 'Bienvenue sur le site'
-notification.msg.welcome.content: Bienvenue {login}, vous pouvez dès à présent contribuer au site. Votre compte possède les droits <strong>{role}</strong> sur le site. <br /> Pour toute question, consultez <a href="{url_aide}">l'aide</a> du site
+notification.msg.welcome.content: 'Bienvenue {login}, vous pouvez dès à présent contribuer au site. {role, select, super_admin {Votre compte a les droits de super administrateur.} admin {Votre compte a les droits d''administrateur.} contributor {Votre compte a les droits de contributeur.} user {Votre compte a les droits d''utilisateur.} other {Votre compte est prêt.}} Pour toute question, consultez l''aide du site.'
 notification.msg.self_disabled.title: 'Désactivation de compte'
 notification.msg.self_disabled.content: '{login} a décidé de désactiver son compte'
 notification.msg.self_delete.title: 'Suppression de compte'
@@ -7,48 +7,61 @@ notification.msg.self_delete.content: '{login} a décidé de supprimer son compt
 notification.msg.self_anonymous.title: 'Anonymisation de compte'
 notification.msg.self_anonymous.content: '{login} a décidé d''anonymiser son compte'
 notification.msg.dump_sql.title: 'Dump SQL disponible'
-notification.msg.dump_sql.content: Le dump SQL {file} est disponible, vous pouvez le télécharger <a href="{url}">ici</a> ou directement depuis l'interface de sauvegarde
+notification.msg.dump_sql.content: 'Le dump SQL {file} est prêt. Téléchargez-le depuis cette notification ou depuis l''écran des sauvegardes.'
 notification.msg.dump_sql_error.title: 'Échec du dump SQL'
 notification.msg.dump_sql_error.content: "La génération du dump SQL {file} a échoué. Consultez les logs de l'application pour plus de détails"
-notification.index.title: 'Centre de notifications'
-notification.index.description: Liste de mes notifications, passez votre souris {mouse} dessus pour les marquer comme lues.
-notification.list.loading: 'Chargement des données'
-notification.index.purge_info: 'Les notifications lues seront automatiquement supprimées au bout de <b>{nb_day}</b> jours'
-notification.list.empty: Aucune notification pour le moment...
-notification.filter.unread: Non lues
-notification.list.read_all: 'Marquer tout comme lu'
-notification.filter.all: Toutes
 notification.msg.new_fondateur.title: 'Bienvenue !'
-notification.msg.new_fondateur.content: Bonjour <b>{login}</b>, vous venez de finaliser l'installation de Nathéo CMS. Encore quelques paramétrages et votre site sera opérationnel. <br /> Pour vous accompagner dans la mise en ligne de votre site, vous pouvez consulter <a href="{url_aide}" target='_blank'>l'aide</a> du site
+notification.msg.new_fondateur.content: 'Bonjour {login}, l''installation de Nathéo CMS est terminée. Il reste quelques réglages avant la mise en ligne du site, l''aide du site vous guide pas à pas.'
 notification.msg.new_comment.title: 'Nouveau commentaire'
-notification.msg.new_comment.content: Bonjour, un nouveau commentaire a été ajouté par <b>{author}</b> sur la page <b>{page}</b>, son statut est <b>{status}</b>
-notification.stats.unread: Non lues
-notification.stats.today: "Aujourd'hui"
-notification.stats.all: Total
-notification.category.comment: Commentaire
-notification.category.sql: Dump
-notification.category.admin: Administration
-notification.list.delete_selected: Supprimer
-notification.list.delete_all: 'Tout supprimer'
-notification.list.read_success: 'Notifications marquées comme lues'
-notification.list.unread_success: 'Notifications marquées comme non lues'
-notification.list.mark_unread: 'Marquer comme non lu'
-notification.list.mark_read: 'Marquer comme lu'
-notification.list.read_all_success: Toutes les notifications ont été marquées comme lues
-notification.confirm.title: Confirmez-vous cette action ?
-notification.confirm.button_ok: Oui, je confirme
-notification.confirm.button_no: Non
-notification.confirm.message: Vous êtes sur le point de supprimer {total} notification(s), dont {noRead} non lue(s)
-notification.list.delete_success: 'Notification(s) supprimée(s) avec succès'
-notification.item.see_comment: 'Voir le commentaire'
-notification.item.mark_read: 'Marquer comme lu'
-notification.item.time: 'il y a '
-notification.confirm.message_single: 'Vous êtes sur le point de supprimer cette notification'
+notification.msg.new_comment.content: '{author} a laissé un commentaire sur la page {page}. Statut du commentaire : {status}.'
 notification.msg.page_validation_submitted.title: 'Page à valider'
-notification.msg.page_validation_submitted.content: '<b>{login}</b> a soumis la page <b>{page}</b> à validation.'
+notification.msg.page_validation_submitted.content: '{login} a soumis la page {page} à validation.'
 notification.msg.page_validation_approved.title: 'Page validée'
-notification.msg.page_validation_approved.content: 'Votre page <b>{page}</b> a été validée et publiée par <b>{login}</b>.'
+notification.msg.page_validation_approved.content: 'Votre page {page} a été validée et publiée par {login}.'
 notification.msg.page_validation_refused.title: 'Page refusée'
-notification.msg.page_validation_refused.content: 'Votre page <b>{page}</b> a été refusée par <b>{login}</b>. Motif : {reason}'
-notification.item.see_page: 'Voir la page'
-notification.category.page: 'Pages'
+notification.msg.page_validation_refused.content: 'Votre page {page} a été refusée par {login}. Motif : {reason}'
+notification.error.not_found: 'Notification introuvable'
+notification.screen.title: Notifications
+notification.screen.summary: '{unread, plural, one {# non lue} other {# non lues}} sur {total, plural, one {# notification} other {# notifications}}'
+notification.screen.summary_read: 'Toutes vos notifications sont lues.'
+notification.screen.read_all: 'Tout marquer comme lu'
+notification.screen.read_all_done: '{count, plural, =0 {Aucune notification à marquer} one {# notification marquée comme lue} other {# notifications marquées comme lues}}'
+notification.screen.filter_label: 'Notifications affichées'
+notification.screen.filter_unread: 'Non lues'
+notification.screen.filter_all: Toutes
+notification.screen.day_today: "Aujourd'hui"
+notification.screen.day_yesterday: Hier
+notification.screen.day_week: '7 derniers jours'
+notification.screen.day_older: 'Plus ancien'
+notification.screen.category_comment: Commentaire
+notification.screen.category_page: Page
+notification.screen.category_sql: Sauvegarde
+notification.screen.category_admin: Administration
+notification.screen.level_info: Information
+notification.screen.level_warning: Avertissement
+notification.screen.level_alert: Alerte
+notification.screen.link_comment: 'Voir le commentaire'
+notification.screen.link_page: 'Voir la page'
+notification.screen.link_file: 'Télécharger le fichier'
+notification.screen.select: 'Sélectionner « {title} »'
+notification.screen.selected: '{count, plural, one {# sélectionnée} other {# sélectionnées}}'
+notification.screen.bulk_read: 'Marquer comme lues'
+notification.screen.bulk_unread: 'Marquer comme non lues'
+notification.screen.clear: Annuler
+notification.screen.mark_read: 'Marquer comme lue'
+notification.screen.mark_unread: 'Marquer comme non lue'
+notification.screen.marked_read: '{count, plural, one {Notification marquée comme lue} other {# notifications marquées comme lues}}'
+notification.screen.marked_unread: '{count, plural, one {Notification marquée comme non lue} other {# notifications marquées comme non lues}}'
+notification.screen.delete: Supprimer
+notification.screen.delete_title: '{count, plural, one {Supprimer cette notification ?} other {Supprimer ces # notifications ?}}'
+notification.screen.delete_text: 'La suppression est définitive.'
+notification.screen.delete_text_unread: '{unread, plural, one {Une notification n''a pas encore été lue.} other {# notifications n''ont pas encore été lues.}} La suppression est définitive.'
+notification.screen.deleted: '{count, plural, one {Notification supprimée} other {# notifications supprimées}}'
+notification.screen.more: 'Afficher les suivantes'
+notification.screen.empty_unread_title: 'Rien de nouveau'
+notification.screen.empty_unread_text: 'Vous avez lu toutes vos notifications.'
+notification.screen.empty_title: 'Aucune notification'
+notification.screen.empty_text: 'Les nouveaux commentaires, les pages à valider et les sauvegardes prêtes apparaîtront ici.'
+notification.screen.purge: '{days, plural, one {Une notification lue est supprimée au bout d''un jour.} other {Une notification lue est supprimée au bout de # jours.}}'
+notification.screen.read_all_short: 'Tout lire'
+notification.screen.pane_empty: 'Choisissez une notification dans la liste.'

@@ -16,9 +16,9 @@ home:
         es: { titre: 'Nathéo, el CMS libre construido sobre Symfony', url: inicio }
     metas:
         description:
-            fr: 'Nathéo est un CMS libre et multilingue construit sur Symfony 8, avec une API v2 et des thèmes modulables.'
-            en: 'Nathéo is an open-source, multilingual CMS built on Symfony 8, with an API v2 and modular themes.'
-            es: 'Nathéo es un CMS libre y multilingüe construido sobre Symfony 8, con una API v2 y temas modulares.'
+            fr: 'Nathéo est un CMS libre et multilingue construit sur Symfony 8, avec une API v2 et trois thèmes.'
+            en: 'Nathéo is an open-source, multilingual CMS built on Symfony 8, with an API v2 and three themes.'
+            es: 'Nathéo es un CMS libre y multilingüe construido sobre Symfony 8, con una API v2 y tres temas.'
         keywords:
             fr: 'CMS, Symfony, multilingue, API, logiciel libre'
             en: 'CMS, Symfony, multilingual, API, open source'

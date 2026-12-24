@@ -3,13 +3,13 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Class qui charge les class nécessaire en autowrite pour le front
  */
 
 namespace App\Service\Front;
 
-use App\Service\Admin\System\OptionSystemService;
+use App\Service\Admin\Option\SystemOptions;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -17,7 +17,6 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
-use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -32,13 +31,12 @@ class AppFrontHandlerService
     public const array HANDLERS = [
         'logger' => LoggerInterface::class,
         'entityManager' => EntityManagerInterface::class,
-        'containerBag' => ContainerBagInterface::class,
         'translator' => TranslatorInterface::class,
         'router' => UrlGeneratorInterface::class,
         'security' => Security::class,
         'requestStack' => RequestStack::class,
         'parameterBag' => ParameterBagInterface::class,
-        'optionSystemService' => OptionSystemService::class,
+        'systemOptions' => SystemOptions::class,
         'kernel' => KernelInterface::class,
     ];
 
@@ -110,17 +108,6 @@ class AppFrontHandlerService
     }
 
     /**
-     * Retourne la class OptionSystemService
-     * @return OptionSystemService
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getOptionSystemService(): OptionSystemService
-    {
-        return $this->handlers->get('optionSystemService');
-    }
-
-    /**
      * Récupère la class RequestStack
      * @return RequestStack
      * @throws ContainerExceptionInterface
@@ -132,17 +119,6 @@ class AppFrontHandlerService
     }
 
     /**
-     * Retourne l'interface ContainerBagInterface
-     * @return ContainerBagInterface
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function getContainerBag(): ContainerBagInterface
-    {
-        return $this->handlers->get('containerBag');
-    }
-
-    /**
      * Retourne l'interface Translator
      * @return TranslatorInterface
      * @throws ContainerExceptionInterface
@@ -151,5 +127,16 @@ class AppFrontHandlerService
     protected function getTranslator(): TranslatorInterface
     {
         return $this->handlers->get('translator');
+    }
+
+    /**
+     * Options système
+     * @return SystemOptions
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getSystemOptions(): SystemOptions
+    {
+        return $this->handlers->get('systemOptions');
     }
 }

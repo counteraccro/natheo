@@ -1,17 +1,59 @@
-info.index.title: Information
-info.index.description: Information about the web environment of your application
-info.server.title: The server
-info.cms.title: My site
-info.database.title: The database
-info.browser.title: My browser
-info.server.software_version: Server
-info.server.php_version: PHP version
-info.server.memory_limit: Memory limit
-info.server.upload_max_file: Max upload size
-info.cms.version: Version
-info.cms.url: URL
-info.database.type: Type
-info.database.server: Server
-info.database.user: User
-info.database.name: Database
-info.browser.info: Browser
+info.screen.title: "Information"
+info.screen.description: "Versions and settings of the server that runs the site."
+info.screen.button_copy: "Copy the report"
+info.screen.copy_failed: "The browser refused the copy."
+info.screen.copied: "Report copied to the clipboard."
+info.screen.new_tab: "(new tab)"
+info.report.line: "{label}: {value}"
+info.natheo.title: "Nathéo"
+info.natheo.version: "Version"
+info.natheo.environment: "Environment"
+info.natheo.environment_value: "{environment, select, dev {Development} prod {Production} other {{environment}}}"
+info.natheo.debug: "Debug mode"
+info.natheo.debug_value: "{debug, select, true {On} other {Off}}"
+info.natheo.site_url: "Site address"
+info.natheo.symfony: "Symfony"
+info.natheo.worker: "messenger:consume command"
+info.natheo.worker_value: "{state, select, active {Running} stopped {Stopped, last seen on {date}} never_started {Never started} other {{state}}}"
+info.natheo.tasks: 'Background tasks'
+info.natheo.tasks_value: '{mode, select, command {Processed by the command} visit {Processed during visits, command recommended} other {Waiting for the command to be started}}'
+info.server.title: "Server"
+info.server.web_server: "Web server"
+info.server.php_version: "PHP version"
+info.server.memory_limit: "Memory per request"
+info.server.max_execution_time: "Execution time"
+info.server.max_execution_time_value: "{seconds, plural, one {# second} other {# seconds}}"
+info.server.upload_max_filesize: "File size"
+info.server.post_max_size: "Request size"
+info.server.upload_note: "The site accepts files up to {size}."
+info.database.title: "Database"
+info.database.platform: "Type"
+info.database.platform_value: "{platform, select, mysql {MySQL} mariadb {MariaDB} postgresql {PostgreSQL} other {{platform}}}"
+info.database.version: "Version"
+info.database.server: "Server"
+info.database.name: "Database name"
+info.database.table_count: "Tables"
+info.database.row_count: "Rows"
+info.database.size: "Size"
+info.extensions.title: "PHP extensions"
+info.extensions.description: "Extensions loaded by PHP for this site."
+info.extensions.search: "Search an extension"
+info.extensions.count: "{count, plural, one {# extension} other {# extensions}}"
+info.extensions.count_filtered: "{shown} of {total}"
+info.extensions.empty: "No loaded extension contains “{term}”."
+info.value.unset: "Not provided"
+info.value.unlimited: "Unlimited"
+info.commands.title: "Commands"
+info.commands.description: "Symfony console commands to run from the root of the site (php bin/console …)."
+info.commands.command: "Command"
+info.commands.role: "Purpose"
+info.commands.usage: "When to run it"
+info.commands.usage_value: "{usage, select, schedule {Once a day (scheduled task)} worker {Continuously} update {After an update} install {At installation} development {In development} other {{usage}}}"
+info.command_role.install: "Creates the database and its tables, then loads the demo data."
+info.command_role.migrations_migrate: "Updates the structure of the database."
+info.command_role.messenger_consume: "Processes the tasks run in the background (emails, database backups)."
+info.command_role.action_log_purge: "Deletes the log actions older than the retention period."
+info.command_role.background_task_purge: 'Deletes the background tasks older than the retention period.'
+info.command_role.notification_purge: "Deletes the read notifications older than the option's period."
+info.command_role.translations_update: "Updates the translation files of every language."
+info.command_role.install_test_database: "Creates or updates the test database."

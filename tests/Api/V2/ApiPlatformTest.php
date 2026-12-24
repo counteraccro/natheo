@@ -3,14 +3,16 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Tests du socle de l'API v2 : sécurité, formats, erreurs et documentation
  */
 
 namespace App\Tests\Api\V2;
 
-use App\Enum\Admin\System\Options\OptionSystem;
-use App\Service\Admin\System\OptionSystemService;
+use ApiPlatform\Metadata\ErrorResource;
+use ApiPlatform\Metadata\NotExposed;
+use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Global\Token\TokenHasher;
 use App\Tests\Api\V2\Resource\Probe;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -66,7 +68,7 @@ class ApiPlatformTest extends AppApiV2TestCase
         $this->assertProblem($response, 401);
         $this->assertEquals('Bearer error="invalid_token"', $response->headers->get('WWW-Authenticate'));
 
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_OPEN_API->value, '0');
+        $this->setSystemOption(SystemOption::API_OPEN, false);
         $this->assertProblem($this->requestV2('GET', '/probes', headers: $read), 403);
     }
 
@@ -90,12 +92,126 @@ class ApiPlatformTest extends AppApiV2TestCase
     }
 
     /**
-     * API fermée : 403 avec ou sans token, documentation masquée
+     * Un token back-office n'ouvre pas les opérations publiques. Les opérations partagées
+     * (sessions, infos) restent ouvertes aux deux types
+     * @return void
+     */
+    public function testTokenScope(): void
+    {
+        $backOffice = $this->backOfficeTokenHeaders();
+        $this->assertProblem($this->requestV2('GET', '/probes', headers: $backOffice), 403);
+        $this->assertEquals(200, $this->requestV2('GET', '/info', headers: $backOffice)->getStatusCode());
+        $this->assertEquals(200, $this->requestV2('GET', '/info', self::HEADER_READ)->getStatusCode());
+    }
+
+    /**
+     * Les anciennes adresses de l'API v1 n'existent plus
+     * @return void
+     */
+    public function testApiV1Removed(): void
+    {
+        $this->client->request('GET', '/api/v1/page/find', server: $this->getCustomHeaders());
+        $response = $this->client->getResponse();
+        $this->assertEquals(404, $response->getStatusCode());
+        $this->assertJson((string) $response->getContent());
+    }
+
+    /**
+     * Chaque opération porte un name explicite, utilisé par la surcharge et le registre des modules
+     * @return void
+     */
+    public function testOperationNames(): void
+    {
+        $nameFactory = $this->container->get('api_platform.metadata.resource.name_collection_factory');
+        $metadataFactory = $this->container->get('api_platform.metadata.resource.metadata_collection_factory');
+        foreach ($nameFactory->create() as $resourceClass) {
+            foreach ($metadataFactory->create($resourceClass) as $resource) {
+                if ($resource instanceof ErrorResource) {
+                    continue;
+                }
+                foreach ($resource->getOperations() ?? [] as $name => $operation) {
+                    if ($operation instanceof NotExposed) {
+                        continue;
+                    }
+                    $this->assertStringStartsNotWith('_api_', $name, $resourceClass . ' : name manquant');
+                }
+            }
+        }
+    }
+
+    /**
+     * Opération anonyme : servie sans token, même API fermée ; un token invalide ou public refusé reste refusé
+     * @return void
+     */
+    public function testAnonymousOperation(): void
+    {
+        $path = '/anonymous_probes/' . Probe::EXISTING_ID;
+        $this->assertEquals(200, $this->requestV2('GET', $path, self::HEADER_NONE)->getStatusCode());
+        $this->assertEquals(200, $this->requestV2('GET', $path, self::HEADER_READ)->getStatusCode());
+        $this->assertProblem($this->requestV2('GET', $path, self::HEADER_WRONG), 401);
+
+        $this->setSystemOption(SystemOption::API_OPEN, false);
+        $this->assertEquals(200, $this->requestV2('GET', $path, self::HEADER_NONE)->getStatusCode());
+        $this->assertProblem($this->requestV2('GET', $path, self::HEADER_READ), 403);
+        $this->assertProblem($this->requestV2('GET', '/probes/' . Probe::EXISTING_ID, self::HEADER_NONE), 403);
+    }
+
+    /**
+     * Liste des opérations anonymes : chacune doit avoir ses tests avant d'être ajoutée ici
+     * @return void
+     */
+    public function testAnonymousOperationList(): void
+    {
+        $nameFactory = $this->container->get('api_platform.metadata.resource.name_collection_factory');
+        $metadataFactory = $this->container->get('api_platform.metadata.resource.metadata_collection_factory');
+        $anonymous = [];
+        foreach ($nameFactory->create() as $resourceClass) {
+            foreach ($metadataFactory->create($resourceClass) as $resource) {
+                foreach ($resource->getOperations() ?? [] as $name => $operation) {
+                    if ($operation instanceof NotExposed) {
+                        continue;
+                    }
+                    $extra = $operation->getExtraProperties();
+                    if (($extra[OperationSecurityMetadataFactory::ANONYMOUS] ?? false) === true) {
+                        $anonymous[] = $name;
+                    }
+                }
+            }
+        }
+        sort($anonymous);
+        $this->assertSame(
+            [
+                'background_task_run_post',
+                'installation_account_check_post',
+                'installation_configuration_post',
+                'installation_data_post',
+                'installation_database_check_post',
+                'installation_demo_post',
+                'installation_finish_post',
+                'installation_get',
+                'installation_schema_post',
+                'installation_site_check_post',
+                'installation_worker_get',
+                'password_reset_post',
+                'password_reset_request_post',
+                'probe_anonymous_get',
+            ],
+            $anonymous,
+        );
+    }
+
+    /**
+     * API fermée : 403 sans token ou avec un token public, documentation masquée ; le back-office reste servi
      * @return void
      */
     public function testClosedApi(): void
     {
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_OPEN_API->value, '0');
+        $this->setSystemOption(SystemOption::API_OPEN, false);
+        $this->assertEquals(
+            200,
+            $this->requestV2('GET', '/info', headers: $this->backOfficeTokenHeaders())->getStatusCode(),
+        );
+        $this->assertProblem($this->requestV2('GET', '/info', self::HEADER_READ), 403);
 
         $translator = $this->container->get(TranslatorInterface::class);
         $content = $this->assertProblem($this->requestV2('GET', '/probes', self::HEADER_READ), 403);
@@ -166,6 +282,15 @@ class ApiPlatformTest extends AppApiV2TestCase
         $content = $this->decode($response);
         $this->assertArrayHasKey('/api/v2/info', $content['paths']);
         $this->assertArrayHasKey('Bearer', $content['components']['securitySchemes']);
+        $this->assertSame([], preg_grep('#^/api/v2/admin/#', array_keys($content['paths'])), 'Administration masquée');
+        $this->assertStringNotContainsString('AdminProbe', (string) $response->getContent());
+        $this->assertStringNotContainsString('Permissions', (string) $response->getContent());
+        $this->assertNotContains('AdminProbe', array_column($content['tags'] ?? [], 'name'));
+
+        $hydra = $this->requestV2('GET', '/docs.jsonld', self::HEADER_NONE);
+        $this->assertEquals(200, $hydra->getStatusCode());
+        $this->assertStringContainsString('Probe', (string) $hydra->getContent());
+        $this->assertStringNotContainsString('AdminProbe', (string) $hydra->getContent());
 
         foreach ($content['paths'] as $path => $operations) {
             foreach ($operations as $method => $operation) {

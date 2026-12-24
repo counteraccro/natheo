@@ -7,10 +7,10 @@ namespace App\Tests\Service\Admin\System;
 use App\Entity\Admin\System\Mail;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
+use App\Service\Admin\Option\SystemOptions;
 use App\Repository\Admin\System\MailRepository;
 use App\Service\Admin\System\MailService;
-use App\Service\Admin\System\OptionSystemService;
 use App\Tests\AppWebTestCase;
 use App\Service\Admin\System\Mail\KeyWord;
 use App\Enum\Admin\System\Mail\MailTemplate;
@@ -52,48 +52,6 @@ class MailServiceTest extends AppWebTestCase
     }
 
     /**
-     * Test le formatage d'un email
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testGetMailFormat(): void
-    {
-        $this->generateDefaultMails();
-        $mail = $this->mailRepository->findOneBy(['key' => MailKey::CHANGE_PASSWORD->value]);
-        $result = $this->mailService->getMailFormat('fr', $mail);
-        $this->assertNotEmpty($result);
-        $this->assertEquals($this->translator->trans($mail->getTitle()), $result['title']);
-    }
-
-    /**
-     * Test retour grid
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    public function testGetAllFormatToGrid(): void
-    {
-        $this->generateDefaultMails();
-
-        $queryParams = [
-            'search' => '',
-            'orderField' => 'id',
-            'order' => 'DESC',
-            'locale' => 'fr',
-        ];
-
-        $result = $this->mailService->getAllFormatToGrid(1, 5, $queryParams);
-        $this->assertArrayHasKey('nb', $result);
-        $this->assertArrayHasKey('data', $result);
-        $this->assertArrayHasKey('column', $result);
-        $this->assertArrayHasKey('sql', $result);
-        $this->assertArrayHasKey('translate', $result);
-        $this->assertEquals(8, $result['nb']);
-        $this->assertCount(5, $result['data']);
-    }
-
-    /**
      * Test envoi mail
      * @return void
      * @throws ContainerExceptionInterface
@@ -114,7 +72,7 @@ class MailServiceTest extends AppWebTestCase
             $user,
             $userSuperAdmin,
             $this->router->generate('auth_change_password_user', ['key' => $key]),
-            $this->container->get(OptionSystemService::class),
+            $this->container->get(SystemOptions::class),
         );
         $params = $this->mailService->getDefaultParams($mail, $tabKeyWord);
         $params[MailService::TO] = $user->getEmail();
@@ -128,6 +86,77 @@ class MailServiceTest extends AppWebTestCase
         $this->assertEmailHtmlBodyContains($email, $user->getLogin());
         // Le CSS de l'entry Vite "email" doit être inliné dans le HTML
         $this->assertEmailHtmlBodyContains($email, 'background-color: #fff');
+    }
+
+    /**
+     * Pied de page : HTML d'une traduction affiché en texte, lien du site gardé
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws CommonMarkException
+     * @throws TransportExceptionInterface
+     */
+    public function testSendMailFooter(): void
+    {
+        $this->translator
+            ->getCatalogue('fr')
+            ->set('mail.template.footer', '<a href="https://piege.test">Choisir</a> {site}', 'mail+intl-icu');
+        $this->setSystemOption(SystemOption::SITE_NAME, 'Mon & site');
+
+        $this->mailService->sendMail([
+            MailService::TITLE => 'titre',
+            MailService::CONTENT => 'texte',
+            MailService::TO => 'to@natheo.test',
+            MailService::TEMPLATE => MailTemplate::SIMPLE->value,
+            MailService::LOCALE => 'fr',
+        ]);
+
+        $email = $this->getMailerMessages()[0];
+        $this->assertEmailHtmlBodyNotContains($email, '<a href="https://piege.test');
+        $this->assertEmailHtmlBodyContains($email, '&lt;a href="https://piege.test"&gt;');
+        $this->assertEmailHtmlBodyContains($email, '>Mon &amp; site</a>');
+        $this->assertEmailHtmlBodyContains($email, '— Propulsé par Nathéo CMS');
+    }
+
+    /**
+     * Test des valeurs des mots-clés rendues en texte : ni HTML ni Markdown interprétés
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws CommonMarkException
+     * @throws TransportExceptionInterface
+     */
+    public function testSendMailKeyWordValuesAsText(): void
+    {
+        $this->generateDefaultMails();
+        $user = $this->createUser([
+            'login' => '<a href="https://piege.test/html">login</a>',
+            'firstname' => '[prénom](https://piege.test/markdown)',
+            'lastname' => "**nom**\n\n# titre",
+        ]);
+
+        $mail = $this->mailService->getByKey(MailKey::SELF_DISABLED_ACCOUNT->value);
+        $keyWord = new KeyWord($mail->getKey());
+        $tabKeyWord = $keyWord->getTabMailSelfDisabled($user, $this->container->get(SystemOptions::class));
+        $params = $this->mailService->getDefaultParams($mail, $tabKeyWord);
+        $params[MailService::CONTENT] = $this->mailService->replaceKeyWords(
+            '[[user.login]] [[user.firstname]] [[user.lastname]] [lien]([[global.url]])',
+            $tabKeyWord,
+        );
+        $params[MailService::TO] = 'admin@natheo.test';
+
+        $this->mailService->sendMail($params);
+        $email = $this->getMailerMessages()[0];
+
+        $this->assertEmailHtmlBodyNotContains($email, '<a href="https://piege.test');
+        $this->assertEmailHtmlBodyNotContains($email, '<strong>nom');
+        $this->assertEmailHtmlBodyNotContains($email, '<h1>');
+        $this->assertEmailHtmlBodyContains($email, '&lt;a href="https://piege.test/html"&gt;login&lt;/a&gt;');
+        $this->assertEmailHtmlBodyContains($email, '[prénom](https://piege.test/markdown)');
+        $this->assertEmailHtmlBodyContains(
+            $email,
+            'href="' . $this->container->get(SystemOptions::class)->string(SystemOption::SITE_ADDRESS) . '"',
+        );
     }
 
     /**
@@ -152,7 +181,7 @@ class MailServiceTest extends AppWebTestCase
     public function testGetDefaultParams(): void
     {
         $this->generateDefaultMails();
-        $user = $this->createUser();
+        $user = $this->createUser(['login' => 'natheo']);
         $userSuperAdmin = $this->createUserSuperAdmin();
         $key = ByteString::fromRandom(48)->toString();
 
@@ -162,7 +191,7 @@ class MailServiceTest extends AppWebTestCase
             $user,
             $userSuperAdmin,
             $this->router->generate('auth_change_password_user', ['key' => $key]),
-            $this->container->get(OptionSystemService::class),
+            $this->container->get(SystemOptions::class),
         );
         $params = $this->mailService->getDefaultParams($mail, $tabKeyWord);
 
@@ -247,12 +276,7 @@ class MailServiceTest extends AppWebTestCase
             MailService::LOCALE => 'en',
         ]);
 
-        $siteUrl = rtrim(
-            (string) $this->container
-                ->get(OptionSystemService::class)
-                ->getValueByKey(OptionSystem::OS_ADRESSE_SITE->value),
-            '/',
-        );
+        $siteUrl = rtrim((string) $this->container->get(SystemOptions::class)->string(SystemOption::SITE_ADDRESS), '/');
         $email = $this->getMailerMessages()[0];
         $this->assertEmailHtmlBodyContains($email, 'href="' . $siteUrl . '/en/');
         $this->assertEmailHtmlBodyContains($email, '/page-en"');
@@ -275,6 +299,29 @@ class MailServiceTest extends AppWebTestCase
     }
 
     /**
+     * Test des mots-clés de l'objet : remplacés par la valeur brute, celle du texte reste échappée
+     * @return void
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testGetDefaultParamsReplacesKeyWordsInTitle(): void
+    {
+        $this->generateDefaultMails();
+        $user = $this->createUser(['login' => 'jean.dupont']);
+
+        $mail = $this->mailService->getByKey(MailKey::SELF_DISABLED_ACCOUNT->value);
+        $translation = $mail->getMailTranslationByLocale('fr');
+        $translation->setTitle('Bienvenue [[user.login]]')->setContent('Bonjour [[user.login]]');
+
+        $keyWord = new KeyWord($mail->getKey());
+        $tabKeyWord = $keyWord->getTabMailSelfDisabled($user, $this->container->get(SystemOptions::class));
+        $params = $this->mailService->getDefaultParams($mail, $tabKeyWord, 'fr');
+
+        $this->assertSame('Bienvenue jean.dupont', $params[MailService::TITLE]);
+        $this->assertSame('Bonjour jean\\.dupont', $params[MailService::CONTENT]);
+    }
+
+    /**
      * Test des mots clés de démo pour chaque email
      * @return void
      * @throws ContainerExceptionInterface
@@ -283,7 +330,7 @@ class MailServiceTest extends AppWebTestCase
     public function testGetDemoKeyWords(): void
     {
         $this->generateDefaultMails();
-        $user = $this->createUserSuperAdmin();
+        $user = $this->createUserSuperAdmin(['login' => 'natheo']);
 
         $mail = $this->mailService->getByKey(MailKey::RESET_PASSWORD->value);
         $tab = $this->mailService->getDemoKeyWords($mail, $user);
@@ -293,27 +340,5 @@ class MailServiceTest extends AppWebTestCase
         $mail = $this->createMail(['key' => 'MAIL_INCONNU']);
         $tab = $this->mailService->getDemoKeyWords($mail, $user);
         $this->assertEmpty($tab[KeyWord::KEY_SEARCH]);
-    }
-
-    /**
-     * Test envoi d'un email de démo
-     * @return void
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     * @throws CommonMarkException
-     * @throws TransportExceptionInterface
-     */
-    public function testSendDemoMail(): void
-    {
-        $this->generateDefaultMails();
-        $user = $this->createUserSuperAdmin();
-        $mail = $this->mailService->getByKey(MailKey::CHANGE_PASSWORD->value);
-
-        $this->mailService->sendDemoMail($mail, $user, 'fr', 'Mon titre', 'Mon contenu [[user.email]]');
-
-        $email = $this->getMailerMessages()[0];
-        $this->assertEmailHeaderSame($email, 'Subject', 'Mon titre');
-        $this->assertEmailHeaderSame($email, 'To', $user->getEmail());
-        $this->assertEmailHtmlBodyContains($email, 'Mon contenu ' . $user->getEmail());
     }
 }

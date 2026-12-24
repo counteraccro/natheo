@@ -16,9 +16,9 @@ feature-api:
         es: { titre: 'API v2', url: api-v2 }
     metas:
         description:
-            fr: 'L''API v2 de Nathéo : API Platform, JSON-LD / Hydra, sessions utilisateur et OpenAPI.'
-            en: 'Nathéo''s API v2: API Platform, JSON-LD / Hydra, user sessions and OpenAPI.'
-            es: 'La API v2 de Nathéo: API Platform, JSON-LD / Hydra, sesiones de usuario y OpenAPI.'
+            fr: 'L''API v2 de Nathéo, avec API Platform, JSON-LD / Hydra, sessions utilisateur et OpenAPI.'
+            en: 'Nathéo''s API v2, with API Platform, JSON-LD / Hydra, user sessions and OpenAPI.'
+            es: 'La API v2 de Nathéo, con API Platform, JSON-LD / Hydra, sesiones de usuario y OpenAPI.'
         keywords:
             fr: 'API, API Platform, Hydra, OpenAPI, token'
             en: 'API, API Platform, Hydra, OpenAPI, token'

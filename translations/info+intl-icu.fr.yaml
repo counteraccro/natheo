@@ -1,17 +1,59 @@
-info.index.title: Information
-info.index.description: "Informations sur l'environnement web de votre application"
-info.server.title: 'Le serveur'
-info.cms.title: 'Mon site'
-info.database.title: 'La base de données'
-info.browser.title: 'Mon navigateur'
-info.server.software_version: Serveur
-info.server.php_version: 'Version PHP'
-info.server.memory_limit: 'Limite mémoire'
-info.server.upload_max_file: Taille max. d'upload
-info.cms.version: Version
-info.cms.url: URL
-info.database.type: Type
-info.database.server: Serveur
-info.database.user: Utilisateur
-info.database.name: 'Base de données'
-info.browser.info: Navigateur
+info.screen.title: "Informations"
+info.screen.description: "Versions et réglages du serveur qui fait tourner le site."
+info.screen.button_copy: "Copier le rapport"
+info.screen.copy_failed: "La copie a été refusée par le navigateur."
+info.screen.copied: "Rapport copié dans le presse-papiers."
+info.screen.new_tab: "(nouvel onglet)"
+info.report.line: "{label} : {value}"
+info.natheo.title: "Nathéo"
+info.natheo.version: "Version"
+info.natheo.environment: "Environnement"
+info.natheo.environment_value: "{environment, select, dev {Développement} prod {Production} other {{environment}}}"
+info.natheo.debug: "Mode debug"
+info.natheo.debug_value: "{debug, select, true {Activé} other {Désactivé}}"
+info.natheo.site_url: "Adresse du site"
+info.natheo.symfony: "Symfony"
+info.natheo.worker: "Commande messenger:consume"
+info.natheo.worker_value: "{state, select, active {Active} stopped {Arrêtée, vue pour la dernière fois le {date}} never_started {Jamais lancée} other {{state}}}"
+info.natheo.tasks: 'Tâches en arrière-plan'
+info.natheo.tasks_value: '{mode, select, command {Traitées par la commande} visit {Traitées pendant les visites, commande recommandée} other {En attente du lancement de la commande}}'
+info.server.title: "Serveur"
+info.server.web_server: "Serveur web"
+info.server.php_version: "Version de PHP"
+info.server.memory_limit: "Mémoire par requête"
+info.server.max_execution_time: "Durée d'exécution"
+info.server.max_execution_time_value: "{seconds, plural, one {# seconde} other {# secondes}}"
+info.server.upload_max_filesize: "Taille d'un fichier"
+info.server.post_max_size: "Taille d'une requête"
+info.server.upload_note: "Le site accepte des fichiers jusqu'à {size}."
+info.database.title: "Base de données"
+info.database.platform: "Type"
+info.database.platform_value: "{platform, select, mysql {MySQL} mariadb {MariaDB} postgresql {PostgreSQL} other {{platform}}}"
+info.database.version: "Version"
+info.database.server: "Serveur"
+info.database.name: "Nom de la base"
+info.database.table_count: "Tables"
+info.database.row_count: "Lignes"
+info.database.size: "Taille"
+info.extensions.title: "Extensions PHP"
+info.extensions.description: "Extensions chargées par PHP pour ce site."
+info.extensions.search: "Rechercher une extension"
+info.extensions.count: "{count, plural, one {# extension} other {# extensions}}"
+info.extensions.count_filtered: "{shown} sur {total}"
+info.extensions.empty: "Aucune extension chargée ne contient « {term} »."
+info.value.unset: "Non renseigné"
+info.value.unlimited: "Illimitée"
+info.commands.title: "Commandes"
+info.commands.description: "Commandes de la console Symfony à lancer depuis la racine du site (php bin/console …)."
+info.commands.command: "Commande"
+info.commands.role: "Rôle"
+info.commands.usage: "Quand la lancer"
+info.commands.usage_value: "{usage, select, schedule {Une fois par jour (tâche planifiée)} worker {En continu} update {Après une mise à jour} install {À l'installation} development {En développement} other {{usage}}}"
+info.command_role.install: "Crée la base de données et ses tables, puis charge les données de démonstration."
+info.command_role.migrations_migrate: "Met à jour la structure de la base de données."
+info.command_role.messenger_consume: "Traite les tâches lancées en arrière-plan (envois d'emails, sauvegardes de la base)."
+info.command_role.action_log_purge: "Supprime les actions du journal plus anciennes que la durée de conservation."
+info.command_role.background_task_purge: 'Supprime les tâches en arrière-plan plus anciennes que la durée de conservation.'
+info.command_role.notification_purge: "Supprime les notifications lues plus anciennes que la durée de l'option."
+info.command_role.translations_update: "Met à jour les fichiers de traduction de toutes les langues."
+info.command_role.install_test_database: "Crée ou met à jour la base de données des tests."

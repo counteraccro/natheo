@@ -9,8 +9,11 @@ declare(strict_types=1);
 
 namespace App\Controller\Front;
 
+use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageMeta;
 use App\Entity\Admin\System\User;
+use App\Enum\Admin\Content\Page\PageCategory;
+use App\Routing\Requirement\EnumSlugRequirement;
 use App\Service\Api\Content\ApiCommentService;
 use App\Service\Api\Content\Page\ApiPageService;
 use App\Service\Api\Global\ApiSitemapService;
@@ -18,7 +21,7 @@ use App\Service\Api\System\User\UserSessionService;
 use App\Service\Front\FrontPreviewService;
 use App\Service\Front\FrontThemeService;
 use App\Service\Global\User\AvatarUrl;
-use App\Translate\Front\FrontTranslate;
+use App\Translation\Front\FrontTranslate;
 use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -65,7 +68,7 @@ class IndexController extends AppFrontController
     }
 
     /**
-     * Affiche une page du site
+     * Affiche une page du site, en 404 quand aucune page visible ne correspond au slug
      * @param Request $request
      * @param UserSessionService $userSessionService
      * @param ApiPageService $apiPageService
@@ -89,7 +92,7 @@ class IndexController extends AppFrontController
             name: 'index_2',
             requirements: [
                 'locale' => '%app.supported_locales%',
-                'category' => '|faq|page|article|projet|blog|evenement|news|documentation|evolution',
+                'category' => new EnumSlugRequirement(PageCategory::class, allowEmpty: true),
             ],
         ),
     ]
@@ -105,18 +108,10 @@ class IndexController extends AppFrontController
         string $locale,
         ?string $slug = null,
     ): Response {
-        if (!$this->installationService->checkSchema()) {
-            return $this->redirectToRoute('installation_step_0');
-        }
-
-        if (!$this->installationService->checkDataExiste(User::class)) {
-            return $this->redirectToRoute('installation_step_2');
-        }
-
         if (!$this->isOpenSite()) {
             return $this->render(
                 $this->getPathTemplate() . DIRECTORY_SEPARATOR . 'close.html.twig',
-                ['scriptsTag' => $this->getScriptTags(), 'locale' => $locale],
+                ['scriptsTag' => $this->getScriptTags(), 'theme' => $this->getThemeId(), 'locale' => $locale],
                 new Response(status: Response::HTTP_SERVICE_UNAVAILABLE),
             );
         }
@@ -144,9 +139,9 @@ class IndexController extends AppFrontController
                 'editUrl' =>
                     $editablePage === null
                         ? null
-                        : $this->generateUrl('admin_page_update', [
+                        : $this->generateUrl('admin_app', [
                             '_locale' => $locale,
-                            'id' => $editablePage->getId(),
+                            'path' => 'pages/' . $editablePage->getId(),
                         ]),
             ];
         }
@@ -159,6 +154,8 @@ class IndexController extends AppFrontController
             );
         }
 
+        $displayedPage = $editablePage ?? $apiPageService->findPublishedPageBySlug((string) $slug, $locale);
+
         // Une prévisualisation n'exécute aucun script, et n'a donc pas de bandeau
         $frontScripts = [];
         $consentRequired = false;
@@ -170,29 +167,40 @@ class IndexController extends AppFrontController
             }
         }
 
-        return $this->render($this->getPathTemplate() . DIRECTORY_SEPARATOR . 'index.html.twig', [
-            'urls' => $urls,
-            'datas' => $datas,
-            'translate' => $frontTranslate->getTranslate($locale),
-            'scriptsTag' => $this->getScriptTags(),
-            'frontScripts' => $frontScripts,
-            'consentRequired' => $consentRequired,
-            'metaSeo' => $this->getMetaSeo($locale, $slug),
-            'locale' => $locale,
-        ]);
+        // Le thème affiche lui-même le message d'une page introuvable ; l'accueil sans page publiée reste en 200
+        $notFound = $slug !== null && $displayedPage === null;
+
+        return $this->render(
+            $this->getPathTemplate() . DIRECTORY_SEPARATOR . 'index.html.twig',
+            [
+                'urls' => $urls,
+                'datas' => $datas,
+                'translate' => $frontTranslate->getTranslate($locale),
+                'scriptsTag' => $this->getScriptTags(),
+                'theme' => $this->getThemeId(),
+                'frontScripts' => $frontScripts,
+                'consentRequired' => $consentRequired,
+                'metaSeo' => $this->getMetaSeo($locale, $displayedPage),
+                'locale' => $locale,
+            ],
+            new Response(status: $notFound ? Response::HTTP_NOT_FOUND : Response::HTTP_OK),
+        );
     }
 
     /**
-     * Balises meta de la page (SEO de la page et consignes aux robots)
+     * Balises meta de la page affichée (SEO de la page et consignes aux robots)
      * @param string $locale
-     * @param string|null $slug
+     * @param Page|null $page
      * @return array
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function getMetaSeo(string $locale, ?string $slug): array
+    private function getMetaSeo(string $locale, ?Page $page): array
     {
-        $seoPage = $this->getRepository(PageMeta::class)->getMetasByPageAndLocale($locale, $slug);
-        return array_merge($seoPage, $this->optionSystemFrontService->getMetaRobots(true));
+        $seoPage =
+            $page === null
+                ? []
+                : $this->getRepository(PageMeta::class)->getMetasByPageAndLocale((int) $page->getId(), $locale);
+        return array_merge($seoPage, $this->optionSystemFrontService->getMetaRobots());
     }
 }

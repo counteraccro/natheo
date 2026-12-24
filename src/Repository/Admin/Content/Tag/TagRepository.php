@@ -9,14 +9,15 @@ declare(strict_types=1);
 
 namespace App\Repository\Admin\Content\Tag;
 
+use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Entity\Admin\Content\Tag\TagTranslation;
-use App\Entity\Admin\System\User;
-use App\Repository\Trait\LikeQueryTrait;
-use App\Repository\Trait\OrderedQueryTrait;
+use App\Repository\Trait\AdminCollectionQueryTrait;
+use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Repository\Trait\AdminSearchQueryTrait;
 
 /**
  * @extends ServiceEntityRepository<Tag>
@@ -28,8 +29,9 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class TagRepository extends ServiceEntityRepository
 {
-    use LikeQueryTrait;
-    use OrderedQueryTrait;
+    use AdminCollectionQueryTrait;
+    use TranslatedFieldQueryTrait;
+    use AdminSearchQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -55,90 +57,64 @@ class TagRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne une liste de tag Paginé
-     * La jointure sur les traductions est limitée à la locale courante (tri et recherche par libellé)
-     * @param int $page
-     * @param int $limit
-     * @param array $queryParams
-     * @param int|null $userId filtre sur le propriétaire du tag
+     * Page de la collection d'administration. Chaque ligne vaut [0 => Tag, 'label' => libellé de $locale, à défaut
+     * de $defaultLocale, 'pageCount' => nombre de pages, 'authorId', 'authorLogin'] ; l'auteur du tag reste un
+     * proxy non chargé, seuls son identifiant et son login sont lus
+     * @param AdminCollectionQuery $query
+     * @param string $locale
+     * @param string $defaultLocale
      * @return Paginator
      */
-    public function getAllPaginate(int $page, int $limit, array $queryParams, ?int $userId = null): Paginator
+    public function getAdminCollection(AdminCollectionQuery $query, string $locale, string $defaultLocale): Paginator
     {
-        $orderField = $queryParams['orderField'] ?? '';
-        $search = (string) ($queryParams['search'] ?? '');
+        $qb = $this->createQueryBuilder('tag')
+            ->addSelect('author.id AS authorId', 'author.login AS authorLogin', 'SIZE(tag.pages) AS pageCount')
+            ->leftJoin('tag.user', 'author');
 
-        $query = $this->createQueryBuilder(Tag::DEFAULT_ALIAS)
-            ->addSelect(User::DEFAULT_ALIAS)
-            ->leftJoin(Tag::DEFAULT_ALIAS . '.user', User::DEFAULT_ALIAS);
-        if ($orderField === 'label' || $search !== '') {
-            // LEFT JOIN : un tag sans libellé dans la locale reste visible lors du tri
-            $query
-                ->leftJoin(
-                    Tag::DEFAULT_ALIAS . '.tagTranslations',
-                    TagTranslation::DEFAULT_ALIAS,
-                    'WITH',
-                    TagTranslation::DEFAULT_ALIAS . '.locale = :locale',
-                )
-                ->setParameter('locale', (string) ($queryParams['locale'] ?? ''));
-        }
+        $label = $this->joinTranslatedField($qb, 'tag.tagTranslations', 'label', $locale, $defaultLocale);
+        $qb->addSelect($label . ' AS label');
 
-        if ($orderField === 'label') {
-            $this->applyOrdering($query, TagTranslation::class, $queryParams);
-        } else {
-            $this->applyOrdering($query, Tag::class, $queryParams);
-        }
-
-        if ($search !== '') {
-            $query
-                ->andWhere(TagTranslation::DEFAULT_ALIAS . '.label like :search')
-                ->setParameter('search', '%' . $this->escapeLike($search) . '%');
-        }
-
-        if ($userId !== null) {
-            $query->andWhere(Tag::DEFAULT_ALIAS . '.user = :userId')->setParameter('userId', $userId);
-        }
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
+        return $this->paginateAdminCollection(
+            $qb,
+            $query,
+            [
+                'id' => 'tag.id',
+                'label' => $label,
+                'color' => 'tag.color',
+                'createdAt' => 'tag.createdAt',
+                'updatedAt' => 'tag.updateAt',
+            ],
+            'tag.disabled',
+            'tag.id',
+            'tag.user',
+            orderFields: ['label' => 'label'],
+        );
     }
 
     /**
-     * Retourne une liste de tag en fonction de $search et de la locale
-     * si withDisabled est à true, remonte aussi les tags disabled
+     * Tags des pages $ids triés par libellé, libellé dans $locale, à défaut dans $defaultLocale
+     * @param int[] $ids
      * @param string $locale
-     * @param string $search
-     * @param bool $withDisabled
-     * @return array
+     * @param string $defaultLocale
+     * @return list<array{pageId: int, id: int, label: ?string, color: string, disabled: bool}>
      */
-    public function searchByName(string $locale, string $search, bool $withDisabled = false): array
+    public function findSummariesByPages(array $ids, string $locale, string $defaultLocale): array
     {
-        $query = $this->createQueryBuilder(Tag::DEFAULT_ALIAS)
-            ->select(
-                Tag::DEFAULT_ALIAS . '.id',
-                TagTranslation::DEFAULT_ALIAS . '.label',
-                Tag::DEFAULT_ALIAS . '.disabled',
-                Tag::DEFAULT_ALIAS . '.color',
-            )
-            ->join(
-                Tag::DEFAULT_ALIAS . '.tagTranslations',
-                TagTranslation::DEFAULT_ALIAS,
-                'WITH',
-                TagTranslation::DEFAULT_ALIAS . '.locale = :locale',
-            )
-            ->andWhere('LOWER(' . TagTranslation::DEFAULT_ALIAS . '.label) LIKE LOWER(:label)')
-            ->setParameter('locale', $locale)
-            ->setParameter('label', '%' . $this->escapeLike($search) . '%');
-
-        if (!$withDisabled) {
-            $query->andWhere(Tag::DEFAULT_ALIAS . '.disabled = false');
+        if ($ids === []) {
+            return [];
         }
-
-        return $query->getQuery()->getArrayResult();
+        $qb = $this->createQueryBuilder('tag')
+            ->select('page.id AS pageId', 'tag.id', 'tag.color', 'tag.disabled')
+            ->innerJoin('tag.pages', 'page')
+            ->where('page.id IN (:ids)')
+            ->setParameter('ids', $ids);
+        $label = $this->joinTranslatedField($qb, 'tag.tagTranslations', 'label', $locale, $defaultLocale);
+        return $qb
+            ->addSelect($label . ' AS label')
+            ->orderBy('label', 'ASC')
+            ->addOrderBy('tag.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
     }
 
     /**
@@ -158,33 +134,39 @@ class TagRepository extends ServiceEntityRepository
     }
 
     /**
-     * Recherche dans les tags
-     * @param string $search
+     * Page de la recherche globale : tags dont le libellé de $locale contient $term. Chaque ligne vaut ['id',
+     * 'title' (libellé de $locale, à défaut de $defaultLocale), 'authorId', 'authorLogin', 'createdAt', 'updatedAt']
+     * @param string $term
      * @param string $locale
+     * @param string $defaultLocale
      * @param int $page
      * @param int $limit
      * @return Paginator
      */
-    public function search(string $search, string $locale, int $page, int $limit): Paginator
-    {
-        $query = $this->createQueryBuilder(Tag::DEFAULT_ALIAS);
-
-        $query
-            ->join(Tag::DEFAULT_ALIAS . '.tagTranslations', TagTranslation::DEFAULT_ALIAS)
-            ->orWhere(
-                TagTranslation::DEFAULT_ALIAS .
-                    '.label like :search AND ' .
-                    TagTranslation::DEFAULT_ALIAS .
-                    '.locale = :locale',
+    public function getAdminSearchResults(
+        string $term,
+        string $locale,
+        string $defaultLocale,
+        int $page,
+        int $limit,
+    ): Paginator {
+        $qb = $this->createQueryBuilder('tag')
+            ->select(
+                'tag.id AS id',
+                'tag.createdAt AS createdAt',
+                'tag.updateAt AS updatedAt',
+                'author.id AS authorId',
+                'author.login AS authorLogin',
             )
-            ->setParameter('search', '%' . $search . '%')
-            ->setParameter('locale', $locale);
-
-        $paginator = new Paginator($query->getQuery(), true);
-        $paginator
-            ->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
-        return $paginator;
+            ->leftJoin('tag.user', 'author');
+        $title = $this->joinTranslatedField($qb, 'tag.tagTranslations', 'label', $locale, $defaultLocale);
+        $qb->addSelect($title . ' AS title')->andWhere(
+            'EXISTS (SELECT search_label.id FROM ' .
+                TagTranslation::class .
+                ' search_label WHERE search_label.tag = tag AND search_label.locale = :locale AND ' .
+                $this->searchCondition('search_label.label') .
+                ')',
+        );
+        return $this->paginateSearch($qb, $term, 'tag.updateAt', 'tag.id', $page, $limit);
     }
 }

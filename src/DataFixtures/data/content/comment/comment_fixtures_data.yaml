@@ -60,7 +60,7 @@ comments:
         author: 'Julien Petit'
         email: julien.petit@example.com
         comment: |
-            L'API v2 en Hydra, c'est une bonne nouvelle : on va pouvoir brancher notre application mobile directement dessus.
+            L'API v2 en Hydra nous arrange bien, on va y brancher notre application mobile.
         status: VALIDATE
         ip: 203.0.113.9
         userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
@@ -106,7 +106,7 @@ comments:
         author: 'Paul Bernard'
         email: paul.bernard@example.com
         comment: |
-            J'utilise Nathéo depuis la 1.0 pour le site de mon association, ça fait plaisir de voir le chemin parcouru.
+            Je viens d'installer la 1.0 pour le site de mon association. Merci pour le travail !
         status: VALIDATE
         ip: 203.0.113.66
         userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15'

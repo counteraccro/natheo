@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Menu d'en-tête dans la barre latérale : entrées dépliables sur place, ou volet de colonnes pour un méga menu
+ * @version 1.1
+ * Menu d'en-tête dans la barre latérale : entrées dépliables sur place, ou volet de colonnes pour un élément en méga
+ * menu
  */
-import { computed } from 'vue';
 import { useFrontContext } from '@/vue/Composables/Front/useFrontContext';
 import { useMenus } from '@/vue/Composables/Front/useMenus';
-import FrontIcon from '@/vue/Components/Front/Global/FrontIcon.vue';
+import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
 import MenuLink from '@/vue/Components/Front/StormFront/Menu/MenuLink.vue';
 import NestedMenuList from '@/vue/Components/Front/StormFront/Menu/NestedMenuList.vue';
 import type { Menu, MenuElement } from '@/ts/Front/Api/Menu.type';
@@ -15,8 +15,8 @@ import type { Menu, MenuElement } from '@/ts/Front/Api/Menu.type';
 const props = defineProps<{ menu: Menu; sheet: string | null; sheetId: string }>();
 const emit = defineEmits<{ mega: [element: MenuElement, opener: HTMLElement] }>();
 const { translate } = useFrontContext();
-const { layoutOf, isActive } = useMenus();
-const mega = computed(() => layoutOf(props.menu).kind === 'mega');
+const { layoutOfElement, isActive } = useMenus();
+const mega = (element: MenuElement): boolean => layoutOfElement(props.menu, element).kind === 'mega';
 
 const ENTRY =
   'flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 px-5 text-left text-base font-medium text-on-rail-muted no-underline hover:bg-white/5 hover:text-on-rail';
@@ -31,7 +31,7 @@ const SUB =
       <li v-for="element in menu.elements" :key="element.id">
         <MenuLink v-if="!element.children.length" :element="element" :class="LINK" />
         <button
-          v-else-if="mega"
+          v-else-if="mega(element)"
           type="button"
           :class="[ENTRY, { 'text-on-rail': isActive(element) }]"
           class="aria-expanded:bg-white/7 aria-expanded:text-on-rail"
@@ -40,12 +40,15 @@ const SUB =
           @click="emit('mega', element, $event.currentTarget as HTMLElement)"
         >
           {{ element.label }}
-          <FrontIcon name="chevron-down" class="size-4 -rotate-90" />
+          <UiIcon name="chevron-down" class="size-4 -rotate-90" />
         </button>
         <details v-else :open="isActive(element)" class="group">
-          <summary :class="[ENTRY, { 'text-on-rail': isActive(element) }]" class="list-none [&::-webkit-details-marker]:hidden">
+          <summary
+            :class="[ENTRY, { 'text-on-rail': isActive(element) }]"
+            class="list-none [&::-webkit-details-marker]:hidden"
+          >
             {{ element.label }}
-            <FrontIcon name="chevron-down" class="size-4 transition-transform group-open:rotate-180" />
+            <UiIcon name="chevron-down" class="size-4 transition-transform group-open:rotate-180" />
           </summary>
           <NestedMenuList :elements="element.children" :link-class="SUB" nested-class="pl-3" class="pb-2" />
         </details>

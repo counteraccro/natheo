@@ -19,7 +19,6 @@ use App\Entity\Admin\Content\Page\PageMetaTranslation;
 use App\Entity\Admin\Content\Page\PageStatistique;
 use App\Entity\Admin\Content\Page\PageTranslation;
 use App\Entity\Admin\Content\Tag\Tag;
-use App\Entity\Admin\System\User;
 use App\Enum\Admin\Comment\CommentStatus;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
@@ -27,12 +26,15 @@ use App\Enum\Admin\Content\Page\PageRender;
 use App\Enum\Admin\Content\Page\PageStatistics;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
-use App\Service\Admin\Content\Page\PageHistory;
+use App\Service\Global\Media\MediaUrlBuilder;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
+use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\Yaml\Yaml;
 
 class PageFixtures extends AppFixtures implements FixtureGroupInterface, OrderedFixtureInterface
@@ -47,15 +49,32 @@ class PageFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
      */
     const PAGE_DEFAULTS_FILE = '_defaults.yaml';
 
+    private MediaUrlBuilder $mediaUrlBuilder;
+
+    /**
+     * @param ContainerInterface $handlers
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function __construct(
+        #[
+            AutowireLocator([
+                'container' => ContainerBagInterface::class,
+                'mediaUrlBuilder' => MediaUrlBuilder::class,
+            ]),
+        ]
+        private readonly ContainerInterface $handlers,
+    ) {
+        $this->mediaUrlBuilder = $this->handlers->get('mediaUrlBuilder');
+        parent::__construct($this->handlers);
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
     public function load(ObjectManager $manager): void
     {
-        $pageHistory = new PageHistory($this->container, new User());
-        $pageHistory->removePageHistoryFolder();
-
         $folder = $this->pathDataFixtures . self::PAGE_FIXTURES_FOLDER;
         $defaults = Yaml::parseFile($folder . self::PAGE_DEFAULTS_FILE);
 
@@ -109,7 +128,7 @@ class PageFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
                     $page->setValidationUser($this->getUserReference($value));
                     break;
                 case 'validationAt':
-                    $page->setValidationAt(new \DateTime($value));
+                    $page->setValidationAt(new \DateTimeImmutable($value));
                     break;
                 case 'tags':
                     foreach ($value as $tag) {
@@ -162,8 +181,7 @@ class PageFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
      */
     private function getMediaPath(string $ref): string
     {
-        $webPath = (string) $this->getReference($ref, Media::class)->getWebPath();
-        return (string) parse_url($webPath, PHP_URL_PATH);
+        return $this->mediaUrlBuilder->path((string) $this->getReference($ref, Media::class)->getPath());
     }
 
     /**

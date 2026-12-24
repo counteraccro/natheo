@@ -8,16 +8,13 @@ declare(strict_types=1);
  */
 namespace App\EventSubscriber;
 
-use App\Enum\Admin\System\Options\OptionUser;
-use App\Enum\Installation\OptionInstallation;
+use App\Entity\Admin\System\User;
+use App\Enum\Admin\System\Option\UserOption;
 use App\EventListener\ApiLocaleListener;
-use App\Service\Admin\System\OptionSystemService;
-use App\Service\Admin\System\OptionUserService;
-use App\Service\Global\Database\DataBase;
-use Doctrine\DBAL\Exception;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
+use App\Service\Admin\Option\SystemOptions;
+use App\Service\Admin\Option\UserOptions;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -25,64 +22,17 @@ use Symfony\Component\Translation\LocaleSwitcher;
 
 class LocaleSubscriber implements EventSubscriberInterface
 {
-    /**
-     * @var OptionUserService
-     */
-    private OptionUserService $optionUserService;
-
-    /**
-     * @var LocaleSwitcher
-     */
-    private LocaleSwitcher $localeSwitcher;
-
-    /**
-     * @var Security
-     */
-    private Security $security;
-
-    /**
-     * @var OptionSystemService
-     */
-    private OptionSystemService $optionSystemService;
-
-    /**
-     * @var DataBase
-     */
-    private DataBase $dataBase;
-
-    /**
-     * Base installée, vérifiée une seule fois
-     * @var bool
-     */
-    private bool $installed = false;
-
-    /**
-     * @param OptionUserService $optionUserService
-     * @param LocaleSwitcher $localeSwitcher
-     * @param Security $security
-     * @param OptionSystemService $optionSystemService
-     * @param DataBase $dataBase
-     */
     public function __construct(
-        OptionUserService $optionUserService,
-        LocaleSwitcher $localeSwitcher,
-        Security $security,
-        OptionSystemService $optionSystemService,
-        DataBase $dataBase,
-    ) {
-        $this->optionUserService = $optionUserService;
-        $this->localeSwitcher = $localeSwitcher;
-        $this->security = $security;
-        $this->optionSystemService = $optionSystemService;
-        $this->dataBase = $dataBase;
-    }
+        private readonly UserOptions $userOptions,
+        private readonly LocaleSwitcher $localeSwitcher,
+        private readonly Security $security,
+        private readonly SystemOptions $systemOptions,
+        #[Autowire('%app.installed%')] private readonly bool $installed,
+    ) {}
 
     /**
      * @param ControllerEvent $event
      * @return void
-     * @throws Exception
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
      */
     public function onKernelController(ControllerEvent $event): void
     {
@@ -91,36 +41,23 @@ class LocaleSubscriber implements EventSubscriberInterface
             return;
         }
 
-        // Lors de l'installation si pas de bdd pour éviter les crashs
-        if (!$this->isInstalled()) {
-            $this->localeSwitcher->setLocale('fr');
+        // Page d'erreur : elle choisit sa langue et s'affiche même si la base est en panne
+        if ($event->getRequest()->attributes->get('exception') instanceof \Throwable) {
             return;
         }
 
-        // Firewall stateless (API) : pas de session pour lire les options utilisateur
-        $isStateless = $this->security->getFirewallConfig($event->getRequest())?->isStateless() ?? false;
-        $locales = null;
-        if (!$isStateless && $this->security->isGranted('ROLE_USER')) {
-            $locales = $this->optionUserService->getValueByKey(OptionUser::OU_DEFAULT_LANGUAGE->value);
-        }
-        $locales = $locales ?: $this->optionSystemService->getDefaultLanguage();
-
-        $this->localeSwitcher->setLocale($locales);
-    }
-
-    /**
-     * Indique si la base et ses tables existent ; mémorisé une fois vrai
-     * @return bool
-     * @throws Exception
-     */
-    private function isInstalled(): bool
-    {
+        // Pendant l'installation, la langue est celle de l'adresse
         if (!$this->installed) {
-            $this->installed =
-                $this->dataBase->check(OptionInstallation::DATABASE_EXIST->value)['success'] &&
-                $this->dataBase->isTableExiste();
+            $this->localeSwitcher->setLocale($event->getRequest()->getLocale());
+            return;
         }
-        return $this->installed;
+
+        $user = $this->security->getUser();
+        $this->localeSwitcher->setLocale(
+            $user instanceof User
+                ? $this->userOptions->string($user, UserOption::LANGUAGE)
+                : $this->systemOptions->defaultLanguage(),
+        );
     }
 
     /**

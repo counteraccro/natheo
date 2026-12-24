@@ -1,0 +1,204 @@
+[
+  {
+    "url": "/assets/natheotheque/2026/11/visite-mediatheque-8zu3k2a1.mp4",
+    "expected": {
+      "provider": "file",
+      "id": null
+    }
+  },
+  {
+    "url": "/assets/natheotheque/2026/11/menus-p0x7c3vn.webm",
+    "expected": {
+      "provider": "file",
+      "id": null
+    }
+  },
+  {
+    "url": "https://cdn.example.com/media/visite.MP4",
+    "expected": {
+      "provider": "file",
+      "id": null
+    }
+  },
+  {
+    "url": "/assets/visite.mp4?v=2",
+    "expected": {
+      "provider": "file",
+      "id": null
+    }
+  },
+  {
+    "url": "/assets/visite.webm#t=10",
+    "expected": {
+      "provider": "file",
+      "id": null
+    }
+  },
+  {
+    "url": "http://example.com/visite.mp4",
+    "expected": null
+  },
+  {
+    "url": "//example.com/visite.mp4",
+    "expected": null
+  },
+  {
+    "url": "/assets/visite.mov",
+    "expected": null
+  },
+  {
+    "url": "/assets/visite.mp4.jpg",
+    "expected": null
+  },
+  {
+    "url": "javascript:alert(1)//.mp4",
+    "expected": null
+  },
+  {
+    "url": "/assets/fixtures/road.jpg",
+    "expected": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "expected": {
+      "provider": "youtube",
+      "id": "aqz-KE-bpKQ"
+    }
+  },
+  {
+    "url": "https://youtube.com/watch?v=aqz-KE-bpKQ&t=30s",
+    "expected": {
+      "provider": "youtube",
+      "id": "aqz-KE-bpKQ"
+    }
+  },
+  {
+    "url": "https://m.youtube.com/watch?feature=share&v=aqz-KE-bpKQ",
+    "expected": {
+      "provider": "youtube",
+      "id": "aqz-KE-bpKQ"
+    }
+  },
+  {
+    "url": "http://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "expected": {
+      "provider": "youtube",
+      "id": "aqz-KE-bpKQ"
+    }
+  },
+  {
+    "url": "https://youtu.be/aqz-KE-bpKQ",
+    "expected": {
+      "provider": "youtube",
+      "id": "aqz-KE-bpKQ"
+    }
+  },
+  {
+    "url": "https://youtu.be/aqz-KE-bpKQ?si=Xy12",
+    "expected": {
+      "provider": "youtube",
+      "id": "aqz-KE-bpKQ"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/shorts/aqz-KE-bpKQ",
+    "expected": {
+      "provider": "youtube",
+      "id": "aqz-KE-bpKQ"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/embed/aqz-KE-bpKQ",
+    "expected": {
+      "provider": "youtube",
+      "id": "aqz-KE-bpKQ"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=aqz-KE",
+    "expected": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQX",
+    "expected": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?xv=aqz-KE-bpKQ",
+    "expected": null
+  },
+  {
+    "url": "https://www.youtube.com/channel/UCaqz-KE-bpKQ",
+    "expected": null
+  },
+  {
+    "url": "https://www.youtube.com.example.com/watch?v=aqz-KE-bpKQ",
+    "expected": null
+  },
+  {
+    "url": "https://youtube.com@example.com/watch?v=aqz-KE-bpKQ",
+    "expected": null
+  },
+  {
+    "url": "https://example.com/youtube.com/watch?v=aqz-KE-bpKQ",
+    "expected": null
+  },
+  {
+    "url": "https://music.youtube.com/watch?v=aqz-KE-bpKQ",
+    "expected": null
+  },
+  {
+    "url": "https://www.dailymotion.com/video/x8abcd1",
+    "expected": {
+      "provider": "dailymotion",
+      "id": "x8abcd1"
+    }
+  },
+  {
+    "url": "https://dailymotion.com/video/x8abcd1",
+    "expected": {
+      "provider": "dailymotion",
+      "id": "x8abcd1"
+    }
+  },
+  {
+    "url": "https://www.dailymotion.com/video/x8abcd1?playlist=x6hynp",
+    "expected": {
+      "provider": "dailymotion",
+      "id": "x8abcd1"
+    }
+  },
+  {
+    "url": "https://www.dailymotion.com/video/x8abcd1_installer-natheo",
+    "expected": {
+      "provider": "dailymotion",
+      "id": "x8abcd1"
+    }
+  },
+  {
+    "url": "https://dai.ly/x8abcd1",
+    "expected": {
+      "provider": "dailymotion",
+      "id": "x8abcd1"
+    }
+  },
+  {
+    "url": "https://www.dailymotion.com/video/abcd123",
+    "expected": null
+  },
+  {
+    "url": "https://www.dailymotion.com/video/x8ab-cd1",
+    "expected": null
+  },
+  {
+    "url": "https://www.dailymotion.com/embed/video/x8abcd1",
+    "expected": null
+  },
+  {
+    "url": "https://vimeo.com/76979871",
+    "expected": null
+  },
+  {
+    "url": "",
+    "expected": null
+  }
+]

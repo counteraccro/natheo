@@ -1,0 +1,62 @@
+{# Page d'erreur autonome : ni base de données, ni thème du site, ni fichier compilé #}
+{% set locale = error_page_locale() %}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{{ block('title') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/natheo/favico/favicon.svg') }}">
+    <style>
+        :root { color-scheme: light dark; --bg: #f1eefc; --ink: #241056; --soft: #4b3f70; --action: #5b3fd1; --on-action: #fff; }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #241056; --ink: #fff; --soft: #d9cffb; --action: #c9b8ff; --on-action: #241056; }
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: auto 1fr; overflow-x: hidden; background: var(--bg); color: var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        .art { overflow: hidden; }
+        .art svg { display: block; width: 118%; max-width: 420px; margin: -70px -18% 0 auto; overflow: visible; }
+        main { align-self: center; padding: 32px 24px 56px; }
+        h1 { margin: 0; font-size: 36px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+        p { margin: 18px 0 0; max-width: 44ch; font-size: 18px; line-height: 1.55; color: var(--soft); }
+        .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+        a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 2px solid var(--action); border-radius: 6px; font-weight: 600; text-decoration: none; color: var(--ink); }
+        a:first-child { background: var(--action); color: var(--on-action); }
+        a:hover { text-decoration: underline; text-underline-offset: 4px; }
+        a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+        .code { margin-top: 34px; font-size: 15px; }
+        @media (min-width: 760px) {
+            body { grid-template: 1fr / minmax(0, 1fr) minmax(0, 1fr); }
+            .art { order: 1; display: grid; align-items: center; }
+            .art svg { width: 122%; max-width: none; margin: 0; }
+            main { padding: 48px 24px 48px max(6vw, 32px); }
+            h1 { font-size: clamp(40px, 4.6vw, 64px); line-height: 1.05; }
+        }
+    </style>
+</head>
+<body>
+<div class="art">
+    {# Grille de blocs du logo #}
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        {% block blocks %}
+            <rect x="4" y="4" width="56" height="17" rx="3" fill="#c9b8ff"/>
+            <rect x="4" y="24" width="26.5" height="17" rx="3" fill="#8f6cff"/>
+            <rect x="33.5" y="24" width="26.5" height="17" rx="3" fill="#8f6cff"/>
+            <rect x="4" y="44" width="16.6" height="16" rx="3" fill="#6a45ec"/>
+            <rect x="23.7" y="44" width="16.6" height="16" rx="3" fill="#6a45ec"/>
+            <rect x="43.4" y="44" width="16.6" height="16" rx="3" fill="#5cc8f0"/>
+        {% endblock %}
+    </svg>
+</div>
+<main>
+    <h1>{% block title %}{% endblock %}</h1>
+    <p>{% block text %}{% endblock %}</p>
+    <div class="actions">
+        {% block retry %}{% endblock %}
+        <a href="{{ path('front_index_2', { locale: locale, category: null, slug: null }) }}">{{ 'front_error.error_page.home'|trans({}, 'front_error', locale) }}</a>
+    </div>
+    <p class="code">{{ 'front_error.error_page.code'|trans({ code: status_code }, 'front_error', locale) }}</p>
+</main>
+</body>
+</html>

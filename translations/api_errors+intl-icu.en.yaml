@@ -2,39 +2,24 @@ api_errors.authentication.failure: Invalid token
 api_errors.authentication.required: 'Missing API token'
 api_errors.access.denied: Resource not accessible
 api_errors.not.found: Resource not available
-api_errors.params.name.not.found: The expected parameter {param} is missing
-api_errors.params.not.string: The parameter {param} must be a string
-api_errors.user.not.found: User not found
-api_errors.find.menu.not.id.slug.together: The id or page_slug parameter is required
-api_errors.find.menu.id.slug.together: The id and page_slug parameters cannot be used together
-api_errors.user.token.not.found: User not found
 api_errors.find.menu.not.found: Menu not available
 api_errors.access.unauthorized: Unauthorized access
 api_errors.find.page.not.found: Page not available
 api_errors.find.page.content.not.found: Page content not available
 api_errors.find.comment.not.found: 'Comment not available'
-api_errors.find.listing.category.not.found: The requested category does not exist
-api_errors.find.listing.tag.not.found: The requested tag does not exist
 api_errors.api.not.open: Resource not accessible - API closed
 api_errors.find.option.system.not.found: System option not available
-api_errors.comment.by.page.not.id.slug.together: The id or page_slug parameter is required
-api_errors.comment.by.page.id.slug.together: The id and page_slug parameters cannot be used together
-api_errors.comment.wait.validation: Awaiting approval
-api_errors.comment.moderate: Comment moderated
-api_errors.comment.add.not.id.slug.together: The id_page or page_slug parameter is required
-api_errors.comment.add.id.slug.together: The id_page and page_slug parameters cannot be used together
+api_errors.find.admin_module.not_found: 'Back-office module not available'
+api_errors.find.translation_catalogue.not_found: 'Translation catalogue not found'
+api_errors.find.admin_menu_item.not_found: 'Menu item not available'
+api_errors.find.sql_query.not_found: 'SQL query not found'
 api_errors.comment.not.open: Comments are not open
-api_errors.comment.not.save: An error occurred while creating the comment
 api_errors.internal.server.error: Internal server error
-api_errors.comment.status.no.valid: The comment status is invalid
 api_errors.bad.request: Invalid request
 api_errors.method.not.allowed: HTTP method not allowed
 api_errors.too.many.requests: Too many attempts, please try again later
-api_errors.request.body.invalid: The request body must be valid JSON
 api_errors.comment.moderate_forbidden: You are not allowed to moderate this comment
-api_errors.params.not.boolean: The parameter {param} must be a boolean (true/false, 1/0)
 api_errors.access.role.denied: The API token rights do not allow access to this resource
-api_errors.comment.wait.validation_author: Anonymous
 api_errors.title.400: 'Bad request'
 api_errors.title.401: 'Authentication required'
 api_errors.title.403: 'Access denied'
@@ -42,12 +27,17 @@ api_errors.title.404: 'Resource not found'
 api_errors.title.405: 'Method not allowed'
 api_errors.title.406: 'Format not available'
 api_errors.title.409: 'Conflict'
+api_errors.title.412: 'Precondition failed'
+api_errors.title.413: 'Content too large'
 api_errors.title.415: 'Unsupported content format'
 api_errors.title.422: 'Invalid data'
 api_errors.title.429: 'Too many requests'
 api_errors.title.500: 'Internal server error'
+api_errors.title.502: 'External service unavailable'
 api_errors.title.default: 'An error occurred'
 api_errors.session.invalid_credentials: 'Invalid credentials'
 api_errors.session.invalid_refresh_token: 'Invalid, expired or already used refresh token'
 api_errors.session.required: 'Operation reserved for a user session (session access token)'
+api_errors.password_reset.key_not_found: 'Unknown, already used or expired link'
 api_errors.find.session.not.found: 'Session not found'
+api_errors.precondition.failed: 'The item has changed since it was read. Reload it before saving.'

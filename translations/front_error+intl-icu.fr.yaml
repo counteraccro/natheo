@@ -4,3 +4,12 @@ front_error.closed_site.block_title: 'Site en maintenance'
 front_error.closed_site.block_text: 'Rassurez-vous, rien de grave : l''administrateur a mis le site en maintenance pour une durée indéterminée, mais cela ne devrait pas durer bien longtemps.'
 front_error.index.no_script_tag: "Le scriptTag front_{template} pour le template {template} n'existe pas"
 front_error.closed_site.admin_link: "Administration"
+front_error.error_page.not_found_title: "Cette page n'existe pas"
+front_error.error_page.not_found_text: "L'adresse contient peut-être une erreur, ou la page a été déplacée ou supprimée."
+front_error.error_page.server_title: "Le site rencontre un problème"
+front_error.error_page.server_text: "La page n'a pas pu s'afficher. Réessayez dans quelques minutes."
+front_error.error_page.other_title: "Cette page ne peut pas s'afficher"
+front_error.error_page.other_text: "Le site n'a pas accepté cette demande. Vous pouvez reprendre votre visite depuis l'accueil."
+front_error.error_page.home: "Aller à l'accueil"
+front_error.error_page.retry: "Réessayer"
+front_error.error_page.code: "Erreur {code}"

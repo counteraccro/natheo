@@ -43,7 +43,7 @@ const columns = computed(() => {
   return menus.value.right ? 'xl:grid-cols-[minmax(0,1fr)_220px]' : '';
 });
 
-const showComments = computed(() => options.value?.open_comment === true && props.page.openComment && !datas.preview);
+const showComments = computed(() => options.value?.comments_open === true && props.page.openComment && !datas.preview);
 </script>
 
 <template>

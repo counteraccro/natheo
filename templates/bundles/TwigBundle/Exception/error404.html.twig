@@ -1,12 +1,14 @@
-{% extends 'base.html.twig' %}
+{% extends '@Twig/Exception/layout.html.twig' %}
 
-{% block title %}Page non trouvée{% endblock %}
+{% block title %}{{ 'front_error.error_page.not_found_title'|trans({}, 'front_error', error_page_locale()) }}{% endblock %}
+{% block text %}{{ 'front_error.error_page.not_found_text'|trans({}, 'front_error', error_page_locale()) }}{% endblock %}
 
-{% block body %}
-    <h1>Page non trouvée</h1>
-    <p>La page que vous cherchez n'a pas été trouvée</p>
-    <p>Le code est : {{status_code}}</p>
-    <p>Le texte est : {{status_text}}</p>
-
-    Erreur custom à personnalisé ici templates/bundles/TwigBundle/Exception/error404.html.twig
+{# Un bloc manque dans la grille #}
+{% block blocks %}
+    <rect x="4" y="4" width="56" height="17" rx="3" fill="#c9b8ff"/>
+    <rect x="4" y="24" width="26.5" height="17" rx="3" fill="#8f6cff"/>
+    <rect x="33.8" y="24.3" width="25.9" height="16.4" rx="2.8" fill="none" stroke="var(--action)" stroke-width=".6" stroke-dasharray="2 1.6"/>
+    <rect x="4" y="44" width="16.6" height="16" rx="3" fill="#6a45ec"/>
+    <rect x="23.7" y="44" width="16.6" height="16" rx="3" fill="#6a45ec"/>
+    <rect x="43.4" y="44" width="16.6" height="16" rx="3" fill="#5cc8f0"/>
 {% endblock %}

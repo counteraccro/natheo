@@ -12,9 +12,8 @@ use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\System\UserSession;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
-use App\Enum\Admin\System\Options\OptionSystem;
+use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Front\Template;
-use App\Service\Admin\System\OptionSystemService;
 use App\Service\Global\Token\TokenHasher;
 use App\Tests\AppWebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -59,7 +58,6 @@ class IndexControllerTest extends AppWebTestCase
     {
         $this->createApiToken(['token' => TokenHasher::hash('front-token-test'), 'disabled' => false]);
         $user = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
-        $this->generateDefaultOptionUser($user);
         $this->client->loginUser($user, 'admin');
         $url = $this->router->generate('front_index_2', ['locale' => 'fr', 'category' => null, 'slug' => null]);
 
@@ -90,8 +88,7 @@ class IndexControllerTest extends AppWebTestCase
     public function testIndexCloseSite(): void
     {
         $this->createUser();
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_OPEN_SITE->value, '0');
+        $this->setSystemOption(SystemOption::SITE_OPEN, false);
 
         $this->client->request(
             'GET',
@@ -111,9 +108,8 @@ class IndexControllerTest extends AppWebTestCase
     public function testIndexMetaRobots(): void
     {
         $this->createUser();
-        $optionSystemService = $this->container->get(OptionSystemService::class);
-        $optionSystemService->saveValueByKee(OptionSystem::OS_FRONT_ROBOT_NO_INDEX->value, '1');
-        $optionSystemService->saveValueByKee(OptionSystem::OS_FRONT_ROBOT_NO_FOLLOW->value, '1');
+        $this->setSystemOption(SystemOption::ROBOTS_NOINDEX, true);
+        $this->setSystemOption(SystemOption::ROBOTS_NOFOLLOW, true);
 
         $crawler = $this->client->request(
             'GET',
@@ -182,6 +178,7 @@ class IndexControllerTest extends AppWebTestCase
         $content = (string) $this->client->getResponse()->getContent();
         $this->assertStringContainsString('Front/StormFront/App', $content);
         $this->assertStringContainsString('front_natheo_storm', $content);
+        $this->assertSelectorExists('html[data-front-theme="natheo_storm"]');
 
         $props = $this->getVueProps($crawler);
         $this->assertEquals('front-token-test', $props['datas']['apiToken']);
@@ -199,10 +196,11 @@ class IndexControllerTest extends AppWebTestCase
     {
         $this->createUser();
         $this->setTheme(Template::NATHEO_STORM);
-        $this->container->get(OptionSystemService::class)->saveValueByKee(OptionSystem::OS_OPEN_SITE->value, '0');
+        $this->setSystemOption(SystemOption::SITE_OPEN, false);
 
         $this->client->request('GET', $this->homeUrl());
         $this->assertResponseStatusCodeSame(503);
+        $this->assertSelectorExists('html[data-front-theme="natheo_storm"]');
         $this->assertSelectorExists('body.bg-rail');
         $this->assertSelectorTextContains(
             'h1',
@@ -221,7 +219,7 @@ class IndexControllerTest extends AppWebTestCase
         $page = $this->createPageAllDataDefault($owner);
         $this->setTheme(Template::NATHEO_BASE);
         $url = $this->pageUrl($page);
-        $editUrl = $this->router->generate('admin_page_update', ['_locale' => 'fr', 'id' => $page->getId()]);
+        $editUrl = $this->router->generate('admin_app', ['_locale' => 'fr', 'path' => 'pages/' . $page->getId()]);
 
         $this->client->loginUser($owner, 'admin');
         $props = $this->getVueProps($this->client->request('GET', $url));
@@ -313,8 +311,8 @@ class IndexControllerTest extends AppWebTestCase
     public function testIndexFrontScriptsEmpty(): void
     {
         $this->createUser();
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_ENABLED, '1');
-        $this->setOption(OptionSystem::OS_FRONT_SCRIPT_START_BODY, "\n  \n");
+        $this->setSystemOption(SystemOption::CONSENT_ENABLED, true);
+        $this->setSystemOption(SystemOption::SCRIPT_BODY_START, "\n  \n");
 
         $crawler = $this->client->request('GET', $this->homeUrl());
         $this->assertResponseIsSuccessful();
@@ -331,12 +329,12 @@ class IndexControllerTest extends AppWebTestCase
     {
         $this->createUser();
         $this->setScripts();
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_ENABLED, '1');
-        $this->setOption(
-            OptionSystem::OS_FRONT_CONSENT_TEXT,
-            json_encode(['fr' => 'Texte FR', 'en' => 'See the [legal notice](/en/page/legal-notice) <b>now</b>']),
-        );
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_ACCEPT_LABEL, json_encode(['fr' => 'Oui', 'en' => 'Yes']));
+        $this->setSystemOption(SystemOption::CONSENT_ENABLED, true);
+        $this->setSystemOption(SystemOption::CONSENT_TEXT, [
+            'fr' => 'Texte FR',
+            'en' => 'See the [legal notice](/en/page/legal-notice) <b>now</b>',
+        ]);
+        $this->setSystemOption(SystemOption::CONSENT_ACCEPT_LABEL, ['fr' => 'Oui', 'en' => 'Yes']);
 
         foreach (Template::cases() as $template) {
             $this->setTheme($template);
@@ -361,9 +359,124 @@ class IndexControllerTest extends AppWebTestCase
             $this->assertNull($consent['resetAt']);
         }
 
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_RESET_AT, '2026-11-15T10:00:00+00:00');
+        $this->setSystemOption(SystemOption::CONSENT_RESET_AT, '2026-11-15T10:00:00+00:00');
         $consent = $this->getVueProps($this->client->request('GET', $this->homeUrl()))['datas']['consent'];
         $this->assertSame('2026-11-15T10:00:00+00:00', $consent['resetAt']);
+    }
+
+    /**
+     * Métas SEO de la page affichée, présentes une seule fois quand le slug est commun à toutes les langues
+     * @return void
+     */
+    public function testIndexMetaSeo(): void
+    {
+        $page = $this->createPage(customData: ['disabled' => false]);
+        $meta = $this->createPageMeta($page, ['name' => 'description']);
+        foreach ($this->locales as $locale) {
+            $this->createPageTranslation($page, ['locale' => $locale, 'url' => 'slug-commun']);
+            $this->createPageMetaTranslation($meta, ['locale' => $locale, 'value' => 'Description ' . $locale]);
+        }
+
+        foreach ($this->locales as $locale) {
+            $crawler = $this->client->request('GET', '/' . $locale . '/page/slug-commun');
+            $this->assertResponseIsSuccessful();
+            $metas = $crawler->filter('meta[name="description"]');
+            $this->assertCount(1, $metas);
+            $this->assertSame('Description ' . $locale, $metas->attr('content'));
+        }
+    }
+
+    /**
+     * Métas SEO de la page d'accueil publiée, sans slug dans l'adresse
+     * @return void
+     */
+    public function testIndexMetaSeoLandingPage(): void
+    {
+        $page = $this->createPage(customData: ['disabled' => false, 'landingPage' => true]);
+        $meta = $this->createPageMeta($page, ['name' => 'description']);
+        foreach ($this->locales as $locale) {
+            $this->createPageTranslation($page, ['locale' => $locale]);
+            $this->createPageMetaTranslation($meta, ['locale' => $locale, 'value' => 'Accueil ' . $locale]);
+        }
+
+        foreach ($this->locales as $locale) {
+            $crawler = $this->client->request('GET', $this->homeUrl($locale));
+            $this->assertResponseIsSuccessful();
+            $metas = $crawler->filter('meta[name="description"]');
+            $this->assertCount(1, $metas);
+            $this->assertSame('Accueil ' . $locale, $metas->attr('content'));
+        }
+    }
+
+    /**
+     * Slug inconnu : 404 dans chaque langue et chaque thème, avec l'affichage du thème
+     * @return void
+     */
+    public function testIndexUnknownSlug(): void
+    {
+        $this->createPageAllDataDefault();
+
+        foreach (Template::cases() as $template) {
+            $this->setTheme($template);
+            foreach ($this->locales as $locale) {
+                foreach (['page', 'blog'] as $category) {
+                    $crawler = $this->client->request('GET', '/' . $locale . '/' . $category . '/slug-inconnu');
+                    $this->assertResponseStatusCodeSame(404);
+                    $this->assertSelectorExists('html[data-front-theme="' . $template->value . '"]');
+                    $props = $this->decodeVueProps($crawler);
+                    $this->assertSame('slug-inconnu', $props['datas']['slug']);
+                    $this->assertNull($props['datas']['preview']);
+                }
+            }
+        }
+    }
+
+    /**
+     * Page non publiée ou désactivée : 404 sans ses métas, sauf la page non publiée pour qui peut la modifier
+     * @return void
+     */
+    public function testIndexHiddenPage(): void
+    {
+        $owner = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
+        $other = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
+        $draft = $this->createPageAllDataDefault($owner);
+        $this->persistAndFlush($draft->setStatus(PageStatus::DRAFT->value));
+        $archived = $this->createPageAllDataDefault($owner);
+        $this->persistAndFlush($archived->setStatus(PageStatus::ARCHIVED->value));
+        $disabled = $this->createPageAllDataDefault($owner);
+        $this->persistAndFlush($disabled->setDisabled(true));
+
+        foreach ([$draft, $archived, $disabled] as $page) {
+            $crawler = $this->client->request('GET', $this->pageUrl($page));
+            $this->assertResponseStatusCodeSame(404);
+            $name = $page->getPageMetas()->first()->getName();
+            $this->assertNotContains($name, $crawler->filter('meta[name]')->extract(['name']));
+        }
+
+        $this->client->loginUser($other, 'admin');
+        $this->client->request('GET', $this->pageUrl($draft));
+        $this->assertResponseStatusCodeSame(404);
+
+        $this->client->loginUser($owner, 'admin');
+        $crawler = $this->client->request('GET', $this->pageUrl($draft));
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertNotNull($this->getVueProps($crawler)['datas']['preview']);
+        $this->client->request('GET', $this->pageUrl($disabled));
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * Page publiée : 200, y compris avec son slug d'une autre langue
+     * @return void
+     */
+    public function testIndexPublishedPage(): void
+    {
+        $page = $this->createPageAllDataDefault();
+        $this->client->request('GET', $this->pageUrl($page));
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->client->request('GET', '/fr/page/' . $page->getPageTranslationByLocale('en')->getUrl());
+        $this->assertResponseStatusCodeSame(200);
     }
 
     /**
@@ -376,7 +489,7 @@ class IndexControllerTest extends AppWebTestCase
         $page = $this->createPageAllDataDefault($owner);
         $this->createPageDraft($page);
         $this->setScripts();
-        $this->setOption(OptionSystem::OS_FRONT_CONSENT_ENABLED, '1');
+        $this->setSystemOption(SystemOption::CONSENT_ENABLED, true);
 
         $this->client->loginUser($owner, 'admin');
         $crawler = $this->client->request('GET', $this->pageUrl($page) . '?preview=1');
@@ -395,20 +508,9 @@ class IndexControllerTest extends AppWebTestCase
      */
     private function setScripts(): void
     {
-        $this->setOption(OptionSystem::OS_FRONT_SCRIPT_TOP, '<script data-test="top">var top = 1;</script>');
-        $this->setOption(OptionSystem::OS_FRONT_SCRIPT_START_BODY, '<script data-test="start">var start = 1;</script>');
-        $this->setOption(OptionSystem::OS_FRONT_SCRIPT_END_BODY, '<script data-test="end">var end = 1;</script>');
-    }
-
-    /**
-     * Enregistre la valeur d'une option système
-     * @param OptionSystem $option
-     * @param string $value
-     * @return void
-     */
-    private function setOption(OptionSystem $option, string $value): void
-    {
-        $this->container->get(OptionSystemService::class)->saveValueByKee($option->value, $value);
+        $this->setSystemOption(SystemOption::SCRIPT_HEAD, '<script data-test="top">var top = 1;</script>');
+        $this->setSystemOption(SystemOption::SCRIPT_BODY_START, '<script data-test="start">var start = 1;</script>');
+        $this->setSystemOption(SystemOption::SCRIPT_BODY_END, '<script data-test="end">var end = 1;</script>');
     }
 
     /**
@@ -428,9 +530,7 @@ class IndexControllerTest extends AppWebTestCase
      */
     private function setTheme(Template $template): void
     {
-        $this->container
-            ->get(OptionSystemService::class)
-            ->saveValueByKee(OptionSystem::OS_THEME_FRONT_SITE->value, $template->value);
+        $this->setSystemOption(SystemOption::SITE_THEME, $template->value);
     }
 
     /**
@@ -441,6 +541,16 @@ class IndexControllerTest extends AppWebTestCase
     private function getVueProps(Crawler $crawler): array
     {
         $this->assertResponseIsSuccessful();
+        return $this->decodeVueProps($crawler);
+    }
+
+    /**
+     * Props du composant Vue racine, quel que soit le statut de la réponse
+     * @param Crawler $crawler
+     * @return array
+     */
+    private function decodeVueProps(Crawler $crawler): array
+    {
         return json_decode(
             (string) $crawler
                 ->filter('[data-symfony--ux-vue--vue-props-value]')
@@ -461,5 +571,20 @@ class IndexControllerTest extends AppWebTestCase
             'category' => PageCategory::from($page->getCategory())->getSlug(),
             'slug' => $page->getPageTranslationByLocale('fr')->getUrl(),
         ]);
+    }
+
+    /**
+     * Route publique : chaque catégorie de PageCategory est acceptée, une catégorie inconnue ne l'est pas
+     * @return void
+     */
+    public function testIndexCategoryRequirement(): void
+    {
+        $router = $this->container->get('router');
+        foreach (PageCategory::getSlugs() as $slug) {
+            $this->assertSame('front_index_2', $router->match('/fr/' . $slug . '/slug')['_route'], $slug);
+        }
+
+        $this->client->request('GET', '/fr/inconnue/slug');
+        $this->assertResponseStatusCodeSame(404);
     }
 }

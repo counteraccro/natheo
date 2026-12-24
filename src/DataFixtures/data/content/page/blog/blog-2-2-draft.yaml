@@ -19,12 +19,12 @@ blog-2-2-draft:
         es: { titre: 'Nathéo 2.2: primeras ideas', url: natheo-2-2-primeras-ideas }
     metas:
         description:
-            fr: 'Les premières pistes pour Nathéo 2.2 : écrire dans Nathéo par l''API v2.'
-            en: 'First ideas for Nathéo 2.2: writing to Nathéo through the API v2.'
-            es: 'Primeras ideas para Nathéo 2.2: escribir en Nathéo a través de la API v2.'
+            fr: 'Les sujets prévus pour Nathéo 2.2, avec la relecture par une IA, le stockage externe des médias et les statistiques de l''API.'
+            en: 'The topics planned for Nathéo 2.2, with text review by an AI, external media storage and API statistics.'
+            es: 'Los temas previstos para Nathéo 2.2, con la revisión por una IA, el almacenamiento externo de los medios y las estadísticas de la API.'
         keywords:
-            fr: 'Nathéo 2.2, API v2, écriture, feuille de route'
-            en: 'Nathéo 2.2, API v2, write, roadmap'
-            es: 'Nathéo 2.2, API v2, escritura, hoja de ruta'
+            fr: 'Nathéo 2.2, IA, API v2, feuille de route'
+            en: 'Nathéo 2.2, AI, API v2, roadmap'
+            es: 'Nathéo 2.2, IA, API v2, hoja de ruta'
     blocks:
         - { block: 1, type: TEXT }

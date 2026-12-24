@@ -54,4 +54,18 @@ enum PageRender: int
      * Affichage du rendu mode 2 block côte à côte + 2 block côte à côte en dessous
      */
     case TWO_TWO_BLOCK = 8;
+
+    /**
+     * Nombre d'emplacements de blocs de la mise en page
+     * @return int
+     */
+    public function getBlockCount(): int
+    {
+        return match ($this) {
+            self::ONE_BLOCK => 1,
+            self::TWO_BLOCK, self::TWO_BLOCK_BOTTOM => 2,
+            self::THREE_BLOCK, self::THREE_BLOCK_BOTTOM, self::ONE_TWO_BLOCK, self::TWO_ONE_BLOCK => 3,
+            self::TWO_TWO_BLOCK => 4,
+        };
+    }
 }

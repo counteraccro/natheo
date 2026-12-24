@@ -53,7 +53,6 @@ trait PageFixturesTrait
             'category' => self::getFaker()->randomDigit(),
             'landingPage' => false,
             'isOpenComment' => self::getFaker()->boolean(),
-            'nbComment' => self::getFaker()->randomNumber(2),
             'ruleComment' => CommentStatus::WAIT_VALIDATION->value,
             'headerImg' => self::getFaker()->filePath(),
         ];
@@ -360,7 +359,8 @@ trait PageFixturesTrait
     }
 
     /**
-     * Brouillon d'une page publiée : titres « Brouillon <locale> » et un seul bloc texte
+     * Brouillon d'une page publiée, au format du contenu de l'API d'administration : titres « Brouillon <locale> »
+     * et un seul bloc texte
      * @param Page $page
      * @param int[] $menuIds menus du brouillon
      * @return PageDraft
@@ -368,30 +368,31 @@ trait PageFixturesTrait
     public function createPageDraft(Page $page, array $menuIds = []): PageDraft
     {
         $translations = [];
-        $contentTranslations = [];
+        $texts = [];
         foreach ($page->getPageTranslations() as $translation) {
             $translations[] = [
                 'locale' => $translation->getLocale(),
-                'titre' => 'Brouillon ' . $translation->getLocale(),
-                'url' => $translation->getUrl(),
+                'title' => 'Brouillon ' . $translation->getLocale(),
+                'slug' => $translation->getUrl(),
+                'metas' => null,
             ];
-            $contentTranslations[] = ['locale' => $translation->getLocale(), 'text' => 'Texte du brouillon'];
+            $texts[] = ['locale' => $translation->getLocale(), 'text' => 'Texte du brouillon'];
         }
         $draft = (new PageDraft())->setPage($page)->setData([
-            'id' => $page->getId(),
-            'render' => PageRender::ONE_BLOCK->value,
-            'status' => PageStatus::PUBLISH->value,
-            'category' => $page->getCategory(),
-            'ruleComment' => $page->getRuleComment(),
-            'landingPage' => false,
-            'isOpenComment' => true,
-            'pageTranslations' => $translations,
-            'pageContents' => [
+            'category' => PageCategory::tryFrom((int) $page->getCategory())?->getSlug() ?? 'page',
+            'render' => PageRender::ONE_BLOCK->getSlug(),
+            'headerImage' => $page->getHeaderImg(),
+            'comments' => [
+                'open' => true,
+                'rule' => CommentStatus::tryFrom((int) $page->getRuleComment())?->getSlug() ?? 'wait_validation',
+            ],
+            'translations' => $translations,
+            'blocks' => [
                 [
-                    'renderBlock' => 1,
-                    'renderOrder' => 1,
-                    'type' => PageContentType::TEXT->value,
-                    'pageContentTranslations' => $contentTranslations,
+                    'id' => null,
+                    'slot' => 1,
+                    'type' => PageContentType::TEXT->getSlug(),
+                    'content' => ['translations' => $texts, 'faq' => null, 'category' => null],
                 ],
             ],
             'tags' => [],

@@ -13,15 +13,15 @@ faq-product:
                         es: '¿Qué necesito para instalar Nathéo?'
                     answer:
                         fr: |
-                            PHP 8.4 ou plus récent, Composer 2.8, Yarn 1.22 et une base de données parmi MySQL 8.2, MariaDB 10.11 et PostgreSQL 15.2, au minimum. Les extensions PHP demandées sont listées dans le [guide d'installation](/fr/documentation/installation).
+                            PHP 8.4 ou plus récent, Composer 2.8, Yarn 1.22 et une base de données parmi MySQL 8.4, MariaDB 10.11 et PostgreSQL 15.2, au minimum. Les extensions PHP demandées sont listées dans le [guide d'installation](/fr/documentation/installation).
 
                             En développement, la commande `php bin/console natheo:install` crée la base, son schéma et ce site de démonstration. En production, l'installation passe par l'assistant d'installation.
                         en: |
-                            PHP 8.4 or later, Composer 2.8, Yarn 1.22 and a database among MySQL 8.2, MariaDB 10.11 and PostgreSQL 15.2, at least. The required PHP extensions are listed in the [installation guide](/en/documentation/installation).
+                            PHP 8.4 or later, Composer 2.8, Yarn 1.22 and a database among MySQL 8.4, MariaDB 10.11 and PostgreSQL 15.2, at least. The required PHP extensions are listed in the [installation guide](/en/documentation/installation).
 
                             For development, the `php bin/console natheo:install` command creates the database, its schema and this demo site. In production, installation goes through the installation wizard.
                         es: |
-                            PHP 8.4 o superior, Composer 2.8, Yarn 1.22 y una base de datos entre MySQL 8.2, MariaDB 10.11 y PostgreSQL 15.2, como mínimo. Las extensiones de PHP necesarias se indican en la [guía de instalación](/es/documentation/instalacion).
+                            PHP 8.4 o superior, Composer 2.8, Yarn 1.22 y una base de datos entre MySQL 8.4, MariaDB 10.11 y PostgreSQL 15.2, como mínimo. Las extensiones de PHP necesarias se indican en la [guía de instalación](/es/documentation/instalacion).
 
                             En desarrollo, el comando `php bin/console natheo:install` crea la base, su esquema y este sitio de demostración. En producción, la instalación se hace con el asistente de instalación.
                 -   title:
@@ -47,11 +47,11 @@ faq-product:
                         es: 'Mi proveedor de alojamiento ofrece una versión más antigua de MySQL o MariaDB. ¿Funcionará Nathéo?'
                     answer:
                         fr: |
-                            Les versions minimales sont MySQL 8.2, MariaDB 10.11 et PostgreSQL 15.2. Nathéo n'est pas testé sur des versions plus anciennes, et elles ne sont pas supportées. Demandez à votre hébergeur s'il propose une version plus récente, ou s'il fournit PostgreSQL.
+                            Les versions minimales sont MySQL 8.4, MariaDB 10.11 et PostgreSQL 15.2. Nathéo n'est pas testé sur des versions plus anciennes, et elles ne sont pas supportées. Demandez à votre hébergeur s'il propose une version plus récente, ou s'il fournit PostgreSQL.
                         en: |
-                            The minimum versions are MySQL 8.2, MariaDB 10.11 and PostgreSQL 15.2. Nathéo is not tested on older versions, and they are not supported. Ask your host whether they offer a more recent version, or whether they provide PostgreSQL.
+                            The minimum versions are MySQL 8.4, MariaDB 10.11 and PostgreSQL 15.2. Nathéo is not tested on older versions, and they are not supported. Ask your host whether they offer a more recent version, or whether they provide PostgreSQL.
                         es: |
-                            Las versiones mínimas son MySQL 8.2, MariaDB 10.11 y PostgreSQL 15.2. Nathéo no se prueba en versiones más antiguas, y no tienen soporte. Pregunte a su proveedor si ofrece una versión más reciente, o si dispone de PostgreSQL.
+                            Las versiones mínimas son MySQL 8.4, MariaDB 10.11 y PostgreSQL 15.2. Nathéo no se prueba en versiones más antiguas, y no tienen soporte. Pregunte a su proveedor si ofrece una versión más reciente, o si dispone de PostgreSQL.
                 -   title:
                         fr: 'Comment mettre à jour Nathéo ?'
                         en: 'How do I update Nathéo?'
@@ -112,11 +112,11 @@ faq-product:
                         es: '¿Puedo modificar una página publicada sin que los visitantes vean mis cambios?'
                     answer:
                         fr: |
-                            Oui. Quand une page est publiée, vos enregistrements vont dans un brouillon et la version en ligne ne change pas. Un bandeau en haut de l'éditeur signale ce brouillon. Vous pouvez le prévisualiser sur le site, le publier pour remplacer la version en ligne, ou l'abandonner.
+                            Oui. Quand une page est publiée, vos enregistrements vont dans un brouillon et la version en ligne ne change pas. Un bandeau en haut de l'éditeur signale ce brouillon. Il se prévisualise sur le site avant sa publication.
                         en: |
-                            Yes. When a page is published, your saves go into a draft and the live version does not change. A banner at the top of the editor flags this draft. You can preview it on the site, publish it to replace the live version, or discard it.
+                            Yes. When a page is published, your saves go into a draft and the live version does not change. A banner at the top of the editor flags this draft. It can be previewed on the site before it is published.
                         es: |
-                            Sí. Cuando una página está publicada, lo que guarda va a un borrador y la versión en línea no cambia. Una franja en la parte superior del editor señala este borrador. Puede previsualizarlo en el sitio, publicarlo para sustituir la versión en línea o descartarlo.
+                            Sí. Cuando una página está publicada, lo que guarda va a un borrador y la versión en línea no cambia. Una franja en la parte superior del editor señala este borrador. Se previsualiza en el sitio antes de publicarlo.
                 -   title:
                         fr: 'Dans quelles langues puis-je publier ?'
                         en: 'Which languages can I publish in?'
@@ -134,22 +134,22 @@ faq-product:
                         es: '¿Quién puede publicar una página?'
                     answer:
                         fr: |
-                            Sans l'option « Validation des pages », chaque utilisateur publie ses propres pages, et un administrateur peut publier celles de tout le monde. Avec cette option, un contributeur soumet sa page. Un administrateur la retrouve dans le bloc « Pages à valider » du tableau de bord, puis la valide ou la refuse en indiquant un motif.
+                            Sans l'option « Validation des pages », chaque utilisateur publie ses propres pages, et un administrateur peut publier celles de tout le monde. Avec cette option, un contributeur soumet sa page. Un administrateur la retrouve dans le bloc « Pages en attente de validation » du tableau de bord, puis la valide ou la refuse en indiquant un motif.
                         en: |
-                            Without the "Page validation" option, each user publishes their own pages, and an administrator can publish everyone's. With this option, a contributor submits their page. An administrator finds it in the "Pages to review" block of the dashboard, then approves it or rejects it with a reason.
+                            Without the "Page approval" option, each user publishes their own pages, and an administrator can publish everyone's. With this option, a contributor submits their page. An administrator finds it in the "Pages awaiting approval" block of the dashboard, then approves it or rejects it with a reason.
                         es: |
-                            Sin la opción «Validación de páginas», cada usuario publica sus propias páginas, y un administrador puede publicar las de todos. Con esta opción, un colaborador envía su página. Un administrador la encuentra en el bloque «Páginas por validar» del panel de control y luego la valida o la rechaza indicando un motivo.
+                            Sin la opción «Validación de las páginas», cada usuario publica sus propias páginas, y un administrador puede publicar las de todos. Con esta opción, un colaborador envía su página. Un administrador la encuentra en el bloque «Páginas pendientes de validación» del panel de control y luego la valida o la rechaza indicando un motivo.
                 -   title:
                         fr: 'Comment les commentaires sont-ils modérés ?'
                         en: 'How are comments moderated?'
                         es: '¿Cómo se moderan los comentarios?'
                     answer:
                         fr: |
-                            Les commentaires s'ouvrent pour tout le site dans les options système, puis page par page. Chaque page indique si un nouveau commentaire est publié tout de suite ou s'il attend une validation, et l'option « Forcer la validation des nouveaux commentaires » impose la validation partout. La modération se fait dans l'écran « Commentaires » de l'administration, ou directement sous la page pour un administrateur connecté.
+                            Les commentaires s'ouvrent pour tout le site dans les options système, puis page par page. Chaque page indique si un nouveau commentaire est publié tout de suite ou s'il attend une validation, et l'option « Modération avant publication » impose la validation partout. La modération se fait dans l'écran « Commentaires » de l'administration, ou directement sous la page pour un administrateur connecté.
                         en: |
-                            Comments are opened for the whole site in the system options, then page by page. Each page says whether a new comment is published right away or waits for approval, and the "Require approval of new comments" option enforces approval everywhere. Moderation happens in the "Comments" screen of the administration, or directly under the page for a logged-in administrator.
+                            Comments are opened for the whole site in the system options, then page by page. Each page says whether a new comment is published right away or waits for approval, and the "Moderation before publishing" option enforces approval everywhere. Moderation happens in the "Comments" screen of the administration, or directly under the page for a logged-in administrator.
                         es: |
-                            Los comentarios se abren para todo el sitio en las opciones de sistema, y después página por página. Cada página indica si un comentario nuevo se publica en el acto o espera una validación, y la opción «Exigir la validación de los nuevos comentarios» impone la validación en todas partes. La moderación se hace en la pantalla «Comentarios» de la administración, o directamente debajo de la página para un administrador conectado.
+                            Los comentarios se abren para todo el sitio en las opciones del sistema, y después página por página. Cada página indica si un comentario nuevo se publica en el acto o espera una validación, y la opción «Moderación antes de publicar» impone la validación en todas partes. La moderación se hace en la pantalla «Comentarios» de la administración, o directamente debajo de la página para un administrador conectado.
         -   title: { fr: 'API et thèmes', en: 'API and themes', es: 'API y temas' }
             questions:
                 -   title:
@@ -169,22 +169,22 @@ faq-product:
                         es: '¿Cuántos temas se incluyen?'
                     answer:
                         fr: |
-                            Trois. Natheo-Horizon est le thème par défaut, celui de ce site. StormFront est un deuxième thème complet. Natheo-Base affiche tout le contenu en HTML sémantique, sans style, et sert de point de départ pour écrire votre propre thème. Le thème actif se choisit dans l'option « Thème de votre site », et le guide [Créer un thème](/fr/documentation/creer-un-theme) explique comment en ajouter un.
+                            Trois. Natheo-Horizon est le thème par défaut, celui de ce site. StormFront est un deuxième thème complet. Natheo-Base affiche tout le contenu en HTML sémantique, sans style, et sert de point de départ pour écrire votre propre thème. Le thème actif se choisit dans l'option « Thème du site », et le guide [Créer un thème](/fr/documentation/creer-un-theme) explique comment en ajouter un.
                         en: |
-                            Three. Natheo-Horizon is the default theme, the one on this site. StormFront is a second complete theme. Natheo-Base displays all the content in semantic HTML, without styling, and is the starting point for writing your own theme. The active theme is chosen in the "Theme of your site" option, and the [Creating a theme](/en/documentation/creating-a-theme) guide explains how to add one.
+                            Three. Natheo-Horizon is the default theme, the one on this site. StormFront is a second complete theme. Natheo-Base displays all the content in semantic HTML, without styling, and is the starting point for writing your own theme. The active theme is chosen in the "Site theme" option, and the [Creating a theme](/en/documentation/creating-a-theme) guide explains how to add one.
                         es: |
-                            Tres. Natheo-Horizon es el tema por defecto, el de este sitio. StormFront es un segundo tema completo. Natheo-Base muestra todo el contenido en HTML semántico, sin estilo, y sirve de punto de partida para escribir su propio tema. El tema activo se elige en la opción «Tema de su sitio», y la guía [Crear un tema](/es/documentation/crear-un-tema) explica cómo añadir uno.
+                            Tres. Natheo-Horizon es el tema por defecto, el de este sitio. StormFront es un segundo tema completo. Natheo-Base muestra todo el contenido en HTML semántico, sin estilo, y sirve de punto de partida para escribir su propio tema. El tema activo se elige en la opción «Tema del sitio», y la guía [Crear un tema](/es/documentation/crear-un-tema) explica cómo añadir uno.
                 -   title:
                         fr: 'Puis-je modifier un écran de l''administration ?'
                         en: 'Can I change an administration screen?'
                         es: '¿Puedo modificar una pantalla de la administración?'
                     answer:
                         fr: |
-                            Oui, sans toucher au code de Nathéo. Un contrôleur placé dans `src/Overwrite/Controller/` peut remplacer un écran existant, et la correspondance entre l'ancienne route et la nouvelle se déclare dans `config/cms/overwrite.yaml`. Le guide de [configuration](/fr/documentation/configuration) donne un exemple.
+                            Oui, sans toucher au code de Nathéo. Un fichier placé dans `assets/overwrite/vue/Components/Admin/` remplace l'écran ou le composant du back-office qui a le même chemin. Côté serveur, `config/cms/overwrite.yaml` donne à une opération de l'API un autre provider ou processor, rangé dans `src/Overwrite/`. Le guide de [configuration](/fr/documentation/configuration) décrit l'exemple livré avec Nathéo.
                         en: |
-                            Yes, without touching Nathéo's code. A controller placed in `src/Overwrite/Controller/` can replace an existing screen, and the mapping between the old route and the new one is declared in `config/cms/overwrite.yaml`. The [configuration](/en/documentation/configuration) guide gives an example.
+                            Yes, without touching Nathéo's code. A file placed in `assets/overwrite/vue/Components/Admin/` replaces the back-office screen or component with the same path. On the server side, `config/cms/overwrite.yaml` gives an API operation another provider or processor, stored in `src/Overwrite/`. The [configuration](/en/documentation/configuration) guide describes the example shipped with Nathéo.
                         es: |
-                            Sí, sin tocar el código de Nathéo. Un controlador colocado en `src/Overwrite/Controller/` puede sustituir una pantalla existente, y la correspondencia entre la ruta antigua y la nueva se declara en `config/cms/overwrite.yaml`. La guía de [configuración](/es/documentation/configuracion) da un ejemplo.
+                            Sí, sin tocar el código de Nathéo. Un archivo colocado en `assets/overwrite/vue/Components/Admin/` sustituye a la pantalla o al componente del back-office con la misma ruta. En el servidor, `config/cms/overwrite.yaml` da a una operación de la API otro provider o processor, guardado en `src/Overwrite/`. La guía de [configuración](/es/documentation/configuracion) describe el ejemplo incluido en Nathéo.
                 -   title:
                         fr: 'Nathéo est-il gratuit ?'
                         en: 'Is Nathéo free?'

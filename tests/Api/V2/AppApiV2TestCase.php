@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Classe de base des tests de l'API v2 (API Platform)
  */
 
@@ -13,11 +13,37 @@ use ApiPlatform\JsonSchema\BackwardCompatibleSchemaFactory;
 use ApiPlatform\JsonSchema\Schema;
 use ApiPlatform\Test\Constraint\MatchesJsonSchema;
 use App\Entity\Admin\System\User;
-use App\Tests\Controller\Api\AppApiTestCase;
+use App\Enum\Admin\System\ApiToken\ApiTokenScope;
+use App\Service\Global\Token\TokenHasher;
+use App\Tests\AppWebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
-class AppApiV2TestCase extends AppApiTestCase
+class AppApiV2TestCase extends AppWebTestCase
 {
+    /**
+     * Code pour générer un header avec un mauvais token
+     * @var int
+     */
+    protected const int HEADER_WRONG = 1;
+
+    /**
+     * Code pour générer un header avec un token accès lecture
+     * @var int
+     */
+    protected const int HEADER_READ = 2;
+
+    /**
+     * Code pour générer un header avec un token accès écriture
+     * @var int
+     */
+    protected const int HEADER_WRITE = 3;
+
+    /**
+     * Code pour générer un header avec un token accès admin
+     * @var int
+     */
+    protected const int HEADER_ADMIN = 4;
+
     /**
      * Préfixe des routes de l'API v2
      * @var string
@@ -29,6 +55,57 @@ class AppApiV2TestCase extends AppApiTestCase
      * @var int
      */
     protected const int HEADER_NONE = 0;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        // Le rate limiter est stocké en cache fichier, on repart d'un état vierge à chaque test
+        $this->container->get('cache.rate_limiter')->clear();
+    }
+
+    /**
+     * Génère le header pour tester les APIs
+     * @param int $typeHeader
+     * @return array
+     */
+    protected function getCustomHeaders(int $typeHeader = self::HEADER_READ): array
+    {
+        $role = match ($typeHeader) {
+            self::HEADER_READ => 'ROLE_READ_API',
+            self::HEADER_WRITE => 'ROLE_WRITE_API',
+            self::HEADER_ADMIN => 'ROLE_ADMIN_API',
+            default => null,
+        };
+
+        $token = $typeHeader === self::HEADER_WRONG ? '123' : '';
+        if ($role !== null) {
+            $token = self::getFaker()->uuid();
+            $this->createApiToken(['token' => TokenHasher::hash($token), 'roles' => [$role], 'disabled' => false]);
+        }
+
+        return [
+            'HTTP_Accept' => 'application/json',
+            'HTTP_Content-Type' => 'application/json',
+            'HTTP_Authorization' => 'Bearer ' . $token,
+        ];
+    }
+
+    /**
+     * Génère l'access token d'une session valide pour l'utilisateur du back-office
+     * @param User $user
+     * @param string $role rôle du token d'API de la session
+     * @return string
+     */
+    protected function createUserToken(User $user, string $role = 'ROLE_WRITE_API'): string
+    {
+        $accessToken = self::getFaker()->uuid();
+        $this->createUserSession([
+            'user' => $user,
+            'apiToken' => $this->createApiToken(['roles' => [$role], 'disabled' => false]),
+            'accessTokenHash' => TokenHasher::hash($accessToken),
+        ]);
+        return $accessToken;
+    }
 
     /**
      * Envoie une requête à l'API v2 et retourne la réponse
@@ -76,6 +153,43 @@ class AppApiV2TestCase extends AppApiTestCase
     protected function sessionHeaders(User $user, string $role = 'ROLE_READ_API'): array
     {
         return ['HTTP_Authorization' => 'Bearer ' . $this->createUserToken($user, $role)];
+    }
+
+    /**
+     * En-tête Authorization avec l'access token d'une nouvelle session de l'utilisateur ouverte par un token
+     * back-office, à passer dans $headers de requestV2()
+     * @param User $user
+     * @return array<string, string>
+     */
+    protected function adminSessionHeaders(User $user): array
+    {
+        $accessToken = self::getFaker()->uuid();
+        $this->createUserSession([
+            'user' => $user,
+            'apiToken' => $this->createApiToken([
+                'roles' => [],
+                'scope' => ApiTokenScope::BACK_OFFICE,
+                'disabled' => false,
+            ]),
+            'accessTokenHash' => TokenHasher::hash($accessToken),
+        ]);
+        return ['HTTP_Authorization' => 'Bearer ' . $accessToken];
+    }
+
+    /**
+     * En-tête Authorization avec un token back-office seul, sans session, à passer dans $headers de requestV2()
+     * @return array<string, string>
+     */
+    protected function backOfficeTokenHeaders(): array
+    {
+        $token = self::getFaker()->uuid();
+        $this->createApiToken([
+            'token' => TokenHasher::hash($token),
+            'roles' => [],
+            'scope' => ApiTokenScope::BACK_OFFICE,
+            'disabled' => false,
+        ]);
+        return ['HTTP_Authorization' => 'Bearer ' . $token];
     }
 
     /**
@@ -145,18 +259,16 @@ class AppApiV2TestCase extends AppApiTestCase
             ->get('api_platform.metadata.resource.metadata_collection_factory')
             ->create($resourceClass)
             ->getOperation($operationName, $collection);
-        $schema = $this->container
-            ->get('api_platform.json_schema.schema_factory')
-            ->buildSchema(
-                $resourceClass,
-                'jsonld',
-                Schema::TYPE_OUTPUT,
-                $operation,
-                null,
-                ($operation->getNormalizationContext() ?? []) + [
-                    BackwardCompatibleSchemaFactory::SCHEMA_DRAFT4_VERSION => true,
-                ],
-            );
+        $schema = $this->container->get('api_platform.json_schema.schema_factory')->buildSchema(
+            $resourceClass,
+            'jsonld',
+            Schema::TYPE_OUTPUT,
+            $operation,
+            null,
+            ($operation->getNormalizationContext() ?? []) + [
+                BackwardCompatibleSchemaFactory::SCHEMA_DRAFT4_VERSION => true,
+            ],
+        );
 
         $this->assertThat($this->decode($this->client->getResponse()), new MatchesJsonSchema($schema->getArrayCopy()));
     }
