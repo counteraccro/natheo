@@ -5,7 +5,7 @@ declare(strict_types=1);
  * @author Gourdon Aymeric
  * @version 1.10
  * Données des tests de bout en bout : options du site, emails, comptes de accounts.json, compte et lien de
- * password-reset.json, tags, FAQ, commentaires, médias, menus, notifications et logs des parcours
+ * password-reset.json, tags, FAQ, commentaires, médias, carrousel, menus, notifications et logs des parcours
  */
 
 use App\Entity\Admin\Content\Faq\Faq;
@@ -296,6 +296,11 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
             $this->createPage($contributor, ['disabled' => false, 'headerImg' => $url]);
         }
         $this->createVideo($this->createMediaFolder(null, $admin, ['name' => 'Vidéos']), $admin);
+
+        $first = $this->createTitledMedia($folder, $admin, 'Vue du port', [20, 90, 160]);
+        $second = $this->createTitledMedia($folder, $admin, 'Vue du phare', [160, 90, 20]);
+        $carousel = $this->createCarousel($admin, 'Carrousel Interne', [$first, $second]);
+        $this->createCarouselCaption($carousel->getCarouselImages()->first(), 'Le port au matin');
     }
 
     /**
