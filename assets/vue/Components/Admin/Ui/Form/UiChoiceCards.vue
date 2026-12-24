@@ -76,6 +76,12 @@ const cardClass = computed(() => {
         />
         {{ option.label }}
       </span>
+      <small
+        v-if="layout === 'card' && option.description"
+        class="text-[12.5px] leading-snug font-normal text-fg-muted"
+      >
+        {{ option.description }}
+      </small>
     </label>
   </div>
 </template>
