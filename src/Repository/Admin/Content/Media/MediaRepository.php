@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Repository\Admin\Content\Media;
 
 use App\Dto\Api\Admin\AdminCollectionQuery;
+use App\Entity\Admin\Content\Carousel\Carousel;
+use App\Entity\Admin\Content\Carousel\CarouselImage;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Faq\FaqQuestionTranslation;
 use App\Entity\Admin\Content\Media\Media;
@@ -152,7 +154,7 @@ class MediaRepository extends ServiceEntityRepository
     }
 
     /**
-     * Nombre de médias des dossiers donnés (voir findKeysInFolders()) affichés par une page ou une FAQ
+     * Nombre de médias des dossiers donnés (voir findKeysInFolders()) affichés par une page, une FAQ ou un carrousel
      * @param int[] $folderIds
      * @param \DateTimeImmutable|null $trashedAt
      * @return int
@@ -397,7 +399,7 @@ class MediaRepository extends ServiceEntityRepository
     }
 
     /**
-     * Conditions de chaque type d'usage, sur l'entité qui l'affiche (Page, Faq)
+     * Conditions de chaque type d'usage, sur l'entité qui l'affiche (Page, Faq, Carousel)
      * @param string $pathExpression expression DQL de la clé du fichier
      * @param string $alias alias de l'entité
      * @return array<string, array{class-string, string, string, string}> entité, relation des traductions,
@@ -485,6 +487,30 @@ class MediaRepository extends ServiceEntityRepository
                 $sub .
                 'fqt.answer ' .
                 $like .
+                ')',
+            ],
+            MediaUsageType::CAROUSEL->value => [
+                Carousel::class,
+                'carouselTranslations',
+                'title',
+                'EXISTS (SELECT ' .
+                $sub .
+                'ci.id FROM ' .
+                CarouselImage::class .
+                ' ' .
+                $sub .
+                'ci JOIN ' .
+                $sub .
+                'ci.media ' .
+                $sub .
+                'cim WHERE ' .
+                $sub .
+                'ci.carousel = ' .
+                $alias .
+                ' AND ' .
+                $sub .
+                'cim.path = ' .
+                $pathExpression .
                 ')',
             ],
         ];

@@ -20,7 +20,7 @@ class AdminModuleTest extends AppApiV2TestCase
      * Modules des contenus, rangés dans l'ordre du menu
      * @var string[]
      */
-    private const array CONTENT_MODULES = ['dashboard', 'menu', 'page', 'comment', 'tag', 'media', 'faq'];
+    private const array CONTENT_MODULES = ['dashboard', 'menu', 'page', 'comment', 'tag', 'media', 'faq', 'carousel'];
 
     /**
      * Refus sans session, avec un token seul et avec une session ouverte par un token public

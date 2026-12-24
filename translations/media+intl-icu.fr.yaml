@@ -30,7 +30,7 @@ media.detail.format: 'Format'
 media.detail.languages: 'Langue'
 media.detail.loading: 'Chargement du média'
 media.detail.move: 'Déplacer'
-media.detail.no_usage: 'Aucune page ni FAQ n’utilise ce média.'
+media.detail.no_usage: 'Aucune page, aucune FAQ et aucun carrousel n’utilise ce média.'
 media.detail.read_only: 'Ajouté par {login}. Son auteur ou un administrateur peut le modifier.'
 media.detail.reload: 'Recharger'
 media.detail.restore: 'Restaurer'
@@ -44,6 +44,7 @@ media.detail.trash: 'Mettre à la corbeille'
 media.detail.trashed: 'Mis à la corbeille le {date}. Le site n’affiche plus ce fichier.'
 media.detail.url: 'Adresse du fichier'
 media.detail.url_copied: 'Adresse copiée'
+media.detail.usage_carousel: 'Carrousel'
 media.detail.usage_faq_text: 'Réponse de FAQ'
 media.detail.usage_page_draft: 'Brouillon de page'
 media.detail.usage_page_header: 'En-tête de page'
@@ -57,7 +58,7 @@ media.dialog.empty_trash_text: '{count, plural, one {L’élément de la corbeil
 media.dialog.empty_trash_title: 'Vider la corbeille ?'
 media.dialog.trash_confirm: 'Mettre à la corbeille'
 media.dialog.trash_title: 'Mettre à la corbeille ?'
-media.dialog.trash_used: '{count, plural, one {« {title} » est utilisé} other {# médias sont utilisés}} {usages, plural, one {par # page ou FAQ} other {par # pages ou FAQ}}. Une fois à la corbeille, {count, plural, one {son fichier ne s’affichera plus} other {leurs fichiers ne s’afficheront plus}} dans ces contenus.'
+media.dialog.trash_used: '{count, plural, one {« {title} » est utilisé} other {# médias sont utilisés}} {usages, plural, one {par # page, FAQ ou carrousel} other {par # pages, FAQ ou carrousels}}. Une fois à la corbeille, {count, plural, one {son fichier ne s’affichera plus} other {leurs fichiers ne s’afficheront plus}} dans ces contenus.'
 media.error.allow_duplicate: "allowDuplicate vaut true ou false."
 media.error.alt_length: 'Le texte alternatif ne doit pas dépasser 255 caractères.'
 media.error.archive_empty: "Choisissez au moins un média ou un dossier."
@@ -66,7 +67,7 @@ media.error.cover.invalid: "La couverture doit être une image JPEG, PNG ou WebP
 media.error.cover.not_video: "Seule une vidéo a une image de couverture."
 media.error.cover.too_large: "La couverture ne doit pas dépasser {max} pixels de côté."
 media.error.delete_not_trashed: 'Mettez le média à la corbeille avant de le supprimer.'
-media.error.delete_used: '{count, plural, one {Ce média est utilisé par # page ou FAQ.} other {Ce média est utilisé par # pages ou FAQ.}}'
+media.error.delete_used: '{count, plural, one {Ce média est utilisé par # page, FAQ ou carrousel.} other {Ce média est utilisé par # pages, FAQ ou carrousels.}}'
 media.error.duplicate: "Ce fichier est déjà dans la médiathèque."
 media.error.file.pixels: "L'image ne doit pas dépasser {max} millions de pixels."
 media.error.file.required: "Choisissez un fichier."
@@ -74,7 +75,7 @@ media.error.file.size: "Le fichier ne doit pas dépasser {size} Mo."
 media.error.file.type: "Ce type de fichier n'est pas accepté. Extensions acceptées : {extensions}."
 media.error.file.upload: "Le fichier n'a pas été reçu en entier."
 media.error.folder.delete_not_trashed: 'Mettez le dossier à la corbeille avant de le supprimer.'
-media.error.folder.delete_used: '{count, plural, one {# média de ce dossier est utilisé par une page ou une FAQ.} other {# médias de ce dossier sont utilisés par des pages ou des FAQ.}}'
+media.error.folder.delete_used: '{count, plural, one {# média de ce dossier est utilisé par une page, une FAQ ou un carrousel.} other {# médias de ce dossier sont utilisés par des pages, des FAQ ou des carrousels.}}'
 media.error.folder.forbidden: "Vous n'avez pas les droits sur ce dossier."
 media.error.folder.forbidden_content: '{count, plural, one {# élément de ce dossier appartient à un autre utilisateur.} other {# éléments de ce dossier appartiennent à d''autres utilisateurs.}}'
 media.error.folder.name_blank: 'Le nom du dossier est obligatoire.'
@@ -160,7 +161,7 @@ media.folder_dialog.rename: 'Renommer'
 media.folder_dialog.rename_help: 'Les adresses des médias du dossier ne changent pas.'
 media.folder_dialog.rename_title: 'Renommer le dossier'
 media.folder_dialog.renamed: 'Dossier renommé'
-media.index.description: 'Fichiers utilisés par les pages et les FAQ du site. Renommer ou déplacer un dossier ne change pas l’adresse de ses fichiers.'
+media.index.description: 'Fichiers utilisés par les pages, les FAQ et les carrousels du site. Renommer ou déplacer un dossier ne change pas l’adresse de ses fichiers.'
 media.index.title: 'Médiathèque'
 media.list.author: 'Auteur'
 media.list.created_at: 'Ajouté le'
@@ -190,8 +191,10 @@ media.notify.not_trashed: '{count, plural, one {# élément non mis à la corbei
 media.notify.restored: '{count, plural, one {# élément restauré} other {# éléments restaurés}}'
 media.notify.restored_root: '{count, plural, one {# élément remis à la racine, car son dossier est encore à la corbeille.} other {# éléments remis à la racine, car leur dossier est encore à la corbeille.}}'
 media.notify.trashed: '{count, plural, one {# élément mis à la corbeille} other {# éléments mis à la corbeille}}'
+media.picker.add: '{count, plural, =0 {Ajouter} one {Ajouter # image} other {Ajouter # images}}'
 media.picker.cancel: 'Annuler'
 media.picker.chosen: 'Choix : {title}'
+media.picker.clear: 'Effacer'
 media.picker.empty_file: 'Aucun document dans ce dossier.'
 media.picker.empty_img: 'Aucune image dans ce dossier.'
 media.picker.empty_search_file: 'Aucun document ne correspond à cette recherche.'
@@ -200,14 +203,19 @@ media.picker.empty_search_video: "Aucune vidéo ne correspond à cette recherche
 media.picker.empty_video: "Aucune vidéo dans ce dossier."
 media.picker.hint_file: 'Les images s’insèrent avec le bouton « Image ».'
 media.picker.hint_img: 'Les documents s’insèrent avec le bouton « Lien ».'
+media.picker.hint_many: 'Les images sont ajoutées dans l''ordre où vous les choisissez.'
 media.picker.hint_video: "Une vidéo YouTube ou Dailymotion s’insère par son adresse, dans la fenêtre « Vidéo »."
 media.picker.path_label: 'Dossier ouvert'
 media.picker.search_file: 'Rechercher un document'
 media.picker.search_img: 'Rechercher une image'
 media.picker.search_video: "Rechercher une vidéo"
+media.picker.selected: '{count, plural, one {# image choisie.} other {# images choisies.}}'
+media.picker.selected_max: 'Maximum atteint.'
 media.picker.submit: 'Choisir'
+media.picker.taken: 'Déjà ajoutée'
 media.picker.title_file: 'Choisir un document'
 media.picker.title_img: 'Choisir une image'
+media.picker.title_many: 'Choisir des images'
 media.picker.title_video: "Choisir une vidéo"
 media.picker.upload_file: 'Ajouter des documents'
 media.picker.upload_img: 'Ajouter des images'

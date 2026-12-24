@@ -82,6 +82,28 @@ class AdminMediaUsageGetCollectionTest extends AdminMediaTestCase
     }
 
     /**
+     * Carrousel qui contient l'image, une image absente n'y étant pas comptée
+     * @return void
+     */
+    public function testCarousel(): void
+    {
+        $headers = $this->contributorHeaders($user);
+        $media = $this->createTitledMedia(null, $user, 'Plage');
+        $other = $this->createMedia(null, $user, fileName: 'autre.png');
+        $carousel = $this->createCarousel($user, 'Accueil', [$media]);
+
+        $usages = fn(int $id) => array_map(
+            fn(array $usage) => [$usage['type'], $usage['id'], $usage['title']],
+            $this->decode($this->requestV2('GET', '/admin/media_usages?media=' . $id, headers: $headers))['member'],
+        );
+        $this->assertSame([['carousel', $carousel->getId(), 'Accueil']], $usages($media->getId()));
+        $this->assertSame([], $usages($other->getId()));
+
+        $content = $this->decode($this->requestV2('GET', '/admin/medias/' . $media->getId(), headers: $headers));
+        $this->assertSame(1, $content['usageCount']);
+    }
+
+    /**
      * Session back-office et rôle contributeur exigés
      * @return void
      */

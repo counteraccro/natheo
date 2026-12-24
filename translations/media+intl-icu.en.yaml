@@ -30,7 +30,7 @@ media.detail.format: 'Format'
 media.detail.languages: 'Language'
 media.detail.loading: 'Loading the media'
 media.detail.move: 'Move'
-media.detail.no_usage: 'No page or FAQ uses this media.'
+media.detail.no_usage: 'No page, FAQ or carousel uses this media.'
 media.detail.read_only: 'Added by {login}. Its author or an administrator can change it.'
 media.detail.reload: 'Reload'
 media.detail.restore: 'Restore'
@@ -44,6 +44,7 @@ media.detail.trash: 'Move to trash'
 media.detail.trashed: 'Moved to the trash on {date}. The site no longer shows this file.'
 media.detail.url: 'File address'
 media.detail.url_copied: 'Address copied'
+media.detail.usage_carousel: 'Carousel'
 media.detail.usage_faq_text: 'FAQ answer'
 media.detail.usage_page_draft: 'Page draft'
 media.detail.usage_page_header: 'Page header'
@@ -57,7 +58,7 @@ media.dialog.empty_trash_text: '{count, plural, one {The item in the trash and i
 media.dialog.empty_trash_title: 'Empty the trash?'
 media.dialog.trash_confirm: 'Move to trash'
 media.dialog.trash_title: 'Move to trash?'
-media.dialog.trash_used: '{count, plural, one {“{title}” is used} other {# media are used}} {usages, plural, one {by # page or FAQ} other {by # pages or FAQs}}. Once in the trash, {count, plural, one {its file will no longer show} other {their files will no longer show}} in these contents.'
+media.dialog.trash_used: '{count, plural, one {“{title}” is used} other {# media are used}} {usages, plural, one {by # page, FAQ or carousel} other {by # pages, FAQs or carousels}}. Once in the trash, {count, plural, one {its file will no longer show} other {their files will no longer show}} in these contents.'
 media.error.allow_duplicate: "allowDuplicate is true or false."
 media.error.alt_length: 'The alternative text must not exceed 255 characters.'
 media.error.archive_empty: "Choose at least one media or folder."
@@ -66,7 +67,7 @@ media.error.cover.invalid: "The cover must be a JPEG, PNG or WebP image."
 media.error.cover.not_video: "Only a video has a cover image."
 media.error.cover.too_large: "The cover must not exceed {max} pixels per side."
 media.error.delete_not_trashed: 'Move the media to the trash before deleting it.'
-media.error.delete_used: '{count, plural, one {This media is used by # page or FAQ.} other {This media is used by # pages or FAQs.}}'
+media.error.delete_used: '{count, plural, one {This media is used by # page, FAQ or carousel.} other {This media is used by # pages, FAQs or carousels.}}'
 media.error.duplicate: "This file is already in the media library."
 media.error.file.pixels: "The image must not exceed {max} million pixels."
 media.error.file.required: "Choose a file."
@@ -74,7 +75,7 @@ media.error.file.size: "The file must not exceed {size} MB."
 media.error.file.type: "This file type is not accepted. Accepted extensions: {extensions}."
 media.error.file.upload: "The file was not fully received."
 media.error.folder.delete_not_trashed: 'Move the folder to the trash before deleting it.'
-media.error.folder.delete_used: '{count, plural, one {# media in this folder is used by a page or a FAQ.} other {# media in this folder are used by pages or FAQs.}}'
+media.error.folder.delete_used: '{count, plural, one {# media in this folder is used by a page, a FAQ or a carousel.} other {# media in this folder are used by pages, FAQs or carousels.}}'
 media.error.folder.forbidden: "You do not have rights on this folder."
 media.error.folder.forbidden_content: '{count, plural, one {# item in this folder belongs to another user.} other {# items in this folder belong to other users.}}'
 media.error.folder.name_blank: 'The folder name is required.'
@@ -160,7 +161,7 @@ media.folder_dialog.rename: 'Rename'
 media.folder_dialog.rename_help: 'The addresses of the folder media do not change.'
 media.folder_dialog.rename_title: 'Rename the folder'
 media.folder_dialog.renamed: 'Folder renamed'
-media.index.description: 'Files used by the pages and FAQs of the site. Renaming or moving a folder does not change the address of its files.'
+media.index.description: 'Files used by the pages, FAQs and carousels of the site. Renaming or moving a folder does not change the address of its files.'
 media.index.title: 'Media library'
 media.list.author: 'Author'
 media.list.created_at: 'Added on'
@@ -190,8 +191,10 @@ media.notify.not_trashed: '{count, plural, one {# item not moved to trash} other
 media.notify.restored: '{count, plural, one {# item restored} other {# items restored}}'
 media.notify.restored_root: '{count, plural, one {# item put back at the root, because its folder is still in the trash.} other {# items put back at the root, because their folder is still in the trash.}}'
 media.notify.trashed: '{count, plural, one {# item moved to trash} other {# items moved to trash}}'
+media.picker.add: '{count, plural, =0 {Add} one {Add # image} other {Add # images}}'
 media.picker.cancel: 'Cancel'
 media.picker.chosen: 'Chosen: {title}'
+media.picker.clear: 'Clear'
 media.picker.empty_file: 'No document in this folder.'
 media.picker.empty_img: 'No image in this folder.'
 media.picker.empty_search_file: 'No document matches this search.'
@@ -200,14 +203,19 @@ media.picker.empty_search_video: "No video matches this search."
 media.picker.empty_video: "No video in this folder."
 media.picker.hint_file: 'Images are inserted with the “Image” button.'
 media.picker.hint_img: 'Documents are inserted with the “Link” button.'
+media.picker.hint_many: 'Images are added in the order you choose them.'
 media.picker.hint_video: "A YouTube or Dailymotion video is inserted by its address, in the “Video” window."
 media.picker.path_label: 'Open folder'
 media.picker.search_file: 'Search a document'
 media.picker.search_img: 'Search an image'
 media.picker.search_video: "Search for a video"
+media.picker.selected: '{count, plural, one {# image chosen.} other {# images chosen.}}'
+media.picker.selected_max: 'Maximum reached.'
 media.picker.submit: 'Choose'
+media.picker.taken: 'Already added'
 media.picker.title_file: 'Choose a document'
 media.picker.title_img: 'Choose an image'
+media.picker.title_many: 'Choose images'
 media.picker.title_video: "Choose a video"
 media.picker.upload_file: 'Add documents'
 media.picker.upload_img: 'Add images'

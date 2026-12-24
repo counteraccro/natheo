@@ -196,8 +196,14 @@ final class AdminMedia implements VersionedResourceInterface
 {
     use AdminTranslationsTrait;
 
+    /**
+     * Groupe de sérialisation du média affiché dans une autre ressource
+     * @var string
+     */
+    public const string EMBED_GROUP = 'admin_media:embed';
+
     #[ApiProperty(required: true, identifier: true)]
-    #[Groups(['admin_media:read', 'admin_media:list'])]
+    #[Groups(['admin_media:read', 'admin_media:list', self::EMBED_GROUP])]
     public int $id = 0;
 
     /**
@@ -211,14 +217,14 @@ final class AdminMedia implements VersionedResourceInterface
      * Titre dans la langue de contenu, à défaut dans la langue par défaut du site
      */
     #[ApiProperty(required: true)]
-    #[Groups(['admin_media:read', 'admin_media:list'])]
+    #[Groups(['admin_media:read', 'admin_media:list', self::EMBED_GROUP])]
     public string $title = '';
 
     /**
      * Texte alternatif dans la langue de contenu, à défaut dans la langue par défaut du site
      */
     #[ApiProperty(required: true)]
-    #[Groups(['admin_media:read', 'admin_media:list'])]
+    #[Groups(['admin_media:read', 'admin_media:list', self::EMBED_GROUP])]
     public ?string $alt = null;
 
     #[
@@ -246,11 +252,11 @@ final class AdminMedia implements VersionedResourceInterface
     public int $size = 0;
 
     #[ApiProperty(required: true)]
-    #[Groups(['admin_media:read', 'admin_media:list'])]
+    #[Groups(['admin_media:read', 'admin_media:list', self::EMBED_GROUP])]
     public ?int $width = null;
 
     #[ApiProperty(required: true)]
-    #[Groups(['admin_media:read', 'admin_media:list'])]
+    #[Groups(['admin_media:read', 'admin_media:list', self::EMBED_GROUP])]
     public ?int $height = null;
 
     /**
@@ -264,14 +270,14 @@ final class AdminMedia implements VersionedResourceInterface
      * Adresse publique du fichier, null à la corbeille
      */
     #[ApiProperty(required: true)]
-    #[Groups(['admin_media:read', 'admin_media:list'])]
+    #[Groups(['admin_media:read', 'admin_media:list', self::EMBED_GROUP])]
     public ?string $url = null;
 
     /**
      * Miniature d'une image ou couverture d'une vidéo, null sans miniature ou à la corbeille
      */
     #[ApiProperty(required: true)]
-    #[Groups(['admin_media:read', 'admin_media:list'])]
+    #[Groups(['admin_media:read', 'admin_media:list', self::EMBED_GROUP])]
     public ?string $thumbnailUrl = null;
 
     /**
@@ -283,7 +289,7 @@ final class AdminMedia implements VersionedResourceInterface
     public array $folderPath = [];
 
     #[ApiProperty(required: true)]
-    #[Groups(['admin_media:read', 'admin_media:list'])]
+    #[Groups(['admin_media:read', 'admin_media:list', self::EMBED_GROUP])]
     public bool $trashed = false;
 
     #[ApiProperty(required: true)]
@@ -291,7 +297,7 @@ final class AdminMedia implements VersionedResourceInterface
     public ?string $trashedAt = null;
 
     /**
-     * Nombre de pages et de FAQ qui l'affichent, un média utilisé ne peut pas être supprimé
+     * Nombre de pages, de FAQ et de carrousels qui l'affichent, un média utilisé ne peut pas être supprimé
      */
     #[ApiProperty(required: true)]
     #[Groups(['admin_media:read', 'admin_media:list'])]

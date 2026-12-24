@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\DataFixtures\Admin\System;
 
 use App\DataFixtures\AppFixtures;
+use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Comment\Comment;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Media\Media;
@@ -32,6 +33,7 @@ class ActionLogFixtures extends AppFixtures implements FixtureGroupInterface, Or
         'tag' => Tag::class,
         'page' => Page::class,
         'faq' => Faq::class,
+        'carousel' => Carousel::class,
         'comment' => Comment::class,
         'media' => Media::class,
     ];

@@ -110,6 +110,12 @@ class AppFixtures extends Fixture
     protected const GROUP_FAQ = 'faq';
 
     /**
+     * Lié à tous les éléments carrousel
+     * @var string
+     */
+    protected const GROUP_CAROUSEL = 'carousel';
+
+    /**
      * Lié à tous les éléments sql manager
      * @var string
      */

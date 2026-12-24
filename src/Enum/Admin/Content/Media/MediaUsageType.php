@@ -22,4 +22,6 @@ enum MediaUsageType: string
     case PAGE_DRAFT = 'page_draft';
 
     case FAQ_TEXT = 'faq_text';
+
+    case CAROUSEL = 'carousel';
 }

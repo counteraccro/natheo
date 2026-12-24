@@ -156,7 +156,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 openapi: new OpenApiOperation(
                     summary: 'Supprime définitivement un dossier',
                     description: 'Seulement un dossier mis à la corbeille, avec ce qui a été jeté avec lui. ' .
-                        'Refusé en 409 tant qu\'une page ou une FAQ affiche l\'un de ses médias.',
+                        'Refusé en 409 tant qu\'une page, une FAQ ou un carrousel affiche l\'un de ses médias.',
                 ),
                 provider: AdminMediaFolderProvider::class,
                 processor: DeleteAdminMediaFolderProcessor::class,

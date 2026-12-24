@@ -111,10 +111,15 @@ const LINK_MODES: SegmentedOption[] = [
 ];
 /** Mises en page fictives : nombre de blocs de chaque rangée */
 const RENDERS = [
-  { value: 'one', label: 'Un bloc', rows: [1] },
-  { value: 'two', label: 'Deux blocs côte à côte', rows: [2] },
-  { value: 'three', label: 'Trois blocs côte à côte', rows: [3] },
-  { value: 'two_bottom', label: 'Deux blocs puis un dessous', rows: [2, 1] },
+  { value: 'one', label: 'Un bloc', description: 'Sur toute la largeur.', rows: [1] },
+  { value: 'two', label: 'Deux blocs côte à côte', description: 'Deux colonnes égales.', rows: [2] },
+  { value: 'three', label: 'Trois blocs côte à côte', description: 'Trois colonnes égales.', rows: [3] },
+  {
+    value: 'two_bottom',
+    label: 'Deux blocs puis un dessous',
+    description: 'Le troisième prend la largeur.',
+    rows: [2, 1],
+  },
 ];
 const render = ref('two');
 /** Rectangles d'une vignette de mise en page, dans un cadre de 38 × 26 */

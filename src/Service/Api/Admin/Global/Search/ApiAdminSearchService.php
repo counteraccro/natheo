@@ -12,6 +12,7 @@ namespace App\Service\Api\Admin\Global\Search;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Global\GlobalSearchEntity;
+use App\Repository\Admin\Content\Carousel\CarouselRepository;
 use App\Repository\Admin\Content\Comment\CommentRepository;
 use App\Repository\Admin\Content\Faq\FaqRepository;
 use App\Repository\Admin\Content\Media\MediaRepository;
@@ -74,6 +75,7 @@ class ApiAdminSearchService extends AppApiService
             GlobalSearchEntity::PAGE => $repository->getAdminSearchResults($term, $locale, $default, $page, $limit),
             GlobalSearchEntity::MENU => $repository->getAdminSearchResults($term, $locale, $page, $limit),
             GlobalSearchEntity::FAQ => $repository->getAdminSearchResults($term, $locale, $default, $page, $limit),
+            GlobalSearchEntity::CAROUSEL => $repository->getAdminSearchResults($term, $locale, $default, $page, $limit),
             GlobalSearchEntity::TAG => $repository->getAdminSearchResults($term, $locale, $default, $page, $limit),
             GlobalSearchEntity::USER => $repository->getAdminSearchResults($term, $page, $limit),
             GlobalSearchEntity::COMMENT => $repository->getAdminSearchResults($term, $page, $limit),
@@ -107,6 +109,7 @@ class ApiAdminSearchService extends AppApiService
             GlobalSearchEntity::PAGE => $plain($repository->findSearchTexts($ids, $locale), true),
             GlobalSearchEntity::MENU => $plain($repository->findSearchTexts($ids, $locale), false),
             GlobalSearchEntity::FAQ => $repository->findSearchTexts($ids, $locale),
+            GlobalSearchEntity::CAROUSEL => $plain($repository->findSearchTexts($ids, $locale), false),
             GlobalSearchEntity::TAG => [],
             GlobalSearchEntity::USER => $plain(
                 array_combine(
@@ -238,14 +241,14 @@ class ApiAdminSearchService extends AppApiService
     /**
      * Dépôt du type, qui déclare getAdminSearchResults()
      * @param GlobalSearchEntity $type
-     * @return PageRepository|MenuRepository|FaqRepository|TagRepository|UserRepository|CommentRepository|MediaRepository
+     * @return PageRepository|MenuRepository|FaqRepository|CarouselRepository|TagRepository|UserRepository|CommentRepository|MediaRepository
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
     private function getSearchRepository(
         GlobalSearchEntity $type,
-    ): PageRepository|MenuRepository|FaqRepository|TagRepository|UserRepository|CommentRepository|MediaRepository {
-        /** @var PageRepository|MenuRepository|FaqRepository|TagRepository|UserRepository|CommentRepository|MediaRepository $repository */
+    ): PageRepository|MenuRepository|FaqRepository|CarouselRepository|TagRepository|UserRepository|CommentRepository|MediaRepository {
+        /** @var PageRepository|MenuRepository|FaqRepository|CarouselRepository|TagRepository|UserRepository|CommentRepository|MediaRepository $repository */
         $repository = $this->getRepository($type->getEntityClass());
         return $repository;
     }

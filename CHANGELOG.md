@@ -115,6 +115,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - État de la commande `messenger:consume` (active, arrêtée, jamais lancée) à la fin de l'installation et dans l'écran Informations ([#607](https://github.com/counteraccro/natheo/issues/607))
 - Emails, sauvegardes de la base et purges traités pendant les visites du site quand `messenger:consume` ne tourne pas, pour les hébergements sans console. Un front qui n'utilise pas `ApiClient` appelle `POST /api/v2/background_task_runs` quand une réponse porte l'en-tête `X-Background-Tasks` ([#612](https://github.com/counteraccro/natheo/issues/612))
 - Écran « Tâches en arrière-plan » dans les logs : historique des emails, sauvegardes et purges, avec leur état et la cause des échecs. La commande `natheo:background-task:purge` et l'option « durée de conservation » limitent cet historique à 90 jours par défaut ([#612](https://github.com/counteraccro/natheo/issues/612))
+- Module Carrousels dans le back-office. Un carrousel réunit jusqu'à 50 images, choisies dans la médiathèque ou envoyées depuis l'écran, avec un titre et des légendes par langue. Trois formats d'affichage sont proposés. Le site public ne les affiche pas encore ([#250](https://github.com/counteraccro/natheo/issues/250))
+- API v2 : opérations d'administration des carrousels (`GET`, `POST`, `PATCH` et `DELETE` sur `/api/v2/admin/carousels`), carrousels parmi les utilisations d'un média et dans les résultats de la recherche globale ([#250](https://github.com/counteraccro/natheo/issues/250))
 
 ### Modifié
 

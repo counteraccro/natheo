@@ -122,6 +122,30 @@ final readonly class AdminMediaMapper
     }
 
     /**
+     * Média affiché dans une autre ressource (groupe AdminMedia::EMBED_GROUP)
+     * @param Media $media
+     * @param string|null $url
+     * @param string|null $thumbnailUrl
+     * @return AdminMedia
+     */
+    public function mapEmbedded(Media $media, ?string $url, ?string $thumbnailUrl): AdminMedia
+    {
+        $translation = $this->findTranslation($media, $this->locale);
+        $default = $this->findTranslation($media, $this->defaultLocale);
+
+        $resource = new AdminMedia();
+        $resource->id = (int) $media->getId();
+        $resource->title = $translation?->getTitle() ?? ($default?->getTitle() ?? (string) $media->getName());
+        $resource->alt = $translation?->getAlt() ?? $default?->getAlt();
+        $resource->width = $media->getWidth();
+        $resource->height = $media->getHeight();
+        $resource->url = $url;
+        $resource->thumbnailUrl = $thumbnailUrl;
+        $resource->trashed = $media->isTrashed();
+        return $resource;
+    }
+
+    /**
      * Traduction d'une langue, sans repli sur une autre
      * @param Media $media
      * @param string $locale
