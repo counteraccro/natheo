@@ -14,6 +14,7 @@ function setup(folders: AdminMediaFolder[] = [], canCreateFolder: boolean = true
   stub.mock.upload.mockImplementation(async () => mediaOf(id++));
   const onImage = vi.fn();
   const onFolderCreated = vi.fn();
+  const onFolderMissing = vi.fn();
   const sender = createCarouselUpload({
     api: stub.api,
     t: (key: string) => key,
@@ -24,9 +25,10 @@ function setup(folders: AdminMediaFolder[] = [], canCreateFolder: boolean = true
     canCreateFolder,
     onImage,
     onFolderCreated,
+    onFolderMissing,
   });
   const targets = () => stub.mock.upload.mock.calls.map((call) => (call[1] as FormData).get('folder'));
-  return { sender, onImage, onFolderCreated, targets, mock: stub.mock };
+  return { sender, onImage, onFolderCreated, onFolderMissing, targets, mock: stub.mock };
 }
 
 describe('createCarouselUpload', () => {
@@ -49,7 +51,7 @@ describe('createCarouselUpload', () => {
     expect(targets()).toEqual(['/folders/9', '/folders/9']);
   });
 
-  it('envoie à la racine sans dossier possible', async () => {
+  it('envoie à la racine sans dossier possible et le signale', async () => {
     const closed = setup([], false);
     await closed.sender.send([png('a.png')]);
     const failing = setup();
@@ -57,13 +59,12 @@ describe('createCarouselUpload', () => {
     await failing.sender.send([png('a.png')]);
     await flush();
     expect([closed.targets(), failing.targets()]).toEqual([[null], [null]]);
+    expect(closed.onFolderMissing).toHaveBeenCalledOnce();
+    expect(failing.onFolderMissing).toHaveBeenCalledOnce();
   });
 
-  it('écarte les fichiers qui ne sont pas des images et reprend une image déjà présente', async () => {
+  it('reprend une image déjà présente dans la médiathèque', async () => {
     const { sender, mock, onImage } = setup([folderOf(4, { name: 'Carrousels' })]);
-    expect(await sender.send([new File(['x'], 'a.pdf', { type: 'application/pdf' })])).toBe(1);
-    expect(mock.getCollection).not.toHaveBeenCalled();
-
     mock.upload.mockRejectedValueOnce(new ApiError(409, 'Conflit', 'Présent', { instance: '/api/v2/admin/medias/3' }));
     mock.get.mockResolvedValueOnce(mediaOf(3));
     await sender.send([png('a.png')]);

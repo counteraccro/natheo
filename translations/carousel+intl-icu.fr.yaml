@@ -74,6 +74,7 @@ carousel.images.max_reached: 'Les fichiers au-delà de {max} images n''ont pas �
 carousel.images.not_added: 'Carrousel plein ({max} images), « {title} » est restée dans la médiathèque.'
 carousel.images.not_images: '{count, plural, one {# fichier qui n’est pas une image a été ignoré.} other {# fichiers qui ne sont pas des images ont été ignorés.}}'
 carousel.images.folder_created: 'Dossier « {folder} » créé dans la médiathèque.'
+carousel.images.folder_missing: 'Dossier « {folder} » indisponible, les images vont à la racine de la médiathèque.'
 carousel.images.upload_left: '{count, plural, one {# image en cours d’envoi n’a pas été ajoutée au carrousel, vous la retrouverez} other {# images en cours d’envoi n’ont pas été ajoutées au carrousel, vous les retrouverez}} dans le dossier « {folder} » de la médiathèque.'
 carousel.images.trashed: 'Image à la corbeille, masquée sur le site.'
 carousel.images.no_alt: 'Aucun texte alternatif dans la médiathèque.'

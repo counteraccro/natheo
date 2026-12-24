@@ -12,7 +12,7 @@ import MediaUploadRows from '@admin/Modules/Media/MediaUploadRows.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useFormContext } from '@/vue/Composables/Admin/Ui/formContext';
 import { localeName } from '@/vue/Composables/Admin/Screen/screenFormat';
-import { canPickMedia } from '@/vue/Composables/Admin/Media/useMediaPicker';
+import { acceptsFile, canPickMedia } from '@/vue/Composables/Admin/Media/useMediaPicker';
 import { FOLDER_COLLECTION } from '@/vue/Composables/Admin/Media/useMediaExplorer';
 import { createCarouselUpload } from '@/vue/Composables/Admin/Carousel/useCarouselUpload';
 import {
@@ -66,6 +66,10 @@ const write = (images: AdminCarouselImage[]): void => {
   emit('update:images', images);
 };
 
+const notifyFull = (media: AdminMedia): void => {
+  notify('warning', t('carousel.images.not_added', { title: media.title, max: CAROUSEL_MAX_IMAGES }));
+};
+
 /** Rang d'envoi des médias ajoutés, pour garder l'ordre des fichiers choisis */
 const ranks = new Map<number, number>();
 const onImage = (media: AdminMedia, rank: number): void => {
@@ -75,7 +79,7 @@ const onImage = (media: AdminMedia, rank: number): void => {
     return;
   }
   if (images.length >= CAROUSEL_MAX_IMAGES) {
-    notify('warning', t('carousel.images.not_added', { title: media.title, max: CAROUSEL_MAX_IMAGES }));
+    notifyFull(media);
     return;
   }
   ranks.set(media.id, rank);
@@ -94,6 +98,7 @@ const sender = createCarouselUpload({
   canCreateFolder: can.canOperation('admin_media_folder_post'),
   onImage,
   onFolderCreated: () => notify('success', t('carousel.images.folder_created', { folder })),
+  onFolderMissing: () => notify('warning', t('carousel.images.folder_missing', { folder })),
 });
 const { upload } = sender;
 /** Fichiers acceptés dont le dossier n'est pas encore connu */
@@ -104,16 +109,24 @@ const waiting = computed(
 const room = computed(() => Math.max(0, CAROUSEL_MAX_IMAGES - count.value - waiting.value));
 
 const onFiles = async (files: File[]): Promise<void> => {
-  const kept = files.slice(0, room.value);
-  if (kept.length < files.length) notify('warning', t('carousel.images.max_reached', { max: CAROUSEL_MAX_IMAGES }));
-  preparing.value += kept.length;
-  const refused = await sender.send(kept).finally(() => (preparing.value -= kept.length));
+  const pictures = files.filter((file) => acceptsFile(file, 'img'));
+  const refused = files.length - pictures.length;
   if (refused > 0) notify('warning', t('carousel.images.not_images', { count: refused }));
+  const kept = pictures.slice(0, room.value);
+  if (kept.length < pictures.length) notify('warning', t('carousel.images.max_reached', { max: CAROUSEL_MAX_IMAGES }));
+  if (kept.length === 0) return;
+  preparing.value += kept.length;
+  await sender.send(kept).finally(() => (preparing.value -= kept.length));
 };
 const onChosen = async (medias: AdminMedia[]): Promise<void> => {
   const index = count.value;
-  write([...current(), ...medias.map((media) => carouselImage(media, locales))]);
-  announcement.value = t('carousel.images.added', { count: medias.length });
+  // Un envoi fini pendant le choix a pu ajouter l'une des images ou prendre les dernières places
+  const missing = medias.filter((media) => !current().some((image) => image.media.id === media.id));
+  const added = missing.slice(0, CAROUSEL_MAX_IMAGES - index);
+  missing.slice(added.length).forEach(notifyFull);
+  if (added.length === 0) return;
+  write([...current(), ...added.map((media) => carouselImage(media, locales))]);
+  announcement.value = t('carousel.images.added', { count: added.length });
   await nextTick();
   root.value?.querySelectorAll<HTMLElement>('[data-carousel-image]')[index]?.querySelector('input')?.focus();
 };

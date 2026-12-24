@@ -74,6 +74,7 @@ carousel.images.max_reached: 'Los archivos que superan las {max} imágenes no se
 carousel.images.not_added: 'Carrusel lleno ({max} imágenes), «{title}» se ha quedado en la mediateca.'
 carousel.images.not_images: '{count, plural, one {Se ha omitido # archivo que no es una imagen.} other {Se han omitido # archivos que no son imágenes.}}'
 carousel.images.folder_created: 'Carpeta «{folder}» creada en la mediateca.'
+carousel.images.folder_missing: 'Carpeta «{folder}» no disponible, las imágenes van a la raíz de la mediateca.'
 carousel.images.upload_left: '{count, plural, one {# imagen que se está subiendo no se ha añadido al carrusel, la encontrará} other {# imágenes que se están subiendo no se han añadido al carrusel, las encontrará}} en la carpeta «{folder}» de la mediateca.'
 carousel.images.trashed: 'Imagen en la papelera, oculta en el sitio.'
 carousel.images.no_alt: 'Sin texto alternativo en la mediateca.'

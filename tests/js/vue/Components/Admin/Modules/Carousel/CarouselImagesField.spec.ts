@@ -165,6 +165,44 @@ describe('CarouselImagesField', () => {
     expect(notificationState.items[0].title).toContain('carousel.images.not_added');
   });
 
+  it('écarte les fichiers qui ne sont pas des images avant de compter les places', async () => {
+    const { wrapper, ids, mock } = mountField(imagesOf(...Array.from({ length: 49 }, (_, i) => i + 1)));
+    mock.getCollection.mockResolvedValue({
+      members: [folderOf(4, { name: 'Carrousels' })],
+      total: 1,
+      page: 1,
+      lastPage: 1,
+    });
+    mock.upload.mockResolvedValue(mediaOf(100));
+    const input = wrapper.find('input[type="file"]');
+    const value = [
+      new File(['x'], 'a.pdf', { type: 'application/pdf' }),
+      new File(['x'], 'b.png', { type: 'image/png' }),
+    ];
+    Object.defineProperty(input.element, 'files', { value });
+    await input.trigger('change');
+    await flushPromises();
+    expect(ids()[49]).toBe(100);
+    expect(notificationState.items.map((item) => item.title)).toEqual([
+      expect.stringContaining('carousel.images.not_images'),
+    ]);
+  });
+
+  it('ignore une image choisie que le carrousel contient déjà, et celles qui dépassent la limite', async () => {
+    const { wrapper, ids } = mountField(imagesOf(...Array.from({ length: 49 }, (_, i) => i + 1)));
+    await flushPromises();
+    const picker = wrapper.findComponent(PickerStub);
+    picker.vm.$emit('choose-many', [mediaOf(1)]);
+    await flushPromises();
+    expect(ids()).toHaveLength(49);
+    picker.vm.$emit('choose-many', [mediaOf(1), mediaOf(60), mediaOf(61)]);
+    await flushPromises();
+    expect(ids().slice(-2)).toEqual([49, 60]);
+    expect(notificationState.items.map((item) => item.title)).toEqual([
+      expect.stringContaining('carousel.images.not_added'),
+    ]);
+  });
+
   it('signale une image à la corbeille et une image sans texte alternatif', () => {
     const [trashed, bare, described] = imagesOf(1, 2, 3);
     trashed.media.trashed = true;

@@ -6,7 +6,6 @@
  */
 import { watch } from 'vue';
 import { FOLDER_COLLECTION } from '@/vue/Composables/Admin/Media/useMediaExplorer';
-import { acceptsFile } from '@/vue/Composables/Admin/Media/useMediaPicker';
 import {
   createMediaUpload,
   type MediaUpload,
@@ -21,12 +20,14 @@ export interface CarouselUploadDeps extends Omit<MediaUploadDeps, 'onUploaded'> 
   /** Appelé pour chaque image à ajouter, avec le rang de son envoi */
   onImage(media: AdminMedia, rank: number): void;
   onFolderCreated(): void;
+  /** Appelé quand les images vont à la racine, faute de dossier */
+  onFolderMissing(): void;
 }
 
 export interface CarouselUpload {
   upload: MediaUpload;
-  /** Envoie des images ; rend le nombre de fichiers écartés parce que ce ne sont pas des images */
-  send(files: File[]): Promise<number>;
+  /** Met des images dans la file, une fois le dossier connu */
+  send(images: File[]): Promise<void>;
 }
 
 /**
@@ -46,7 +47,10 @@ export function createCarouselUpload(deps: CarouselUploadDeps): CarouselUpload {
     });
     const found = members.find((item) => item.folderPath.length === 0 && item.name.toLowerCase() === name);
     if (found) return found.id;
-    if (!deps.canCreateFolder) return null;
+    if (!deps.canCreateFolder) {
+      deps.onFolderMissing();
+      return null;
+    }
     const created = await api.post<AdminMediaFolder>(FOLDER_COLLECTION, { name: folderName });
     deps.onFolderCreated();
     return created.id;
@@ -64,17 +68,14 @@ export function createCarouselUpload(deps: CarouselUploadDeps): CarouselUpload {
 
   return {
     upload,
-    async send(files) {
-      const images = files.filter((file) => acceptsFile(file, 'img'));
-      if (images.length) {
-        // Une recherche ratée est refaite à l'envoi suivant
-        folder ??= openFolder().catch(() => {
-          folder = null;
-          return null;
-        });
-        upload.add(images, await folder);
-      }
-      return files.length - images.length;
+    async send(images) {
+      // Une recherche ratée est refaite à l'envoi suivant
+      folder ??= openFolder().catch(() => {
+        folder = null;
+        deps.onFolderMissing();
+        return null;
+      });
+      upload.add(images, await folder);
     },
   };
 }
