@@ -98,4 +98,26 @@ describe('MediaPickerDialog', () => {
     expect(tile.get('[aria-hidden="true"].tabular-nums').text()).toBe('1:15');
     wrapper.unmount();
   });
+
+  it('choisit plusieurs images dans l’ordre, celles déjà prises restant inertes', async () => {
+    const { context } = pickerContext(true, [mediaOf(1), mediaOf(2), mediaOf(3)]);
+    const wrapper = mount(MediaPickerDialog, {
+      props: { open: true, type: 'img', locale: 'fr', multiple: true, taken: [2], max: 10 },
+      attachTo: document.body,
+      global: { provide: { [UI_LABELS as symbol]: labels, [ADMIN_CONTEXT as symbol]: context } },
+    });
+    await flushPromises();
+    const tiles = wrapper.findAll('button[aria-pressed]');
+    expect(tiles[1].attributes('aria-disabled')).toBe('true');
+    for (const index of [2, 1, 0]) await tiles[index].trigger('click');
+    expect(tiles.map((tile) => tile.attributes('aria-pressed'))).toEqual(['true', 'false', 'true']);
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'media.picker.add')!
+      .trigger('click');
+    const [chosen] = wrapper.emitted('choose-many')![0] as [{ id: number }[]];
+    expect(chosen.map((media) => media.id)).toEqual([3, 1]);
+    expect(wrapper.emitted('choose')).toBeUndefined();
+    wrapper.unmount();
+  });
 });
