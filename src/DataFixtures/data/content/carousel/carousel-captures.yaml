@@ -1,0 +1,33 @@
+carousel-captures:
+    user: R-Admin
+    format: multiple
+    title:
+        fr: 'Des captures rangées dans la médiathèque'
+        en: 'Screenshots kept in the media library'
+        es: 'Capturas guardadas en la mediateca'
+    images:
+        - media: cap-admin-media-fr
+          caption:
+              fr: 'Les fichiers affichés en planche'
+              en: 'Files shown in a grid'
+              es: 'Los archivos mostrados en cuadrícula'
+        - media: cap-admin-atelier-fr
+          caption:
+              fr: 'La liste et la page côte à côte dans Natheo-Atelier'
+              en: 'The list and the page side by side in Natheo-Atelier'
+              es: 'La lista y la página una junto a la otra en Natheo-Atelier'
+        - media: cap-admin-faq-fr
+          caption:
+              fr: 'Une FAQ en cours d''écriture'
+              en: 'A FAQ being written'
+              es: 'Una FAQ en proceso de redacción'
+        - media: cap-front-megamenu-fr
+          caption:
+              fr: 'Le méga menu ouvert sur ce site'
+              en: 'The mega menu open on this site'
+              es: 'El megamenú abierto en este sitio'
+        - media: cap-admin-options-fr
+          caption:
+              fr: 'Les options du site regroupées par catégorie'
+              en: 'Site options grouped by category'
+              es: 'Las opciones del sitio agrupadas por categoría'

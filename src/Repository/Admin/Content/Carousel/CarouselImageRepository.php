@@ -12,6 +12,7 @@ namespace App\Repository\Admin\Content\Carousel;
 use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Carousel\CarouselImage;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -49,6 +50,71 @@ class CarouselImageRepository extends ServiceEntityRepository
             ->addOrderBy('image.id', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * Images d'un carrousel hors corbeille, dans l'ordre d'affichage : texte alternatif de $locale, à défaut de
+     * $defaultLocale, et légende de $locale
+     * @param int $carouselId
+     * @param string $locale
+     * @param string $defaultLocale
+     * @return list<array{path: string, hasMedium: bool, hasThumbnail: bool, width: ?int, height: ?int, alt: ?string,
+     *   caption: ?string}>
+     */
+    public function findVisibleImages(int $carouselId, string $locale, string $defaultLocale): array
+    {
+        $qb = $this->createVisibleQueryBuilder($carouselId)
+            ->select(
+                'media.path',
+                'media.hasMedium',
+                'media.hasThumbnail',
+                'media.width',
+                'media.height',
+                'image_text.caption AS caption',
+            )
+            ->leftJoin('media.mediaTranslations', 'media_text', 'WITH', 'media_text.locale = :locale')
+            ->leftJoin('image.carouselImageTranslations', 'image_text', 'WITH', 'image_text.locale = :locale')
+            ->setParameter('locale', $locale)
+            ->orderBy('image.renderOrder', 'ASC')
+            ->addOrderBy('image.id', 'ASC');
+        if ($locale === $defaultLocale) {
+            $qb->addSelect('media_text.alt AS alt');
+        } else {
+            $qb->addSelect("COALESCE(NULLIF(media_text.alt, ''), default_text.alt) AS alt")
+                ->leftJoin('media.mediaTranslations', 'default_text', 'WITH', 'default_text.locale = :default_locale')
+                ->setParameter('default_locale', $defaultLocale);
+        }
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
+     * Indique si un carrousel actif a une image hors corbeille
+     * @param int $carouselId
+     * @return bool
+     */
+    public function hasVisibleImage(int $carouselId): bool
+    {
+        return $this->createVisibleQueryBuilder($carouselId)
+            ->select('image.id')
+            ->join('image.carousel', 'carousel')
+            ->andWhere('carousel.disabled = false')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult() !== [];
+    }
+
+    /**
+     * Images d'un carrousel dont le média n'est pas à la corbeille
+     * @param int $carouselId
+     * @return QueryBuilder
+     */
+    private function createVisibleQueryBuilder(int $carouselId): QueryBuilder
+    {
+        return $this->createQueryBuilder('image')
+            ->join('image.media', 'media')
+            ->where('image.carousel = :carousel')
+            ->andWhere('media.trashedAt IS NULL')
+            ->setParameter('carousel', $carouselId);
     }
 
     /**

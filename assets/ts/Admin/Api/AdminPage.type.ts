@@ -4,6 +4,7 @@
  * Ressources AdminPage, AdminPageDraft et AdminPageRevision de l'API v2 (/admin/pages, /admin/page_drafts,
  * /admin/page_revisions)
  */
+import type { AdminCarousel } from '@/ts/Admin/Api/AdminCarousel.type';
 import type { ScreenAuthor } from '@/ts/Admin/Screen/Screen.type';
 
 /** Slugs de PageStatus */
@@ -30,7 +31,7 @@ export type AdminPageRender =
   | 'two_two_block';
 
 /** Slugs de PageContentType */
-export type AdminPageBlockType = 'text' | 'faq' | 'listing';
+export type AdminPageBlockType = 'text' | 'faq' | 'listing' | 'carousel';
 
 /** Droits de l'utilisateur sur une page */
 export interface AdminPagePermissions {
@@ -91,7 +92,18 @@ export interface AdminPageListingBlock {
   category: string;
 }
 
-export type AdminPageBlockContent = AdminPageTextBlock | AdminPageFaqBlock | AdminPageListingBlock;
+/** Carrousel affiché par un bloc */
+export type AdminPageCarousel = Pick<
+  AdminCarousel,
+  'id' | 'title' | 'disabled' | 'format' | 'imageCount' | 'visibleImageCount'
+>;
+
+export interface AdminPageCarouselBlock {
+  carousel: AdminPageCarousel | null;
+}
+
+export type AdminPageBlockContent =
+  AdminPageTextBlock | AdminPageFaqBlock | AdminPageListingBlock | AdminPageCarouselBlock;
 
 /** Bloc placé dans un emplacement de la mise en page */
 export interface AdminPageBlock {

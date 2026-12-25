@@ -45,6 +45,8 @@ export interface AdminMedia {
   /** null à la corbeille */
   url: string | null;
   thumbnailUrl: string | null;
+  /** Image de 1600 px de côté au plus, null si l'original suffit */
+  mediumUrl: string | null;
   folderPath: AdminMediaFolderPathItem[];
   trashed: boolean;
   trashedAt: string | null;

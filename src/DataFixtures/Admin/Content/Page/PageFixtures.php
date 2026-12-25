@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace App\DataFixtures\Admin\Content\Page;
 
 use App\DataFixtures\AppFixtures;
+use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Media\Media;
 use App\Entity\Admin\Content\Page\Page;
@@ -205,6 +206,9 @@ class PageFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
         switch ($type) {
             case PageContentType::FAQ:
                 $pageContent->setTypeId($this->getReference($data['faq'], Faq::class)->getId());
+                break;
+            case PageContentType::CAROUSEL:
+                $pageContent->setTypeId($this->getReference($data['carousel'], Carousel::class)->getId());
                 break;
             case PageContentType::LISTING:
                 $pageContent->setTypeId($this->enumValue(PageCategory::class, $data['listing']));

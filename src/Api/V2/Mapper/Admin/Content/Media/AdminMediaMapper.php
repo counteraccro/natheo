@@ -33,6 +33,7 @@ final readonly class AdminMediaMapper
      * @param AdminMediaFolderPathItem[] $folderPath
      * @param string|null $url
      * @param string|null $thumbnailUrl
+     * @param string|null $mediumUrl
      * @param int $usageCount
      * @param Permissions $permissions
      * @return AdminMedia
@@ -42,6 +43,7 @@ final readonly class AdminMediaMapper
         array $folderPath,
         ?string $url,
         ?string $thumbnailUrl,
+        ?string $mediumUrl,
         int $usageCount,
         Permissions $permissions,
     ): AdminMedia {
@@ -56,6 +58,7 @@ final readonly class AdminMediaMapper
             $folderPath,
             $url,
             $thumbnailUrl,
+            $mediumUrl,
             $usageCount,
             $user === null ? null : new AdminAuthor((int) $user->getId(), (string) $user->getLogin()),
             $permissions,
@@ -80,6 +83,7 @@ final readonly class AdminMediaMapper
      * @param AdminMediaFolderPathItem[] $folderPath
      * @param string|null $url
      * @param string|null $thumbnailUrl
+     * @param string|null $mediumUrl
      * @param int $usageCount
      * @param AdminAuthor|null $author
      * @param Permissions $permissions
@@ -92,6 +96,7 @@ final readonly class AdminMediaMapper
         array $folderPath,
         ?string $url,
         ?string $thumbnailUrl,
+        ?string $mediumUrl,
         int $usageCount,
         ?AdminAuthor $author,
         Permissions $permissions,
@@ -110,6 +115,7 @@ final readonly class AdminMediaMapper
         $resource->duration = $media->getDuration();
         $resource->url = $url;
         $resource->thumbnailUrl = $thumbnailUrl;
+        $resource->mediumUrl = $mediumUrl;
         $resource->folderPath = $folderPath;
         $resource->trashed = $media->isTrashed();
         $resource->trashedAt = $media->getTrashedAt()?->format(\DateTimeInterface::ATOM);
@@ -126,9 +132,10 @@ final readonly class AdminMediaMapper
      * @param Media $media
      * @param string|null $url
      * @param string|null $thumbnailUrl
+     * @param string|null $mediumUrl
      * @return AdminMedia
      */
-    public function mapEmbedded(Media $media, ?string $url, ?string $thumbnailUrl): AdminMedia
+    public function mapEmbedded(Media $media, ?string $url, ?string $thumbnailUrl, ?string $mediumUrl): AdminMedia
     {
         $translation = $this->findTranslation($media, $this->locale);
         $default = $this->findTranslation($media, $this->defaultLocale);
@@ -141,6 +148,7 @@ final readonly class AdminMediaMapper
         $resource->height = $media->getHeight();
         $resource->url = $url;
         $resource->thumbnailUrl = $thumbnailUrl;
+        $resource->mediumUrl = $mediumUrl;
         $resource->trashed = $media->isTrashed();
         return $resource;
     }

@@ -74,6 +74,7 @@ final readonly class AdminPageProvider implements ProviderInterface
             $this->pageService->getMenus([$id])[$id] ?? [],
             $this->pageService->getTags([$id])[$id] ?? [],
             $this->pageService->getBlockFaqs($page),
+            $this->pageService->getBlockCarousels($page),
             ['count' => $this->pageService->countComments($page), 'draft' => $this->pageService->hasDraft($page)],
             $permissions,
             $this->menuService->getPageMenuLocker()($page, $permissions->edit)?->getSlug(),

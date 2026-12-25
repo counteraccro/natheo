@@ -43,7 +43,15 @@ final readonly class AdminCarouselProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AdminCarousel
     {
-        return $this->map($this->find($uriVariables));
+        $carousel = $this->find($uriVariables);
+
+        // Carrousel désigné par son IRI dans un corps de requête : seule son identité sert
+        if ($context['api_denormalize'] ?? false) {
+            $resource = new AdminCarousel();
+            $resource->id = (int) $carousel->getId();
+            return $resource;
+        }
+        return $this->map($carousel);
     }
 
     /**
@@ -80,9 +88,15 @@ final readonly class AdminCarouselProvider implements ProviderInterface
                     $media,
                     $this->mediaService->getUrl($media),
                     $this->mediaService->getThumbnailUrl($media),
+                    $this->mediaService->getMediumUrl($media),
                 ),
             );
         }, $this->carouselService->getImages($carousel));
-        return $mapper->map($carousel, $images, $this->permissionResolver->forContent($carousel));
+        return $mapper->map(
+            $carousel,
+            $images,
+            $this->carouselService->countPages($carousel),
+            $this->permissionResolver->forContent($carousel),
+        );
     }
 }

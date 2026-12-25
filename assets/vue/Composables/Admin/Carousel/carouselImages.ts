@@ -15,9 +15,9 @@ export const CAROUSEL_MAX_IMAGES = 50;
  * @param locales langues du site
  */
 export function carouselImage(media: AdminCarouselMedia, locales: string[]): AdminCarouselImage {
-  const { id, title, alt, url, thumbnailUrl, width, height, trashed } = media;
+  const { id, title, alt, url, thumbnailUrl, mediumUrl, width, height, trashed } = media;
   return {
-    media: { id, title, alt, url, thumbnailUrl, width, height, trashed },
+    media: { id, title, alt, url, thumbnailUrl, mediumUrl, width, height, trashed },
     translations: locales.map((locale) => ({ locale, caption: '' })),
   };
 }

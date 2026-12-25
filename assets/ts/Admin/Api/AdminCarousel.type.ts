@@ -5,8 +5,7 @@
  */
 import type { ScreenAuthor } from '@/ts/Admin/Screen/Screen.type';
 import type { AdminMedia } from '@/ts/Admin/Api/AdminMedia.type';
-
-export type CarouselFormat = 'full_width' | 'thumbnails' | 'multiple';
+import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 
 export interface AdminCarouselTitleTranslation {
   locale: string;
@@ -22,7 +21,7 @@ export interface AdminCarouselCaption {
 /** Média résumé dans un carrousel */
 export type AdminCarouselMedia = Pick<
   AdminMedia,
-  'id' | 'title' | 'alt' | 'url' | 'thumbnailUrl' | 'width' | 'height' | 'trashed'
+  'id' | 'title' | 'alt' | 'url' | 'thumbnailUrl' | 'mediumUrl' | 'width' | 'height' | 'trashed'
 >;
 
 export interface AdminCarouselImage {
@@ -44,6 +43,10 @@ export interface AdminCarousel {
   format: CarouselFormat;
   disabled: boolean;
   imageCount: number;
+  /** Images hors corbeille, les seules affichées sur le site */
+  visibleImageCount: number;
+  /** Pages qui l'affichent, brouillons compris */
+  pageCount: number;
   /** Collection seulement : miniatures des trois premières images */
   previewUrls?: string[];
   /** Lecture d'un élément seulement */

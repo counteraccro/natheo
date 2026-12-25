@@ -11,13 +11,18 @@ namespace App\Repository\Admin\Content\Carousel;
 
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Carousel\Carousel;
+use App\Entity\Admin\Content\Carousel\CarouselImage;
 use App\Entity\Admin\Content\Carousel\CarouselImageTranslation;
 use App\Entity\Admin\Content\Carousel\CarouselTranslation;
+use App\Enum\Admin\Content\Carousel\CarouselFormat;
+use App\Enum\Admin\Content\Page\PageContentType;
 use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\AdminSearchQueryTrait;
 use App\Repository\Trait\LikeQueryTrait;
+use App\Repository\Trait\PageUsageQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -30,6 +35,7 @@ class CarouselRepository extends ServiceEntityRepository
     use LikeQueryTrait;
     use TranslatedFieldQueryTrait;
     use AdminSearchQueryTrait;
+    use PageUsageQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -53,7 +59,8 @@ class CarouselRepository extends ServiceEntityRepository
 
     /**
      * Page de la collection d'administration. Chaque ligne vaut [0 => Carousel, 'title' => titre de $locale, à défaut
-     * de $defaultLocale, 'imageCount', 'authorId', 'authorLogin'], l'auteur reste un proxy non chargé
+     * de $defaultLocale, 'imageCount', 'visibleImageCount', 'pageCount', 'authorId', 'authorLogin'], l'auteur reste un proxy non
+     * chargé
      * @param AdminCollectionQuery $query
      * @param string $locale
      * @param string $defaultLocale
@@ -66,6 +73,8 @@ class CarouselRepository extends ServiceEntityRepository
                 'author.id AS authorId',
                 'author.login AS authorLogin',
                 'SIZE(carousel.carouselImages) AS imageCount',
+                $this->getVisibleImageCountDql() . ' AS visibleImageCount',
+                $this->getPageCountDql(PageContentType::CAROUSEL, 'carousel.id') . ' AS pageCount',
             )
             ->leftJoin('carousel.user', 'author');
 
@@ -86,6 +95,39 @@ class CarouselRepository extends ServiceEntityRepository
             'carousel.user',
             orderFields: ['title' => 'title'],
         );
+    }
+
+    /**
+     * Sous-requête DQL du nombre d'images de `carousel` hors corbeille
+     * @return string
+     */
+    private function getVisibleImageCountDql(): string
+    {
+        return '(' .
+            $this->getEntityManager()
+                ->createQueryBuilder()
+                ->select('COUNT(visible_image.id)')
+                ->from(CarouselImage::class, 'visible_image')
+                ->join('visible_image.media', 'visible_media')
+                ->where('visible_image.carousel = carousel')
+                ->andWhere('visible_media.trashedAt IS NULL')
+                ->getDQL() .
+            ')';
+    }
+
+    /**
+     * Nombre de pages qui affichent un carrousel, brouillons compris
+     * @param int $id
+     * @return int
+     */
+    public function countPages(int $id): int
+    {
+        return (int) $this->createQueryBuilder('carousel')
+            ->select($this->getPageCountDql(PageContentType::CAROUSEL, 'carousel.id') . ' AS pageCount')
+            ->where('carousel.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**
@@ -135,6 +177,59 @@ class CarouselRepository extends ServiceEntityRepository
                 ),
         );
         return $this->paginateSearch($qb, $term, 'carousel.updateAt', 'carousel.id', $page, $limit);
+    }
+
+    /**
+     * Titre dans $locale, à défaut dans $defaultLocale, et format d'un carrousel actif
+     * @param int $id
+     * @param string $locale
+     * @param string $defaultLocale
+     * @return array{title: ?string, format: CarouselFormat}|null
+     */
+    public function findActive(int $id, string $locale, string $defaultLocale): ?array
+    {
+        $qb = $this->createQueryBuilder('carousel')
+            ->select('carousel.format')
+            ->where('carousel.id = :id')
+            ->andWhere('carousel.disabled = false')
+            ->setParameter('id', $id);
+        $title = $this->joinTranslatedField($qb, 'carousel.carouselTranslations', 'title', $locale, $defaultLocale);
+        return $qb
+            ->addSelect($title . ' AS title')
+            ->getQuery()
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY);
+    }
+
+    /**
+     * Titre dans $locale, à défaut dans $defaultLocale, état, format et nombres d'images des carrousels $ids,
+     * indexés par id
+     * @param int[] $ids
+     * @param string $locale
+     * @param string $defaultLocale
+     * @return array<int, array{id: int, title: ?string, disabled: bool, format: CarouselFormat, imageCount: int,
+     *   visibleImageCount: int}>
+     */
+    public function findSummariesByIds(array $ids, string $locale, string $defaultLocale): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $qb = $this->createQueryBuilder('carousel')
+            ->select(
+                'carousel.id',
+                'carousel.disabled',
+                'carousel.format',
+                'SIZE(carousel.carouselImages) AS imageCount',
+                $this->getVisibleImageCountDql() . ' AS visibleImageCount',
+            )
+            ->where('carousel.id IN (:ids)')
+            ->setParameter('ids', $ids);
+        $title = $this->joinTranslatedField($qb, 'carousel.carouselTranslations', 'title', $locale, $defaultLocale);
+        $rows = $qb
+            ->addSelect($title . ' AS title')
+            ->getQuery()
+            ->getArrayResult();
+        return array_column($rows, null, 'id');
     }
 
     /**

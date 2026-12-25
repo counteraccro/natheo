@@ -85,6 +85,12 @@ class Media
     #[ORM\Column(name: 'has_thumbnail')]
     private bool $hasThumbnail = false;
 
+    /**
+     * Taille intermédiaire d'une image présente dans le stockage
+     */
+    #[ORM\Column(name: 'has_medium')]
+    private bool $hasMedium = false;
+
     #[ORM\Column(name: 'trashed_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $trashedAt = null;
 
@@ -285,6 +291,18 @@ class Media
     public function setHasThumbnail(bool $hasThumbnail): static
     {
         $this->hasThumbnail = $hasThumbnail;
+
+        return $this;
+    }
+
+    public function hasMedium(): bool
+    {
+        return $this->hasMedium;
+    }
+
+    public function setHasMedium(bool $hasMedium): static
+    {
+        $this->hasMedium = $hasMedium;
 
         return $this;
     }

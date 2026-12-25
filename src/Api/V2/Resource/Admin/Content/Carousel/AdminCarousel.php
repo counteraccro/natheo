@@ -20,6 +20,7 @@ use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\Api\V2\Concurrency\VersionedResourceInterface;
+use App\Api\V2\Exception\ConflictException;
 use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Exception\PreconditionFailedException;
@@ -146,10 +147,15 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 name: 'admin_carousel_delete',
                 uriTemplate: '/admin/carousels/{id}',
                 requirements: ['id' => '\d+'],
-                errors: [ForbiddenException::class, NotFoundException::class, PreconditionFailedException::class],
+                errors: [
+                    ForbiddenException::class,
+                    NotFoundException::class,
+                    PreconditionFailedException::class,
+                    ConflictException::class,
+                ],
                 openapi: new OpenApiOperation(
                     summary: 'Supprime un carrousel',
-                    description: 'Ses images restent dans la médiathèque.',
+                    description: 'Refusé en 409 tant qu\'une page ou son brouillon l\'affiche. Ses images restent dans la médiathèque.',
                 ),
                 provider: AdminCarouselProvider::class,
                 processor: DeleteAdminCarouselProcessor::class,
@@ -197,6 +203,20 @@ final class AdminCarousel implements VersionedResourceInterface
     #[ApiProperty(required: true)]
     #[Groups(['admin_carousel:read', 'admin_carousel:list'])]
     public int $imageCount = 0;
+
+    /**
+     * Nombre d'images hors corbeille, les seules affichées sur le site
+     */
+    #[ApiProperty(required: true)]
+    #[Groups(['admin_carousel:read', 'admin_carousel:list'])]
+    public int $visibleImageCount = 0;
+
+    /**
+     * Nombre de pages qui l'affichent, brouillons compris ; un carrousel affiché ne peut pas être supprimé
+     */
+    #[ApiProperty(required: true)]
+    #[Groups(['admin_carousel:read', 'admin_carousel:list'])]
+    public int $pageCount = 0;
 
     /**
      * Miniatures des premières images, sans celles à la corbeille

@@ -2,7 +2,8 @@
  * @author Gourdon Aymeric
  * @version 1.0
  * Parcours du module Carrousels dans l'application d'administration, joué dans chaque thème du back-office : images
- * choisies et envoyées, ordre au clavier, légendes, corbeille de la médiathèque et consultation
+ * choisies et envoyées, ordre au clavier, légendes, aperçu, corbeille de la médiathèque, consultation et carrousel
+ * d'une page parcouru dans chaque thème du site
  */
 import { expect, test, type Page } from '@playwright/test';
 import { storageState } from './accounts';
@@ -70,6 +71,8 @@ test.describe('administrateur', () => {
     await expect(images(page)).toHaveCount(3);
     await expect(images(page).nth(0)).toContainText('Vue du phare');
     await expect(images(page).nth(0).getByRole('textbox')).toHaveValue('Le phare');
+    const preview = page.frameLocator('iframe').getByRole('region', { name: title });
+    await expect(preview.getByRole('list', { name: 'Images' }).getByRole('listitem')).toHaveCount(3);
     await expect(images(page).nth(1)).toContainText(labelFor('envoi'));
     await expect(page.getByRole('radio', { name: /Avec vignettes/ })).toBeChecked();
 
@@ -120,5 +123,68 @@ test.describe('contributeur', () => {
     await expect(images(page).nth(0)).toContainText('Le port au matin');
     await expect(page.getByRole('button', { name: 'Choisir dans la médiathèque' })).toHaveCount(0);
     await expect(images(page).getByRole('button')).toHaveCount(0);
+  });
+});
+
+test.describe('super administrateur', () => {
+  test.use({ storageState: storageState('superAdmin') });
+
+  /**
+   * Choisit le thème du site public
+   */
+  const chooseTheme = async (page: Page, theme: string): Promise<void> => {
+    await page.goto('/admin/fr/system-options?category=site');
+    const field = page.getByRole('combobox', { name: /^Thème du site/ });
+    if ((await field.locator('option:checked').innerText()).includes(theme)) return;
+    await field.selectOption({ label: theme });
+    await expect(page.getByText('Enregistré', { exact: true })).toBeVisible();
+  };
+
+  test('carrousel ajouté à une page, parcouru au clavier dans chaque thème, puis suppression refusée', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const title = labelFor('Page illustrée');
+    await page.goto('/admin/fr/pages/new');
+    for (const language of ['Français', 'Anglais', 'Espagnol']) {
+      await page.getByRole('radio', { name: language }).click();
+      await page.getByRole('textbox', { name: `Titre (${language})` }).fill(`${title} ${language}`);
+    }
+    const slug = await page
+      .getByRole('radio', { name: 'Français' })
+      .click()
+      .then(() => page.getByRole('textbox', { name: /^Adresse \(Français\)/ }).inputValue());
+
+    await page.getByRole('tab', { name: 'Contenu' }).click();
+    await page.getByRole('button', { name: 'Actions du bloc 1' }).click();
+    await page.getByRole('menuitem', { name: 'Supprimer' }).click();
+    await dialog(page).getByRole('button', { name: 'Supprimer' }).click();
+    await page.getByRole('button', { name: 'Carrousel', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Choisir un carrousel' }).fill('Interne');
+    await page.getByRole('option', { name: /Carrousel Interne/ }).click();
+    await page.getByRole('button', { name: 'Créer la page' }).click();
+    await expect(toasts(page)).toContainText('créée.');
+    await page.getByRole('button', { name: 'Publier', exact: true }).click();
+    await dialog(page).getByRole('button', { name: 'Publier' }).click();
+    await expect(toasts(page)).toContainText('publiée.');
+
+    for (const theme of ['Natheo-Base', 'StormFront', 'Natheo-Horizon']) {
+      await chooseTheme(page, theme);
+      await page.goto(`/fr/page/${slug}`);
+      const carousel = page.getByRole('region', { name: 'Carrousel Interne' });
+      const list = carousel.getByRole('list', { name: 'Images' });
+      await expect(list.getByRole('listitem')).toHaveCount(2);
+      await expect(carousel).toContainText('Le port au matin');
+      await list.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(list.getByRole('listitem').nth(1)).toBeInViewport({ ratio: 0.9 });
+      await expect(carousel.getByRole('button', { name: 'Image suivante' })).toHaveAttribute('aria-disabled', 'true');
+    }
+
+    await currentTheme().openList(page, CAROUSEL_LIST);
+    await currentTheme().rowAction(page, 'Carrousel Interne', 'Supprimer', CAROUSEL_LIST);
+    await dialog(page).getByRole('button', { name: 'Supprimer' }).click();
+    await expect(toasts(page)).toContainText('Ce carrousel est affiché par');
+    await expect(row(page, 'Carrousel Interne')).toBeVisible();
   });
 });

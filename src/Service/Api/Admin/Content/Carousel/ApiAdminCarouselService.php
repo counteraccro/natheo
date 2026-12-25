@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Api\Admin\Content\Carousel;
 
+use App\Api\V2\Exception\ConflictException;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Carousel\CarouselImage;
@@ -151,14 +152,33 @@ class ApiAdminCarouselService extends AppApiService
     }
 
     /**
-     * Supprime un carrousel, ses images restent dans la médiathèque
+     * Nombre de pages qui affichent un carrousel, brouillons compris
+     * @param Carousel $carousel
+     * @return int
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function countPages(Carousel $carousel): int
+    {
+        return $this->getCarouselRepository()->countPages((int) $carousel->getId());
+    }
+
+    /**
+     * Supprime un carrousel qu'aucune page n'affiche, ses images restent dans la médiathèque
      * @param Carousel $carousel
      * @return void
+     * @throws ConflictException carrousel affiché par une page ou un brouillon
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
     public function delete(Carousel $carousel): void
     {
+        $count = $this->countPages($carousel);
+        if ($count > 0) {
+            throw new ConflictException(
+                $this->getTranslator()->trans('carousel.error.used', ['nb' => $count], 'carousel'),
+            );
+        }
         $this->getEntityManager()->remove($carousel);
         $this->getEntityManager()->flush();
     }

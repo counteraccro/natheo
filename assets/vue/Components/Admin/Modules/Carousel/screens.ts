@@ -35,6 +35,7 @@ export const carouselCollection = defineCollectionScreen<AdminCarousel>({
       component: () => import('@admin/Modules/Carousel/CarouselFormatCell.vue'),
     },
     { key: 'imageCount', label: t('carousel.collection.column_images'), type: 'number', hideBelow: 'md' },
+    { key: 'pageCount', label: t('carousel.collection.column_pages'), type: 'number', hideBelow: 'lg' },
     { key: 'author', label: t('carousel.collection.column_author'), type: 'author', hideBelow: 'lg' },
     {
       key: 'updatedAt',
@@ -57,6 +58,7 @@ export const carouselCollection = defineCollectionScreen<AdminCarousel>({
     { type: 'delete', operation: 'admin_carousel_delete' },
   ],
   rowLabel: (carousel) => carousel.title,
+  deletable: (carousel) => carousel.pageCount === 0,
   messages: {
     confirmDisable: t('carousel.dialog.confirm_disable'),
     confirmDelete: t('carousel.dialog.confirm_delete'),
@@ -123,6 +125,18 @@ export const carouselForm = defineFormScreen<AdminCarousel>({
       ],
     },
     {
+      title: t('carousel.editor.section_preview'),
+      description: t('carousel.editor.section_preview_description'),
+      kind: 'appearance',
+      fields: [
+        {
+          type: 'component',
+          name: 'preview',
+          component: () => import('@admin/Modules/Carousel/CarouselPreviewField.vue'),
+        },
+      ],
+    },
+    {
       title: t('carousel.editor.section_status'),
       description: t('carousel.editor.section_status_description'),
       kind: 'status',
@@ -136,7 +150,7 @@ export const carouselForm = defineFormScreen<AdminCarousel>({
       ],
     },
   ],
-  meta: ['createdAt', 'updatedAt', 'author'],
+  meta: ['createdAt', 'updatedAt', 'author', 'pageCount'],
   read: { operation: 'admin_carousel_get' },
   create: { operation: 'admin_carousel_post' },
   update: { operation: 'admin_carousel_patch' },
