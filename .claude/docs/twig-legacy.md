@@ -1,7 +1,7 @@
 # Pages Twig restantes (site public, aperçus)
 
 ### Frontend: how Vue mounts into Twig
-The public site templates (themes, menu and tag previews) are server-rendered Twig; Vue "islands" are mounted into them via the `vue_component()` Twig function from `symfony/ux-vue`. The first argument is a path under `assets/vue/controllers/`, the second the props. Non-mounting reusable pieces live in `assets/vue/Components/...` instead of `assets/vue/controllers/...`; reusable runtime logic without a template (helpers, composables) lives in `assets/vue/Composables/...`.
+The public site templates (themes, menu, tag and carousel previews) are server-rendered Twig; Vue "islands" are mounted into them via the `vue_component()` Twig function from `symfony/ux-vue`. The first argument is a path under `assets/vue/controllers/`, the second the props. Non-mounting reusable pieces live in `assets/vue/Components/...` instead of `assets/vue/controllers/...`; reusable runtime logic without a template (helpers, composables) lives in `assets/vue/Composables/...`.
 
 Reusable Stimulus glue lives in `assets/controllers/` (currently just `vue_controller.js`, wired through `@symfony/stimulus-bundle`).
 
