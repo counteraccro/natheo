@@ -4,7 +4,7 @@
  * Formats d'un carrousel : libellé et explication
  */
 import { translationKey as t } from '@/vue/Composables/Admin/Screen/defineScreen';
-import type { CarouselFormat } from '@/ts/Admin/Api/AdminCarousel.type';
+import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 
 export interface CarouselFormatView {
   value: CarouselFormat;

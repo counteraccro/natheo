@@ -4,6 +4,7 @@
  * Image d'un carrousel agrandie par-dessus la page, dans une fenêtre modale du navigateur
  */
 import { computed, onBeforeUnmount, ref, type ComputedRef, type Ref } from 'vue';
+import { runKeyAction } from '@/vue/Composables/Front/runKeyAction';
 import type { CarouselContent, CarouselContentImage } from '@/ts/Front/Api/PageContent.type';
 
 export interface CarouselViewer {
@@ -63,17 +64,12 @@ export function useCarouselViewer(
     next,
     onClose,
     onKeydown(event: KeyboardEvent): void {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const actions: Record<string, () => void> = {
+      runKeyAction(event, {
         ArrowLeft: previous,
         ArrowRight: next,
         Home: () => show(0),
         End: () => show(last.value),
-      };
-      const action = actions[event.key];
-      if (action === undefined) return;
-      event.preventDefault();
-      action();
+      });
     },
   };
 }

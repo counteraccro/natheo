@@ -5,6 +5,7 @@
  * Image du carrousel agrandie par-dessus la page
  */
 import { useTemplateRef } from 'vue';
+import { CAROUSEL_BUTTON } from '@/vue/Components/Front/NatheoBase/Block/carouselButton';
 import { useCarouselViewer } from '@/vue/Composables/Front/useCarouselViewer';
 import type { CarouselTexts } from '@/vue/Composables/Front/useCarousel';
 import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
@@ -16,8 +17,6 @@ const { index, image, atStart, atEnd, open, close, previous, next, onClose, onKe
   () => props.content
 );
 defineExpose({ open });
-const BUTTON =
-  'min-h-11 cursor-pointer border border-gray-500 px-4 aria-disabled:cursor-default aria-disabled:border-gray-300 aria-disabled:text-gray-500 dark:aria-disabled:border-gray-700 dark:aria-disabled:text-gray-400';
 </script>
 
 <template>
@@ -32,7 +31,7 @@ const BUTTON =
     <template v-if="image && index !== null">
       <div class="flex items-center justify-between gap-4">
         <span class="text-sm" aria-live="polite">{{ texts.position(index) }}</span>
-        <button type="button" :class="BUTTON" @click="close">
+        <button type="button" :class="CAROUSEL_BUTTON" @click="close">
           {{ texts.close }}
         </button>
       </div>
@@ -51,10 +50,16 @@ const BUTTON =
       <div class="flex min-h-11 items-center justify-between gap-4">
         <p class="max-w-[70ch] text-sm">{{ image.caption }}</p>
         <div v-if="content.images.length > 1" class="flex shrink-0 gap-2">
-          <button type="button" :class="BUTTON" :aria-label="texts.previous" :aria-disabled="atStart" @click="previous">
+          <button
+            type="button"
+            :class="CAROUSEL_BUTTON"
+            :aria-label="texts.previous"
+            :aria-disabled="atStart"
+            @click="previous"
+          >
             {{ texts.previousShort }}
           </button>
-          <button type="button" :class="BUTTON" :aria-label="texts.next" :aria-disabled="atEnd" @click="next">
+          <button type="button" :class="CAROUSEL_BUTTON" :aria-label="texts.next" :aria-disabled="atEnd" @click="next">
             {{ texts.nextShort }}
           </button>
         </div>

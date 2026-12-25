@@ -7,19 +7,19 @@
 import { computed, useTemplateRef } from 'vue';
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
 import CarouselViewer from '@/vue/Components/Front/StormFront/Block/CarouselViewer.vue';
+import { CAROUSEL_BUTTON } from '@/vue/Components/Front/StormFront/Block/carouselButton';
 import { carouselImageSource, useCarousel } from '@/vue/Composables/Front/useCarousel';
 import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
 
 const props = defineProps<{ content: CarouselContent }>();
 const track = useTemplateRef<HTMLElement>('track');
 const viewer = useTemplateRef('viewer');
+const thumbnailList = useTemplateRef<HTMLElement>('thumbnailList');
 const { total, index, atStart, atEnd, scrollable, announce, texts, go, previous, next, onScroll, onKeydown } =
-  useCarousel(track, () => props.content);
+  useCarousel(track, () => props.content, thumbnailList);
 const multiple = computed(() => props.content.format === 'multiple');
 const thumbnails = computed(() => props.content.format === 'thumbnails');
 const progress = computed(() => (atEnd.value ? 1 : (index.value + 1) / total.value));
-const BUTTON =
-  'grid size-11 cursor-pointer place-items-center rounded-sf shadow-[inset_0_0_0_1.5px_currentColor] aria-disabled:cursor-default aria-disabled:opacity-45';
 </script>
 
 <template>
@@ -79,14 +79,20 @@ const BUTTON =
           <div class="flex shrink-0 gap-2">
             <button
               type="button"
-              :class="BUTTON"
+              :class="CAROUSEL_BUTTON"
               :aria-label="texts.previous"
               :aria-disabled="atStart"
               @click="previous"
             >
               <UiIcon name="chevron-left" class="size-5" />
             </button>
-            <button type="button" :class="BUTTON" :aria-label="texts.next" :aria-disabled="atEnd" @click="next">
+            <button
+              type="button"
+              :class="CAROUSEL_BUTTON"
+              :aria-label="texts.next"
+              :aria-disabled="atEnd"
+              @click="next"
+            >
               <UiIcon name="chevron-right" class="size-5" />
             </button>
           </div>
@@ -105,6 +111,7 @@ const BUTTON =
       <!-- Vignettes en fil, comme la liste des pages -->
       <ol
         v-if="thumbnails && total > 1"
+        ref="thumbnailList"
         class="mt-5 max-h-96 overflow-y-auto border-t border-line bg-thread @3xl:mt-0 @3xl:max-h-[34rem] @3xl:border-l"
       >
         <li v-for="(image, i) in content.images" :key="image.url" class="border-b border-line">

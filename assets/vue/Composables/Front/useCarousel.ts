@@ -5,7 +5,9 @@
  */
 import { computed, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue';
 import { useFrontContext } from '@/vue/Composables/Front/useFrontContext';
-import type { CarouselContent, CarouselContentImage, CarouselFormat } from '@/ts/Front/Api/PageContent.type';
+import { runKeyAction } from '@/vue/Composables/Front/runKeyAction';
+import type { CarouselContent, CarouselContentImage } from '@/ts/Front/Api/PageContent.type';
+import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 
 /** Côté maximal des versions réduites, en pixels, comme MediaImageProcessor */
 const MEDIUM_SIZE = 1600;
@@ -88,8 +90,13 @@ export function carouselImageSource(image: CarouselContentImage, format: Carouse
 /**
  * @param track liste défilante, ses enfants directs étant les images
  * @param content carrousel affiché
+ * @param thumbnails liste des vignettes, défilée pour garder celle de l'image courante visible
  */
-export function useCarousel(track: Readonly<Ref<HTMLElement | null>>, content: () => CarouselContent): Carousel {
+export function useCarousel(
+  track: Readonly<Ref<HTMLElement | null>>,
+  content: () => CarouselContent,
+  thumbnails?: Readonly<Ref<HTMLElement | null>>
+): Carousel {
   const { translate } = useFrontContext();
   const index = ref(0);
   const atStart = ref(true);
@@ -169,6 +176,21 @@ export function useCarousel(track: Readonly<Ref<HTMLElement | null>>, content: (
     { flush: 'post', immediate: true }
   );
   watch(content, measure, { flush: 'post' });
+  watch(
+    index,
+    (rank) => {
+      const list = thumbnails?.value;
+      const thumbnail = list?.children[rank];
+      if (!list || !thumbnail) return;
+      // scrollIntoView() ferait aussi défiler la page
+      const [outer, inner] = [list.getBoundingClientRect(), thumbnail.getBoundingClientRect()];
+      list.scrollBy({
+        left: Math.min(0, inner.left - outer.left) + Math.max(0, inner.right - outer.right),
+        top: Math.min(0, inner.top - outer.top) + Math.max(0, inner.bottom - outer.bottom),
+      });
+    },
+    { flush: 'post' }
+  );
   onBeforeUnmount(() => {
     resize.disconnect();
     clearTimeout(timer);
@@ -190,17 +212,12 @@ export function useCarousel(track: Readonly<Ref<HTMLElement | null>>, content: (
       settle(120);
     },
     onKeydown(event: KeyboardEvent): void {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const actions: Record<string, () => void> = {
+      runKeyAction(event, {
         ArrowLeft: previous,
         ArrowRight: next,
         Home: () => go(0),
         End: () => go(total.value - 1),
-      };
-      const action = actions[event.key];
-      if (action === undefined) return;
-      event.preventDefault();
-      action();
+      });
     },
   };
 }

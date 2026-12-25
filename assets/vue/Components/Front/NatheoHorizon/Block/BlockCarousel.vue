@@ -7,20 +7,20 @@
 import { computed, useTemplateRef } from 'vue';
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
 import CarouselViewer from '@/vue/Components/Front/NatheoHorizon/Block/CarouselViewer.vue';
+import { CAROUSEL_BUTTON } from '@/vue/Components/Front/NatheoHorizon/Block/carouselButton';
 import { carouselImageSource, useCarousel } from '@/vue/Composables/Front/useCarousel';
 import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
 
 const props = defineProps<{ content: CarouselContent }>();
 const track = useTemplateRef<HTMLElement>('track');
 const viewer = useTemplateRef('viewer');
+const thumbnailList = useTemplateRef<HTMLElement>('thumbnailList');
 const { total, index, atStart, atEnd, scrollable, announce, texts, go, previous, next, onScroll, onKeydown } =
-  useCarousel(track, () => props.content);
+  useCarousel(track, () => props.content, thumbnailList);
 const multiple = computed(() => props.content.format === 'multiple');
 const thumbnails = computed(() => props.content.format === 'thumbnails');
 /** Un segment par image ; au-delà, la position écrite suffit */
 const segments = computed(() => !thumbnails.value && total.value <= 12);
-const BUTTON =
-  'grid size-11 cursor-pointer place-items-center rounded-nh shadow-[inset_0_0_0_1.5px_currentColor] aria-disabled:cursor-default aria-disabled:opacity-45';
 </script>
 
 <template>
@@ -28,10 +28,16 @@ const BUTTON =
     <div class="mb-6 flex items-end justify-between gap-6">
       <h2 class="text-[clamp(1.5rem,2.4vw,2rem)]">{{ content.title }}</h2>
       <div v-if="multiple && scrollable" class="flex shrink-0 gap-2">
-        <button type="button" :class="BUTTON" :aria-label="texts.previous" :aria-disabled="atStart" @click="previous">
+        <button
+          type="button"
+          :class="CAROUSEL_BUTTON"
+          :aria-label="texts.previous"
+          :aria-disabled="atStart"
+          @click="previous"
+        >
           <UiIcon name="chevron-left" class="size-5" />
         </button>
-        <button type="button" :class="BUTTON" :aria-label="texts.next" :aria-disabled="atEnd" @click="next">
+        <button type="button" :class="CAROUSEL_BUTTON" :aria-label="texts.next" :aria-disabled="atEnd" @click="next">
           <UiIcon name="chevron-right" class="size-5" />
         </button>
       </div>
@@ -131,17 +137,27 @@ const BUTTON =
           >{{ texts.position(index) }}</span
         >
         <div class="flex shrink-0 gap-2">
-          <button type="button" :class="BUTTON" :aria-label="texts.previous" :aria-disabled="atStart" @click="previous">
+          <button
+            type="button"
+            :class="CAROUSEL_BUTTON"
+            :aria-label="texts.previous"
+            :aria-disabled="atStart"
+            @click="previous"
+          >
             <UiIcon name="chevron-left" class="size-5" />
           </button>
-          <button type="button" :class="BUTTON" :aria-label="texts.next" :aria-disabled="atEnd" @click="next">
+          <button type="button" :class="CAROUSEL_BUTTON" :aria-label="texts.next" :aria-disabled="atEnd" @click="next">
             <UiIcon name="chevron-right" class="size-5" />
           </button>
         </div>
       </div>
     </div>
 
-    <ul v-if="thumbnails && total > 1" class="mt-2 flex gap-2 overflow-x-auto p-1 [scrollbar-width:thin]">
+    <ul
+      v-if="thumbnails && total > 1"
+      ref="thumbnailList"
+      class="mt-2 flex gap-2 overflow-x-auto p-1 [scrollbar-width:thin]"
+    >
       <li v-for="(image, i) in content.images" :key="image.url" class="min-w-20 flex-1 @3xl:min-w-36">
         <button
           type="button"

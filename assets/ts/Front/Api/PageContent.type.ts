@@ -5,6 +5,7 @@
  */
 import type { JsonLdResource } from '@/ts/Global/Api/Hydra.type';
 import type { PageCategory } from '@/ts/Front/Api/Page.type';
+import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 
 export type PageContentType = 'text' | 'faq' | 'listing' | 'carousel';
 
@@ -33,8 +34,6 @@ export interface ListingContent {
   /** URL de la collection des pages de la catégorie */
   pages: string;
 }
-
-export type CarouselFormat = 'full_width' | 'thumbnails' | 'multiple';
 
 export interface CarouselContentImage {
   /** Fichier original */

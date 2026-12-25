@@ -5,8 +5,7 @@
  */
 import type { ScreenAuthor } from '@/ts/Admin/Screen/Screen.type';
 import type { AdminMedia } from '@/ts/Admin/Api/AdminMedia.type';
-
-export type CarouselFormat = 'full_width' | 'thumbnails' | 'multiple';
+import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 
 export interface AdminCarouselTitleTranslation {
   locale: string;

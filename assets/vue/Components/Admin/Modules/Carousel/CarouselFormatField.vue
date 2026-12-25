@@ -10,7 +10,8 @@ import CarouselFormatThumbnail from '@admin/Modules/Carousel/CarouselFormatThumb
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { CAROUSEL_FORMATS } from '@/vue/Composables/Admin/Carousel/carouselFormats';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
-import type { AdminCarousel, CarouselFormat } from '@/ts/Admin/Api/AdminCarousel.type';
+import type { AdminCarousel } from '@/ts/Admin/Api/AdminCarousel.type';
+import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 
 const props = defineProps<{
   data: Partial<AdminCarousel>;

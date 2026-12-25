@@ -6,6 +6,7 @@
  */
 import { computed, useTemplateRef } from 'vue';
 import CarouselViewer from '@/vue/Components/Front/NatheoBase/Block/CarouselViewer.vue';
+import { CAROUSEL_BUTTON } from '@/vue/Components/Front/NatheoBase/Block/carouselButton';
 import { carouselImageSource, useCarousel } from '@/vue/Composables/Front/useCarousel';
 import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
 
@@ -15,8 +16,6 @@ const viewer = useTemplateRef('viewer');
 const { total, index, atStart, atEnd, scrollable, announce, texts, go, previous, next, onScroll, onKeydown } =
   useCarousel(track, () => props.content);
 const multiple = computed(() => props.content.format === 'multiple');
-const BUTTON =
-  'min-h-11 cursor-pointer border border-gray-500 px-4 aria-disabled:cursor-default aria-disabled:border-gray-300 aria-disabled:text-gray-500 dark:aria-disabled:border-gray-700 dark:aria-disabled:text-gray-400';
 </script>
 
 <template>
@@ -72,10 +71,16 @@ const BUTTON =
       </li>
     </ul>
     <div v-if="scrollable" class="flex items-center gap-3">
-      <button type="button" :class="BUTTON" :aria-label="texts.previous" :aria-disabled="atStart" @click="previous">
+      <button
+        type="button"
+        :class="CAROUSEL_BUTTON"
+        :aria-label="texts.previous"
+        :aria-disabled="atStart"
+        @click="previous"
+      >
         {{ texts.previousShort }}
       </button>
-      <button type="button" :class="BUTTON" :aria-label="texts.next" :aria-disabled="atEnd" @click="next">
+      <button type="button" :class="CAROUSEL_BUTTON" :aria-label="texts.next" :aria-disabled="atEnd" @click="next">
         {{ texts.nextShort }}
       </button>
       <span v-if="!multiple" class="text-sm">{{ texts.position(index) }}</span>

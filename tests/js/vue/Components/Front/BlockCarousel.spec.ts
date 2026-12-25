@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import NatheoBase from '@/vue/Components/Front/NatheoBase/Block/BlockCarousel.vue';
 import NatheoHorizon from '@/vue/Components/Front/NatheoHorizon/Block/BlockCarousel.vue';
@@ -59,6 +59,18 @@ describe.each(THEMES)('BlockCarousel de %s', (_, component) => {
     await thumbnails[2].trigger('click');
     expect(track.element.scrollLeft).toBe(200);
     expect(wrapper.findAll('button[aria-current="true"]')).toHaveLength(1);
+  });
+
+  it.skipIf(component === NatheoBase)('garde la vignette de l’image courante visible', async () => {
+    const { wrapper } = await mountCarousel(component, carouselOf(4, 'thumbnails'));
+    const next = wrapper.get('button[aria-label="Image suivante"]');
+    const list = wrapper.findAll('button[aria-current]')[0].element.closest('ul, ol')!;
+    const box = (left: number, top: number) => new DOMRect(left, top, 50, 50);
+    list.getBoundingClientRect = () => box(0, 0);
+    list.children[1].getBoundingClientRect = () => box(30, 20);
+    list.scrollBy = vi.fn() as unknown as typeof list.scrollBy;
+    await next.trigger('click');
+    expect(list.scrollBy).toHaveBeenCalledWith({ left: 30, top: 20 });
   });
 
   it('n’a ni bouton ni vignette pour une seule image, ni bouton quand toutes sont visibles', async () => {

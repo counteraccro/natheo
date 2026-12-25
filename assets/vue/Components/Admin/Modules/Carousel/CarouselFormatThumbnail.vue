@@ -5,7 +5,7 @@
  * Schéma d'un format de carrousel, rempli avec ses images
  */
 import { computed } from 'vue';
-import type { CarouselFormat } from '@/ts/Admin/Api/AdminCarousel.type';
+import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 
 const props = defineProps<{
   format: CarouselFormat;
