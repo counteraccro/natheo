@@ -6,6 +6,7 @@
 import { pageSlotCount } from '@/vue/Composables/Admin/Page/pageStates';
 import type {
   AdminPageBlock,
+  AdminPageCarouselBlock,
   AdminPageContent,
   AdminPageFaqBlock,
   AdminPageListingBlock,
@@ -36,6 +37,7 @@ export interface PageDefaults {
 export const TAG_COLLECTION = '/admin/tags';
 export const MENU_COLLECTION = '/admin/menus';
 export const FAQ_COLLECTION = '/admin/faqs';
+export const CAROUSEL_COLLECTION = '/admin/carousels';
 
 /** Longueurs maximales, celles de ValidPageContentValidator */
 export const PAGE_LIMITS = { title: 255, slug: 255, description: 300, keywords: 255, meta: 255, reason: 1000 };
@@ -64,6 +66,7 @@ function textTranslations(block: AdminPageTextBlock | undefined, locales: string
 export function emptyBlockContent(type: AdminPageBlock['type'], locales: string[]): AdminPageBlock['content'] {
   if (type === 'faq') return { faq: null };
   if (type === 'listing') return { category: 'page' };
+  if (type === 'carousel') return { carousel: null };
   return textTranslations(undefined, locales);
 }
 
@@ -145,6 +148,9 @@ export function toPagePayload(
         content = { faq: faq === null ? null : iri(FAQ_COLLECTION, faq.id) };
       } else if (block.type === 'listing') {
         content = { category: (block.content as AdminPageListingBlock).category };
+      } else if (block.type === 'carousel') {
+        const carousel = (block.content as AdminPageCarouselBlock).carousel;
+        content = { carousel: carousel === null ? null : iri(CAROUSEL_COLLECTION, carousel.id) };
       } else {
         content = { translations: (block.content as AdminPageTextBlock).translations.map((text) => ({ ...text })) };
       }

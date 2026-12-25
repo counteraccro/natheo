@@ -42,6 +42,15 @@ export const PAGE_BLOCK_TYPES: PageBlockType[] = [
     operation: 'admin_faq_get_collection',
   },
   {
+    type: 'carousel',
+    label: t('page.block.type_carousel'),
+    icon: 'image',
+    editor: () => import('@admin/Modules/Page/Blocks/PageCarouselBlockEditor.vue'),
+    summary: () => import('@admin/Modules/Page/Blocks/PageCarouselBlockSummary.vue'),
+    translated: false,
+    operation: 'admin_carousel_get_collection',
+  },
+  {
     type: 'listing',
     label: t('page.block.type_listing'),
     icon: 'list',
