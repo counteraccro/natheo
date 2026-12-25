@@ -21,6 +21,7 @@ use App\Repository\Trait\LikeQueryTrait;
 use App\Repository\Trait\PageUsageQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -156,6 +157,27 @@ class CarouselRepository extends ServiceEntityRepository
                 ),
         );
         return $this->paginateSearch($qb, $term, 'carousel.updateAt', 'carousel.id', $page, $limit);
+    }
+
+    /**
+     * Titre dans $locale, à défaut dans $defaultLocale, et format d'un carrousel actif
+     * @param int $id
+     * @param string $locale
+     * @param string $defaultLocale
+     * @return array{title: ?string, format: CarouselFormat}|null
+     */
+    public function findActive(int $id, string $locale, string $defaultLocale): ?array
+    {
+        $qb = $this->createQueryBuilder('carousel')
+            ->select('carousel.format')
+            ->where('carousel.id = :id')
+            ->andWhere('carousel.disabled = false')
+            ->setParameter('id', $id);
+        $title = $this->joinTranslatedField($qb, 'carousel.carouselTranslations', 'title', $locale, $defaultLocale);
+        return $qb
+            ->addSelect($title . ' AS title')
+            ->getQuery()
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY);
     }
 
     /**

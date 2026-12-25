@@ -40,7 +40,7 @@ class ApiPageContentService extends AppApiService
 
     /**
      * Indique si un bloc a un contenu à servir dans la langue demandée : texte non vide, FAQ active,
-     * catégorie de listing connue
+     * catégorie de listing connue, carrousel actif avec une image visible
      * @param PageContent $pageContent
      * @param string $locale
      * @return bool
@@ -54,16 +54,17 @@ class ApiPageContentService extends AppApiService
                 '',
             PageContentType::FAQ => $this->findActiveFaq((int) $pageContent->getTypeId()) !== null,
             PageContentType::LISTING => PageCategory::tryFrom((int) $pageContent->getTypeId()) !== null,
+            PageContentType::CAROUSEL => $this->getApiCarouselService()->isVisible((int) $pageContent->getTypeId()),
             default => false,
         };
     }
 
     /**
      * Contenu d'un bloc calculé pour l'API : HTML d'un texte, FAQ active et ses réponses en HTML, catégorie et titre
-     * d'un listing ; null si le type est inconnu ou le contenu vide dans la langue demandée
+     * d'un listing, titre, format et images d'un carrousel (voir ApiCarouselService::getVisible()) ; null si le type est inconnu ou le contenu vide dans la langue demandée
      * @param PageContent $pageContent
      * @param string $locale
-     * @return array{type: PageContentType, html?: string, faq?: Faq, answers?: array<int, string>, category?: PageCategory, title?: string}|null
+     * @return array{type: PageContentType, html?: string, faq?: Faq, answers?: array<int, string>, category?: PageCategory, title?: string, carousel?: array<string, mixed>}|null
      * @throws CommonMarkException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -85,6 +86,9 @@ class ApiPageContentService extends AppApiService
                 return $category === null
                     ? null
                     : ['type' => $type, 'category' => $category, 'title' => $this->getListingTitle($category, $locale)];
+            case PageContentType::CAROUSEL:
+                $carousel = $this->getApiCarouselService()->getVisible((int) $pageContent->getTypeId(), $locale);
+                return $carousel === null ? null : ['type' => $type, 'carousel' => $carousel];
         }
         return null;
     }
