@@ -8,9 +8,9 @@ carousel-captures:
     images:
         - media: cap-admin-media-fr
           caption:
-              fr: 'Les fichiers en planche, avec leur miniature'
-              en: 'Files in a grid, with their thumbnail'
-              es: 'Los archivos en cuadrícula, con su miniatura'
+              fr: 'Les fichiers affichés en planche'
+              en: 'Files shown in a grid'
+              es: 'Los archivos mostrados en cuadrícula'
         - media: cap-admin-atelier-fr
           caption:
               fr: 'La liste et la page côte à côte dans Natheo-Atelier'

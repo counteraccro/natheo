@@ -2,7 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Bloc carrousel de Natheo-Base : images à faire défiler, boutons en texte et vignettes
+ * Bloc carrousel de Natheo-Base
  */
 import { computed, useTemplateRef } from 'vue';
 import CarouselViewer from '@/vue/Components/Front/NatheoBase/Block/CarouselViewer.vue';

@@ -21,7 +21,7 @@ use App\Service\Front\FrontThemeService;
 class CarouselController extends AbstractSitePreviewController
 {
     /**
-     * Aperçu d'un carrousel au rendu du thème du site public, affiché dans une iframe du formulaire qui lui envoie le carrousel
+     * Aperçu d'un carrousel au rendu du thème du site public. Le formulaire lui envoie le carrousel
      * @param string $locale langue du titre et des légendes
      * @return Response
      * @throws ContainerExceptionInterface

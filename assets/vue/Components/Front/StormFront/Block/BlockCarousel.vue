@@ -2,7 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Bloc carrousel de StormFront : barre de progression, et vignettes en fil à côté de la grande image
+ * Bloc carrousel de StormFront, vignettes en fil à côté de la grande image
  */
 import { computed, useTemplateRef } from 'vue';
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
@@ -108,7 +108,7 @@ const progress = computed(() => (atEnd.value ? 1 : (index.value + 1) / total.val
         </div>
       </div>
 
-      <!-- Vignettes en fil, comme la liste des pages -->
+      <!-- Vignettes en fil -->
       <ol
         v-if="thumbnails && total > 1"
         ref="thumbnailList"

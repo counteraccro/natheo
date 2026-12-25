@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Carrousel du site : défilement du navigateur, image courante, déplacements et sources des images
+ * Défilement d'un carrousel du site et sources de ses images
  */
 import { computed, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue';
 import { useFrontContext } from '@/vue/Composables/Front/useFrontContext';
@@ -9,14 +9,14 @@ import { runKeyAction } from '@/vue/Composables/Front/runKeyAction';
 import type { CarouselContent, CarouselContentImage } from '@/ts/Front/Api/PageContent.type';
 import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 
-/** Côté maximal des versions réduites, en pixels, comme MediaImageProcessor */
+/** Côté maximal des versions réduites, en pixels */
 const MEDIUM_SIZE = 1600;
 const THUMBNAIL_SIZE = 480;
 
 /** Écart toléré avec les bords de la liste, les positions étant arrondies par le navigateur */
 const EDGE_TOLERANCE = 2;
 
-/** Largeur affichée d'une image : celle de la mise en page quand le navigateur sait la lire, sinon une estimation */
+/** Largeur affichée d'une image, estimée pour les navigateurs qui ne lisent pas la mise en page (auto) */
 const SIZES: Record<CarouselFormat, string> = {
   full_width: 'auto, (min-width: 1400px) 1400px, 100vw',
   thumbnails: 'auto, (min-width: 1400px) 1400px, 100vw',
@@ -161,7 +161,7 @@ export function useCarousel(
     if (!atEnd.value) go(index.value + 1);
   };
 
-  // La largeur des images suit celle du bloc : l'image courante reste en place
+  // La largeur des images suit celle du bloc, l'image courante doit rester en place
   const resize = new ResizeObserver(() => {
     const slide = slides()[index.value];
     if (slide !== undefined) track.value?.scrollTo({ left: leftOf(slide), behavior: 'instant' });

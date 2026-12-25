@@ -2,7 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Bloc carrousel de Natheo-Horizon : une image à la fois sur fond nuit avec un segment par image, ou rangée d'images
+ * Bloc carrousel de Natheo-Horizon, une image à la fois sur fond nuit ou une rangée d'images
  */
 import { computed, useTemplateRef } from 'vue';
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
@@ -43,7 +43,7 @@ const segments = computed(() => !thumbnails.value && total.value <= 12);
       </div>
     </div>
 
-    <!-- Plusieurs images : modules posés sur la page -->
+    <!-- Format à plusieurs images -->
     <ul
       v-if="multiple"
       ref="track"
@@ -84,7 +84,7 @@ const segments = computed(() => !thumbnails.value && total.value <= 12);
       </li>
     </ul>
 
-    <!-- Une image à la fois : scène sur fond nuit -->
+    <!-- Une image à la fois, sur fond nuit -->
     <div v-else class="overflow-hidden rounded-nh-lg bg-night text-on-night [--focus:var(--focus-on-night)]">
       <ul
         ref="track"

@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Action associée à une touche, les raccourcis du navigateur étant laissés de côté
+ * Action associée à une touche, hors raccourcis du navigateur
  */
 
 /**
