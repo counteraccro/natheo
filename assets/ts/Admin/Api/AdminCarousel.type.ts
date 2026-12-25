@@ -22,7 +22,7 @@ export interface AdminCarouselCaption {
 /** Média résumé dans un carrousel */
 export type AdminCarouselMedia = Pick<
   AdminMedia,
-  'id' | 'title' | 'alt' | 'url' | 'thumbnailUrl' | 'width' | 'height' | 'trashed'
+  'id' | 'title' | 'alt' | 'url' | 'thumbnailUrl' | 'mediumUrl' | 'width' | 'height' | 'trashed'
 >;
 
 export interface AdminCarouselImage {

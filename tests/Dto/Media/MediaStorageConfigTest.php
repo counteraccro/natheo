@@ -100,6 +100,7 @@ class MediaStorageConfigTest extends TestCase
             MediaStorageConfig::thumbnailKey('2026/11/notes-abcd1234'),
         );
         $this->assertSame('thumbnails/2026/v1.0/notes.webp', MediaStorageConfig::thumbnailKey('/2026/v1.0/notes'));
+        $this->assertSame('medium/2026/11/photo.webp', MediaStorageConfig::mediumKey('2026/11/photo.jpg'));
     }
 
     /**

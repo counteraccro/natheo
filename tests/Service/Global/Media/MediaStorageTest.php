@@ -150,6 +150,32 @@ class MediaStorageTest extends TestCase
     }
 
     /**
+     * La taille intermédiaire d'une grande image suit le fichier : rangée, jetée, restaurée puis supprimée avec lui
+     * @return void
+     */
+    public function testMedium(): void
+    {
+        $small = $this->storage->store($this->file(TestImage::png()), 'petite.png');
+        $this->assertFalse($small->hasMedium);
+        $this->assertFileDoesNotExist($this->root . '/public/' . MediaStorageConfig::mediumKey($small->key));
+
+        $large = $this->storage->store($this->file(TestImage::jpeg(2000, 1000, null)), 'grande.jpg');
+        $medium = MediaStorageConfig::mediumKey($large->key);
+        $this->assertTrue($large->hasMedium);
+        $this->assertFileExists($this->root . '/public/' . $medium);
+
+        $this->storage->trash($large->key);
+        $this->assertFileDoesNotExist($this->root . '/public/' . $medium);
+        $this->assertFileExists($this->root . '/trash/' . $medium);
+
+        $this->storage->restore($large->key);
+        $this->assertFileExists($this->root . '/public/' . $medium);
+
+        $this->storage->delete($large->key);
+        $this->assertFileDoesNotExist($this->root . '/public/' . $medium);
+    }
+
+    /**
      * La couverture d'une vidéo est rangée en WebP à la place de la miniature
      * @return void
      */

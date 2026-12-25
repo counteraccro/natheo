@@ -84,6 +84,7 @@ final readonly class AdminMediaProvider implements ProviderInterface
             array_map(fn(array $item) => new AdminMediaFolderPathItem($item['id'], $item['name']), $folderPath),
             $this->mediaService->getUrl($media),
             $this->mediaService->getThumbnailUrl($media),
+            $this->mediaService->getMediumUrl($media),
             $this->mediaService->countUsages($media),
             $this->permissionResolver->forContent($media),
         );

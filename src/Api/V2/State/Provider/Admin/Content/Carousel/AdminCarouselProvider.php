@@ -80,6 +80,7 @@ final readonly class AdminCarouselProvider implements ProviderInterface
                     $media,
                     $this->mediaService->getUrl($media),
                     $this->mediaService->getThumbnailUrl($media),
+                    $this->mediaService->getMediumUrl($media),
                 ),
             );
         }, $this->carouselService->getImages($carousel));

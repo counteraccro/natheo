@@ -281,6 +281,13 @@ final class AdminMedia implements VersionedResourceInterface
     public ?string $thumbnailUrl = null;
 
     /**
+     * Image de 1600 px de côté au plus, null pour une image déjà légère, un GIF, un autre fichier ou à la corbeille
+     */
+    #[ApiProperty(required: true)]
+    #[Groups(['admin_media:read', 'admin_media:list', self::EMBED_GROUP])]
+    public ?string $mediumUrl = null;
+
+    /**
      * Dossiers de la racine au dossier du média, vide à la racine
      * @var AdminMediaFolderPathItem[]
      */

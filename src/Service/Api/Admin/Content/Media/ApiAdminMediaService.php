@@ -432,6 +432,18 @@ class ApiAdminMediaService extends AppApiService
     }
 
     /**
+     * URL de la taille intermédiaire d'une image, null sans elle ou à la corbeille
+     * @param Media $media
+     * @return string|null
+     */
+    public function getMediumUrl(Media $media): ?string
+    {
+        return $media->isTrashed() || !$media->hasMedium()
+            ? null
+            : $this->getMediaUrlBuilder()->mediumUrl((string) $media->getPath());
+    }
+
+    /**
      * @param Media $media
      * @return void
      * @throws ConflictException
