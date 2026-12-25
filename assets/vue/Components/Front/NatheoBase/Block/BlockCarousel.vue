@@ -42,7 +42,7 @@ const BUTTON =
             :height="image.height ?? undefined"
             :alt="image.alt"
             class="w-full bg-gray-100 object-contain dark:bg-gray-800"
-            :class="multiple ? 'aspect-4/3' : 'aspect-16/10 max-h-[70svh]'"
+            :class="multiple ? 'aspect-4/3' : 'aspect-16/10 max-h-[var(--carousel-max-h,70svh)]'"
           />
           <figcaption v-if="image.caption" class="mt-2 text-sm">{{ image.caption }}</figcaption>
         </figure>

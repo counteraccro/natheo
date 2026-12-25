@@ -125,6 +125,18 @@ export const carouselForm = defineFormScreen<AdminCarousel>({
       ],
     },
     {
+      title: t('carousel.editor.section_preview'),
+      description: t('carousel.editor.section_preview_description'),
+      kind: 'appearance',
+      fields: [
+        {
+          type: 'component',
+          name: 'preview',
+          component: () => import('@admin/Modules/Carousel/CarouselPreviewField.vue'),
+        },
+      ],
+    },
+    {
       title: t('carousel.editor.section_status'),
       description: t('carousel.editor.section_status_description'),
       kind: 'status',

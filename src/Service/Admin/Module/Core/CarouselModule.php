@@ -37,6 +37,7 @@ final class CarouselModule implements AdminModuleInterface
             role: 'ROLE_CONTRIBUTEUR',
             label: t('admin_module.module.carousel.label', domain: 'admin_module'),
             description: t('admin_module.module.carousel.description', domain: 'admin_module'),
+            routePrefixes: ['admin_carousel_'],
         );
     }
 

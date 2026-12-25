@@ -84,7 +84,7 @@ const BUTTON =
               :width="image.width ?? undefined"
               :height="image.height ?? undefined"
               :alt="image.alt"
-              class="aspect-16/10 max-h-[min(66svh,46rem)] w-full object-contain"
+              class="aspect-16/10 max-h-[var(--carousel-max-h,min(66svh,46rem))] w-full object-contain"
             />
             <figcaption
               v-if="image.caption"
