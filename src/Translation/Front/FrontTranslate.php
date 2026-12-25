@@ -86,6 +86,16 @@ class FrontTranslate extends AppTranslate
                 // Paramètre laissé tel quel : le titre de la page est placé dans le navigateur
                 'opened' => $this->trans('front.thread.opened', ['title' => '{title}']),
             ],
+            'carousel' => [
+                'previous' => $this->trans('front.carousel.previous'),
+                'next' => $this->trans('front.carousel.next'),
+                'previousShort' => $this->trans('front.carousel.previous_short'),
+                'nextShort' => $this->trans('front.carousel.next_short'),
+                'images' => $this->trans('front.carousel.images'),
+                // Paramètres laissés tels quels : le rang et le nombre d'images sont placés par le navigateur
+                'show' => $this->trans('front.carousel.show', ['number' => '{number}']),
+                'position' => $this->trans('front.carousel.position', ['number' => '{number}', 'total' => '{total}']),
+            ],
             'video' => [
                 // Paramètres laissés tels quels : titre et hébergeur sont lus dans la figure par le navigateur
                 'play' => $this->trans('front.video.play', ['title' => '{title}', 'provider' => '{provider}']),
