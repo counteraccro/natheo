@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.10
- * Données des tests de bout en bout : options du site, emails, comptes de accounts.json, compte et lien de
+ * Données des tests de bout en bout : options du site, emails, tokens par défaut, comptes de accounts.json, compte et lien de
  * password-reset.json, tags, FAQ, commentaires, médias, carrousel, menus, notifications et logs des parcours
  */
 
@@ -27,6 +27,7 @@ use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Kernel;
 use App\Service\Admin\System\User\UserDataService;
+use App\Service\Api\Installation\InstallationDataService;
 use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
 use App\Tests\Helper\Fixtures\FixturesTrait;
@@ -69,6 +70,7 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
     {
         $this->generateDefaultOptionSystem();
         $this->generateDefaultMails();
+        $this->container->get(InstallationDataService::class)->createApiTokens();
 
         $users = [];
         foreach ($accounts as $key => $account) {
