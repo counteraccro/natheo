@@ -61,7 +61,8 @@ class ApiPageContentService extends AppApiService
 
     /**
      * Contenu d'un bloc calculé pour l'API : HTML d'un texte, FAQ active et ses réponses en HTML, catégorie et titre
-     * d'un listing, titre, format et images d'un carrousel (voir ApiCarouselService::getVisible()) ; null si le type est inconnu ou le contenu vide dans la langue demandée
+     * d'un listing, titre, format et images d'un carrousel ; null si le type est inconnu ou le contenu vide dans la
+     * langue demandée
      * @param PageContent $pageContent
      * @param string $locale
      * @return array{type: PageContentType, html?: string, faq?: Faq, answers?: array<int, string>, category?: PageCategory, title?: string, carousel?: array<string, mixed>}|null

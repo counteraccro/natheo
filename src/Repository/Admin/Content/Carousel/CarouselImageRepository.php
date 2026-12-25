@@ -63,25 +63,28 @@ class CarouselImageRepository extends ServiceEntityRepository
      */
     public function findVisibleImages(int $carouselId, string $locale, string $defaultLocale): array
     {
-        return $this->createVisibleQueryBuilder($carouselId)
+        $qb = $this->createVisibleQueryBuilder($carouselId)
             ->select(
                 'media.path',
                 'media.hasMedium',
                 'media.hasThumbnail',
                 'media.width',
                 'media.height',
-                "COALESCE(NULLIF(media_text.alt, ''), default_text.alt) AS alt",
                 'image_text.caption AS caption',
             )
             ->leftJoin('media.mediaTranslations', 'media_text', 'WITH', 'media_text.locale = :locale')
-            ->leftJoin('media.mediaTranslations', 'default_text', 'WITH', 'default_text.locale = :default_locale')
             ->leftJoin('image.carouselImageTranslations', 'image_text', 'WITH', 'image_text.locale = :locale')
             ->setParameter('locale', $locale)
-            ->setParameter('default_locale', $defaultLocale)
             ->orderBy('image.renderOrder', 'ASC')
-            ->addOrderBy('image.id', 'ASC')
-            ->getQuery()
-            ->getArrayResult();
+            ->addOrderBy('image.id', 'ASC');
+        if ($locale === $defaultLocale) {
+            $qb->addSelect('media_text.alt AS alt');
+        } else {
+            $qb->addSelect("COALESCE(NULLIF(media_text.alt, ''), default_text.alt) AS alt")
+                ->leftJoin('media.mediaTranslations', 'default_text', 'WITH', 'default_text.locale = :default_locale')
+                ->setParameter('default_locale', $defaultLocale);
+        }
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**

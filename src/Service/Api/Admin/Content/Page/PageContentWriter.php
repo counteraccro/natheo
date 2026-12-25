@@ -35,7 +35,8 @@ class PageContentWriter extends AppApiService
      * @param array{category?: string, render?: string, headerImage?: ?string, comments?: array{open: bool,
      *   rule: string}, translations?: list<array{locale: string, title: string, slug: string, metas: ?array<string,
      *   string>}>, blocks?: list<array{id: ?int, slot: int, type: string, content: array{translations: list<array{
-     *   locale: string, text: string}>, faq: ?int, category: ?string, carousel?: ?int}}>, tags?: int[], menus?: int[]} $content
+     *   locale: string, text: string}>, faq: ?int, category: ?string, carousel?: ?int}}>, tags?: int[],
+     *   menus?: int[]} $content
      * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
