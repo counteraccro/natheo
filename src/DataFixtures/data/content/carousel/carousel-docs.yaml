@@ -1,7 +1,6 @@
 carousel-docs:
     user: R-Admin
     format: multiple
-    disabled: true
     title:
         fr: 'Guides de la documentation'
         en: 'Documentation guides'

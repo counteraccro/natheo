@@ -1,6 +1,6 @@
 blog-2-1:
     user: R-Contributeur
-    render: ONE_BLOCK
+    render: TWO_BLOCK_BOTTOM
     category: BLOG
     status: PUBLISH
     date: '-3 days'
@@ -25,3 +25,4 @@ blog-2-1:
             es: 'Nathéo 2.1, borrador, API v2, temas'
     blocks:
         - { block: 1, type: TEXT }
+        - { block: 2, type: CAROUSEL, carousel: carousel-back-office }
