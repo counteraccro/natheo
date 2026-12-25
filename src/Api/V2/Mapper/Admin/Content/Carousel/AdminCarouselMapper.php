@@ -33,16 +33,18 @@ final readonly class AdminCarouselMapper
      * Ressource complète, avec le titre de chaque langue et les images
      * @param Carousel $carousel
      * @param AdminCarouselImage[] $images
+     * @param int $pageCount
      * @param Permissions $permissions
      * @return AdminCarousel
      */
-    public function map(Carousel $carousel, array $images, Permissions $permissions): AdminCarousel
+    public function map(Carousel $carousel, array $images, int $pageCount, Permissions $permissions): AdminCarousel
     {
         $user = $carousel->getUser();
         $resource = $this->mapSummary(
             $carousel,
             $carousel->getCarouselTranslationByLocale($this->locale, $this->defaultLocale)?->getTitle(),
             count($images),
+            $pageCount,
             [],
             $user === null ? null : new AdminAuthor((int) $user->getId(), (string) $user->getLogin()),
             $permissions,
@@ -57,10 +59,11 @@ final readonly class AdminCarouselMapper
     }
 
     /**
-     * Ressource d'une collection, titre, compteur et auteur lus par la requête
+     * Ressource d'une collection, titre, compteurs et auteur lus par la requête
      * @param Carousel $carousel
      * @param string|null $title
      * @param int $imageCount
+     * @param int $pageCount
      * @param string[] $previewUrls
      * @param AdminAuthor|null $author
      * @param Permissions $permissions
@@ -70,6 +73,7 @@ final readonly class AdminCarouselMapper
         Carousel $carousel,
         ?string $title,
         int $imageCount,
+        int $pageCount,
         array $previewUrls,
         ?AdminAuthor $author,
         Permissions $permissions,
@@ -80,6 +84,7 @@ final readonly class AdminCarouselMapper
         $resource->format = (string) $carousel->getFormat()?->getSlug();
         $resource->disabled = $carousel->isDisabled();
         $resource->imageCount = $imageCount;
+        $resource->pageCount = $pageCount;
         $resource->previewUrls = $previewUrls;
         $resource->author = $author;
         $resource->createdAt = $carousel->getCreatedAt()?->format(\DateTimeInterface::ATOM);

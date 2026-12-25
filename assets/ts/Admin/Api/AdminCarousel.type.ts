@@ -44,6 +44,8 @@ export interface AdminCarousel {
   format: CarouselFormat;
   disabled: boolean;
   imageCount: number;
+  /** Pages qui l'affichent, brouillons compris */
+  pageCount: number;
   /** Collection seulement : miniatures des trois premières images */
   previewUrls?: string[];
   /** Lecture d'un élément seulement */

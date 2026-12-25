@@ -14,9 +14,11 @@ use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Carousel\CarouselImageTranslation;
 use App\Entity\Admin\Content\Carousel\CarouselTranslation;
 use App\Enum\Admin\Content\Carousel\CarouselFormat;
+use App\Enum\Admin\Content\Page\PageContentType;
 use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\AdminSearchQueryTrait;
 use App\Repository\Trait\LikeQueryTrait;
+use App\Repository\Trait\PageUsageQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -31,6 +33,7 @@ class CarouselRepository extends ServiceEntityRepository
     use LikeQueryTrait;
     use TranslatedFieldQueryTrait;
     use AdminSearchQueryTrait;
+    use PageUsageQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -54,7 +57,8 @@ class CarouselRepository extends ServiceEntityRepository
 
     /**
      * Page de la collection d'administration. Chaque ligne vaut [0 => Carousel, 'title' => titre de $locale, à défaut
-     * de $defaultLocale, 'imageCount', 'authorId', 'authorLogin'], l'auteur reste un proxy non chargé
+     * de $defaultLocale, 'imageCount', 'pageCount', 'authorId', 'authorLogin'], l'auteur reste un proxy non
+     * chargé
      * @param AdminCollectionQuery $query
      * @param string $locale
      * @param string $defaultLocale
@@ -67,6 +71,7 @@ class CarouselRepository extends ServiceEntityRepository
                 'author.id AS authorId',
                 'author.login AS authorLogin',
                 'SIZE(carousel.carouselImages) AS imageCount',
+                $this->getPageCountDql(PageContentType::CAROUSEL, 'carousel.id') . ' AS pageCount',
             )
             ->leftJoin('carousel.user', 'author');
 
@@ -87,6 +92,21 @@ class CarouselRepository extends ServiceEntityRepository
             'carousel.user',
             orderFields: ['title' => 'title'],
         );
+    }
+
+    /**
+     * Nombre de pages qui affichent un carrousel, brouillons compris
+     * @param int $id
+     * @return int
+     */
+    public function countPages(int $id): int
+    {
+        return (int) $this->createQueryBuilder('carousel')
+            ->select($this->getPageCountDql(PageContentType::CAROUSEL, 'carousel.id') . ' AS pageCount')
+            ->where('carousel.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**
