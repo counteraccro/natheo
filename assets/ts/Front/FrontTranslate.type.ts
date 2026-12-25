@@ -141,6 +141,9 @@ export interface FrontCarouselTranslate {
   nextShort: string;
   images: string;
   show: string;
+  enlarge: string;
+  enlargeShort: string;
+  close: string;
   position: string;
 }
 

@@ -29,6 +29,10 @@ export interface CarouselTexts {
   images: string;
   /** Bouton qui affiche l'image d'un rang */
   show(index: number): string;
+  /** Bouton qui agrandit l'image d'un rang */
+  enlarge(index: number): string;
+  enlargeShort: string;
+  close: string;
   /** Rang d'une image dans la liste */
   position(index: number): string;
 }
@@ -102,6 +106,9 @@ export function useCarousel(track: Readonly<Ref<HTMLElement | null>>, content: (
     nextShort: translate.carousel.nextShort,
     images: translate.carousel.images,
     show: (rank) => translate.carousel.show.replace('{number}', String(rank + 1)),
+    enlarge: (rank) => translate.carousel.enlarge.replace('{number}', String(rank + 1)),
+    enlargeShort: translate.carousel.enlargeShort,
+    close: translate.carousel.close,
     position: (rank) =>
       translate.carousel.position.replace('{number}', String(rank + 1)).replace('{total}', String(total.value)),
   };

@@ -94,6 +94,9 @@ class FrontTranslate extends AppTranslate
                 'images' => $this->trans('front.carousel.images'),
                 // Paramètres laissés tels quels : le rang et le nombre d'images sont placés par le navigateur
                 'show' => $this->trans('front.carousel.show', ['number' => '{number}']),
+                'enlarge' => $this->trans('front.carousel.enlarge', ['number' => '{number}']),
+                'enlargeShort' => $this->trans('front.carousel.enlarge_short'),
+                'close' => $this->trans('front.carousel.close'),
                 'position' => $this->trans('front.carousel.position', ['number' => '{number}', 'total' => '{total}']),
             ],
             'video' => [

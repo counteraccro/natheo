@@ -6,11 +6,13 @@
  */
 import { computed, useTemplateRef } from 'vue';
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
+import CarouselViewer from '@/vue/Components/Front/StormFront/Block/CarouselViewer.vue';
 import { carouselImageSource, useCarousel } from '@/vue/Composables/Front/useCarousel';
 import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
 
 const props = defineProps<{ content: CarouselContent }>();
 const track = useTemplateRef<HTMLElement>('track');
+const viewer = useTemplateRef('viewer');
 const { total, index, atStart, atEnd, scrollable, announce, texts, go, previous, next, onScroll, onKeydown } =
   useCarousel(track, () => props.content);
 const multiple = computed(() => props.content.format === 'multiple');
@@ -41,14 +43,33 @@ const BUTTON =
             :class="multiple ? 'basis-[86%] @lg:basis-[44%] @4xl:basis-[30%]' : 'basis-full'"
           >
             <figure>
+              <button
+                v-if="multiple"
+                type="button"
+                class="relative block w-full cursor-zoom-in focus-visible:-outline-offset-3"
+                @click="viewer?.open(i)"
+              >
+                <span class="sr-only">{{ texts.enlarge(i) }}</span>
+                <img
+                  :loading="i === 0 ? 'eager' : 'lazy'"
+                  v-bind="carouselImageSource(image, content.format)"
+                  :width="image.width ?? undefined"
+                  :height="image.height ?? undefined"
+                  :alt="image.alt"
+                  class="aspect-4/3 w-full bg-thread object-contain"
+                />
+                <span class="absolute right-2 bottom-2 grid size-9 place-items-center rounded-sf bg-rail text-on-rail">
+                  <UiIcon name="expand" class="size-4.5" />
+                </span>
+              </button>
               <img
+                v-else
                 :loading="i === 0 ? 'eager' : 'lazy'"
                 v-bind="carouselImageSource(image, content.format)"
                 :width="image.width ?? undefined"
                 :height="image.height ?? undefined"
                 :alt="image.alt"
-                class="w-full bg-thread object-contain"
-                :class="multiple ? 'aspect-4/3' : 'aspect-16/10 max-h-[var(--carousel-max-h,70svh)]'"
+                class="aspect-16/10 max-h-[var(--carousel-max-h,70svh)] w-full bg-thread object-contain"
               />
               <figcaption v-if="image.caption" class="mt-3 max-w-[70ch] text-pretty">{{ image.caption }}</figcaption>
             </figure>
@@ -109,6 +130,7 @@ const BUTTON =
         </li>
       </ol>
     </div>
+    <CarouselViewer v-if="multiple" ref="viewer" :content="content" :texts="texts" />
     <p class="sr-only" aria-live="polite">{{ announce }}</p>
   </section>
 </template>

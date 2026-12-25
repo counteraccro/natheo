@@ -5,11 +5,13 @@
  * Bloc carrousel de Natheo-Base : images à faire défiler, boutons en texte et vignettes
  */
 import { computed, useTemplateRef } from 'vue';
+import CarouselViewer from '@/vue/Components/Front/NatheoBase/Block/CarouselViewer.vue';
 import { carouselImageSource, useCarousel } from '@/vue/Composables/Front/useCarousel';
 import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
 
 const props = defineProps<{ content: CarouselContent }>();
 const track = useTemplateRef<HTMLElement>('track');
+const viewer = useTemplateRef('viewer');
 const { total, index, atStart, atEnd, scrollable, announce, texts, go, previous, next, onScroll, onKeydown } =
   useCarousel(track, () => props.content);
 const multiple = computed(() => props.content.format === 'multiple');
@@ -35,14 +37,35 @@ const BUTTON =
         :class="{ '@md:basis-[calc((100%-1rem)/2)] @3xl:basis-[calc((100%-2rem)/3)]': multiple }"
       >
         <figure>
+          <button
+            v-if="multiple"
+            type="button"
+            class="relative block w-full cursor-zoom-in focus-visible:-outline-offset-3"
+            @click="viewer?.open(i)"
+          >
+            <span class="sr-only">{{ texts.enlarge(i) }}</span>
+            <img
+              :loading="i === 0 ? 'eager' : 'lazy'"
+              v-bind="carouselImageSource(image, content.format)"
+              :width="image.width ?? undefined"
+              :height="image.height ?? undefined"
+              :alt="image.alt"
+              class="aspect-4/3 w-full bg-gray-100 object-contain dark:bg-gray-800"
+            />
+            <span
+              class="absolute right-2 bottom-2 bg-white px-2 py-1 text-sm text-gray-900 dark:bg-gray-950 dark:text-gray-100"
+              aria-hidden="true"
+              >{{ texts.enlargeShort }}</span
+            >
+          </button>
           <img
+            v-else
             :loading="i === 0 ? 'eager' : 'lazy'"
             v-bind="carouselImageSource(image, content.format)"
             :width="image.width ?? undefined"
             :height="image.height ?? undefined"
             :alt="image.alt"
-            class="w-full bg-gray-100 object-contain dark:bg-gray-800"
-            :class="multiple ? 'aspect-4/3' : 'aspect-16/10 max-h-[var(--carousel-max-h,70svh)]'"
+            class="aspect-16/10 max-h-[var(--carousel-max-h,70svh)] w-full bg-gray-100 object-contain dark:bg-gray-800"
           />
           <figcaption v-if="image.caption" class="mt-2 text-sm">{{ image.caption }}</figcaption>
         </figure>
@@ -71,6 +94,7 @@ const BUTTON =
         </button>
       </li>
     </ul>
+    <CarouselViewer v-if="multiple" ref="viewer" :content="content" :texts="texts" />
     <p class="sr-only" aria-live="polite">{{ announce }}</p>
   </section>
 </template>

@@ -66,7 +66,36 @@ describe.each(THEMES)('BlockCarousel de %s', (_, component) => {
     expect(single.wrapper.findAll('button')).toHaveLength(0);
     expect(single.track.attributes('tabindex')).toBeUndefined();
     const row = await mountCarousel(component, carouselOf(3, 'multiple'), 300);
-    expect(row.wrapper.findAll('button')).toHaveLength(0);
+    expect(row.wrapper.findAll('button[aria-label]')).toHaveLength(0);
+  });
+
+  it('agrandit une image du format à plusieurs images, parcourue au clavier puis fermée', async () => {
+    const { wrapper, track } = await mountCarousel(component, carouselOf(3, 'multiple'));
+    const dialog = wrapper.get<HTMLDialogElement>('dialog');
+    const buttons = track.findAll('button');
+    expect(buttons.map((button) => button.get('.sr-only').text())).toContain('Agrandir l’image 2');
+
+    await buttons[1].trigger('click');
+    expect(dialog.element.open).toBe(true);
+    expect(dialog.get('img').attributes()).toMatchObject({ src: '/medium/2.webp', alt: 'Texte 2' });
+    expect(dialog.text()).toContain('Légende 2');
+    expect(document.documentElement.style.overflow).toBe('hidden');
+
+    await dialog.trigger('keydown', { key: 'ArrowRight' });
+    expect(dialog.get('img').attributes('alt')).toBe('Texte 3');
+    await dialog.trigger('keydown', { key: 'ArrowRight' });
+    expect(dialog.text()).toContain('3 sur 3');
+    expect(dialog.get('button[aria-label="Image suivante"]').attributes('aria-disabled')).toBe('true');
+
+    dialog.element.close();
+    await nextTick();
+    expect(dialog.find('img').exists()).toBe(false);
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('ne propose pas d’agrandir une image déjà affichée en grand', async () => {
+    const { wrapper } = await mountCarousel(component, carouselOf(3));
+    expect(wrapper.find('dialog').exists()).toBe(false);
   });
 
   it('écrit les textes et charge la première image tout de suite', async () => {

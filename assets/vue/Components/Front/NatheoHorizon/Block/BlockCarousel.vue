@@ -6,11 +6,13 @@
  */
 import { computed, useTemplateRef } from 'vue';
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
+import CarouselViewer from '@/vue/Components/Front/NatheoHorizon/Block/CarouselViewer.vue';
 import { carouselImageSource, useCarousel } from '@/vue/Composables/Front/useCarousel';
 import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
 
 const props = defineProps<{ content: CarouselContent }>();
 const track = useTemplateRef<HTMLElement>('track');
+const viewer = useTemplateRef('viewer');
 const { total, index, atStart, atEnd, scrollable, announce, texts, go, previous, next, onScroll, onKeydown } =
   useCarousel(track, () => props.content);
 const multiple = computed(() => props.content.format === 'multiple');
@@ -51,14 +53,24 @@ const BUTTON =
         class="shrink-0 basis-full snap-start @lg:basis-[calc((100%-1.25rem)/2)] @4xl:basis-[calc((100%-2.5rem)/3)]"
       >
         <figure>
-          <img
-            :loading="i === 0 ? 'eager' : 'lazy'"
-            v-bind="carouselImageSource(image, content.format)"
-            :width="image.width ?? undefined"
-            :height="image.height ?? undefined"
-            :alt="image.alt"
-            class="aspect-4/3 w-full rounded-nh-lg bg-surface object-contain"
-          />
+          <button
+            type="button"
+            class="relative block w-full cursor-zoom-in focus-visible:-outline-offset-3"
+            @click="viewer?.open(i)"
+          >
+            <span class="sr-only">{{ texts.enlarge(i) }}</span>
+            <img
+              :loading="i === 0 ? 'eager' : 'lazy'"
+              v-bind="carouselImageSource(image, content.format)"
+              :width="image.width ?? undefined"
+              :height="image.height ?? undefined"
+              :alt="image.alt"
+              class="aspect-4/3 w-full rounded-nh-lg bg-surface object-contain"
+            />
+            <span class="absolute right-2 bottom-2 grid size-9 place-items-center rounded-nh bg-night text-on-night">
+              <UiIcon name="expand" class="size-4.5" />
+            </span>
+          </button>
           <figcaption v-if="image.caption" class="mt-3 text-[1.0625rem] leading-snug font-semibold text-pretty">
             {{ image.caption }}
           </figcaption>
@@ -148,6 +160,7 @@ const BUTTON =
         </button>
       </li>
     </ul>
+    <CarouselViewer v-if="multiple" ref="viewer" :content="content" :texts="texts" />
     <p class="sr-only" aria-live="polite">{{ announce }}</p>
   </section>
 </template>

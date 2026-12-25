@@ -17,7 +17,7 @@ const carousel = usePreviewFrame<CarouselContent>();
 
 <template>
   <!-- Le cadre prend la hauteur du contenu : une image limitée par la hauteur de la fenêtre la ferait varier sans fin -->
-  <div class="p-4 [--carousel-max-h:none]">
+  <div class="p-4 [--carousel-max-h:none] [--carousel-viewer-min-h:40rem]">
     <BlockCarousel v-if="carousel" :content="carousel" />
   </div>
 </template>
