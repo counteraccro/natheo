@@ -44,6 +44,7 @@ final readonly class AdminCarouselMapper
             $carousel,
             $carousel->getCarouselTranslationByLocale($this->locale, $this->defaultLocale)?->getTitle(),
             count($images),
+            count(array_filter($images, fn(AdminCarouselImage $image) => !$image->media->trashed)),
             $pageCount,
             [],
             $user === null ? null : new AdminAuthor((int) $user->getId(), (string) $user->getLogin()),
@@ -63,6 +64,7 @@ final readonly class AdminCarouselMapper
      * @param Carousel $carousel
      * @param string|null $title
      * @param int $imageCount
+     * @param int $visibleImageCount
      * @param int $pageCount
      * @param string[] $previewUrls
      * @param AdminAuthor|null $author
@@ -73,6 +75,7 @@ final readonly class AdminCarouselMapper
         Carousel $carousel,
         ?string $title,
         int $imageCount,
+        int $visibleImageCount,
         int $pageCount,
         array $previewUrls,
         ?AdminAuthor $author,
@@ -84,6 +87,7 @@ final readonly class AdminCarouselMapper
         $resource->format = (string) $carousel->getFormat()?->getSlug();
         $resource->disabled = $carousel->isDisabled();
         $resource->imageCount = $imageCount;
+        $resource->visibleImageCount = $visibleImageCount;
         $resource->pageCount = $pageCount;
         $resource->previewUrls = $previewUrls;
         $resource->author = $author;

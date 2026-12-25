@@ -22,6 +22,7 @@ final readonly class AdminPageCarousel
      * @param bool $disabled
      * @param string $format slug de CarouselFormat
      * @param int $imageCount
+     * @param int $visibleImageCount images hors corbeille
      */
     public function __construct(
         #[Groups([AdminPageBlock::GROUP])] #[ApiProperty(required: true)] public int $id,
@@ -36,5 +37,6 @@ final readonly class AdminPageCarousel
         ]
         public string $format,
         #[Groups([AdminPageBlock::GROUP])] #[ApiProperty(required: true)] public int $imageCount,
+        #[Groups([AdminPageBlock::GROUP])] #[ApiProperty(required: true)] public int $visibleImageCount,
     ) {}
 }

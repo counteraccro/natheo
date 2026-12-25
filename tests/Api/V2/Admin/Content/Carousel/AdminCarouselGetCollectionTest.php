@@ -37,6 +37,7 @@ class AdminCarouselGetCollectionTest extends AdminCarouselTestCase
             ['Accueil', 'full_width', 4, $user->getLogin()],
             [$mineItem['title'], $mineItem['format'], $mineItem['imageCount'], $mineItem['author']['login']],
         );
+        $this->assertSame([4, 1], [$mineItem['visibleImageCount'], $otherItem['visibleImageCount']]);
         $this->assertCount(3, $mineItem['previewUrls']);
         $this->assertCount(1, $otherItem['previewUrls']);
         $this->assertSame([true, false], [$mineItem['permissions']['edit'], $otherItem['permissions']['edit']]);

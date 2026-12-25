@@ -25,7 +25,7 @@ const found = new Map<number, AdminCarousel>();
 
 const notice = computed(() => {
   if (carousel.value?.disabled) return t('page.block.carousel_disabled_help');
-  return carousel.value?.imageCount === 0 ? t('page.block.carousel_empty_help') : null;
+  return carousel.value?.visibleImageCount === 0 ? t('page.block.carousel_empty_help') : null;
 });
 
 const search: ComboboxSearch<number> = async (term, signal) => {
@@ -46,8 +46,15 @@ const search: ComboboxSearch<number> = async (term, signal) => {
 const pick = (option: ComboboxOption<number>): void => {
   const item = found.get(option.value);
   if (item === undefined) return;
-  const { id, title, disabled, format, imageCount } = item;
-  (props.block.content as AdminPageCarouselBlock).carousel = { id, title, disabled, format, imageCount };
+  const { id, title, disabled, format, imageCount, visibleImageCount } = item;
+  (props.block.content as AdminPageCarouselBlock).carousel = {
+    id,
+    title,
+    disabled,
+    format,
+    imageCount,
+    visibleImageCount,
+  };
 };
 </script>
 

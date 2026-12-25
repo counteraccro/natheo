@@ -92,7 +92,8 @@ final readonly class AdminPageMapper
      * @param array<int, array{id: int, name: string, position: int}> $menus menus affichés par la page
      * @param list<array{id: int, label: string, color: string, disabled: bool}> $tags
      * @param array<int, array{id: int, title: string, disabled: bool}> $faqs FAQ des blocs, indexées par id
-     * @param array<int, array{id: int, title: string, disabled: bool, format: string, imageCount: int}> $carousels
+     * @param array<int, array{id: int, title: string, disabled: bool, format: string, imageCount: int,
+     *   visibleImageCount: int}> $carousels
      *   carrousels des blocs, indexés par id
      * @param array{count: int, draft: bool} $state nombre de commentaires et brouillon en cours
      * @param Permissions $permissions
@@ -262,7 +263,8 @@ final readonly class AdminPageMapper
      * Blocs de la page triés par emplacement, un bloc de type inconnu étant ignoré
      * @param Page $page
      * @param array<int, array{id: int, title: string, disabled: bool}> $faqs
-     * @param array<int, array{id: int, title: string, disabled: bool, format: string, imageCount: int}> $carousels
+     * @param array<int, array{id: int, title: string, disabled: bool, format: string, imageCount: int,
+     *   visibleImageCount: int}> $carousels
      * @return AdminPageBlock[]
      */
     private function blocksOf(Page $page, array $faqs, array $carousels): array

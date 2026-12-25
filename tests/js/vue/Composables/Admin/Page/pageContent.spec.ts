@@ -80,7 +80,14 @@ describe('toPagePayload', () => {
   });
 
   it('écrit le carrousel d’un bloc par son IRI, null sans choix', () => {
-    const carousel = { id: 3, title: 'Vues', disabled: false, format: 'multiple' as const, imageCount: 5 };
+    const carousel = {
+      id: 3,
+      title: 'Vues',
+      disabled: false,
+      format: 'multiple' as const,
+      imageCount: 5,
+      visibleImageCount: 5,
+    };
     const block = { id: null, slot: 1, type: 'carousel' as const, content: { carousel } };
     const empty = { ...block, slot: 2, content: emptyBlockContent('carousel', LOCALES) };
     const payload = toPagePayload(toPageForm({ ...content, blocks: [block, empty] }, LOCALES), iri);

@@ -27,7 +27,7 @@ class AdminPageCarouselBlockTest extends AdminPageTestCase
     }
 
     /**
-     * Bloc enregistré avec le résumé de son carrousel, un carrousel désactivé restant accepté
+     * Bloc enregistré avec le résumé de son carrousel et ses images hors corbeille, un carrousel désactivé restant accepté
      * @return void
      */
     public function testCreate(): void
@@ -36,7 +36,7 @@ class AdminPageCarouselBlockTest extends AdminPageTestCase
         $carousel = $this->createCarousel(
             null,
             'Vues',
-            [$this->createMedia(), $this->createMedia()],
+            [$this->createMedia(), $this->createMedia(null, null, ['trashedAt' => new \DateTimeImmutable()])],
             ['format' => CarouselFormat::THUMBNAILS, 'disabled' => true],
         );
 
@@ -57,6 +57,7 @@ class AdminPageCarouselBlockTest extends AdminPageTestCase
                 'disabled' => true,
                 'format' => 'thumbnails',
                 'imageCount' => 2,
+                'visibleImageCount' => 1,
             ],
             array_diff_key($block['content']['carousel'], ['@type' => 0]),
         );

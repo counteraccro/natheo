@@ -19,6 +19,7 @@ const carouselOf = (values: Partial<AdminPageCarousel> = {}): AdminPageCarousel 
   disabled: false,
   format: 'thumbnails',
   imageCount: 5,
+  visibleImageCount: 5,
   ...values,
 });
 
@@ -67,7 +68,7 @@ describe('PageCarouselBlockEditor', () => {
   it('prévient quand le bloc n’apparaîtra pas sur le site', () => {
     expect(editor(blockOf(carouselOf())).text()).not.toContain('_help');
     expect(editor(blockOf(carouselOf({ disabled: true }))).text()).toContain('page.block.carousel_disabled_help');
-    expect(editor(blockOf(carouselOf({ imageCount: 0 }))).text()).toContain('page.block.carousel_empty_help');
+    expect(editor(blockOf(carouselOf({ visibleImageCount: 0 }))).text()).toContain('page.block.carousel_empty_help');
   });
 
   it('reste en lecture sans droit sur les carrousels ou sur la page', () => {

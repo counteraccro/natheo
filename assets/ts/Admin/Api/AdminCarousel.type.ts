@@ -43,6 +43,8 @@ export interface AdminCarousel {
   format: CarouselFormat;
   disabled: boolean;
   imageCount: number;
+  /** Images hors corbeille, les seules affichées sur le site */
+  visibleImageCount: number;
   /** Pages qui l'affichent, brouillons compris */
   pageCount: number;
   /** Collection seulement : miniatures des trois premières images */

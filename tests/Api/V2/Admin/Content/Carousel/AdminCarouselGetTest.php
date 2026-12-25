@@ -64,6 +64,7 @@ class AdminCarouselGetTest extends AdminCarouselTestCase
         $content = $this->decode($this->requestV2('GET', '/admin/carousels/' . $carousel->getId(), headers: $headers));
         $this->assertTrue($content['images'][0]['media']['trashed']);
         $this->assertNull($content['images'][0]['media']['url']);
+        $this->assertSame([1, 0], [$content['imageCount'], $content['visibleImageCount']]);
 
         $problem = $this->assertProblem($this->requestV2('GET', '/admin/carousels/999999', headers: $headers), 404);
         $this->assertSame($this->translator->trans('carousel.error.not_found', domain: 'carousel'), $problem['detail']);

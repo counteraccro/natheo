@@ -205,6 +205,13 @@ final class AdminCarousel implements VersionedResourceInterface
     public int $imageCount = 0;
 
     /**
+     * Nombre d'images hors corbeille, les seules affichées sur le site
+     */
+    #[ApiProperty(required: true)]
+    #[Groups(['admin_carousel:read', 'admin_carousel:list'])]
+    public int $visibleImageCount = 0;
+
+    /**
      * Nombre de pages qui l'affichent, brouillons compris ; un carrousel affiché ne peut pas être supprimé
      */
     #[ApiProperty(required: true)]

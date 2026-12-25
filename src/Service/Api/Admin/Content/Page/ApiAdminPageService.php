@@ -173,10 +173,11 @@ class ApiAdminPageService extends AppApiService
     }
 
     /**
-     * Titre dans la langue de contenu, état, format et nombre d'images des carrousels affichés par les blocs de $page,
+     * Titre dans la langue de contenu, état, format et nombres d'images des carrousels affichés par les blocs de $page,
      * indexés par id
      * @param Page $page
-     * @return array<int, array{id: int, title: string, disabled: bool, format: string, imageCount: int}>
+     * @return array<int, array{id: int, title: string, disabled: bool, format: string, imageCount: int,
+     *   visibleImageCount: int}>
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -191,6 +192,7 @@ class ApiAdminPageService extends AppApiService
                 'disabled' => (bool) $row['disabled'],
                 'format' => $row['format']->getSlug(),
                 'imageCount' => (int) $row['imageCount'],
+                'visibleImageCount' => (int) $row['visibleImageCount'],
             ],
             $repository->findSummariesByIds(
                 $this->getBlockTypeIds($page, PageContentType::CAROUSEL),

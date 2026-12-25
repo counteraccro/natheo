@@ -93,7 +93,10 @@ export interface AdminPageListingBlock {
 }
 
 /** Carrousel affiché par un bloc */
-export type AdminPageCarousel = Pick<AdminCarousel, 'id' | 'title' | 'disabled' | 'format' | 'imageCount'>;
+export type AdminPageCarousel = Pick<
+  AdminCarousel,
+  'id' | 'title' | 'disabled' | 'format' | 'imageCount' | 'visibleImageCount'
+>;
 
 export interface AdminPageCarouselBlock {
   carousel: AdminPageCarousel | null;

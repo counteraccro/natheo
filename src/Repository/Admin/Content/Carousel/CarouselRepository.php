@@ -11,6 +11,7 @@ namespace App\Repository\Admin\Content\Carousel;
 
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Carousel\Carousel;
+use App\Entity\Admin\Content\Carousel\CarouselImage;
 use App\Entity\Admin\Content\Carousel\CarouselImageTranslation;
 use App\Entity\Admin\Content\Carousel\CarouselTranslation;
 use App\Enum\Admin\Content\Carousel\CarouselFormat;
@@ -58,7 +59,7 @@ class CarouselRepository extends ServiceEntityRepository
 
     /**
      * Page de la collection d'administration. Chaque ligne vaut [0 => Carousel, 'title' => titre de $locale, à défaut
-     * de $defaultLocale, 'imageCount', 'pageCount', 'authorId', 'authorLogin'], l'auteur reste un proxy non
+     * de $defaultLocale, 'imageCount', 'visibleImageCount', 'pageCount', 'authorId', 'authorLogin'], l'auteur reste un proxy non
      * chargé
      * @param AdminCollectionQuery $query
      * @param string $locale
@@ -72,6 +73,7 @@ class CarouselRepository extends ServiceEntityRepository
                 'author.id AS authorId',
                 'author.login AS authorLogin',
                 'SIZE(carousel.carouselImages) AS imageCount',
+                $this->getVisibleImageCountDql() . ' AS visibleImageCount',
                 $this->getPageCountDql(PageContentType::CAROUSEL, 'carousel.id') . ' AS pageCount',
             )
             ->leftJoin('carousel.user', 'author');
@@ -93,6 +95,24 @@ class CarouselRepository extends ServiceEntityRepository
             'carousel.user',
             orderFields: ['title' => 'title'],
         );
+    }
+
+    /**
+     * Sous-requête DQL du nombre d'images de `carousel` hors corbeille
+     * @return string
+     */
+    private function getVisibleImageCountDql(): string
+    {
+        return '(' .
+            $this->getEntityManager()
+                ->createQueryBuilder()
+                ->select('COUNT(visible_image.id)')
+                ->from(CarouselImage::class, 'visible_image')
+                ->join('visible_image.media', 'visible_media')
+                ->where('visible_image.carousel = carousel')
+                ->andWhere('visible_media.trashedAt IS NULL')
+                ->getDQL() .
+            ')';
     }
 
     /**
@@ -181,12 +201,13 @@ class CarouselRepository extends ServiceEntityRepository
     }
 
     /**
-     * Titre dans $locale, à défaut dans $defaultLocale, état, format et nombre d'images des carrousels $ids, indexés
-     * par id
+     * Titre dans $locale, à défaut dans $defaultLocale, état, format et nombres d'images des carrousels $ids,
+     * indexés par id
      * @param int[] $ids
      * @param string $locale
      * @param string $defaultLocale
-     * @return array<int, array{id: int, title: ?string, disabled: bool, format: CarouselFormat, imageCount: int}>
+     * @return array<int, array{id: int, title: ?string, disabled: bool, format: CarouselFormat, imageCount: int,
+     *   visibleImageCount: int}>
      */
     public function findSummariesByIds(array $ids, string $locale, string $defaultLocale): array
     {
@@ -199,6 +220,7 @@ class CarouselRepository extends ServiceEntityRepository
                 'carousel.disabled',
                 'carousel.format',
                 'SIZE(carousel.carouselImages) AS imageCount',
+                $this->getVisibleImageCountDql() . ' AS visibleImageCount',
             )
             ->where('carousel.id IN (:ids)')
             ->setParameter('ids', $ids);
