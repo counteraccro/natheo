@@ -13,6 +13,7 @@ use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Carousel\CarouselImageTranslation;
 use App\Entity\Admin\Content\Carousel\CarouselTranslation;
+use App\Enum\Admin\Content\Carousel\CarouselFormat;
 use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\AdminSearchQueryTrait;
 use App\Repository\Trait\LikeQueryTrait;
@@ -135,6 +136,36 @@ class CarouselRepository extends ServiceEntityRepository
                 ),
         );
         return $this->paginateSearch($qb, $term, 'carousel.updateAt', 'carousel.id', $page, $limit);
+    }
+
+    /**
+     * Titre dans $locale, à défaut dans $defaultLocale, état, format et nombre d'images des carrousels $ids, indexés
+     * par id
+     * @param int[] $ids
+     * @param string $locale
+     * @param string $defaultLocale
+     * @return array<int, array{id: int, title: ?string, disabled: bool, format: CarouselFormat, imageCount: int}>
+     */
+    public function findSummariesByIds(array $ids, string $locale, string $defaultLocale): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $qb = $this->createQueryBuilder('carousel')
+            ->select(
+                'carousel.id',
+                'carousel.disabled',
+                'carousel.format',
+                'SIZE(carousel.carouselImages) AS imageCount',
+            )
+            ->where('carousel.id IN (:ids)')
+            ->setParameter('ids', $ids);
+        $title = $this->joinTranslatedField($qb, 'carousel.carouselTranslations', 'title', $locale, $defaultLocale);
+        $rows = $qb
+            ->addSelect($title . ' AS title')
+            ->getQuery()
+            ->getArrayResult();
+        return array_column($rows, null, 'id');
     }
 
     /**

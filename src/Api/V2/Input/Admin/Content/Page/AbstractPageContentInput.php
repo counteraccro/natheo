@@ -137,6 +137,7 @@ abstract class AbstractPageContentInput
                         ),
                         'faq' => $block->content?->faq?->id,
                         'category' => $block->content?->category,
+                        'carousel' => $block->content?->carousel?->id,
                     ],
                 ],
                 array_values($this->blocks),

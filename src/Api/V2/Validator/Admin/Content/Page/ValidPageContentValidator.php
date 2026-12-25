@@ -307,6 +307,14 @@ final class ValidPageContentValidator extends AbstractTranslatedInputValidator
                         );
                     }
                     break;
+                case PageContentType::CAROUSEL:
+                    if ($content?->carousel === null) {
+                        $this->addViolation(
+                            t('page.error.block_carousel', domain: 'page'),
+                            $path . '.content.carousel',
+                        );
+                    }
+                    break;
                 default:
                     $this->addViolation(t('page.error.block_type', domain: 'page'), $path . '.type');
             }

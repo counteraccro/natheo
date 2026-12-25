@@ -43,7 +43,15 @@ final readonly class AdminCarouselProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AdminCarousel
     {
-        return $this->map($this->find($uriVariables));
+        $carousel = $this->find($uriVariables);
+
+        // Carrousel désigné par son IRI dans un corps de requête : seule son identité sert
+        if ($context['api_denormalize'] ?? false) {
+            $resource = new AdminCarousel();
+            $resource->id = (int) $carousel->getId();
+            return $resource;
+        }
+        return $this->map($carousel);
     }
 
     /**

@@ -21,6 +21,7 @@ use App\Enum\Admin\System\Option\SystemOption;
 use App\Service\Admin\System\User\PersonalData;
 use App\Dto\Api\Admin\AdminCollectionQuery;
 use App\Entity\Admin\Content\Comment\Comment;
+use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Menu\Menu;
 use App\Entity\Admin\Content\Page\Page;
@@ -32,6 +33,7 @@ use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\Content\Page\PageValidationStatus;
 use App\Enum\Admin\System\User\Role;
+use App\Repository\Admin\Content\Carousel\CarouselRepository;
 use App\Repository\Admin\Content\Faq\FaqRepository;
 use App\Repository\Admin\Content\Menu\MenuRepository;
 use App\Repository\Admin\Content\Page\PageRepository;
@@ -157,22 +159,62 @@ class ApiAdminPageService extends AppApiService
      */
     public function getBlockFaqs(Page $page): array
     {
-        $ids = [];
-        foreach ($page->getPageContents() as $content) {
-            if ($content->getType() === PageContentType::FAQ->value && $content->getTypeId() !== null) {
-                $ids[] = $content->getTypeId();
-            }
-        }
+        $ids = $this->getBlockTypeIds($page, PageContentType::FAQ);
         /** @var FaqRepository $repository */
         $repository = $this->getRepository(Faq::class);
         $faqs = [];
         foreach (
-            $repository->findTitlesByIds(array_unique($ids), $this->getContentLocale(), $this->getDefaultLocale())
+            $repository->findTitlesByIds($ids, $this->getContentLocale(), $this->getDefaultLocale())
             as $id => $row
         ) {
             $faqs[$id] = ['id' => (int) $id, 'title' => (string) $row['title'], 'disabled' => (bool) $row['disabled']];
         }
         return $faqs;
+    }
+
+    /**
+     * Titre dans la langue de contenu, état, format et nombre d'images des carrousels affichés par les blocs de $page,
+     * indexés par id
+     * @param Page $page
+     * @return array<int, array{id: int, title: string, disabled: bool, format: string, imageCount: int}>
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getBlockCarousels(Page $page): array
+    {
+        /** @var CarouselRepository $repository */
+        $repository = $this->getRepository(Carousel::class);
+        return array_map(
+            fn(array $row) => [
+                'id' => (int) $row['id'],
+                'title' => (string) $row['title'],
+                'disabled' => (bool) $row['disabled'],
+                'format' => $row['format']->getSlug(),
+                'imageCount' => (int) $row['imageCount'],
+            ],
+            $repository->findSummariesByIds(
+                $this->getBlockTypeIds($page, PageContentType::CAROUSEL),
+                $this->getContentLocale(),
+                $this->getDefaultLocale(),
+            ),
+        );
+    }
+
+    /**
+     * Identifiants des contenus affichés par les blocs d'un type
+     * @param Page $page
+     * @param PageContentType $type
+     * @return int[]
+     */
+    private function getBlockTypeIds(Page $page, PageContentType $type): array
+    {
+        $ids = [];
+        foreach ($page->getPageContents() as $content) {
+            if ($content->getType() === $type->value && $content->getTypeId() !== null) {
+                $ids[] = $content->getTypeId();
+            }
+        }
+        return array_values(array_unique($ids));
     }
 
     /**
