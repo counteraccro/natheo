@@ -41,7 +41,7 @@ class PageContentTest extends AppApiV2TestCase
             match ($pageContent->getType()) {
                 PageContentType::TEXT->value => $this->assertStringContainsString('<p>', $content['content']['html']),
                 PageContentType::FAQ->value => $this->assertEquals(
-                    ['@type', 'title', 'categories'],
+                    ['@type', 'title', 'categories', 'carousels'],
                     array_keys($content['content']),
                 ),
                 default => null,

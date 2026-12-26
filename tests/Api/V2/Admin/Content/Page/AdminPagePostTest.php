@@ -135,7 +135,7 @@ class AdminPagePostTest extends AdminPageTestCase
                 ['slot' => 3, 'type' => 'text', 'content' => ['translations' => []]],
                 ['slot' => 1, 'type' => 'faq', 'content' => []],
                 ['slot' => 1, 'type' => 'listing', 'content' => ['category' => 'inconnue']],
-                ['id' => 999999, 'slot' => 2, 'type' => 'carousel', 'content' => []],
+                ['id' => 999999, 'slot' => 2, 'type' => 'inconnu', 'content' => []],
             ],
         ]);
         $this->assertSame(

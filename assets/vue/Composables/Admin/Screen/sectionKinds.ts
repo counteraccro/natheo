@@ -14,6 +14,8 @@ export const SECTION_ICONS = {
   status: 'check-circle',
   /** Contenu rédigé */
   content: 'file',
+  /** Images de l'élément */
+  images: 'image',
   /** Référencement */
   seo: 'search',
   /** Droits, utilisateurs */

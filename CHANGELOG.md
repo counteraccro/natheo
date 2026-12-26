@@ -115,6 +115,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - État de la commande `messenger:consume` (active, arrêtée, jamais lancée) à la fin de l'installation et dans l'écran Informations ([#607](https://github.com/counteraccro/natheo/issues/607))
 - Emails, sauvegardes de la base et purges traités pendant les visites du site quand `messenger:consume` ne tourne pas, pour les hébergements sans console. Un front qui n'utilise pas `ApiClient` appelle `POST /api/v2/background_task_runs` quand une réponse porte l'en-tête `X-Background-Tasks` ([#612](https://github.com/counteraccro/natheo/issues/612))
 - Écran « Tâches en arrière-plan » dans les logs : historique des emails, sauvegardes et purges, avec leur état et la cause des échecs. La commande `natheo:background-task:purge` et l'option « durée de conservation » limitent cet historique à 90 jours par défaut ([#612](https://github.com/counteraccro/natheo/issues/612))
+- Module Carrousels dans le back-office. Un carrousel réunit jusqu'à 50 images, choisies dans la médiathèque ou envoyées depuis l'écran, avec un titre et des légendes par langue. Trois formats d'affichage sont proposés ([#250](https://github.com/counteraccro/natheo/issues/250))
+- API v2 : opérations d'administration des carrousels (`GET`, `POST`, `PATCH` et `DELETE` sur `/api/v2/admin/carousels`), carrousels parmi les utilisations d'un média et dans les résultats de la recherche globale ([#250](https://github.com/counteraccro/natheo/issues/250))
+- Bloc Carrousel dans les pages, affiché par les trois thèmes du site. Dans le format à plusieurs images, un clic agrandit l'image par-dessus la page. Un carrousel désactivé ou sans image visible n'est pas affiché ([#462](https://github.com/counteraccro/natheo/issues/462))
+- Le formulaire d'un carrousel affiche un aperçu avec le thème du site ([#462](https://github.com/counteraccro/natheo/issues/462))
+- La liste des carrousels indique le nombre de pages qui les affichent. Un carrousel affiché par une page ou un brouillon ne peut pas être supprimé ([#462](https://github.com/counteraccro/natheo/issues/462))
+- Médiathèque : une image de plus de 1600 px ou de plus de 300 Ko reçoit à l'envoi une version WebP réduite, que les carrousels du site affichent (`mediumUrl` dans l'API) ([#462](https://github.com/counteraccro/natheo/issues/462))
+- API v2 : type de contenu `carousel` dans les pages ([#462](https://github.com/counteraccro/natheo/issues/462))
+- Carrousels dans les textes de page et les réponses de FAQ : le bouton « Carrousel » de l'éditeur insère un carrousel existant entre deux paragraphes, affiché par les trois thèmes du site ([#644](https://github.com/counteraccro/natheo/issues/644))
+- La liste des carrousels indique aussi le nombre de FAQ qui les affichent. Un carrousel cité par un texte de page, un brouillon ou une réponse de FAQ ne peut pas être supprimé ([#644](https://github.com/counteraccro/natheo/issues/644))
+- API v2 : champ `carousels` dans les contenus `text` et `faq` des pages, `id` dans les carrousels, et `faqCount` dans les opérations d'administration des carrousels ([#644](https://github.com/counteraccro/natheo/issues/644))
 
 ### Modifié
 

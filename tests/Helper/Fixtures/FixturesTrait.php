@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace App\Tests\Helper\Fixtures;
 
 use App\Tests\Helper\Fixtures\Content\CommentFixturesTrait;
+use App\Tests\Helper\Fixtures\Content\CarouselFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\FaqFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\Media\MediaFixturesTrait;
 use App\Tests\Helper\Fixtures\Content\MenuFixturesTrait;
@@ -45,6 +46,7 @@ trait FixturesTrait
         BackgroundTaskFixturesTrait,
         SqlManagerFixturesTrait,
         FaqFixturesTrait,
+        CarouselFixturesTrait,
         MediaFolderFixturesTrait,
         MediaFixturesTrait,
         MenuFixturesTrait,

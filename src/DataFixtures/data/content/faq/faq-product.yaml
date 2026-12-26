@@ -170,10 +170,16 @@ faq-product:
                     answer:
                         fr: |
                             Trois. Natheo-Horizon est le thème par défaut, celui de ce site. StormFront est un deuxième thème complet. Natheo-Base affiche tout le contenu en HTML sémantique, sans style, et sert de point de départ pour écrire votre propre thème. Le thème actif se choisit dans l'option « Thème du site », et le guide [Créer un thème](/fr/documentation/creer-un-theme) explique comment en ajouter un.
+
+                            {{carousel:carousel-themes}}
                         en: |
                             Three. Natheo-Horizon is the default theme, the one on this site. StormFront is a second complete theme. Natheo-Base displays all the content in semantic HTML, without styling, and is the starting point for writing your own theme. The active theme is chosen in the "Site theme" option, and the [Creating a theme](/en/documentation/creating-a-theme) guide explains how to add one.
+
+                            {{carousel:carousel-themes}}
                         es: |
                             Tres. Natheo-Horizon es el tema por defecto, el de este sitio. StormFront es un segundo tema completo. Natheo-Base muestra todo el contenido en HTML semántico, sin estilo, y sirve de punto de partida para escribir su propio tema. El tema activo se elige en la opción «Tema del sitio», y la guía [Crear un tema](/es/documentation/crear-un-tema) explica cómo añadir uno.
+
+                            {{carousel:carousel-themes}}
                 -   title:
                         fr: 'Puis-je modifier un écran de l''administration ?'
                         en: 'Can I change an administration screen?'

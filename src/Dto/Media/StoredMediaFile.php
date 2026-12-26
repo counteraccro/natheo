@@ -19,6 +19,7 @@ final readonly class StoredMediaFile
      * @param int|null $width largeur d'une image, après redressement
      * @param int|null $height hauteur d'une image, après redressement
      * @param bool $hasThumbnail miniature produite
+     * @param bool $hasMedium taille intermédiaire produite
      */
     public function __construct(
         public string $key,
@@ -28,5 +29,6 @@ final readonly class StoredMediaFile
         public ?int $width = null,
         public ?int $height = null,
         public bool $hasThumbnail = false,
+        public bool $hasMedium = false,
     ) {}
 }

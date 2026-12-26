@@ -118,6 +118,24 @@ describe('createMediaPicker', () => {
   });
 });
 
+describe('createMediaPicker : choix multiple', () => {
+  const multiple = (taken: number[], max: number) => {
+    const { api } = apiStub(() => ({ members: [] }));
+    return createMediaPicker({ api, type: 'img', locale: 'fr', multiple: { taken: () => taken, max: () => max } });
+  };
+
+  it('garde l’ordre du choix, sans les médias pris ni au-delà du maximum', () => {
+    const picker = multiple([1], 2);
+    [1, 3, 2, 4].forEach((id) => picker.toggle(mediaOf(id)));
+    expect(picker.isTaken(mediaOf(1))).toBe(true);
+    expect(picker.selection.value.map((media) => media.id)).toEqual([3, 2]);
+    picker.toggle(mediaOf(3));
+    picker.toggle(mediaOf(4));
+    expect(picker.selection.value.map((media) => media.id)).toEqual([2, 4]);
+    expect(picker.chosen.value).toBeNull();
+  });
+});
+
 describe('useMediaPicker : aides', () => {
   it('trie les fichiers par type proposé', () => {
     const image = new File(['x'], 'a.png', { type: 'image/png' });

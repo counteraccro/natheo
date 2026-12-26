@@ -69,11 +69,16 @@ const facts = computed(() => {
   return list;
 });
 
-const USAGE_ICONS: Record<string, IconName> = { faq_text: 'info' };
+const USAGE_ICONS: Record<string, IconName> = { faq_text: 'info', carousel: 'image' };
 const usageLink = (usage: AdminMediaUsage): string | null => {
   if (usage.type === 'faq_text') {
     return can.canOperation('admin_faq_get')
       ? router.resolve({ name: 'faq_edit', params: { id: usage.id } }).href
+      : null;
+  }
+  if (usage.type === 'carousel') {
+    return can.canOperation('admin_carousel_get')
+      ? router.resolve({ name: 'carousel_edit', params: { id: usage.id } }).href
       : null;
   }
   return urlWithId(bootstrap.urls.pageEdit, usage.id);
@@ -83,6 +88,7 @@ const USAGE_LABELS: Record<string, string> = {
   page_text: t('media.detail.usage_page_text'),
   page_draft: t('media.detail.usage_page_draft'),
   faq_text: t('media.detail.usage_faq_text'),
+  carousel: t('media.detail.usage_carousel'),
 };
 
 const loadUsages = async (): Promise<void> => {

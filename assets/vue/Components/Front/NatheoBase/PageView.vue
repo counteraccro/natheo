@@ -14,6 +14,7 @@ import { useSiteOptions } from '@/vue/Composables/Front/useSiteOptions';
 import BlockText from '@/vue/Components/Front/NatheoBase/Block/BlockText.vue';
 import BlockFaq from '@/vue/Components/Front/NatheoBase/Block/BlockFaq.vue';
 import BlockListing from '@/vue/Components/Front/NatheoBase/Block/BlockListing.vue';
+import BlockCarousel from '@/vue/Components/Front/NatheoBase/Block/BlockCarousel.vue';
 import PageComments from '@/vue/Components/Front/NatheoBase/PageComments.vue';
 import TagList from '@/vue/Components/Front/NatheoBase/TagList.vue';
 import type { Page } from '@/ts/Front/Api/Page.type';
@@ -24,7 +25,12 @@ const { datas, translate } = useFrontContext();
 const { data: options } = useSiteOptions();
 const breadcrumb = useBreadcrumb(page);
 const editLink = useEditLink();
-const { blocks } = usePageBlocks(page, { text: BlockText, faq: BlockFaq, listing: BlockListing });
+const { blocks } = usePageBlocks(page, {
+  text: BlockText,
+  faq: BlockFaq,
+  listing: BlockListing,
+  carousel: BlockCarousel,
+});
 
 const SIZES: Record<BlockSize, string> = {
   full: 'md:col-span-6',
@@ -73,7 +79,7 @@ const updatedAt = computed(() => format.date(props.page.updatedAt, 'short'));
     </header>
 
     <div class="grid grid-cols-1 md:grid-cols-6 gap-6">
-      <section v-for="block in blocks" :key="block.id" :class="SIZES[block.size]">
+      <section v-for="block in blocks" :key="block.id" class="min-w-0" :class="SIZES[block.size]">
         <component :is="block.component" v-if="block.content" :content="block.content.content" />
         <p v-else-if="block.error" role="alert">{{ translate.errorApi.default }}</p>
       </section>

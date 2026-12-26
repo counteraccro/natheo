@@ -30,7 +30,7 @@ media.detail.format: 'Formato'
 media.detail.languages: 'Idioma'
 media.detail.loading: 'Cargando el medio'
 media.detail.move: 'Mover'
-media.detail.no_usage: 'Ninguna página ni FAQ usa este medio.'
+media.detail.no_usage: 'Ninguna página, FAQ ni carrusel usa este medio.'
 media.detail.read_only: 'Añadido por {login}. Su autor o un administrador puede modificarlo.'
 media.detail.reload: 'Recargar'
 media.detail.restore: 'Restaurar'
@@ -44,6 +44,7 @@ media.detail.trash: 'Mover a la papelera'
 media.detail.trashed: 'Enviado a la papelera el {date}. El sitio ya no muestra este archivo.'
 media.detail.url: 'Dirección del archivo'
 media.detail.url_copied: 'Dirección copiada'
+media.detail.usage_carousel: 'Carrusel'
 media.detail.usage_faq_text: 'Respuesta de FAQ'
 media.detail.usage_page_draft: 'Borrador de página'
 media.detail.usage_page_header: 'Cabecera de página'
@@ -57,7 +58,7 @@ media.dialog.empty_trash_text: '{count, plural, one {El elemento de la papelera 
 media.dialog.empty_trash_title: '¿Vaciar la papelera?'
 media.dialog.trash_confirm: 'Mover a la papelera'
 media.dialog.trash_title: '¿Mover a la papelera?'
-media.dialog.trash_used: '{count, plural, one {«{title}» se usa} other {# medios se usan}} {usages, plural, one {en # página o FAQ} other {en # páginas o FAQ}}. Una vez en la papelera, {count, plural, one {su archivo ya no se mostrará} other {sus archivos ya no se mostrarán}} en esos contenidos.'
+media.dialog.trash_used: '{count, plural, one {«{title}» se usa} other {# medios se usan}} {usages, plural, one {en # página, FAQ o carrusel} other {en # páginas, FAQ o carruseles}}. Una vez en la papelera, {count, plural, one {su archivo ya no se mostrará} other {sus archivos ya no se mostrarán}} en esos contenidos.'
 media.error.allow_duplicate: "allowDuplicate vale true o false."
 media.error.alt_length: 'El texto alternativo no debe superar los 255 caracteres.'
 media.error.archive_empty: "Elija al menos un medio o una carpeta."
@@ -66,7 +67,7 @@ media.error.cover.invalid: "La portada debe ser una imagen JPEG, PNG o WebP."
 media.error.cover.not_video: "Solo un vídeo tiene imagen de portada."
 media.error.cover.too_large: "La portada no debe superar los {max} píxeles de lado."
 media.error.delete_not_trashed: 'Mueva el medio a la papelera antes de eliminarlo.'
-media.error.delete_used: '{count, plural, one {Este medio lo usa # página o FAQ.} other {Este medio lo usan # páginas o FAQ.}}'
+media.error.delete_used: '{count, plural, one {Este medio lo usa # página, FAQ o carrusel.} other {Este medio lo usan # páginas, FAQ o carruseles.}}'
 media.error.duplicate: "Este archivo ya está en la mediateca."
 media.error.file.pixels: "La imagen no debe superar los {max} millones de píxeles."
 media.error.file.required: "Elija un archivo."
@@ -74,7 +75,7 @@ media.error.file.size: "El archivo no debe superar los {size} MB."
 media.error.file.type: "Este tipo de archivo no se acepta. Extensiones aceptadas: {extensions}."
 media.error.file.upload: "El archivo no se recibió por completo."
 media.error.folder.delete_not_trashed: 'Mueva la carpeta a la papelera antes de eliminarla.'
-media.error.folder.delete_used: '{count, plural, one {# medio de esta carpeta lo usa una página o una FAQ.} other {# medios de esta carpeta los usan páginas o FAQ.}}'
+media.error.folder.delete_used: '{count, plural, one {# medio de esta carpeta lo usa una página, una FAQ o un carrusel.} other {# medios de esta carpeta los usan páginas, FAQ o carruseles.}}'
 media.error.folder.forbidden: "No tiene derechos sobre esta carpeta."
 media.error.folder.forbidden_content: '{count, plural, one {# elemento de esta carpeta pertenece a otro usuario.} other {# elementos de esta carpeta pertenecen a otros usuarios.}}'
 media.error.folder.name_blank: 'El nombre de la carpeta es obligatorio.'
@@ -160,7 +161,7 @@ media.folder_dialog.rename: 'Renombrar'
 media.folder_dialog.rename_help: 'Las direcciones de los medios de la carpeta no cambian.'
 media.folder_dialog.rename_title: 'Renombrar la carpeta'
 media.folder_dialog.renamed: 'Carpeta renombrada'
-media.index.description: 'Archivos usados por las páginas y las FAQ del sitio. Renombrar o mover una carpeta no cambia la dirección de sus archivos.'
+media.index.description: 'Archivos usados por las páginas, las FAQ y los carruseles del sitio. Renombrar o mover una carpeta no cambia la dirección de sus archivos.'
 media.index.title: 'Mediateca'
 media.list.author: 'Autor'
 media.list.created_at: 'Añadido el'
@@ -190,8 +191,10 @@ media.notify.not_trashed: '{count, plural, one {# elemento no enviado a la papel
 media.notify.restored: '{count, plural, one {# elemento restaurado} other {# elementos restaurados}}'
 media.notify.restored_root: '{count, plural, one {# elemento devuelto a la raíz, porque su carpeta sigue en la papelera.} other {# elementos devueltos a la raíz, porque su carpeta sigue en la papelera.}}'
 media.notify.trashed: '{count, plural, one {# elemento enviado a la papelera} other {# elementos enviados a la papelera}}'
+media.picker.add: '{count, plural, =0 {Añadir} one {Añadir # imagen} other {Añadir # imágenes}}'
 media.picker.cancel: 'Cancelar'
 media.picker.chosen: 'Elegido: {title}'
+media.picker.clear: 'Borrar'
 media.picker.empty_file: 'Ningún documento en esta carpeta.'
 media.picker.empty_img: 'Ninguna imagen en esta carpeta.'
 media.picker.empty_search_file: 'Ningún documento coincide con esta búsqueda.'
@@ -200,14 +203,19 @@ media.picker.empty_search_video: "Ningún vídeo coincide con esta búsqueda."
 media.picker.empty_video: "Ningún vídeo en esta carpeta."
 media.picker.hint_file: 'Las imágenes se insertan con el botón «Imagen».'
 media.picker.hint_img: 'Los documentos se insertan con el botón «Enlace».'
+media.picker.hint_many: 'Las imágenes se añaden en el orden en que las elige.'
 media.picker.hint_video: "Un vídeo de YouTube o Dailymotion se inserta con su dirección, en la ventana «Vídeo»."
 media.picker.path_label: 'Carpeta abierta'
 media.picker.search_file: 'Buscar un documento'
 media.picker.search_img: 'Buscar una imagen'
 media.picker.search_video: "Buscar un vídeo"
+media.picker.selected: '{count, plural, one {# imagen elegida.} other {# imágenes elegidas.}}'
+media.picker.selected_max: 'Máximo alcanzado.'
 media.picker.submit: 'Elegir'
+media.picker.taken: 'Ya añadida'
 media.picker.title_file: 'Elegir un documento'
 media.picker.title_img: 'Elegir una imagen'
+media.picker.title_many: 'Elegir imágenes'
 media.picker.title_video: "Elegir un vídeo"
 media.picker.upload_file: 'Añadir documentos'
 media.picker.upload_img: 'Añadir imágenes'

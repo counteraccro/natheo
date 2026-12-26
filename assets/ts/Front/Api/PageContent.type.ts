@@ -5,11 +5,15 @@
  */
 import type { JsonLdResource } from '@/ts/Global/Api/Hydra.type';
 import type { PageCategory } from '@/ts/Front/Api/Page.type';
+import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 
-export type PageContentType = 'text' | 'faq' | 'listing';
+export type PageContentType = 'text' | 'faq' | 'listing' | 'carousel';
 
 export interface TextContent {
+  /** Un élément data-carousel-id y marque la place de chaque carrousel */
   html: string;
+  /** Carrousels cités par le texte */
+  carousels: CarouselContent[];
 }
 
 export interface FaqContentQuestion {
@@ -25,6 +29,8 @@ export interface FaqContentCategory {
 export interface FaqContent {
   title: string;
   categories: FaqContentCategory[];
+  /** Carrousels cités par les réponses */
+  carousels: CarouselContent[];
 }
 
 export interface ListingContent {
@@ -34,11 +40,33 @@ export interface ListingContent {
   pages: string;
 }
 
+export interface CarouselContentImage {
+  /** Fichier original */
+  url: string;
+  /** Versions de 1600 px et 480 px de côté au plus, null si elles n'existent pas */
+  mediumUrl: string | null;
+  thumbnailUrl: string | null;
+  /** Dimensions de l'original, en pixels */
+  width: number | null;
+  height: number | null;
+  /** Vide sans texte alternatif */
+  alt: string;
+  caption: string | null;
+}
+
+export interface CarouselContent {
+  id: number;
+  title: string;
+  format: CarouselFormat;
+  images: CarouselContentImage[];
+}
+
 /** Contenu d'un bloc selon son type */
 export interface PageContentByType {
   text: TextContent;
   faq: FaqContent;
   listing: ListingContent;
+  carousel: CarouselContent;
 }
 
 /** Bloc tel qu'il figure dans une page (groupe page:read) */

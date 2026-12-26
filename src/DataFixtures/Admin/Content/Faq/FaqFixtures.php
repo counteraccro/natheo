@@ -75,7 +75,7 @@ class FaqFixtures extends AppFixtures implements FixtureGroupInterface, OrderedF
     }
 
     /**
-     * Création d'une question
+     * Création d'une question, avec les {{carousel:<ref>}} de sa réponse remplacés
      * @param array $data
      * @param int $renderOrder
      * @return FaqQuestion
@@ -88,7 +88,11 @@ class FaqFixtures extends AppFixtures implements FixtureGroupInterface, OrderedF
         foreach ($data['title'] as $locale => $title) {
             $faqQuestion->addFaqQuestionTranslation(
                 $this->populateEntity(
-                    ['locale' => $locale, 'title' => $title, 'answer' => $data['answer'][$locale]],
+                    [
+                        'locale' => $locale,
+                        'title' => $title,
+                        'answer' => $this->replaceCarouselTags($data['answer'][$locale]),
+                    ],
                     new FaqQuestionTranslation(),
                 ),
             );
@@ -103,6 +107,6 @@ class FaqFixtures extends AppFixtures implements FixtureGroupInterface, OrderedF
 
     public function getOrder(): int
     {
-        return 204;
+        return 205;
     }
 }

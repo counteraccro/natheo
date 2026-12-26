@@ -15,10 +15,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
 final readonly class FaqContent
 {
     /**
+     * @param string $title
      * @param FaqContentCategory[] $categories
+     * @param CarouselContent[] $carousels carrousels cités par les réponses
      */
     public function __construct(
         #[Groups(['page_content:read'])] #[ApiProperty(required: true)] public string $title,
         #[Groups(['page_content:read'])] #[ApiProperty(genId: false, required: true)] public array $categories,
+        #[Groups(['page_content:read'])] #[ApiProperty(genId: false, required: true)] public array $carousels = [],
     ) {}
 }

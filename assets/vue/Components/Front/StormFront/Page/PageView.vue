@@ -15,6 +15,7 @@ import SideMenu from '@/vue/Components/Front/StormFront/Menu/SideMenu.vue';
 import BlockText from '@/vue/Components/Front/StormFront/Block/BlockText.vue';
 import BlockFaq from '@/vue/Components/Front/StormFront/Block/BlockFaq.vue';
 import BlockListing from '@/vue/Components/Front/StormFront/Block/BlockListing.vue';
+import BlockCarousel from '@/vue/Components/Front/StormFront/Block/BlockCarousel.vue';
 import CommentSection from '@/vue/Components/Front/StormFront/Comment/CommentSection.vue';
 import type { Page } from '@/ts/Front/Api/Page.type';
 
@@ -23,7 +24,12 @@ const page = toRef(props, 'page');
 const { datas, translate } = useFrontContext();
 const { data: options } = useSiteOptions();
 const { menus } = useMenus(page);
-const { blocks } = usePageBlocks(page, { text: BlockText, faq: BlockFaq, listing: BlockListing });
+const { blocks } = usePageBlocks(page, {
+  text: BlockText,
+  faq: BlockFaq,
+  listing: BlockListing,
+  carousel: BlockCarousel,
+});
 const readingTime = useReadingTime(blocks);
 
 const SIZES: Record<BlockSize, string> = {

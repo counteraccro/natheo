@@ -31,6 +31,12 @@ class FrontThemeService extends AppFrontService
     public const string TAG_PREVIEW = 'tag_preview.html.twig';
 
     /**
+     * Gabarit de l'aperçu de carrousel, dans le dossier de chaque thème
+     * @var string
+     */
+    public const string CAROUSEL_PREVIEW = 'carousel_preview.html.twig';
+
+    /**
      * @param ContainerInterface $handlers
      * @param SupportedLocales $supportedLocales
      * @param OptionSystemFrontService $optionSystemFrontService
@@ -94,7 +100,7 @@ class FrontThemeService extends AppFrontService
 
     /**
      * Gabarit d'aperçu du thème actif, son entrée Vite et son identifiant, ceux de Natheo-Base si le thème n'en a pas
-     * @param string $preview MENU_PREVIEW ou TAG_PREVIEW
+     * @param string $preview MENU_PREVIEW, TAG_PREVIEW ou CAROUSEL_PREVIEW
      * @return array{template: string, scriptsTag: string, theme: string}
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

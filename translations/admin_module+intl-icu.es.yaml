@@ -6,6 +6,9 @@ admin_module.menu.api_token.label: 'Tokens API'
 admin_module.menu.api_token_back_office.label: Back-office
 admin_module.menu.api_token_new.label: 'Nuevo token'
 admin_module.menu.api_token_public.label: Front
+admin_module.menu.carousel.label: Carruseles
+admin_module.menu.carousel_index.label: 'Todos los carruseles'
+admin_module.menu.carousel_new.label: 'Nuevo carrusel'
 admin_module.menu.comment.label: Comentarios
 admin_module.menu.comment_index.label: 'Todos los comentarios'
 admin_module.menu.comment_moderate.label: 'Por moderar'
@@ -51,6 +54,8 @@ admin_module.module.api_doc.description: 'Descripción de todas las operaciones 
 admin_module.module.api_doc.label: 'Documentación de la API'
 admin_module.module.api_token.description: 'Gestionar los tokens de acceso a las API de Nathéo CMS'
 admin_module.module.api_token.label: 'Tokens API'
+admin_module.module.carousel.description: 'Gestión de los carruseles'
+admin_module.module.carousel.label: Carruseles
 admin_module.module.comment.description: 'Gestión de los comentarios'
 admin_module.module.comment.label: Comentarios
 admin_module.module.dashboard.description: 'Página de inicio de la administración del CMS'

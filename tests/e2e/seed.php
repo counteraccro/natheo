@@ -3,9 +3,9 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.10
- * Données des tests de bout en bout : options du site, emails, comptes de accounts.json, compte et lien de
- * password-reset.json, tags, FAQ, commentaires, médias, menus, notifications et logs des parcours
+ * @version 1.11
+ * Données des tests de bout en bout : options du site, emails, tokens par défaut, comptes de accounts.json, compte et
+ * lien de password-reset.json, tags, FAQ, commentaires, médias, carrousel, menus, notifications et logs des parcours
  */
 
 use App\Entity\Admin\Content\Faq\Faq;
@@ -27,6 +27,7 @@ use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Admin\System\User\UserDataKey;
 use App\Kernel;
 use App\Service\Admin\System\User\UserDataService;
+use App\Service\Api\Installation\InstallationDataService;
 use App\Service\Global\Media\MediaStorage;
 use App\Service\Global\Media\MediaUrlBuilder;
 use App\Tests\Helper\Fixtures\FixturesTrait;
@@ -69,6 +70,7 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
     {
         $this->generateDefaultOptionSystem();
         $this->generateDefaultMails();
+        $this->container->get(InstallationDataService::class)->createApiTokens();
 
         $users = [];
         foreach ($accounts as $key => $account) {
@@ -99,6 +101,11 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         $this->createFaqWithTree($users['admin'], 'FAQ Interne', ['Équipe' => ['Qui contacter ?']]);
         // Une question par thème du back-office : chaque projet enregistre sa vidéo dans la sienne
         $this->createFaqWithTree($users['admin'], 'FAQ Vidéo', ['Médias' => ['Question vidéo', 'Question vidéo A']]);
+
+        // Une question par thème du back-office, qui reçoit un carrousel
+        $this->createFaqWithTree($users['admin'], 'FAQ Illustrée', [
+            'Images' => ['Question carrousel', 'Question carrousel A'],
+        ]);
 
         $this->createComments($users['contributor']);
         $this->createMedias($users['admin'], $users['contributor']);
@@ -296,6 +303,11 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
             $this->createPage($contributor, ['disabled' => false, 'headerImg' => $url]);
         }
         $this->createVideo($this->createMediaFolder(null, $admin, ['name' => 'Vidéos']), $admin);
+
+        $first = $this->createTitledMedia($folder, $admin, 'Vue du port', [20, 90, 160]);
+        $second = $this->createTitledMedia($folder, $admin, 'Vue du phare', [160, 90, 20]);
+        $carousel = $this->createCarousel($admin, 'Carrousel Interne', [$first, $second]);
+        $this->createCarouselCaption($carousel->getCarouselImages()->first(), 'Le port au matin');
     }
 
     /**

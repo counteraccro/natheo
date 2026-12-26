@@ -35,7 +35,8 @@ class PageContentWriter extends AppApiService
      * @param array{category?: string, render?: string, headerImage?: ?string, comments?: array{open: bool,
      *   rule: string}, translations?: list<array{locale: string, title: string, slug: string, metas: ?array<string,
      *   string>}>, blocks?: list<array{id: ?int, slot: int, type: string, content: array{translations: list<array{
-     *   locale: string, text: string}>, faq: ?int, category: ?string}}>, tags?: int[], menus?: int[]} $content
+     *   locale: string, text: string}>, faq: ?int, category: ?string, carousel?: ?int}}>, tags?: int[],
+     *   menus?: int[]} $content
      * @return void
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -153,7 +154,7 @@ class PageContentWriter extends AppApiService
      * Blocs envoyés : un bloc existant est modifié sur place, un bloc absent supprimé
      * @param Page $page
      * @param list<array{id: ?int, slot: int, type: string, content: array{translations: list<array{locale: string,
-     *   text: string}>, faq: ?int, category: ?string}}> $blocks
+     *   text: string}>, faq: ?int, category: ?string, carousel?: ?int}}> $blocks
      * @return void
      */
     private function applyBlocks(Page $page, array $blocks): void
@@ -178,6 +179,7 @@ class PageContentWriter extends AppApiService
             $typeId = match ($type) {
                 PageContentType::FAQ => $block['content']['faq'],
                 PageContentType::LISTING => PageCategory::tryFromSlug((string) $block['content']['category'])?->value,
+                PageContentType::CAROUSEL => $block['content']['carousel'] ?? null,
                 default => null,
             };
             $content->setTypeId($typeId);

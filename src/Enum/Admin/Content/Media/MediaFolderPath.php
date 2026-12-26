@@ -36,4 +36,9 @@ enum MediaFolderPath: string
      * Dossier des miniatures et couvertures dans le stockage
      */
     case STORAGE_THUMBNAILS = 'thumbnails';
+
+    /**
+     * Dossier des images de taille intermédiaire dans le stockage
+     */
+    case STORAGE_MEDIUM = 'medium';
 }

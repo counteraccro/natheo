@@ -82,6 +82,27 @@ final readonly class MediaStorageConfig
      */
     public static function thumbnailKey(string $key): string
     {
+        return self::renditionKey(MediaFolderPath::STORAGE_THUMBNAILS, $key);
+    }
+
+    /**
+     * Clé de la taille intermédiaire d'une image : même clé, extension webp
+     * @param string $key
+     * @return string
+     */
+    public static function mediumKey(string $key): string
+    {
+        return self::renditionKey(MediaFolderPath::STORAGE_MEDIUM, $key);
+    }
+
+    /**
+     * Clé d'une version WebP d'un fichier
+     * @param MediaFolderPath $folder dossier de ces versions
+     * @param string $key clé du fichier
+     * @return string
+     */
+    private static function renditionKey(MediaFolderPath $folder, string $key): string
+    {
         $key = implode('/', self::segments($key));
         $dot = strrpos($key, '.');
         $slash = strrpos($key, '/');
@@ -89,7 +110,7 @@ final readonly class MediaStorageConfig
             $key = substr($key, 0, $dot);
         }
 
-        return MediaFolderPath::STORAGE_THUMBNAILS->value . '/' . $key . '.webp';
+        return $folder->value . '/' . $key . '.webp';
     }
 
     /**

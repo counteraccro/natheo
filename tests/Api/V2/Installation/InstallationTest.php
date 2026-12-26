@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Tests\Api\V2\Installation;
 
 use App\Api\V2\Resource\Installation\Installation;
+use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\System\User;
 use App\Enum\Installation\DatabaseServer;
@@ -273,9 +274,17 @@ class InstallationTest extends AppApiV2TestCase
         $this->assertMatchesResourceItemJsonSchema(Installation::class, 'installation_demo_post');
         $pages = $this->em->getRepository(Page::class)->count();
         $this->assertGreaterThan(0, $pages);
+        $founder = $this->em->getRepository(User::class)->findOneBy(['founder' => true]);
+        $carousels = $this->em->getRepository(Carousel::class)->findAll();
+        $this->assertCount(3, $carousels);
+        foreach ($carousels as $carousel) {
+            $this->assertSame($founder?->getId(), $carousel->getUser()?->getId());
+            $this->assertGreaterThan(0, $carousel->getCarouselImages()->count());
+        }
 
         $this->assertSame(200, $this->step('demo', token: $token)->getStatusCode());
         $this->assertSame($pages, $this->em->getRepository(Page::class)->count());
+        $this->assertSame(3, $this->em->getRepository(Carousel::class)->count());
         $this->assertSame($users, $this->em->getRepository(User::class)->count());
     }
 

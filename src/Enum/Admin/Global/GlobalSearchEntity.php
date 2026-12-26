@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Enum\Admin\Global;
 
+use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Comment\Comment;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Media\Media;
@@ -29,6 +30,8 @@ enum GlobalSearchEntity: string
 
     case FAQ = 'faq';
 
+    case CAROUSEL = 'carousel';
+
     case TAG = 'tag';
 
     case USER = 'user';
@@ -47,6 +50,7 @@ enum GlobalSearchEntity: string
             self::PAGE => Page::class,
             self::MENU => Menu::class,
             self::FAQ => Faq::class,
+            self::CAROUSEL => Carousel::class,
             self::TAG => Tag::class,
             self::USER => User::class,
             self::COMMENT => Comment::class,
@@ -64,6 +68,7 @@ enum GlobalSearchEntity: string
             self::PAGE => CoreModuleId::PAGE->value,
             self::MENU => CoreModuleId::MENU->value,
             self::FAQ => CoreModuleId::FAQ->value,
+            self::CAROUSEL => CoreModuleId::CAROUSEL->value,
             self::TAG => CoreModuleId::TAG->value,
             self::USER => CoreModuleId::USER->value,
             self::COMMENT => CoreModuleId::COMMENT->value,

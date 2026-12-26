@@ -9,7 +9,9 @@ declare(strict_types=1);
 
 namespace App\DataFixtures;
 
+use App\DataFixtures\Admin\Content\Carousel\CarouselFixtures;
 use App\DataFixtures\Admin\System\UserFixtures;
+use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\System\User;
 use App\Service\Global\SupportedLocales;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -36,6 +38,12 @@ class AppFixtures extends Fixture
      * @var array|null
      */
     private ?array $demoUsers = null;
+
+    /**
+     * Carrousels de démonstration, indexés par référence
+     * @var array|null
+     */
+    private ?array $demoCarousels = null;
 
     /**
      * Lié à toutes les données user
@@ -108,6 +116,12 @@ class AppFixtures extends Fixture
      * @var string
      */
     protected const GROUP_FAQ = 'faq';
+
+    /**
+     * Lié à tous les éléments carrousel
+     * @var string
+     */
+    protected const GROUP_CAROUSEL = 'carousel';
 
     /**
      * Lié à tous les éléments sql manager
@@ -278,6 +292,31 @@ class AppFixtures extends Fixture
                 throw new \RuntimeException(sprintf('Aucun compte fondateur pour remplacer « %s »', $ref));
         }
         return $this->getReference($ref, User::class);
+    }
+
+    /**
+     * Remplace chaque {{carousel:<ref>}} de $text par la référence au carrousel <ref>, ou la retire quand les carrousels
+     * de démonstration ne sont pas chargés
+     * @param string $text
+     * @return string
+     * @throws \RuntimeException si <ref> n'est pas un carrousel de démonstration
+     */
+    protected function replaceCarouselTags(string $text): string
+    {
+        return preg_replace_callback(
+            '/\{\{carousel:([^}]*)\}\}/',
+            function (array $match): string {
+                if (!$this->hasReference($match[1], Carousel::class)) {
+                    $this->demoCarousels ??= $this->loadYamlFolder($this->pathDataFixtures . CarouselFixtures::FOLDER);
+                    if (!isset($this->demoCarousels[$match[1]])) {
+                        throw new \RuntimeException(sprintf('Carrousel inconnu dans un texte : %s', $match[0]));
+                    }
+                    return '';
+                }
+                return '[[carousel:' . $this->getReference($match[1], Carousel::class)->getId() . ']]';
+            },
+            $text,
+        );
     }
 
     /**

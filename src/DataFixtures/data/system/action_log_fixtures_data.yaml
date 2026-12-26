@@ -83,6 +83,13 @@ action_log:
         label: 'Questions sur l''API v2'
         date: '-1 day 18:04'
     -   user: R-Admin
+        module: carousel
+        action: create
+        resource: AdminCarousel
+        item: carousel-back-office
+        label: 'Le back-office en images'
+        date: '-1 day 18:20'
+    -   user: R-Admin
         module: tag
         action: delete
         resource: AdminTag
