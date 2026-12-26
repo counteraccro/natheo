@@ -10,7 +10,11 @@ import { CAROUSEL_BUTTON } from '@/vue/Components/Front/NatheoBase/Block/carouse
 import { carouselImageSource, useCarousel } from '@/vue/Composables/Front/useCarousel';
 import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
 
-const props = defineProps<{ content: CarouselContent }>();
+const props = defineProps<{
+  content: CarouselContent;
+  /** Cité par un texte : titre hors du plan de la page, images chargées à leur affichage */
+  inText?: boolean;
+}>();
 const track = useTemplateRef<HTMLElement>('track');
 const viewer = useTemplateRef('viewer');
 const { total, index, atStart, atEnd, scrollable, announce, texts, go, previous, next, onScroll, onKeydown } =
@@ -20,7 +24,8 @@ const multiple = computed(() => props.content.format === 'multiple');
 
 <template>
   <section class="@container space-y-4" :aria-label="content.title">
-    <h2 class="text-2xl font-semibold">{{ content.title }}</h2>
+    <p v-if="inText" class="text-lg font-semibold">{{ content.title }}</p>
+    <h2 v-else class="text-2xl font-semibold">{{ content.title }}</h2>
     <ul
       ref="track"
       :tabindex="total > 1 ? 0 : undefined"
@@ -44,7 +49,7 @@ const multiple = computed(() => props.content.format === 'multiple');
           >
             <span class="sr-only">{{ texts.enlarge(i) }}</span>
             <img
-              :loading="i === 0 ? 'eager' : 'lazy'"
+              :loading="i === 0 && !inText ? 'eager' : 'lazy'"
               v-bind="carouselImageSource(image, content.format)"
               :width="image.width ?? undefined"
               :height="image.height ?? undefined"
@@ -59,7 +64,7 @@ const multiple = computed(() => props.content.format === 'multiple');
           </button>
           <img
             v-else
-            :loading="i === 0 ? 'eager' : 'lazy'"
+            :loading="i === 0 && !inText ? 'eager' : 'lazy'"
             v-bind="carouselImageSource(image, content.format)"
             :width="image.width ?? undefined"
             :height="image.height ?? undefined"

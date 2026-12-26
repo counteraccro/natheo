@@ -56,7 +56,7 @@ export function imageOf(id: number, values: Partial<CarouselContentImage> = {}):
 }
 
 export function carouselOf(count: number, format: CarouselContent['format'] = 'full_width'): CarouselContent {
-  return { title: 'Vues', format, images: Array.from({ length: count }, (_, i) => imageOf(i + 1)) };
+  return { id: 1, title: 'Vues', format, images: Array.from({ length: count }, (_, i) => imageOf(i + 1)) };
 }
 
 /**

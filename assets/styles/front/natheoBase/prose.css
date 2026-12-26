@@ -6,6 +6,7 @@
 
 @import '../image-layout.css';
 @import '../video.css';
+@import '../text-carousel.css';
 
 @layer components {
     .natheo-base-content :where(h1, h2, h3) {

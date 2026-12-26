@@ -11,7 +11,11 @@ import { CAROUSEL_BUTTON } from '@/vue/Components/Front/StormFront/Block/carouse
 import { carouselImageSource, useCarousel } from '@/vue/Composables/Front/useCarousel';
 import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
 
-const props = defineProps<{ content: CarouselContent }>();
+const props = defineProps<{
+  content: CarouselContent;
+  /** Cité par un texte : titre hors du plan de la page, images chargées à leur affichage */
+  inText?: boolean;
+}>();
 const track = useTemplateRef<HTMLElement>('track');
 const viewer = useTemplateRef('viewer');
 const thumbnailList = useTemplateRef<HTMLElement>('thumbnailList');
@@ -24,7 +28,8 @@ const progress = computed(() => (atEnd.value ? 1 : (index.value + 1) / total.val
 
 <template>
   <section class="@container" :aria-label="content.title">
-    <h2 class="mb-5 text-[clamp(1.7rem,2.6vw,2.15rem)]">{{ content.title }}</h2>
+    <p v-if="inText" class="mb-4 text-[1.2rem] leading-snug font-semibold text-fg">{{ content.title }}</p>
+    <h2 v-else class="mb-5 text-[clamp(1.7rem,2.6vw,2.15rem)]">{{ content.title }}</h2>
     <div :class="{ 'grid items-start @3xl:gap-6 @3xl:grid-cols-[minmax(0,1fr)_17rem]': thumbnails && total > 1 }">
       <div class="min-w-0">
         <ul
@@ -51,7 +56,7 @@ const progress = computed(() => (atEnd.value ? 1 : (index.value + 1) / total.val
               >
                 <span class="sr-only">{{ texts.enlarge(i) }}</span>
                 <img
-                  :loading="i === 0 ? 'eager' : 'lazy'"
+                  :loading="i === 0 && !inText ? 'eager' : 'lazy'"
                   v-bind="carouselImageSource(image, content.format)"
                   :width="image.width ?? undefined"
                   :height="image.height ?? undefined"
@@ -64,7 +69,7 @@ const progress = computed(() => (atEnd.value ? 1 : (index.value + 1) / total.val
               </button>
               <img
                 v-else
-                :loading="i === 0 ? 'eager' : 'lazy'"
+                :loading="i === 0 && !inText ? 'eager' : 'lazy'"
                 v-bind="carouselImageSource(image, content.format)"
                 :width="image.width ?? undefined"
                 :height="image.height ?? undefined"

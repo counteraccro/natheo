@@ -1,0 +1,34 @@
+/*!
+ * Author : Gourdon Aymeric
+ * Version : 1.0
+ * Carrousel cité par un texte : marges du bloc et règles du texte annulées dans le carrousel, communes aux thèmes du site
+ * Classe doublée pour l'emporter sur les règles de prose.css
+ */
+
+@layer components {
+    .natheo-carousel.natheo-carousel {
+        margin-block: 1.9rem;
+    }
+
+    .natheo-carousel.natheo-carousel:first-child {
+        margin-top: 0;
+    }
+
+    .natheo-carousel.natheo-carousel:last-child {
+        margin-bottom: 0;
+    }
+
+    .natheo-carousel.natheo-carousel :is(ul, ol, li, p) {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .natheo-carousel.natheo-carousel ul li::before {
+        content: none;
+    }
+
+    .natheo-carousel.natheo-carousel img {
+        border-radius: 0;
+    }
+}
