@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Tests des pages qui affichent un carrousel : compteur et refus de suppression
+ * Tests des pages et des FAQ qui affichent un carrousel : compteur et refus de suppression
  */
 
 namespace App\Tests\Api\V2\Admin\Content\Carousel;
@@ -13,6 +13,7 @@ use App\Api\V2\Resource\Admin\Content\Carousel\AdminCarousel;
 use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageDraft;
+use App\Entity\Admin\Content\Page\PageRevision;
 use App\Enum\Admin\Content\Page\PageContentType;
 
 class AdminCarouselUsageTest extends AdminCarouselTestCase
@@ -73,6 +74,67 @@ class AdminCarouselUsageTest extends AdminCarouselTestCase
     }
 
     /**
+     * Texte d'une seule langue, bloc et texte de la même page comptés une fois, texte d'un brouillon ; carrousel au
+     * numéro voisin et révision non comptés
+     * @return void
+     */
+    public function testTexts(): void
+    {
+        $this->setAllowDelete(true);
+        $headers = $this->contributorHeaders($user);
+        $carousel = $this->createCarousel($user, 'Vues');
+        $free = $this->createCarousel($user, 'Libre');
+        $id = (int) $carousel->getId();
+
+        $page = $this->createPage();
+        $this->addText($page, 'en', "Text\n\n[[carousel:" . $id . ']]');
+        $this->assertSame(1, $this->pageCount($carousel, $headers));
+        $this->assertRefused($carousel, $headers, '1 page');
+        $this->addBlock($page, $carousel);
+        $this->assertSame(1, $this->pageCount($carousel, $headers));
+
+        $this->addDraft($this->createPage(), [
+            'translations' => [['locale' => 'fr', 'text' => "Texte\n\n[[carousel:" . $id . ']]']],
+        ]);
+        $this->assertSame(2, $this->pageCount($carousel, $headers));
+
+        $this->addText($page, 'fr', '[[carousel:' . $free->getId() . '0]]');
+        $revision = (new PageRevision())
+            ->setPage($this->em->find(Page::class, $page->getId()))
+            ->setData(['blocks' => [['content' => ['text' => '[[carousel:' . $free->getId() . ']]']]]]);
+        $this->em->persist($revision);
+        $this->em->flush();
+        $this->assertSame(0, $this->pageCount($free, $headers));
+        $response = $this->requestV2('DELETE', '/admin/carousels/' . $free->getId(), headers: $headers);
+        $this->assertEquals(204, $response->getStatusCode());
+    }
+
+    /**
+     * FAQ désactivée comptée une fois pour deux réponses, message avec les pages et les FAQ
+     * @return void
+     */
+    public function testFaqs(): void
+    {
+        $this->setAllowDelete(true);
+        $headers = $this->contributorHeaders($user);
+        $carousel = $this->createCarousel($user, 'Vues');
+        $category = $this->createFaqCategory($this->createFaq(customData: ['disabled' => true]));
+        foreach (['fr', 'en'] as $locale) {
+            $this->createFaqQuestionTranslation($this->createFaqQuestion($category), [
+                'locale' => $locale,
+                'answer' => '[[carousel:' . $carousel->getId() . ']]',
+            ]);
+        }
+        $this->assertSame(0, $this->pageCount($carousel, $headers));
+        $path = '/admin/carousels/' . $carousel->getId();
+        $this->assertSame(1, $this->decode($this->requestV2('GET', $path, headers: $headers))['faqCount']);
+        $this->assertRefused($carousel, $headers, 'affiché par 1 FAQ,');
+
+        $this->addBlock($this->createPage(), $carousel);
+        $this->assertRefused($carousel, $headers, 'affiché par 1 page et 1 FAQ,');
+    }
+
+    /**
      * Nombre de pages d'un carrousel, identique dans la fiche et dans la collection
      * @param Carousel $carousel
      * @param array<string, string> $headers
@@ -84,7 +146,9 @@ class AdminCarouselUsageTest extends AdminCarouselTestCase
         $this->assertMatchesResourceItemJsonSchema(AdminCarousel::class);
         $members = $this->decode($this->requestV2('GET', '/admin/carousels', headers: $headers))['member'];
         $this->assertMatchesResourceCollectionJsonSchema(AdminCarousel::class);
-        $this->assertSame($item['pageCount'], array_column($members, 'pageCount', 'id')[$carousel->getId()]);
+        foreach (['pageCount', 'faqCount'] as $count) {
+            $this->assertSame($item[$count], array_column($members, $count, 'id')[$carousel->getId()]);
+        }
         return $item['pageCount'];
     }
 
@@ -115,6 +179,21 @@ class AdminCarouselUsageTest extends AdminCarouselTestCase
             'type' => PageContentType::CAROUSEL->value,
             'typeId' => $carousel->getId(),
         ]);
+    }
+
+    /**
+     * Bloc texte dans une seule langue
+     * @param Page $page
+     * @param string $locale
+     * @param string $text
+     * @return void
+     */
+    private function addText(Page $page, string $locale, string $text): void
+    {
+        $block = $this->createPageContent($this->em->find(Page::class, $page->getId()), [
+            'type' => PageContentType::TEXT->value,
+        ]);
+        $this->createPageContentTranslation($block, ['locale' => $locale, 'text' => $text]);
     }
 
     /**

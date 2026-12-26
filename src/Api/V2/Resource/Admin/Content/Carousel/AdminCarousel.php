@@ -219,6 +219,13 @@ final class AdminCarousel implements VersionedResourceInterface
     public int $pageCount = 0;
 
     /**
+     * Nombre de FAQ dont une réponse l'affiche ; un carrousel affiché ne peut pas être supprimé
+     */
+    #[ApiProperty(required: true)]
+    #[Groups(['admin_carousel:read', 'admin_carousel:list'])]
+    public int $faqCount = 0;
+
+    /**
      * Miniatures des premières images, sans celles à la corbeille
      * @var string[]
      */

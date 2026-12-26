@@ -92,10 +92,12 @@ final readonly class AdminCarouselProvider implements ProviderInterface
                 ),
             );
         }, $this->carouselService->getImages($carousel));
+        $usages = $this->carouselService->countUsages($carousel);
         return $mapper->map(
             $carousel,
             $images,
-            $this->carouselService->countPages($carousel),
+            $usages['pageCount'],
+            $usages['faqCount'],
             $this->permissionResolver->forContent($carousel),
         );
     }

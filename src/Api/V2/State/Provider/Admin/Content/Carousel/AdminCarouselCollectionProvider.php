@@ -61,6 +61,7 @@ final readonly class AdminCarouselCollectionProvider implements ProviderInterfac
                     (int) $row['imageCount'],
                     (int) $row['visibleImageCount'],
                     (int) $row['pageCount'],
+                    (int) $row['faqCount'],
                     $this->getPreviewUrls($previews[(int) $row[0]->getId()] ?? []),
                     $row['authorId'] === null
                         ? null

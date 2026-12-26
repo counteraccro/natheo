@@ -36,6 +36,7 @@ export const carouselCollection = defineCollectionScreen<AdminCarousel>({
     },
     { key: 'imageCount', label: t('carousel.collection.column_images'), type: 'number', hideBelow: 'md' },
     { key: 'pageCount', label: t('carousel.collection.column_pages'), type: 'number', hideBelow: 'lg' },
+    { key: 'faqCount', label: t('carousel.collection.column_faqs'), type: 'number', hideBelow: 'lg' },
     { key: 'author', label: t('carousel.collection.column_author'), type: 'author', hideBelow: 'lg' },
     {
       key: 'updatedAt',
@@ -58,7 +59,7 @@ export const carouselCollection = defineCollectionScreen<AdminCarousel>({
     { type: 'delete', operation: 'admin_carousel_delete' },
   ],
   rowLabel: (carousel) => carousel.title,
-  deletable: (carousel) => carousel.pageCount === 0,
+  deletable: (carousel) => carousel.pageCount === 0 && carousel.faqCount === 0,
   messages: {
     confirmDisable: t('carousel.dialog.confirm_disable'),
     confirmDelete: t('carousel.dialog.confirm_delete'),
@@ -150,7 +151,17 @@ export const carouselForm = defineFormScreen<AdminCarousel>({
       ],
     },
   ],
-  meta: ['createdAt', 'updatedAt', 'author', 'pageCount'],
+  meta: [
+    'createdAt',
+    'updatedAt',
+    'author',
+    'pageCount',
+    {
+      name: 'faqCount',
+      label: t('carousel.collection.column_faqs'),
+      value: (carousel) => String(carousel.faqCount ?? 0),
+    },
+  ],
   read: { operation: 'admin_carousel_get' },
   create: { operation: 'admin_carousel_post' },
   update: { operation: 'admin_carousel_patch' },
