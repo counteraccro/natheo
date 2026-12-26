@@ -155,7 +155,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ],
                 openapi: new OpenApiOperation(
                     summary: 'Supprime un carrousel',
-                    description: 'Refusé en 409 tant qu\'une page ou son brouillon l\'affiche. Ses images restent dans la médiathèque.',
+                    description: 'Refusé en 409 tant qu\'une page, son brouillon ou une FAQ l\'affiche. Ses images restent dans la médiathèque.',
                 ),
                 provider: AdminCarouselProvider::class,
                 processor: DeleteAdminCarouselProcessor::class,

@@ -128,10 +128,10 @@ class AdminCarouselUsageTest extends AdminCarouselTestCase
         $this->assertSame(0, $this->pageCount($carousel, $headers));
         $path = '/admin/carousels/' . $carousel->getId();
         $this->assertSame(1, $this->decode($this->requestV2('GET', $path, headers: $headers))['faqCount']);
-        $this->assertRefused($carousel, $headers, 'affiché par 1 FAQ,');
+        $this->assertRefused($carousel, $headers, 'affiché par 1 FAQ et');
 
         $this->addBlock($this->createPage(), $carousel);
-        $this->assertRefused($carousel, $headers, 'affiché par 1 page et 1 FAQ,');
+        $this->assertRefused($carousel, $headers, 'affiché par 1 page (brouillons compris) et 1 FAQ et');
     }
 
     /**
