@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\DataFixtures;
 
+use App\DataFixtures\Admin\Content\Carousel\CarouselFixtures;
 use App\DataFixtures\Admin\System\UserFixtures;
 use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\System\User;
@@ -37,6 +38,12 @@ class AppFixtures extends Fixture
      * @var array|null
      */
     private ?array $demoUsers = null;
+
+    /**
+     * Carrousels de démonstration, indexés par référence
+     * @var array|null
+     */
+    private ?array $demoCarousels = null;
 
     /**
      * Lié à toutes les données user
@@ -288,10 +295,11 @@ class AppFixtures extends Fixture
     }
 
     /**
-     * Remplace chaque {{carousel:<ref>}} de $text par la référence au carrousel <ref>
+     * Remplace chaque {{carousel:<ref>}} de $text par la référence au carrousel <ref>, ou la retire quand les carrousels
+     * de démonstration ne sont pas chargés
      * @param string $text
      * @return string
-     * @throws \RuntimeException si <ref> n'est pas une référence de carrousel
+     * @throws \RuntimeException si <ref> n'est pas un carrousel de démonstration
      */
     protected function replaceCarouselTags(string $text): string
     {
@@ -299,7 +307,11 @@ class AppFixtures extends Fixture
             '/\{\{carousel:([^}]*)\}\}/',
             function (array $match): string {
                 if (!$this->hasReference($match[1], Carousel::class)) {
-                    throw new \RuntimeException(sprintf('Carrousel inconnu dans un texte : %s', $match[0]));
+                    $this->demoCarousels ??= $this->loadYamlFolder($this->pathDataFixtures . CarouselFixtures::FOLDER);
+                    if (!isset($this->demoCarousels[$match[1]])) {
+                        throw new \RuntimeException(sprintf('Carrousel inconnu dans un texte : %s', $match[0]));
+                    }
+                    return '';
                 }
                 return '[[carousel:' . $this->getReference($match[1], Carousel::class)->getId() . ']]';
             },

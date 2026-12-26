@@ -26,7 +26,7 @@ class CarouselFixtures extends AppFixtures implements FixtureGroupInterface, Ord
      * Dossier des carrousels : un fichier YAML par carrousel
      * @var string
      */
-    private const string FOLDER = 'content' . DIRECTORY_SEPARATOR . 'carousel' . DIRECTORY_SEPARATOR;
+    public const string FOLDER = 'content' . DIRECTORY_SEPARATOR . 'carousel' . DIRECTORY_SEPARATOR;
 
     /**
      * @param ObjectManager $manager
