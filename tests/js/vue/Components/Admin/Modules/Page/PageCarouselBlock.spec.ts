@@ -62,13 +62,13 @@ describe('PageCarouselBlockEditor', () => {
     expect(getCollection.mock.calls[0].slice(0, 2)).toEqual(['/admin/carousels', { search: 'acc', itemsPerPage: 8 }]);
     await wrapper.find('[role="option"]').trigger('click');
     expect(block.content).toEqual({ carousel: carouselOf({ id: 8, title: 'Accueil', format: 'multiple' }) });
-    expect(wrapper.text()).toContain('carousel.format.multiple, page.block.carousel_images {"count":5}');
+    expect(wrapper.text()).toContain('carousel.format.multiple, carousel.choice.images {"count":5}');
   });
 
   it('prévient quand le bloc n’apparaîtra pas sur le site', () => {
     expect(editor(blockOf(carouselOf())).text()).not.toContain('_help');
-    expect(editor(blockOf(carouselOf({ disabled: true }))).text()).toContain('page.block.carousel_disabled_help');
-    expect(editor(blockOf(carouselOf({ visibleImageCount: 0 }))).text()).toContain('page.block.carousel_empty_help');
+    expect(editor(blockOf(carouselOf({ disabled: true }))).text()).toContain('carousel.choice.disabled_help');
+    expect(editor(blockOf(carouselOf({ visibleImageCount: 0 }))).text()).toContain('carousel.choice.empty_help');
   });
 
   it('reste en lecture sans droit sur les carrousels ou sur la page', () => {
@@ -86,7 +86,7 @@ describe('PageCarouselBlockSummary', () => {
     const options = globalWith();
     const summary = (carousel: AdminPageCarousel | null) =>
       mount(PageCarouselBlockSummary, { props: { block: blockOf(carousel) }, global: options.global }).text();
-    expect(summary(carouselOf({ disabled: true }))).toMatch(/Vues.*carousel\.format\.thumbnails.*carousel_disabled/s);
+    expect(summary(carouselOf({ disabled: true }))).toMatch(/Vues.*carousel\.format\.thumbnails.*choice\.disabled/s);
     expect(summary(null)).toBe('page.block.carousel_none');
     expect(options.loadDomain).toHaveBeenCalledWith('carousel');
   });
