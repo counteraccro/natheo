@@ -14,15 +14,20 @@ const props = defineProps<{ block: AdminPageBlock }>();
 const { t } = useAdminContext();
 const { localeIndex } = usePageEditor();
 
+/** Ligne sans sa mise en forme, un carrousel cité remplacé par son type */
+const plainText = (line: string): string =>
+  /^[\s>-]*\[\[carousel:\d+\]\]\s*$/.test(line)
+    ? `(${t('page.block.type_carousel')})`
+    : line.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`#>|]/g, '');
+
 const excerpt = computed(() => {
   const markdown = (props.block.content as AdminPageTextBlock).translations[localeIndex.value]?.text ?? '';
   const lines = markdown.split('\n').filter((line) => line.trim() !== '');
   const heading = lines.find((line) => /^#{1,6}\s/.test(line));
   const body = lines
     .filter((line) => line !== heading)
+    .map(plainText)
     .join(' ')
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`#>|]/g, '')
     .trim();
   return { heading: heading?.replace(/^#+\s*/, '') ?? '', body: body.slice(0, 220) };
 });
