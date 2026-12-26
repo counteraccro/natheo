@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Module Carrousels : liste, création et édition des carrousels
+ * Module Carrousels
  */
 import { collectionRoute, defineAdminModule, formRoute } from '@/vue/Composables/Admin/defineAdminModule';
 import { translationKey as t } from '@/vue/Composables/Admin/Screen/defineScreen';

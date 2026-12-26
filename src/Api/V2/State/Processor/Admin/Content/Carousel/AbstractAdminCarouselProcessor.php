@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Base des processors des carrousels : droits de ContentVoter, données des entrées, libellé du journal
+ * Base des processors des carrousels
  */
 
 namespace App\Api\V2\State\Processor\Admin\Content\Carousel;
