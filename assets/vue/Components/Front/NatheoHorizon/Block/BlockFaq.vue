@@ -5,6 +5,7 @@
  * Bloc FAQ : questions dépliables par catégorie
  */
 import UiIcon from '@/vue/Components/Global/Ui/UiIcon.vue';
+import RichText from '@/vue/Components/Front/NatheoHorizon/Block/RichText.vue';
 import type { FaqContent } from '@/ts/Front/Api/PageContent.type';
 
 defineProps<{ content: FaqContent }>();
@@ -30,7 +31,7 @@ defineProps<{ content: FaqContent }>();
             <UiIcon name="plus" class="size-4" />
           </span>
         </summary>
-        <div class="nh-prose pb-4 text-fg-muted" v-html="question.answer" />
+        <RichText class="pb-4 text-fg-muted" :html="question.answer" :carousels="content.carousels" />
       </details>
     </template>
   </div>

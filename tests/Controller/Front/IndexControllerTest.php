@@ -11,6 +11,7 @@ namespace App\Tests\Controller\Front;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\System\UserSession;
 use App\Enum\Admin\Content\Page\PageCategory;
+use App\Enum\Admin\Content\Page\PageContentType;
 use App\Enum\Admin\Content\Page\PageStatus;
 use App\Enum\Admin\System\Option\SystemOption;
 use App\Enum\Front\Template;
@@ -244,6 +245,12 @@ class IndexControllerTest extends AppWebTestCase
         $unpublished = $this->createPageAllDataDefault($owner);
         $this->persistAndFlush($unpublished->setStatus(PageStatus::DRAFT->value));
         $this->createPageDraft($page);
+        $carousel = $this->createCarousel($owner, 'Vues', [$this->createMedia()]);
+        $block = $this->createPageContent($unpublished, ['type' => PageContentType::TEXT->value]);
+        $this->createPageContentTranslation($block, [
+            'locale' => 'fr',
+            'text' => '[[carousel:' . $carousel->getId() . ']]',
+        ]);
         $this->setTheme(Template::NATHEO_BASE);
         $url = $this->pageUrl($page);
 
@@ -272,6 +279,9 @@ class IndexControllerTest extends AppWebTestCase
 
         $preview = $this->getVueProps($this->client->request('GET', $this->pageUrl($unpublished)))['datas']['preview'];
         $this->assertEquals($unpublished->getId(), $preview['page']['id']);
+        $text = array_column($preview['contents'], 'content', 'id')[$block->getId()];
+        $this->assertStringContainsString('data-carousel-id', $text['html']);
+        $this->assertSame(['Vues'], array_column($text['carousels'], 'title'));
         $this->assertEquals(count($preview['page']['contents']), count($preview['contents']));
 
         // La page en ligne et ses blocs ne sont pas modifiés par la prévisualisation

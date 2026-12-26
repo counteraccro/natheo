@@ -36,7 +36,7 @@ class NatheoEditorFidelityTest extends TestCase
     }
 
     /**
-     * Le rendu du site et celui des commentaires (mode strict) ne changent pas
+     * Le rendu du site, avec et sans carrousels, et celui des commentaires (mode strict) ne changent pas
      * @param string $before
      * @param string $after
      * @return void
@@ -46,10 +46,10 @@ class NatheoEditorFidelityTest extends TestCase
     public function testSameHtml(string $before, string $after): void
     {
         $markdown = new MarkdownService();
-        foreach ([false, true] as $strict) {
+        foreach ([[false, [3, 30]], [false, null], [true, null]] as [$strict, $carouselIds]) {
             $this->assertSame(
-                $this->normalize($markdown->convertMarkdownToHtml($before, $strict)),
-                $this->normalize($markdown->convertMarkdownToHtml($after, $strict)),
+                $this->normalize($markdown->convertMarkdownToHtml($before, $strict, $carouselIds)),
+                $this->normalize($markdown->convertMarkdownToHtml($after, $strict, $carouselIds)),
             );
         }
     }

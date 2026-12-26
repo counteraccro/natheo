@@ -155,7 +155,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ],
                 openapi: new OpenApiOperation(
                     summary: 'Supprime un carrousel',
-                    description: 'Refusé en 409 tant qu\'une page ou son brouillon l\'affiche. Ses images restent dans la médiathèque.',
+                    description: 'Refusé en 409 tant qu\'une page, son brouillon ou une FAQ l\'affiche. Ses images restent dans la médiathèque.',
                 ),
                 provider: AdminCarouselProvider::class,
                 processor: DeleteAdminCarouselProcessor::class,
@@ -217,6 +217,13 @@ final class AdminCarousel implements VersionedResourceInterface
     #[ApiProperty(required: true)]
     #[Groups(['admin_carousel:read', 'admin_carousel:list'])]
     public int $pageCount = 0;
+
+    /**
+     * Nombre de FAQ dont une réponse l'affiche ; un carrousel affiché ne peut pas être supprimé
+     */
+    #[ApiProperty(required: true)]
+    #[Groups(['admin_carousel:read', 'admin_carousel:list'])]
+    public int $faqCount = 0;
 
     /**
      * Miniatures des premières images, sans celles à la corbeille

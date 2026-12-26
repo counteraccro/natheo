@@ -29,7 +29,7 @@ final readonly class PageContentMapper
 
     /**
      * @param PageContentEntity $entity
-     * @param array{type: PageContentType, html?: string, faq?: Faq, answers?: array<int, string>, category?: PageCategory, title?: string, carousel?: array<string, mixed>} $rendered
+     * @param array{type: PageContentType, html?: string, faq?: Faq, answers?: array<int, string>, category?: PageCategory, title?: string, carousel?: array<string, mixed>, carousels?: list<array<string, mixed>>} $rendered
      *        contenu calculé par ApiPageContentService::getRenderedContent()
      * @param string $pagesIri IRI de la collection des pages, base de l'URL d'un listing
      * @param int|null $id identifiant à exposer, celui de l'entité par défaut
@@ -55,15 +55,32 @@ final readonly class PageContentMapper
         string $pagesIri,
     ): TextContent|FaqContent|ListingContent|CarouselContent {
         return match ($rendered['type']) {
-            PageContentType::TEXT => new TextContent($rendered['html']),
-            PageContentType::FAQ => (new FaqMapper($this->locale))->map($rendered['faq'], $rendered['answers']),
-            PageContentType::LISTING => $this->mapListing($rendered['category'], $rendered['title'], $pagesIri),
-            PageContentType::CAROUSEL => new CarouselContent(
-                $rendered['carousel']['title'],
-                $rendered['carousel']['format']->getSlug(),
-                array_map(fn(array $image) => new CarouselContentImage(...$image), $rendered['carousel']['images']),
+            PageContentType::TEXT => new TextContent(
+                $rendered['html'],
+                array_map($this->mapCarousel(...), $rendered['carousels']),
             ),
+            PageContentType::FAQ => (new FaqMapper($this->locale))->map(
+                $rendered['faq'],
+                $rendered['answers'],
+                array_map($this->mapCarousel(...), $rendered['carousels']),
+            ),
+            PageContentType::LISTING => $this->mapListing($rendered['category'], $rendered['title'], $pagesIri),
+            PageContentType::CAROUSEL => $this->mapCarousel($rendered['carousel']),
         };
+    }
+
+    /**
+     * @param array<string, mixed> $carousel carrousel lu par ApiCarouselService
+     * @return CarouselContent
+     */
+    private function mapCarousel(array $carousel): CarouselContent
+    {
+        return new CarouselContent(
+            $carousel['id'],
+            $carousel['title'],
+            $carousel['format']->getSlug(),
+            array_map(fn(array $image) => new CarouselContentImage(...$image), $carousel['images']),
+        );
     }
 
     /**

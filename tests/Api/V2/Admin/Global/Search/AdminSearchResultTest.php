@@ -35,7 +35,7 @@ class AdminSearchResultTest extends AppApiV2TestCase
         $content = $this->createPageContent($byText);
         $this->createPageContentTranslation($content, [
             'locale' => 'fr',
-            'text' => "Début du texte.\n\nUn **ZORGLUB** en gras au milieu.",
+            'text' => "Début du texte.\n\n[[carousel:3]]\n\nUn **ZORGLUB** en gras au milieu.",
         ]);
         $byAuthor = $this->createSearchPage($author, 'Auteur', 'auteur', PageStatus::PUBLISH);
         $this->createSearchPage($user, 'Rien', 'rien', PageStatus::PUBLISH);

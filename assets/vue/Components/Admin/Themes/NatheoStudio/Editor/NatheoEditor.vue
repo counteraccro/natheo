@@ -9,6 +9,7 @@ import { computed } from 'vue';
 import EditorButton from '@admin/Editors/NatheoEditor/Parts/EditorButton.vue';
 import EditorMenu from '@admin/Editors/NatheoEditor/Parts/EditorMenu.vue';
 import EditorImageBar from '@admin/Editors/NatheoEditor/Parts/EditorImageBar.vue';
+import EditorCarouselBar from '@admin/Editors/NatheoEditor/Parts/EditorCarouselBar.vue';
 import EditorVideoBar from '@admin/Editors/NatheoEditor/Parts/EditorVideoBar.vue';
 import EditorTableBar from '@admin/Editors/NatheoEditor/Parts/EditorTableBar.vue';
 import EditorSurface from '@admin/Editors/NatheoEditor/Parts/EditorSurface.vue';
@@ -85,6 +86,7 @@ const heading = computed(
       <EditorTableBar :view="view" />
       <EditorImageBar :view="view" />
       <EditorVideoBar :view="view" />
+      <EditorCarouselBar :view="view" />
     </div>
     <EditorSurface :view="view" />
     <EditorFooter :view="view" />

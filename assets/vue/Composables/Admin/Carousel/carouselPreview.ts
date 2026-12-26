@@ -13,6 +13,7 @@ import type { CarouselContent } from '@/ts/Front/Api/PageContent.type';
  */
 export function toCarouselContent(carousel: Partial<AdminCarousel>, locale: string): CarouselContent {
   return {
+    id: carousel.id ?? 0,
     title: carousel.translations?.find((translation) => translation.locale === locale)?.title ?? '',
     format: carousel.format ?? 'full_width',
     images: (carousel.images ?? []).flatMap(({ media, translations }) =>

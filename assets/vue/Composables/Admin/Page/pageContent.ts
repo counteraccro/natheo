@@ -3,6 +3,7 @@
  * @version 1.0
  * Contenu d'une page dans l'éditeur : formulaire complété pour chaque langue du site, corps envoyé à l'API
  */
+import { CAROUSEL_COLLECTION } from '@/vue/Composables/Admin/Carousel/useCarouselChoice';
 import { pageSlotCount } from '@/vue/Composables/Admin/Page/pageStates';
 import type {
   AdminPageBlock,
@@ -37,7 +38,6 @@ export interface PageDefaults {
 export const TAG_COLLECTION = '/admin/tags';
 export const MENU_COLLECTION = '/admin/menus';
 export const FAQ_COLLECTION = '/admin/faqs';
-export const CAROUSEL_COLLECTION = '/admin/carousels';
 
 /** Longueurs maximales, celles de ValidPageContentValidator */
 export const PAGE_LIMITS = { title: 255, slug: 255, description: 300, keywords: 255, meta: 255, reason: 1000 };

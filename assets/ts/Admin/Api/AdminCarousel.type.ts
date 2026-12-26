@@ -47,6 +47,8 @@ export interface AdminCarousel {
   visibleImageCount: number;
   /** Pages qui l'affichent, brouillons compris */
   pageCount: number;
+  /** FAQ dont une réponse l'affiche */
+  faqCount: number;
   /** Collection seulement : miniatures des trois premières images */
   previewUrls?: string[];
   /** Lecture d'un élément seulement */

@@ -152,31 +152,31 @@ class ApiAdminCarouselService extends AppApiService
     }
 
     /**
-     * Nombre de pages qui affichent un carrousel, brouillons compris
+     * Nombre de pages, brouillons compris, et de FAQ qui affichent un carrousel
      * @param Carousel $carousel
-     * @return int
+     * @return array{pageCount: int, faqCount: int}
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public function countPages(Carousel $carousel): int
+    public function countUsages(Carousel $carousel): array
     {
-        return $this->getCarouselRepository()->countPages((int) $carousel->getId());
+        return $this->getCarouselRepository()->countUsages((int) $carousel->getId());
     }
 
     /**
-     * Supprime un carrousel qu'aucune page n'affiche, ses images restent dans la médiathèque
+     * Supprime un carrousel qu'aucune page ni FAQ n'affiche, ses images restent dans la médiathèque
      * @param Carousel $carousel
      * @return void
-     * @throws ConflictException carrousel affiché par une page ou un brouillon
+     * @throws ConflictException carrousel affiché par une page, un brouillon ou une FAQ
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
     public function delete(Carousel $carousel): void
     {
-        $count = $this->countPages($carousel);
-        if ($count > 0) {
+        ['pageCount' => $pages, 'faqCount' => $faqs] = $this->countUsages($carousel);
+        if ($pages + $faqs > 0) {
             throw new ConflictException(
-                $this->getTranslator()->trans('carousel.error.used', ['nb' => $count], 'carousel'),
+                $this->getTranslator()->trans('carousel.error.used', ['pages' => $pages, 'faqs' => $faqs], 'carousel'),
             );
         }
         $this->getEntityManager()->remove($carousel);

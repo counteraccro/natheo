@@ -25,15 +25,45 @@ const withLoose = (parsed: unknown, token: MarkdownToken): unknown =>
     ? { ...(parsed as JSONContent), attrs: { ...(parsed as JSONContent).attrs, loose: true } }
     : parsed;
 
+const isEmptyParagraph = (node?: JSONContent): boolean => node?.type === 'paragraph' && !node.content?.length;
+
 /**
- * Éléments d'une liste séparés par une ligne vide quand elle est espacée
+ * Blocs écrits d'un élément, sans les paragraphes vides ajoutés avant et après un carrousel par l'éditeur
+ * @param item
+ */
+const writtenBlocks = (item: JSONContent): JSONContent[] => {
+  const blocks = item.content ?? [];
+  return blocks.filter(
+    (block, index) =>
+      !isEmptyParagraph(block) ||
+      !(
+        (index === 0 && blocks[1]?.type === 'carousel') ||
+        (index === blocks.length - 1 && blocks[index - 1]?.type === 'carousel')
+      )
+  );
+};
+
+/**
+ * L'élément a un carrousel après un autre bloc : une ligne vide les sépare, sans quoi sa référence resterait du texte
+ * @param item
+ */
+const hasSeparatedCarousel = (item: JSONContent): boolean => {
+  const blocks = writtenBlocks(item);
+  return blocks.length > 1 && blocks.some((block) => block.type === 'carousel');
+};
+
+/**
+ * Éléments d'une liste séparés par une ligne vide quand elle est espacée ou contient un carrousel entre d'autres blocs
  * @param node
  * @param renderChildren
  */
 const renderItems = (
   node: JSONContent,
   renderChildren: (nodes: JSONContent[], separator?: string) => string
-): string => (node.content ? renderChildren(node.content, node.attrs?.loose ? '\n\n' : '\n') : '');
+): string =>
+  node.content
+    ? renderChildren(node.content, node.attrs?.loose || node.content.some(hasSeparatedCarousel) ? '\n\n' : '\n')
+    : '';
 
 /**
  * Puces écrites avec -, sauf une liste qui en suit une autre : deux listes voisines de même puce n'en feraient
@@ -72,6 +102,14 @@ const NatheoOrderedList = OrderedList.extend({
 /** Élément d'une liste espacée : ligne vide après son premier bloc, qui suffit à garder la liste espacée */
 const NatheoListItem = ListItem.extend({
   renderMarkdown(node, helpers, context) {
+    if (node.content?.some((block) => block.type === 'carousel')) {
+      const [first, ...others] = writtenBlocks(node).map((block) => helpers.renderChildren([block]));
+      const item = { ...node, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x' }] }] };
+      const marker = (this.parent?.(item, helpers, context) ?? '- x').replace(/x\s*$/, '');
+      const indent = ' '.repeat(marker.length);
+      const lines = [first, ...others].join('\n\n').split('\n');
+      return lines.map((line, index) => (index === 0 ? marker + line : line && indent + line)).join('\n');
+    }
     const markdown = this.parent?.(node, helpers, context) ?? '';
     if (!context.meta?.parentAttrs?.loose || (node.content?.length ?? 0) < 2) return markdown;
     const first = helpers.renderChildren([node.content![0]]);

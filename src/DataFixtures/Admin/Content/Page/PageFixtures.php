@@ -186,8 +186,9 @@ class PageFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
     }
 
     /**
-     * Crée un bloc de page. Un bloc texte lit son contenu dans $textDir/<fichier>.<locale>.md, avec ses {{media:<ref>}} remplacés,
-     * où <fichier> vaut « file » ou, par défaut, le numéro du bloc (suivi de « -<order> » au-delà du premier)
+     * Crée un bloc de page. Un bloc texte lit son contenu dans $textDir/<fichier>.<locale>.md, avec ses {{media:<ref>}}
+     * et {{carousel:<ref>}} remplacés, où <fichier> vaut « file » ou, par défaut, le numéro du bloc (suivi de
+     * « -<order> » au-delà du premier)
      * @param array $data
      * @param string $textDir
      * @param string[] $locales
@@ -222,7 +223,8 @@ class PageFixtures extends AppFixtures implements FixtureGroupInterface, Ordered
                     }
                     $translation = new PageContentTranslation();
                     $translation->setLocale($locale);
-                    $translation->setText($this->replaceMediaTags(file_get_contents($path)));
+                    $text = $this->replaceMediaTags(file_get_contents($path));
+                    $translation->setText($this->replaceCarouselTags($text));
                     $pageContent->addPageContentTranslation($translation);
                 }
                 break;

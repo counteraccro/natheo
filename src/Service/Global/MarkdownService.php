@@ -3,12 +3,13 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Conversion du Markdown en HTML
  */
 
 namespace App\Service\Global;
 
+use App\Service\Global\Markdown\Carousel\CarouselExtension;
 use App\Service\Global\Markdown\Video\VideoExtension;
 use App\Service\Global\Markdown\Video\VideoPosterResolver;
 use App\Service\Global\Markdown\ContentHtmlSanitizer;
@@ -38,12 +39,14 @@ class MarkdownService
      * HTML échappé, liens dangereux (javascript:, data:...) supprimés, attributs personnalisés et vidéos interdits
      * @param string $text
      * @param bool $strict
+     * @param int[]|null $carouselIds carrousels affichés sur le site, dont les références deviennent des repères et les
+     *   autres disparaissent ; null laisse les références en texte, comme le mode strict
      * @return string
      * @throws CommonMarkException
      */
-    public function convertMarkdownToHtml(string $text, bool $strict = false): string
+    public function convertMarkdownToHtml(string $text, bool $strict = false, ?array $carouselIds = null): string
     {
-        $html = $this->convert($text, $strict, false);
+        $html = $this->convert($text, $strict, false, $carouselIds);
         return $strict ? $html : $this->sanitizer->sanitize($html);
     }
 
@@ -106,10 +109,11 @@ class MarkdownService
      * @param string $text
      * @param bool $strict
      * @param bool $videoAsLink vidéo rendue en simple lien
+     * @param int[]|null $carouselIds carrousels affichés, null pour laisser les références en texte
      * @return string
      * @throws CommonMarkException
      */
-    private function convert(string $text, bool $strict, bool $videoAsLink): string
+    private function convert(string $text, bool $strict, bool $videoAsLink, ?array $carouselIds = null): string
     {
         $config = $strict ? ['html_input' => 'escape', 'allow_unsafe_links' => false] : [];
 
@@ -120,6 +124,9 @@ class MarkdownService
         if (!$strict) {
             $environment->addExtension(new AttributesExtension());
             $environment->addExtension(new VideoExtension($this->videoPosterResolver, $videoAsLink));
+            if ($carouselIds !== null) {
+                $environment->addExtension(new CarouselExtension($carouselIds));
+            }
         }
         $converter = new MarkdownConverter($environment);
         return $converter->convert($text)->getContent();

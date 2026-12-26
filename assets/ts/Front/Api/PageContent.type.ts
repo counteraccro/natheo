@@ -10,7 +10,10 @@ import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';
 export type PageContentType = 'text' | 'faq' | 'listing' | 'carousel';
 
 export interface TextContent {
+  /** Un élément data-carousel-id y marque la place de chaque carrousel */
   html: string;
+  /** Carrousels cités par le texte */
+  carousels: CarouselContent[];
 }
 
 export interface FaqContentQuestion {
@@ -26,6 +29,8 @@ export interface FaqContentCategory {
 export interface FaqContent {
   title: string;
   categories: FaqContentCategory[];
+  /** Carrousels cités par les réponses */
+  carousels: CarouselContent[];
 }
 
 export interface ListingContent {
@@ -50,6 +55,7 @@ export interface CarouselContentImage {
 }
 
 export interface CarouselContent {
+  id: number;
   title: string;
   format: CarouselFormat;
   images: CarouselContentImage[];

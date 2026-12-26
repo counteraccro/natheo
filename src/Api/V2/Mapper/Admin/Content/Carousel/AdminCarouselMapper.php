@@ -34,11 +34,17 @@ final readonly class AdminCarouselMapper
      * @param Carousel $carousel
      * @param AdminCarouselImage[] $images
      * @param int $pageCount
+     * @param int $faqCount
      * @param Permissions $permissions
      * @return AdminCarousel
      */
-    public function map(Carousel $carousel, array $images, int $pageCount, Permissions $permissions): AdminCarousel
-    {
+    public function map(
+        Carousel $carousel,
+        array $images,
+        int $pageCount,
+        int $faqCount,
+        Permissions $permissions,
+    ): AdminCarousel {
         $user = $carousel->getUser();
         $resource = $this->mapSummary(
             $carousel,
@@ -46,6 +52,7 @@ final readonly class AdminCarouselMapper
             count($images),
             count(array_filter($images, fn(AdminCarouselImage $image) => !$image->media->trashed)),
             $pageCount,
+            $faqCount,
             [],
             $user === null ? null : new AdminAuthor((int) $user->getId(), (string) $user->getLogin()),
             $permissions,
@@ -66,6 +73,7 @@ final readonly class AdminCarouselMapper
      * @param int $imageCount
      * @param int $visibleImageCount
      * @param int $pageCount
+     * @param int $faqCount
      * @param string[] $previewUrls
      * @param AdminAuthor|null $author
      * @param Permissions $permissions
@@ -77,6 +85,7 @@ final readonly class AdminCarouselMapper
         int $imageCount,
         int $visibleImageCount,
         int $pageCount,
+        int $faqCount,
         array $previewUrls,
         ?AdminAuthor $author,
         Permissions $permissions,
@@ -89,6 +98,7 @@ final readonly class AdminCarouselMapper
         $resource->imageCount = $imageCount;
         $resource->visibleImageCount = $visibleImageCount;
         $resource->pageCount = $pageCount;
+        $resource->faqCount = $faqCount;
         $resource->previewUrls = $previewUrls;
         $resource->author = $author;
         $resource->createdAt = $carousel->getCreatedAt()?->format(\DateTimeInterface::ATOM);

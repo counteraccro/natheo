@@ -14,6 +14,7 @@ use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\Content\Carousel\CarouselImage;
 use App\Entity\Admin\Content\Carousel\CarouselImageTranslation;
 use App\Entity\Admin\Content\Carousel\CarouselTranslation;
+use App\Entity\Admin\Content\Faq\FaqQuestionTranslation;
 use App\Enum\Admin\Content\Carousel\CarouselFormat;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Repository\Trait\AdminCollectionQueryTrait;
@@ -59,8 +60,8 @@ class CarouselRepository extends ServiceEntityRepository
 
     /**
      * Page de la collection d'administration. Chaque ligne vaut [0 => Carousel, 'title' => titre de $locale, à défaut
-     * de $defaultLocale, 'imageCount', 'visibleImageCount', 'pageCount', 'authorId', 'authorLogin'], l'auteur reste un proxy non
-     * chargé
+     * de $defaultLocale, 'imageCount', 'visibleImageCount', 'pageCount', 'faqCount', 'authorId', 'authorLogin'],
+     * l'auteur reste un proxy non chargé
      * @param AdminCollectionQuery $query
      * @param string $locale
      * @param string $defaultLocale
@@ -74,7 +75,7 @@ class CarouselRepository extends ServiceEntityRepository
                 'author.login AS authorLogin',
                 'SIZE(carousel.carouselImages) AS imageCount',
                 $this->getVisibleImageCountDql() . ' AS visibleImageCount',
-                $this->getPageCountDql(PageContentType::CAROUSEL, 'carousel.id') . ' AS pageCount',
+                ...$this->getUsageCountsDql(),
             )
             ->leftJoin('carousel.user', 'author');
 
@@ -116,18 +117,38 @@ class CarouselRepository extends ServiceEntityRepository
     }
 
     /**
-     * Nombre de pages qui affichent un carrousel, brouillons compris
-     * @param int $id
-     * @return int
+     * Colonnes DQL 'pageCount' et 'faqCount' : pages, brouillons compris, et FAQ qui affichent `carousel`
+     * @return string[]
      */
-    public function countPages(int $id): int
+    private function getUsageCountsDql(): array
     {
-        return (int) $this->createQueryBuilder('carousel')
-            ->select($this->getPageCountDql(PageContentType::CAROUSEL, 'carousel.id') . ' AS pageCount')
+        $reference = "CONCAT('%[[carousel:', carousel.id, ']]%')";
+        return [
+            $this->getPageCountDql(PageContentType::CAROUSEL, 'carousel.id', $reference) . ' AS pageCount',
+            sprintf(
+                '(SELECT COUNT(DISTINCT usage_category.faq) FROM %s usage_answer' .
+                    ' JOIN usage_answer.faqQuestion usage_question JOIN usage_question.faqCategory usage_category' .
+                    ' WHERE usage_answer.answer LIKE %s) AS faqCount',
+                FaqQuestionTranslation::class,
+                $reference,
+            ),
+        ];
+    }
+
+    /**
+     * Nombre de pages, brouillons compris, et de FAQ qui affichent un carrousel, même désactivées
+     * @param int $id
+     * @return array{pageCount: int, faqCount: int}
+     */
+    public function countUsages(int $id): array
+    {
+        $row = $this->createQueryBuilder('carousel')
+            ->select(...$this->getUsageCountsDql())
             ->where('carousel.id = :id')
             ->setParameter('id', $id)
             ->getQuery()
-            ->getSingleScalarResult();
+            ->getSingleResult(AbstractQuery::HYDRATE_ARRAY);
+        return array_map(intval(...), $row);
     }
 
     /**
@@ -180,24 +201,25 @@ class CarouselRepository extends ServiceEntityRepository
     }
 
     /**
-     * Titre dans $locale, à défaut dans $defaultLocale, et format d'un carrousel actif
-     * @param int $id
+     * Titre dans $locale, à défaut dans $defaultLocale, et format des carrousels actifs parmi $ids, indexés par id
+     * @param int[] $ids
      * @param string $locale
      * @param string $defaultLocale
-     * @return array{title: ?string, format: CarouselFormat}|null
+     * @return array<int, array{id: int, title: ?string, format: CarouselFormat}>
      */
-    public function findActive(int $id, string $locale, string $defaultLocale): ?array
+    public function findActiveByIds(array $ids, string $locale, string $defaultLocale): array
     {
         $qb = $this->createQueryBuilder('carousel')
-            ->select('carousel.format')
-            ->where('carousel.id = :id')
+            ->select('carousel.id', 'carousel.format')
+            ->where('carousel.id IN (:ids)')
             ->andWhere('carousel.disabled = false')
-            ->setParameter('id', $id);
+            ->setParameter('ids', $ids);
         $title = $this->joinTranslatedField($qb, 'carousel.carouselTranslations', 'title', $locale, $defaultLocale);
-        return $qb
+        $rows = $qb
             ->addSelect($title . ' AS title')
             ->getQuery()
-            ->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY);
+            ->getArrayResult();
+        return array_column($rows, null, 'id');
     }
 
     /**
