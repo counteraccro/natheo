@@ -180,24 +180,25 @@ class CarouselRepository extends ServiceEntityRepository
     }
 
     /**
-     * Titre dans $locale, à défaut dans $defaultLocale, et format d'un carrousel actif
-     * @param int $id
+     * Titre dans $locale, à défaut dans $defaultLocale, et format des carrousels actifs parmi $ids, indexés par id
+     * @param int[] $ids
      * @param string $locale
      * @param string $defaultLocale
-     * @return array{title: ?string, format: CarouselFormat}|null
+     * @return array<int, array{id: int, title: ?string, format: CarouselFormat}>
      */
-    public function findActive(int $id, string $locale, string $defaultLocale): ?array
+    public function findActiveByIds(array $ids, string $locale, string $defaultLocale): array
     {
         $qb = $this->createQueryBuilder('carousel')
-            ->select('carousel.format')
-            ->where('carousel.id = :id')
+            ->select('carousel.id', 'carousel.format')
+            ->where('carousel.id IN (:ids)')
             ->andWhere('carousel.disabled = false')
-            ->setParameter('id', $id);
+            ->setParameter('ids', $ids);
         $title = $this->joinTranslatedField($qb, 'carousel.carouselTranslations', 'title', $locale, $defaultLocale);
-        return $qb
+        $rows = $qb
             ->addSelect($title . ' AS title')
             ->getQuery()
-            ->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY);
+            ->getArrayResult();
+        return array_column($rows, null, 'id');
     }
 
     /**

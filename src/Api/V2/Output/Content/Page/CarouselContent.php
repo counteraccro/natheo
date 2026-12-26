@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Contenu d'un bloc carrousel dans l'API v2
+ * Carrousel d'un bloc ou d'un texte dans l'API v2
  */
 
 namespace App\Api\V2\Output\Content\Page;
@@ -17,11 +17,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
 final readonly class CarouselContent
 {
     /**
+     * @param int $id
      * @param string $title
      * @param string $format slug de CarouselFormat
      * @param CarouselContentImage[] $images dans l'ordre d'affichage
      */
     public function __construct(
+        #[Groups(['page_content:read'])] #[ApiProperty(required: true)] public int $id,
         #[Groups(['page_content:read'])] #[ApiProperty(required: true)] public string $title,
         #[
             Groups(['page_content:read']),

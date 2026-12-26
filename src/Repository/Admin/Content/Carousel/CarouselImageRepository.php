@@ -53,18 +53,19 @@ class CarouselImageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Images d'un carrousel hors corbeille, dans l'ordre d'affichage : texte alternatif de $locale, à défaut de
-     * $defaultLocale, et légende de $locale
-     * @param int $carouselId
+     * Images des carrousels $carouselIds hors corbeille, dans l'ordre d'affichage : texte alternatif de $locale, à
+     * défaut de $defaultLocale, et légende de $locale
+     * @param int[] $carouselIds
      * @param string $locale
      * @param string $defaultLocale
-     * @return list<array{path: string, hasMedium: bool, hasThumbnail: bool, width: ?int, height: ?int, alt: ?string,
-     *   caption: ?string}>
+     * @return list<array{carouselId: int|string, path: string, hasMedium: bool, hasThumbnail: bool, width: ?int,
+     *   height: ?int, alt: ?string, caption: ?string}>
      */
-    public function findVisibleImages(int $carouselId, string $locale, string $defaultLocale): array
+    public function findVisibleImages(array $carouselIds, string $locale, string $defaultLocale): array
     {
-        $qb = $this->createVisibleQueryBuilder($carouselId)
+        $qb = $this->createVisibleQueryBuilder($carouselIds)
             ->select(
+                'IDENTITY(image.carousel) AS carouselId',
                 'media.path',
                 'media.hasMedium',
                 'media.hasThumbnail',
@@ -94,7 +95,7 @@ class CarouselImageRepository extends ServiceEntityRepository
      */
     public function hasVisibleImage(int $carouselId): bool
     {
-        return $this->createVisibleQueryBuilder($carouselId)
+        return $this->createVisibleQueryBuilder([$carouselId])
             ->select('image.id')
             ->join('image.carousel', 'carousel')
             ->andWhere('carousel.disabled = false')
@@ -104,17 +105,17 @@ class CarouselImageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Images d'un carrousel dont le média n'est pas à la corbeille
-     * @param int $carouselId
+     * Images des carrousels $carouselIds dont le média n'est pas à la corbeille
+     * @param int[] $carouselIds
      * @return QueryBuilder
      */
-    private function createVisibleQueryBuilder(int $carouselId): QueryBuilder
+    private function createVisibleQueryBuilder(array $carouselIds): QueryBuilder
     {
         return $this->createQueryBuilder('image')
             ->join('image.media', 'media')
-            ->where('image.carousel = :carousel')
+            ->where('image.carousel IN (:carousels)')
             ->andWhere('media.trashedAt IS NULL')
-            ->setParameter('carousel', $carouselId);
+            ->setParameter('carousels', $carouselIds);
     }
 
     /**

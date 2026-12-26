@@ -14,5 +14,12 @@ use Symfony\Component\Serializer\Attribute\Groups;
 
 final readonly class TextContent
 {
-    public function __construct(#[Groups(['page_content:read'])] #[ApiProperty(required: true)] public string $html) {}
+    /**
+     * @param string $html un élément `data-carousel-id` y marque la place de chaque carrousel
+     * @param CarouselContent[] $carousels carrousels cités par le texte
+     */
+    public function __construct(
+        #[Groups(['page_content:read'])] #[ApiProperty(required: true)] public string $html,
+        #[Groups(['page_content:read'])] #[ApiProperty(genId: false, required: true)] public array $carousels = [],
+    ) {}
 }

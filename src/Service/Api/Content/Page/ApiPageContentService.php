@@ -15,6 +15,8 @@ use App\Entity\Admin\Content\Page\PageContent;
 use App\Enum\Admin\Content\Page\PageCategory;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Service\Api\AppApiService;
+use App\Service\Global\Markdown\Carousel\CarouselBlockRenderer;
+use App\Service\Global\Markdown\Carousel\CarouselReference;
 use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -60,12 +62,12 @@ class ApiPageContentService extends AppApiService
     }
 
     /**
-     * Contenu d'un bloc calculé pour l'API : HTML d'un texte, FAQ active et ses réponses en HTML, catégorie et titre
-     * d'un listing, titre, format et images d'un carrousel ; null si le type est inconnu ou le contenu vide dans la
+     * Contenu d'un bloc calculé pour l'API : HTML d'un texte, FAQ active et ses réponses en HTML, carrousels cités par
+     * ces textes, catégorie et titre d'un listing, titre, format et images d'un carrousel ; null si le type est inconnu ou le contenu vide dans la
      * langue demandée
      * @param PageContent $pageContent
      * @param string $locale
-     * @return array{type: PageContentType, html?: string, faq?: Faq, answers?: array<int, string>, category?: PageCategory, title?: string, carousel?: array<string, mixed>}|null
+     * @return array{type: PageContentType, html?: string, faq?: Faq, answers?: array<int, string>, category?: PageCategory, title?: string, carousel?: array<string, mixed>, carousels?: list<array<string, mixed>>}|null
      * @throws CommonMarkException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -76,12 +78,18 @@ class ApiPageContentService extends AppApiService
         switch ($type) {
             case PageContentType::TEXT:
                 $text = (string) $pageContent->getPageContentTranslationByLocale($locale)?->getText();
-                return $text === '' ? null : ['type' => $type, 'html' => $this->renderMarkdown($text)];
+                if ($text === '') {
+                    return null;
+                }
+                [$html, $carousels] = $this->renderTexts([$text], $locale);
+                return ['type' => $type, 'html' => $html[0], 'carousels' => $carousels];
             case PageContentType::FAQ:
                 $faq = $this->findActiveFaq((int) $pageContent->getTypeId());
-                return $faq === null
-                    ? null
-                    : ['type' => $type, 'faq' => $faq, 'answers' => $this->renderFaqAnswers($faq, $locale)];
+                if ($faq === null) {
+                    return null;
+                }
+                [$answers, $carousels] = $this->renderTexts($this->getFaqAnswers($faq, $locale), $locale);
+                return ['type' => $type, 'faq' => $faq, 'answers' => $answers, 'carousels' => $carousels];
             case PageContentType::LISTING:
                 $category = PageCategory::tryFrom((int) $pageContent->getTypeId());
                 return $category === null
@@ -127,30 +135,46 @@ class ApiPageContentService extends AppApiService
     }
 
     /**
-     * Convertit un texte Markdown en HTML, liens internes résolus et vidéos avec leur couverture
-     * @param string $markdown
-     * @return string
+     * Convertit des textes Markdown en HTML, liens internes résolus, vidéos avec leur couverture et repère à la place
+     * des carrousels cités
+     * @param array<int, string> $texts
+     * @param string $locale
+     * @return array{array<int, string>, list<array<string, mixed>>} HTML aux mêmes clés, puis carrousels affichés
      * @throws CommonMarkException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function renderMarkdown(string $markdown): string
+    private function renderTexts(array $texts, string $locale): array
     {
-        return $this->getMarkdownService()->convertMarkdownToHtml(
-            $this->getMarkdownEditorService()->parseMarkdown($markdown),
+        $carousels = $this->getApiCarouselService()->getVisibleByIds(
+            CarouselReference::findIds(implode("\n", $texts)),
+            $locale,
         );
+        $html = array_map(
+            fn(string $text) => $this->getMarkdownService()->convertMarkdownToHtml(
+                $this->getMarkdownEditorService()->parseMarkdown($text),
+                carouselIds: array_keys($carousels),
+            ),
+            $texts,
+        );
+
+        // Une référence dans du code ou au milieu d'une phrase n'a pas de repère
+        $all = implode("\n", $html);
+        $displayed = array_filter(
+            $carousels,
+            fn(int $id) => str_contains($all, CarouselBlockRenderer::marker($id)),
+            ARRAY_FILTER_USE_KEY,
+        );
+        return [$html, array_values($displayed)];
     }
 
     /**
-     * Réponses des questions actives d'une FAQ converties en HTML, indexées par id de question
+     * Réponses des questions actives d'une FAQ, en Markdown, indexées par id de question
      * @param Faq $faq
      * @param string $locale
      * @return array<int, string>
-     * @throws CommonMarkException
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
      */
-    private function renderFaqAnswers(Faq $faq, string $locale): array
+    private function getFaqAnswers(Faq $faq, string $locale): array
     {
         $answers = [];
         foreach ($faq->getFaqCategories() as $faqCategory) {
@@ -158,8 +182,9 @@ class ApiPageContentService extends AppApiService
                 if ($faqCategory->isDisabled() || $faqQuestion->isDisabled()) {
                     continue;
                 }
-                $answer = (string) $faqQuestion->getFaqQuestionTranslationByLocale($locale)?->getAnswer();
-                $answers[(int) $faqQuestion->getId()] = $this->renderMarkdown($answer);
+                $answers[(int) $faqQuestion->getId()] = (string) $faqQuestion
+                    ->getFaqQuestionTranslationByLocale($locale)
+                    ?->getAnswer();
             }
         }
         return $answers;
