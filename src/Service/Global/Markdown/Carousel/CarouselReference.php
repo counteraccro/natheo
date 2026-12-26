@@ -12,9 +12,29 @@ namespace App\Service\Global\Markdown\Carousel;
 final class CarouselReference
 {
     /**
+     * Texte placé avant l'identifiant
+     */
+    public const string PREFIX = '[[carousel:';
+
+    /**
+     * Texte placé après l'identifiant
+     */
+    public const string SUFFIX = ']]';
+
+    /**
      * Identifiant limité à neuf chiffres, la capacité d'une colonne entière
      */
     private const string REFERENCE = '\[\[carousel:([1-9]\d{0,8})\]\]';
+
+    /**
+     * Référence au carrousel $id
+     * @param int $id
+     * @return string
+     */
+    public static function format(int $id): string
+    {
+        return self::PREFIX . $id . self::SUFFIX;
+    }
 
     /**
      * Identifiant d'une ligne qui contient seulement une référence, null sinon
@@ -44,6 +64,6 @@ final class CarouselReference
      */
     public static function strip(string $markdown): string
     {
-        return (string) preg_replace('/^(?:[ \t>*+-]|\d{1,9}[.)])*' . self::REFERENCE . '[ \t]*$/m', '', $markdown);
+        return (string) preg_replace('/^(?:[ \t>*+-]|\d{1,9}[.)])*' . self::REFERENCE . '[ \t]*\r?$/m', '', $markdown);
     }
 }
