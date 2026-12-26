@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.10
+ * @version 1.11
  * Données des tests de bout en bout : options du site, emails, tokens par défaut, comptes de accounts.json, compte et
  * lien de password-reset.json, tags, FAQ, commentaires, médias, carrousel, menus, notifications et logs des parcours
  */
@@ -101,6 +101,11 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         $this->createFaqWithTree($users['admin'], 'FAQ Interne', ['Équipe' => ['Qui contacter ?']]);
         // Une question par thème du back-office : chaque projet enregistre sa vidéo dans la sienne
         $this->createFaqWithTree($users['admin'], 'FAQ Vidéo', ['Médias' => ['Question vidéo', 'Question vidéo A']]);
+
+        // Une question par thème du back-office, qui reçoit un carrousel
+        $this->createFaqWithTree($users['admin'], 'FAQ Illustrée', [
+            'Images' => ['Question carrousel', 'Question carrousel A'],
+        ]);
 
         $this->createComments($users['contributor']);
         $this->createMedias($users['admin'], $users['contributor']);

@@ -2,13 +2,13 @@
  * @author Gourdon Aymeric
  * @version 1.0
  * Parcours du module Carrousels dans l'application d'administration, joué dans chaque thème du back-office : images
- * choisies et envoyées, ordre au clavier, légendes, aperçu, corbeille de la médiathèque, consultation et carrousel
- * d'une page parcouru dans chaque thème du site
+ * choisies et envoyées, ordre au clavier, légendes, aperçu, corbeille de la médiathèque, consultation et carrousels
+ * d'une page, d'un texte et d'une réponse de FAQ parcourus dans chaque thème du site
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { storageState } from './accounts';
 import { currentTheme, labelFor } from './themes';
-import { CAROUSEL_LIST } from './themes/theme';
+import { CAROUSEL_LIST, FAQ_LIST } from './themes/theme';
 
 const toasts = (page: Page) => page.getByRole('region', { name: 'Notifications' });
 const dialog = (page: Page) => page.locator('dialog[open]');
@@ -186,5 +186,68 @@ test.describe('super administrateur', () => {
     await dialog(page).getByRole('button', { name: 'Supprimer' }).click();
     await expect(toasts(page)).toContainText('Ce carrousel est affiché par');
     await expect(row(page, 'Carrousel Interne')).toBeVisible();
+  });
+
+  /**
+   * Insère le carrousel « Carrousel Interne » avec l'éditeur de texte
+   */
+  const insertCarousel = async (page: Page, scope: Locator): Promise<void> => {
+    await currentTheme().editorInsert(page, scope, 'Carrousel');
+    const choice = page.getByRole('dialog', { name: 'Insérer un carrousel' });
+    await choice.getByRole('combobox', { name: 'Choisir un carrousel' }).fill('Interne');
+    await choice.getByRole('option', { name: /Carrousel Interne/ }).click();
+    await choice.getByRole('button', { name: 'Insérer', exact: true }).click();
+    await expect(scope.locator('.natheo-editor-carousel')).toContainText('Carrousel Interne');
+  };
+
+  test('carrousel inséré dans un texte et une réponse de FAQ, affiché dans chaque thème', async ({ page }) => {
+    test.setTimeout(90_000);
+    const question = labelFor('Question carrousel');
+    await currentTheme().openList(page, FAQ_LIST);
+    await currentTheme().openRow(page, 'FAQ Illustrée', FAQ_LIST);
+    await page.getByRole('button', { name: question, exact: true }).click();
+    const answer = page.getByRole('group', { name: 'Modifier la question' });
+    await insertCarousel(page, answer);
+    await answer.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(toasts(page)).toContainText('Question enregistrée.');
+    await page.reload();
+    await page.getByRole('button', { name: question, exact: true }).click();
+    await expect(answer.locator('.natheo-editor-carousel')).toContainText('Carrousel Interne');
+
+    const title = labelFor('Page au texte illustré');
+    await page.goto('/admin/fr/pages/new');
+    for (const language of ['Anglais', 'Espagnol', 'Français']) {
+      await page.getByRole('radio', { name: language }).click();
+      await page.getByRole('textbox', { name: `Titre (${language})` }).fill(`${title} ${language}`);
+    }
+    const slug = await page.getByRole('textbox', { name: /^Adresse \(Français\)/ }).inputValue();
+    await page.getByRole('tab', { name: 'Contenu' }).click();
+    await page.getByRole('radio', { name: 'Deux blocs empilés' }).press('Space');
+    await insertCarousel(page, page.getByRole('main'));
+    await page.getByRole('main').getByRole('button', { name: 'FAQ', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Choisir une FAQ' }).fill('Illustrée');
+    await page.getByRole('option', { name: /FAQ Illustrée/ }).click();
+    await page.getByRole('button', { name: 'Créer la page' }).click();
+    await expect(toasts(page)).toContainText('créée.');
+    await page.getByRole('button', { name: 'Publier', exact: true }).click();
+    await dialog(page).getByRole('button', { name: 'Publier' }).click();
+    await expect(toasts(page)).toContainText('publiée.');
+
+    for (const theme of ['Natheo-Base', 'StormFront', 'Natheo-Horizon']) {
+      await chooseTheme(page, theme);
+      await page.goto(`/fr/page/${slug}`);
+      const carousels = page.getByRole('region', { name: 'Carrousel Interne' });
+      await expect(carousels).toHaveCount(1);
+      await expect(carousels.getByRole('list', { name: 'Images' }).getByRole('listitem')).toHaveCount(2);
+      await page
+        .locator('summary')
+        .filter({ hasText: new RegExp(`^\\s*${question}\\s*$`) })
+        .click();
+      await expect(carousels).toHaveCount(2);
+      const images = carousels.nth(1).getByRole('list', { name: 'Images' });
+      await images.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(images.getByRole('listitem').nth(1)).toBeInViewport({ ratio: 0.9 });
+    }
   });
 });
