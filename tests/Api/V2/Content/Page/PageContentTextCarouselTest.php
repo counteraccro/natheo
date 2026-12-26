@@ -56,7 +56,7 @@ class PageContentTextCarouselTest extends AppApiV2TestCase
     }
 
     /**
-     * Carrousel désactivé, sans image visible ou inconnu : ni repère ni référence ; référence dans du code en texte
+     * Carrousel désactivé, sans image visible ou inconnu : ni repère ni référence, et bloc retiré s'il ne montre rien d'autre ; référence dans du code en texte
      * @return void
      */
     public function testUnavailable(): void
@@ -77,8 +77,12 @@ class PageContentTextCarouselTest extends AppApiV2TestCase
         $content = $this->read($this->createTextBlock("Avant\n\n" . $text), 'fr');
         $this->assertSame(['<p>Avant</p>', []], [trim($content['html']), $content['carousels']]);
 
-        $content = $this->read($this->createTextBlock($text), 'fr');
-        $this->assertSame(['', []], [trim($content['html']), $content['carousels']]);
+        $hidden = $this->createTextBlock($text);
+        $this->assertProblem($this->requestV2('GET', '/page_contents/' . $hidden->getId() . '?locale=fr'), 404);
+        $page = '/pages/' . $hidden->getPage()->getId() . '?locale=fr';
+        $this->assertSame([], $this->decode($this->requestV2('GET', $page))['contents']);
+        $only = $this->createTextBlock('[[carousel:' . $visible->getId() . ']]');
+        $this->assertCount(1, $this->read($only, 'fr')['carousels']);
 
         $content = $this->read($this->createTextBlock('`[[carousel:' . $visible->getId() . ']]`'), 'fr');
         $this->assertStringContainsString('[[carousel:', $content['html']);

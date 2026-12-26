@@ -41,7 +41,7 @@ class ApiPageContentService extends AppApiService
     }
 
     /**
-     * Indique si un bloc a un contenu à servir dans la langue demandée : texte non vide, FAQ active,
+     * Indique si un bloc a un contenu à servir dans la langue demandée : texte non vide une fois affiché, FAQ active,
      * catégorie de listing connue, carrousel actif avec une image visible
      * @param PageContent $pageContent
      * @param string $locale
@@ -52,8 +52,9 @@ class ApiPageContentService extends AppApiService
     private function isPageContentAvailable(PageContent $pageContent, string $locale): bool
     {
         return match (PageContentType::tryFrom((int) $pageContent->getType())) {
-            PageContentType::TEXT => (string) $pageContent->getPageContentTranslationByLocale($locale)?->getText() !==
-                '',
+            PageContentType::TEXT => $this->isTextAvailable(
+                (string) $pageContent->getPageContentTranslationByLocale($locale)?->getText(),
+            ),
             PageContentType::FAQ => $this->findActiveFaq((int) $pageContent->getTypeId()) !== null,
             PageContentType::LISTING => PageCategory::tryFrom((int) $pageContent->getTypeId()) !== null,
             PageContentType::CAROUSEL => $this->getApiCarouselService()->isVisible((int) $pageContent->getTypeId()),
@@ -62,9 +63,27 @@ class ApiPageContentService extends AppApiService
     }
 
     /**
+     * Indique si un texte affiche quelque chose : vide, ou limité à des carrousels absents du site, il ne montre rien
+     * @param string $text
+     * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function isTextAvailable(string $text): bool
+    {
+        if (trim(CarouselReference::strip($text)) !== '') {
+            return true;
+        }
+        return array_any(
+            CarouselReference::findIds($text),
+            fn(int $id) => $this->getApiCarouselService()->isVisible($id),
+        );
+    }
+
+    /**
      * Contenu d'un bloc calculé pour l'API : HTML d'un texte, FAQ active et ses réponses en HTML, carrousels cités par
-     * ces textes, catégorie et titre d'un listing, titre, format et images d'un carrousel ; null si le type est inconnu ou le contenu vide dans la
-     * langue demandée
+     * ces textes, catégorie et titre d'un listing, titre, format et images d'un carrousel ; null si le type est inconnu
+     * ou le contenu vide dans la langue demandée
      * @param PageContent $pageContent
      * @param string $locale
      * @return array{type: PageContentType, html?: string, faq?: Faq, answers?: array<int, string>, category?: PageCategory, title?: string, carousel?: array<string, mixed>, carousels?: list<array<string, mixed>>}|null
@@ -78,7 +97,7 @@ class ApiPageContentService extends AppApiService
         switch ($type) {
             case PageContentType::TEXT:
                 $text = (string) $pageContent->getPageContentTranslationByLocale($locale)?->getText();
-                if ($text === '') {
+                if (!$this->isTextAvailable($text)) {
                     return null;
                 }
                 [$html, $carousels] = $this->renderTexts([$text], $locale);
