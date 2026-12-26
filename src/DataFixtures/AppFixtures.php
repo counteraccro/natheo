@@ -13,6 +13,7 @@ use App\DataFixtures\Admin\Content\Carousel\CarouselFixtures;
 use App\DataFixtures\Admin\System\UserFixtures;
 use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\System\User;
+use App\Service\Global\Markdown\Carousel\CarouselReference;
 use App\Service\Global\SupportedLocales;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\ORM\EntityManagerInterface;
@@ -313,7 +314,7 @@ class AppFixtures extends Fixture
                     }
                     return '';
                 }
-                return '[[carousel:' . $this->getReference($match[1], Carousel::class)->getId() . ']]';
+                return CarouselReference::format((int) $this->getReference($match[1], Carousel::class)->getId());
             },
             $text,
         );

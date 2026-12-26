@@ -116,6 +116,15 @@ class CarouselReferenceTest extends TestCase
     /**
      * @return void
      */
+    public function testFormat(): void
+    {
+        $this->assertSame('[[carousel:3]]', CarouselReference::format(3));
+        $this->assertSame(3, CarouselReference::parseLine(CarouselReference::format(3)));
+    }
+
+    /**
+     * @return void
+     */
     public function testFindIds(): void
     {
         $markdown = "[[carousel:30]]\n\n[[carousel:3]]\n\nTexte [[carousel:30]]";
@@ -133,5 +142,6 @@ class CarouselReferenceTest extends TestCase
             CarouselReference::strip("Avant\n\n[[carousel:3]]\n\n> [[carousel:4]]\n\nVoir [[carousel:4]] ici"),
         );
         $this->assertSame("\n\n", CarouselReference::strip("1. [[carousel:3]]\n* [[carousel:3]]\n"));
+        $this->assertSame("Avant\r\n\n", CarouselReference::strip("Avant\r\n[[carousel:3]]\r\n"));
     }
 }

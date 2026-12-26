@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Formats d'un carrousel : libellé et explication
+ * Libellé et explication des formats d'un carrousel
  */
 import { translationKey as t } from '@/vue/Composables/Admin/Screen/defineScreen';
 import type { CarouselFormat } from '@/ts/Global/Carousel/CarouselFormat.type';

@@ -60,3 +60,9 @@ export interface AdminCarousel {
   updatedAt: string | null;
   permissions: AdminCarouselPermissions;
 }
+
+/** Résumé d'un carrousel */
+export type AdminCarouselSummary = Pick<
+  AdminCarousel,
+  'id' | 'title' | 'disabled' | 'format' | 'imageCount' | 'visibleImageCount'
+>;

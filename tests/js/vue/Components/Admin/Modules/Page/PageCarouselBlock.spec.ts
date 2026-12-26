@@ -8,12 +8,13 @@ import { ADMIN_CONTEXT, createAdminContext } from '@/vue/Composables/Admin/useAd
 import { UI_LABELS } from '@/vue/Composables/Admin/Ui/useUiLabels';
 import { bootstrap } from '@tests/vue/Composables/Admin/support';
 import { labels } from '@tests/vue/Components/Admin/Ui/support';
-import type { AdminPageBlock, AdminPageCarousel } from '@/ts/Admin/Api/AdminPage.type';
+import type { AdminCarouselSummary } from '@/ts/Admin/Api/AdminCarousel.type';
+import type { AdminPageBlock } from '@/ts/Admin/Api/AdminPage.type';
 
 const t = (key: string, params: Record<string, unknown> = {}): string =>
   Object.keys(params).length ? `${key} ${JSON.stringify(params)}` : key;
 
-const carouselOf = (values: Partial<AdminPageCarousel> = {}): AdminPageCarousel => ({
+const carouselOf = (values: Partial<AdminCarouselSummary> = {}): AdminCarouselSummary => ({
   id: 3,
   title: 'Vues',
   disabled: false,
@@ -23,7 +24,7 @@ const carouselOf = (values: Partial<AdminPageCarousel> = {}): AdminPageCarousel 
   ...values,
 });
 
-const blockOf = (carousel: AdminPageCarousel | null): AdminPageBlock =>
+const blockOf = (carousel: AdminCarouselSummary | null): AdminPageBlock =>
   reactive({ id: 1, slot: 1, type: 'carousel', content: { carousel } });
 
 function globalWith(getCollection = vi.fn(), allowed = true) {
@@ -84,7 +85,7 @@ describe('PageCarouselBlockEditor', () => {
 describe('PageCarouselBlockSummary', () => {
   it('montre le titre, le format et l’état, et charge les textes des formats', () => {
     const options = globalWith();
-    const summary = (carousel: AdminPageCarousel | null) =>
+    const summary = (carousel: AdminCarouselSummary | null) =>
       mount(PageCarouselBlockSummary, { props: { block: blockOf(carousel) }, global: options.global }).text();
     expect(summary(carouselOf({ disabled: true }))).toMatch(/Vues.*carousel\.format\.thumbnails.*choice\.disabled/s);
     expect(summary(null)).toBe('page.block.carousel_none');

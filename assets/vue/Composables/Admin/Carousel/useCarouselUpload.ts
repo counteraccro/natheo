@@ -1,8 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Envoi d'images depuis un carrousel : dossier des carrousels cherché à la racine de la médiathèque ou créé, racine à
- * défaut ; une image déjà présente dans la médiathèque est reprise
+ * Envoi d'images depuis un carrousel, dans le dossier des carrousels de la médiathèque ou à défaut à sa racine
  */
 import { watch } from 'vue';
 import { FOLDER_COLLECTION } from '@/vue/Composables/Admin/Media/useMediaExplorer';

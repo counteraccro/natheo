@@ -1,8 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Module carrousel de Natheo-Editor : carrousel existant affiché entre deux paragraphes. Il est chargé sans condition de
- * droit, un carrousel déjà cité étant gardé par un utilisateur qui n'y a pas accès
+ * Module carrousel de Natheo-Editor, chargé sans condition de droit pour garder les carrousels déjà cités
  */
 import { VueNodeViewRenderer } from '@tiptap/vue-3';
 import CarouselCard from '@admin/Editors/NatheoEditor/Modules/Carousel/CarouselCard.vue';

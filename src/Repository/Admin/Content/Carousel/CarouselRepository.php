@@ -22,6 +22,7 @@ use App\Repository\Trait\AdminSearchQueryTrait;
 use App\Repository\Trait\LikeQueryTrait;
 use App\Repository\Trait\PageUsageQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
+use App\Service\Global\Markdown\Carousel\CarouselReference;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -122,7 +123,11 @@ class CarouselRepository extends ServiceEntityRepository
      */
     private function getUsageCountsDql(): array
     {
-        $reference = "CONCAT('%[[carousel:', carousel.id, ']]%')";
+        $reference = sprintf(
+            "CONCAT('%%%s', carousel.id, '%s%%')",
+            CarouselReference::PREFIX,
+            CarouselReference::SUFFIX,
+        );
         return [
             $this->getPageCountDql(PageContentType::CAROUSEL, 'carousel.id', $reference) . ' AS pageCount',
             sprintf(

@@ -4,7 +4,7 @@
  * Ressources AdminPage, AdminPageDraft et AdminPageRevision de l'API v2 (/admin/pages, /admin/page_drafts,
  * /admin/page_revisions)
  */
-import type { AdminCarousel } from '@/ts/Admin/Api/AdminCarousel.type';
+import type { AdminCarouselSummary } from '@/ts/Admin/Api/AdminCarousel.type';
 import type { ScreenAuthor } from '@/ts/Admin/Screen/Screen.type';
 
 /** Slugs de PageStatus */
@@ -92,14 +92,8 @@ export interface AdminPageListingBlock {
   category: string;
 }
 
-/** Carrousel affiché par un bloc */
-export type AdminPageCarousel = Pick<
-  AdminCarousel,
-  'id' | 'title' | 'disabled' | 'format' | 'imageCount' | 'visibleImageCount'
->;
-
 export interface AdminPageCarouselBlock {
-  carousel: AdminPageCarousel | null;
+  carousel: AdminCarouselSummary | null;
 }
 
 export type AdminPageBlockContent =

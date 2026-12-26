@@ -119,7 +119,7 @@ class CarouselImageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Premières images des carrousels $carouselIds, avec leur média
+     * Premières images hors corbeille des carrousels $carouselIds, avec leur média
      * @param int[] $carouselIds
      * @param int $limit nombre d'images par carrousel
      * @return CarouselImage[]
@@ -129,12 +129,16 @@ class CarouselImageRepository extends ServiceEntityRepository
         if ($carouselIds === []) {
             return [];
         }
-        return $this->createQueryBuilder('image')
+        $previousCount = $this->createQueryBuilder('previous')
+            ->select('COUNT(previous.id)')
+            ->join('previous.media', 'previous_media')
+            ->where('previous.carousel = image.carousel')
+            ->andWhere('previous.renderOrder < image.renderOrder')
+            ->andWhere('previous_media.trashedAt IS NULL')
+            ->getDQL();
+        return $this->createVisibleQueryBuilder($carouselIds)
             ->addSelect('media')
-            ->join('image.media', 'media')
-            ->where('image.carousel IN (:ids)')
-            ->andWhere('image.renderOrder <= :limit')
-            ->setParameter('ids', $carouselIds)
+            ->andWhere('(' . $previousCount . ') < :limit')
             ->setParameter('limit', $limit)
             ->orderBy('image.renderOrder', 'ASC')
             ->addOrderBy('image.id', 'ASC')

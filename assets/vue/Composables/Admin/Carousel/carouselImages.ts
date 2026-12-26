@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Liste des images d'un carrousel : ajout, déplacement, légendes et valeurs envoyées à l'API
+ * Opérations sur la liste des images d'un carrousel
  */
 import { MEDIA_COLLECTION } from '@/vue/Composables/Admin/Media/useMediaExplorer';
 import type { AdminCarouselImage, AdminCarouselMedia } from '@/ts/Admin/Api/AdminCarousel.type';
