@@ -44,7 +44,7 @@ export const PAGE_BLOCK_TYPES: PageBlockType[] = [
   {
     type: 'carousel',
     label: t('page.block.type_carousel'),
-    icon: 'image',
+    icon: 'carousel',
     editor: () => import('@admin/Modules/Page/Blocks/PageCarouselBlockEditor.vue'),
     summary: () => import('@admin/Modules/Page/Blocks/PageCarouselBlockSummary.vue'),
     translated: false,
