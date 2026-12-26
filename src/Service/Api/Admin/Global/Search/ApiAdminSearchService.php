@@ -21,6 +21,7 @@ use App\Repository\Admin\Content\Page\PageRepository;
 use App\Repository\Admin\Content\Tag\TagRepository;
 use App\Repository\Admin\System\UserRepository;
 use App\Service\Api\AppApiService;
+use App\Service\Global\Markdown\Carousel\CarouselReference;
 use App\Service\Global\User\AvatarUrl;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use League\CommonMark\Exception\CommonMarkException;
@@ -133,7 +134,8 @@ class ApiAdminSearchService extends AppApiService
     }
 
     /**
-     * Passages de $texts qui contiennent $term, un par texte, MAX_EXCERPTS au plus ; le Markdown est retiré
+     * Passages de $texts qui contiennent $term, un par texte, MAX_EXCERPTS au plus ; le Markdown et les références aux
+     * carrousels sont retirés
      * @param list<array{text: string, markdown: bool}> $texts
      * @param string $term
      * @return string[]
@@ -149,7 +151,7 @@ class ApiAdminSearchService extends AppApiService
                 continue;
             }
             $plain = $text['markdown']
-                ? $this->getMarkdownService()->convertMarkdownToText($text['text'])
+                ? $this->getMarkdownService()->convertMarkdownToText(CarouselReference::strip($text['text']))
                 : trim((string) preg_replace('/\s+/u', ' ', $text['text']));
             $excerpt = $this->cutAround($plain, $term);
             if ($excerpt !== null) {
