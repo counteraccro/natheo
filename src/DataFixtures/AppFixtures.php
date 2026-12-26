@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\DataFixtures;
 
 use App\DataFixtures\Admin\System\UserFixtures;
+use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Entity\Admin\System\User;
 use App\Service\Global\SupportedLocales;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -284,6 +285,26 @@ class AppFixtures extends Fixture
                 throw new \RuntimeException(sprintf('Aucun compte fondateur pour remplacer « %s »', $ref));
         }
         return $this->getReference($ref, User::class);
+    }
+
+    /**
+     * Remplace chaque {{carousel:<ref>}} de $text par la référence au carrousel <ref>
+     * @param string $text
+     * @return string
+     * @throws \RuntimeException si <ref> n'est pas une référence de carrousel
+     */
+    protected function replaceCarouselTags(string $text): string
+    {
+        return preg_replace_callback(
+            '/\{\{carousel:([^}]*)\}\}/',
+            function (array $match): string {
+                if (!$this->hasReference($match[1], Carousel::class)) {
+                    throw new \RuntimeException(sprintf('Carrousel inconnu dans un texte : %s', $match[0]));
+                }
+                return '[[carousel:' . $this->getReference($match[1], Carousel::class)->getId() . ']]';
+            },
+            $text,
+        );
     }
 
     /**
