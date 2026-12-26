@@ -2,8 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Carrousel cité par un texte : format, titre, nombre d'images et avertissement s'il est absent du site ; son numéro
- * quand il n'est pas lisible
+ * Résumé d'un carrousel cité par un texte, réduit à son numéro quand il n'est pas lisible
  */
 import { computed, watch } from 'vue';
 import { UiIcon } from '@ui';

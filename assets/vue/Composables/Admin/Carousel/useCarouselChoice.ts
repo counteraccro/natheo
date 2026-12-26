@@ -1,31 +1,24 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Choix d'un carrousel existant : recherche par titre, description en une ligne, avertissement d'un carrousel absent
- * du site
+ * Choix d'un carrousel existant, recherché par son titre
  */
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { CAROUSEL_FORMATS } from '@/vue/Composables/Admin/Carousel/carouselFormats';
-import type { AdminCarousel } from '@/ts/Admin/Api/AdminCarousel.type';
+import type { AdminCarousel, AdminCarouselSummary } from '@/ts/Admin/Api/AdminCarousel.type';
 import type { ComboboxOption, ComboboxSearch } from '@/ts/Admin/Ui/Form/UiCombobox.type';
 
 /** Adresse de la collection */
 export const CAROUSEL_COLLECTION = '/admin/carousels';
 
-/** Résumé d'un carrousel */
-export type CarouselSummary = Pick<
-  AdminCarousel,
-  'id' | 'title' | 'disabled' | 'format' | 'imageCount' | 'visibleImageCount'
->;
-
 export interface CarouselChoice {
   /** Format et nombre d'images */
-  describe(carousel: Pick<CarouselSummary, 'format' | 'imageCount'>): string;
+  describe(carousel: Pick<AdminCarouselSummary, 'format' | 'imageCount'>): string;
   /** Raison pour laquelle le site n'affiche pas le carrousel, null s'il est affiché */
-  notice(carousel: Pick<CarouselSummary, 'disabled' | 'visibleImageCount'>): string | null;
+  notice(carousel: Pick<AdminCarouselSummary, 'disabled' | 'visibleImageCount'>): string | null;
   search: ComboboxSearch<number>;
   /** Résumé d'un résultat de la recherche */
-  picked(option: ComboboxOption<number>): CarouselSummary | null;
+  picked(option: ComboboxOption<number>): AdminCarouselSummary | null;
 }
 
 export function useCarouselChoice(): CarouselChoice {

@@ -1,26 +1,25 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Carrousels cités par les textes de Natheo-Editor : lus une fois, partagés par les éditeurs de l'écran et oubliés au
- * changement d'écran
+ * Carrousels cités par les textes de Natheo-Editor, lus une fois par écran
  */
 import { inject, reactive } from 'vue';
 import { routerKey, type Router } from 'vue-router';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
-import { CAROUSEL_COLLECTION, type CarouselSummary } from '@/vue/Composables/Admin/Carousel/useCarouselChoice';
-import type { AdminCarousel } from '@/ts/Admin/Api/AdminCarousel.type';
+import { CAROUSEL_COLLECTION } from '@/vue/Composables/Admin/Carousel/useCarouselChoice';
+import type { AdminCarousel, AdminCarouselSummary } from '@/ts/Admin/Api/AdminCarousel.type';
 
 /** missing : carrousel supprimé ; unavailable : utilisateur sans accès ou lecture en échec */
 export type CarouselReference =
-  { status: 'loading' | 'missing' | 'unavailable' } | { status: 'found'; carousel: CarouselSummary };
+  { status: 'loading' | 'missing' | 'unavailable' } | { status: 'found'; carousel: AdminCarouselSummary };
 
 export interface CarouselReferences {
   get(id: number): CarouselReference | undefined;
   /** Lit un carrousel s'il n'est pas déjà connu */
   load(id: number): Promise<void>;
   /** Garde un carrousel déjà lu ailleurs */
-  keep(carousel: CarouselSummary): void;
+  keep(carousel: AdminCarouselSummary): void;
 }
 
 const references = reactive(new Map<number, CarouselReference>());

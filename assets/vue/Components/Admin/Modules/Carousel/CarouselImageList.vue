@@ -2,8 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Images d'un carrousel dans leur ordre : déplacement (poignée ou boutons), retrait et légende dans une langue ;
- * lecture seule sans poignée ni bouton
+ * Images d'un carrousel dans leur ordre, avec leur légende dans une langue
  */
 import { nextTick, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import Sortable from 'sortablejs';

@@ -2,8 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Images d'un carrousel dans son formulaire : choix dans la médiathèque, envoi dans le dossier des carrousels, ordre et
- * légendes par langue ; tout est enregistré avec le formulaire
+ * Champ des images d'un carrousel, enregistrées avec le formulaire
  */
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue';
 import { UiAlert, UiButton, UiField, UiFileDrop, UiIcon, UiTabs } from '@ui';
@@ -185,7 +184,7 @@ onBeforeUnmount(() => {
             >
               <UiIcon name="image" class="mb-1 size-6 text-primary" />
               <b class="text-[14px] font-[650] text-fg">{{ t('carousel.images.empty_title') }}</b>
-              <span v-if="canSend">{{ t('carousel.images.empty_text', { folder }) }}</span>
+              <span v-if="canSend">{{ t('carousel.images.drop_hint', { folder }) }}</span>
               <span class="mt-3 flex flex-wrap justify-center gap-2">
                 <UiButton size="sm" icon="image" data-carousel-pick @click="pickerOpen = true">
                   {{ t('carousel.images.pick') }}

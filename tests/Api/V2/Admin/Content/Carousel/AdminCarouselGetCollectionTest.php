@@ -46,6 +46,27 @@ class AdminCarouselGetCollectionTest extends AdminCarouselTestCase
     }
 
     /**
+     * Aperçu rempli avec les images suivantes quand les premières sont à la corbeille
+     * @return void
+     */
+    public function testPreviewSkipsTrashedImages(): void
+    {
+        $headers = $this->contributorHeaders($user);
+        $trashed = array_map(
+            fn(int $i) => $this->createMedia(
+                fileName: 'trashed-' . $i . '.png',
+                customData: ['trashedAt' => new \DateTimeImmutable(), 'trashRoot' => true],
+            ),
+            range(1, 3),
+        );
+        $visible = array_map(fn(int $i) => $this->createMedia(fileName: 'visible-' . $i . '.png'), range(1, 4));
+        $this->createCarousel($user, 'Accueil', [...$trashed, ...$visible]);
+
+        $content = $this->decode($this->requestV2('GET', '/admin/carousels', headers: $headers));
+        $this->assertCount(3, $content['member'][0]['previewUrls']);
+    }
+
+    /**
      * Recherche, tri par titre, statut, auteur et pagination
      * @return void
      */

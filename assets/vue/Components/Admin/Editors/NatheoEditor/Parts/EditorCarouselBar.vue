@@ -2,7 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Sous-barre « Carrousel » de Natheo-Editor, montrée quand un carrousel est sélectionné : changer, retirer à droite
+ * Sous-barre « Carrousel » de Natheo-Editor, montrée quand un carrousel est sélectionné
  */
 import EditorGroupBar from '@admin/Editors/NatheoEditor/Parts/EditorGroupBar.vue';
 import type { NatheoEditorView } from '@/ts/Admin/Editor/NatheoEditor/NatheoEditor.type';

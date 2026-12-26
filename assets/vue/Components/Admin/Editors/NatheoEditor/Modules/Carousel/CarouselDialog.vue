@@ -2,7 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Fenêtre du carrousel de Natheo-Editor : recherche par titre, carrousel sélectionné changé ou inséré au curseur
+ * Fenêtre de Natheo-Editor qui insère un carrousel ou change celui qui est sélectionné
  */
 import { ref } from 'vue';
 import { UiButton, UiCombobox, UiDialog, UiField } from '@ui';

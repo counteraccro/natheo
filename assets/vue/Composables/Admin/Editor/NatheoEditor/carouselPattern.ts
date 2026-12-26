@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Écriture de la référence à un carrousel, avec les mêmes limites que la lecture du serveur (CarouselReference)
+ * Écriture de la référence à un carrousel dans un texte
  */
 const REFERENCE = String.raw`\[\[carousel:([1-9]\d{0,8})\]\]`;
 

@@ -40,7 +40,7 @@ class ApiAdminCarouselService extends AppApiService
     private const int PREVIEW_IMAGES = 3;
 
     /**
-     * Page de la collection d'administration dans la langue de contenu (voir CarouselRepository::getAdminCollection())
+     * Page de la collection d'administration dans la langue de contenu
      * @param AdminCollectionQuery $query
      * @return Paginator
      * @throws ContainerExceptionInterface
@@ -79,7 +79,7 @@ class ApiAdminCarouselService extends AppApiService
     }
 
     /**
-     * Premiers médias des carrousels, indexés par id de carrousel
+     * Premiers médias hors corbeille des carrousels, indexés par id de carrousel
      * @param int[] $carouselIds
      * @return array<int, Media[]>
      * @throws ContainerExceptionInterface

@@ -1,7 +1,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Écrans du module Carrousels : liste avec aperçu, formulaire du titre, du format, des images et du statut
+ * Liste et formulaire du module Carrousels
  */
 import {
   defineCollectionScreen,
@@ -17,7 +17,7 @@ export const carouselCollection = defineCollectionScreen<AdminCarousel>({
   resource: RESOURCE,
   title: t('carousel.collection.title'),
   description: t('carousel.collection.description'),
-  icon: 'image',
+  icon: 'carousel',
   read: { operation: 'admin_carousel_get_collection' },
   columns: [
     { key: 'id', label: t('carousel.collection.column_id'), sortable: true, hidden: true },
@@ -76,7 +76,7 @@ export const carouselForm = defineFormScreen<AdminCarousel>({
     edit: t('carousel.editor.title_edit'),
     view: t('carousel.editor.title_view'),
   },
-  icon: 'image',
+  icon: 'carousel',
   back: 'carousel_index',
   editRoute: 'carousel_edit',
   leaveKey: 'carousel',

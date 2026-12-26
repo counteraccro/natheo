@@ -2,8 +2,7 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Aperçu d'un élément en cours d'édition au rendu du thème actif du site : une iframe par langue, mode clair ou sombre,
- * données renvoyées à chaque modification
+ * Aperçu d'un élément en cours d'édition au rendu du thème actif du site, dans une iframe par langue
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { UiSwitch, UiTabs } from '@ui';
