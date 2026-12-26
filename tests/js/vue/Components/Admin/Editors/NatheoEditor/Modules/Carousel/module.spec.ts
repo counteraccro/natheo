@@ -27,6 +27,7 @@ describe('module carousel', () => {
   it.each([
     ['dans une phrase', 'Voir [[carousel:3]] ici'],
     ['à la suite d’un paragraphe', 'Texte\n[[carousel:3]]'],
+    ['à la suite du texte d’un élément de liste', '- Texte\n  [[carousel:3]]'],
     ['dans du code', '```\n[[carousel:3]]\n```'],
     ['en ligne indentée', '    [[carousel:3]]'],
     ['dans un tableau', '| a |\n|---|\n| [[carousel:3]] |'],
@@ -43,6 +44,35 @@ describe('module carousel', () => {
     expect(editor.state.selection).toBeInstanceOf(TextSelection);
     editor.commands.insertContent('Après');
     expect(editor.getMarkdown()).toBe('Avant\n\n[[carousel:3]]\n\nAprès');
+  });
+
+  it('ajoute un paragraphe avant une liste pour continuer la saisie', () => {
+    const editor = coreEditor('Avant\n\n- a');
+    editor.commands.setTextSelection(6);
+    insertCarousel(editor, 3);
+    editor.commands.insertContent('x');
+    expect(editor.getMarkdown()).toBe('Avant\n\n[[carousel:3]]\n\nx\n\n- a');
+  });
+
+  it('écrit une ligne vide avant un carrousel inséré dans une liste serrée', () => {
+    const editor = coreEditor('- un\n- deux\n- trois');
+    editor.commands.setTextSelection(13);
+    insertCarousel(editor, 3);
+    const markdown = editor.getMarkdown();
+    expect(markdown).toBe('- un\n\n- deux\n\n  [[carousel:3]]\n\n- trois');
+    expect(carousels(coreEditor(markdown))).toEqual([3]);
+    expect(rewrite('- [[carousel:3]]\n- deux')).toBe('- [[carousel:3]]\n- deux');
+  });
+
+  it('refuse un carrousel déplacé dans une cellule', () => {
+    const editor = coreEditor('[[carousel:3]]\n\n| a |\n|---|\n| b |');
+    let cell = 0;
+    editor.state.doc.descendants((node, position) => {
+      if (node.type.name === 'tableCell') cell = position + 1;
+    });
+    const before = editor.getMarkdown();
+    editor.view.dispatch(editor.state.tr.insert(cell, editor.schema.nodes.carousel.create({ id: 3 })));
+    expect(editor.getMarkdown()).toBe(before);
   });
 
   it('montre la sous-barre sur un carrousel sélectionné et le retire', () => {

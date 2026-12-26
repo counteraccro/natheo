@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { REFERENCE_LINE } from '@/vue/Composables/Admin/Editor/NatheoEditor/carouselPattern';
 import { usePageEditor } from '@/vue/Composables/Admin/Page/usePageEditor';
 import type { AdminPageBlock, AdminPageTextBlock } from '@/ts/Admin/Api/AdminPage.type';
 
@@ -16,7 +17,7 @@ const { localeIndex } = usePageEditor();
 
 /** Ligne sans sa mise en forme, un carrousel cité remplacé par son type */
 const plainText = (line: string): string =>
-  /^[\s>-]*\[\[carousel:\d+\]\]\s*$/.test(line)
+  REFERENCE_LINE.test(line)
     ? `(${t('page.block.type_carousel')})`
     : line.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`#>|]/g, '');
 

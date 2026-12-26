@@ -100,6 +100,9 @@ const edgeCases: Record<string, string> = {
   'code dans une liste': '- élément\n\n  ```php\n  echo 1;\n  ```',
   carrousels:
     '[[carousel:3]]\n\nAvant\n\n[[carousel:30]]\n\nAprès\n\n> Cité\n>\n> [[carousel:3]]\n\n- élément\n\n  [[carousel:3]]',
+  'carrousels dans des listes':
+    '- [[carousel:3]]\n- deux\n\n1. un\n\n   [[carousel:30]]\n\n   suite\n2. deux\n\n* un\n  - deux\n\n    [[carousel:3]]',
+  'référence à la suite du texte d’un élément de liste': '- un\n  [[carousel:3]]\n- deux',
   'références à un carrousel gardées en texte':
     'Voir [[carousel:3]] ici\n\nAvant\n[[carousel:3]]\n\n\\[\\[carousel:3\\]\\]\n\n```\n[[carousel:3]]\n```\n\n| a |\n|---|\n| [[carousel:3]] |',
   'paragraphe vide et espaces insécables': 'Un\n\n&nbsp;\n\nDeux',

@@ -4,10 +4,22 @@
  * Carrousel de Natheo-Editor : référence [[carousel:3]] seule sur sa ligne, lue comme un bloc
  */
 import { Node, type Editor, type NodeViewRenderer } from '@tiptap/core';
-import { NodeSelection, TextSelection } from '@tiptap/pm/state';
+import { NodeSelection, Plugin, TextSelection } from '@tiptap/pm/state';
+import type { Node as DocumentNode } from '@tiptap/pm/model';
+import { LEADING_REFERENCE } from '@/vue/Composables/Admin/Editor/NatheoEditor/carouselPattern';
 
-/** Référence en tête du texte, avec les mêmes limites que la lecture du serveur (CarouselReference) */
-const REFERENCE = /^ {0,3}\[\[carousel:([1-9]\d{0,8})\]\][ \t]*(?:\n+|$)/;
+/**
+ * Un tableau du document contient un carrousel
+ * @param doc
+ */
+const hasCarouselInTable = (doc: DocumentNode): boolean => {
+  let found = false;
+  doc.descendants((node, _position, parent) => {
+    if (node.type.name === 'carousel' && parent?.type.spec.tableRole !== undefined) found = true;
+    return !found;
+  });
+  return found;
+};
 
 /** Carrousel sélectionné : la sous-barre est montrée */
 export const onCarousel = (editor: Editor): boolean =>
@@ -48,8 +60,10 @@ export const NatheoCarousel = (view: () => NodeViewRenderer) =>
       level: 'block',
       // Jamais au milieu d'un paragraphe, où la référence reste du texte
       start: () => -1,
-      tokenize: (src: string) => {
-        const match = REFERENCE.exec(src);
+      tokenize: (src: string, tokens: { type?: string }[]) => {
+        // Suite du texte d'un élément de liste serrée, sans ligne vide avant la référence
+        if (['text', 'paragraph'].includes(tokens[tokens.length - 1]?.type ?? '')) return undefined;
+        const match = LEADING_REFERENCE.exec(src);
         return match ? { type: 'carousel', raw: match[0], carousel: Number(match[1]) } : undefined;
       },
     },
@@ -61,10 +75,15 @@ export const NatheoCarousel = (view: () => NodeViewRenderer) =>
     addNodeView() {
       return view();
     },
+
+    // Dépôt ou collage dans une cellule, écrite sur une seule ligne
+    addProseMirrorPlugins() {
+      return [new Plugin({ filterTransaction: (tr) => !tr.docChanged || !hasCarouselInTable(tr.doc) })];
+    },
   });
 
 /**
- * Insère un carrousel et place le curseur dans le paragraphe suivant, ajouté à la fin du texte
+ * Insère un carrousel et place le curseur dans le texte suivant, un paragraphe étant ajouté s'il n'y en a pas
  * @param editor
  * @param id
  */
@@ -77,8 +96,9 @@ export function insertCarousel(editor: Editor, id: number): void {
       if (!(tr.selection instanceof NodeSelection)) return true;
       const end = tr.selection.to;
       const next = tr.doc.resolve(end).nodeAfter;
-      if (dispatch && next === null) tr.insert(end, state.schema.nodes.paragraph.create());
-      if (dispatch && (next === null || next.isTextblock)) tr.setSelection(TextSelection.create(tr.doc, end + 1));
+      if (!dispatch) return true;
+      if (!next?.isTextblock) tr.insert(end, state.schema.nodes.paragraph.create());
+      tr.setSelection(TextSelection.create(tr.doc, end + 1));
       return true;
     })
     .run();

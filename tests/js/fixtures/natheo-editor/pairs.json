@@ -1095,6 +1095,16 @@
     "after": "[[carousel:3]]\n\nAvant\n\n[[carousel:30]]\n\nAprès\n\n> Cité\n>\n> [[carousel:3]]\n\n- élément\n\n  [[carousel:3]]"
   },
   {
+    "name": "cas limite : carrousels dans des listes",
+    "before": "- [[carousel:3]]\n- deux\n\n1. un\n\n   [[carousel:30]]\n\n   suite\n2. deux\n\n* un\n  - deux\n\n    [[carousel:3]]",
+    "after": "- [[carousel:3]]\n- deux\n\n1. un\n\n   [[carousel:30]]\n\n   suite\n\n2. deux\n\n- un\n  - deux\n  \n    [[carousel:3]]"
+  },
+  {
+    "name": "cas limite : référence à la suite du texte d’un élément de liste",
+    "before": "- un\n  [[carousel:3]]\n- deux",
+    "after": "- un\n\\[\\[carousel:3\\]\\]\n- deux"
+  },
+  {
     "name": "cas limite : références à un carrousel gardées en texte",
     "before": "Voir [[carousel:3]] ici\n\nAvant\n[[carousel:3]]\n\n\\[\\[carousel:3\\]\\]\n\n```\n[[carousel:3]]\n```\n\n| a |\n|---|\n| [[carousel:3]] |",
     "after": "Voir \\[\\[carousel:3\\]\\] ici\n\nAvant \\[\\[carousel:3\\]\\]\n\n\\[\\[carousel:3\\]\\]\n\n```\n[[carousel:3]]\n```\n\n\n| a                  |\n| ------------------ |\n| \\[\\[carousel:3\\]\\] |\n"

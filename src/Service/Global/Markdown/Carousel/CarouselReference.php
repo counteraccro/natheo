@@ -38,12 +38,12 @@ final class CarouselReference
     }
 
     /**
-     * Texte sans les lignes de référence
+     * Texte sans les lignes de référence, citées ou en élément de liste comprises
      * @param string $markdown
      * @return string
      */
     public static function strip(string $markdown): string
     {
-        return (string) preg_replace('/^[ \t>*+-]*' . self::REFERENCE . '[ \t]*$/m', '', $markdown);
+        return (string) preg_replace('/^(?:[ \t>*+-]|\d{1,9}[.)])*' . self::REFERENCE . '[ \t]*$/m', '', $markdown);
     }
 }

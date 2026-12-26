@@ -132,5 +132,6 @@ class CarouselReferenceTest extends TestCase
             "Avant\n\n\n\n\n\nVoir [[carousel:4]] ici",
             CarouselReference::strip("Avant\n\n[[carousel:3]]\n\n> [[carousel:4]]\n\nVoir [[carousel:4]] ici"),
         );
+        $this->assertSame("\n\n", CarouselReference::strip("1. [[carousel:3]]\n* [[carousel:3]]\n"));
     }
 }
