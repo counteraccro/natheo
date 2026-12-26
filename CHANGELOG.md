@@ -122,6 +122,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - La liste des carrousels indique le nombre de pages qui les affichent. Un carrousel affiché par une page ou un brouillon ne peut pas être supprimé ([#462](https://github.com/counteraccro/natheo/issues/462))
 - Médiathèque : une image de plus de 1600 px ou de plus de 300 Ko reçoit à l'envoi une version WebP réduite, que les carrousels du site affichent (`mediumUrl` dans l'API) ([#462](https://github.com/counteraccro/natheo/issues/462))
 - API v2 : type de contenu `carousel` dans les pages ([#462](https://github.com/counteraccro/natheo/issues/462))
+- Carrousels dans les textes de page et les réponses de FAQ : le bouton « Carrousel » de l'éditeur insère un carrousel existant entre deux paragraphes, affiché par les trois thèmes du site ([#644](https://github.com/counteraccro/natheo/issues/644))
+- La liste des carrousels indique aussi le nombre de FAQ qui les affichent. Un carrousel cité par un texte de page, un brouillon ou une réponse de FAQ ne peut pas être supprimé ([#644](https://github.com/counteraccro/natheo/issues/644))
+- API v2 : champ `carousels` dans les contenus `text` et `faq` des pages, `id` dans les carrousels, et `faqCount` dans les opérations d'administration des carrousels ([#644](https://github.com/counteraccro/natheo/issues/644))
 
 ### Modifié
 
