@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace App\Repository\Admin\Content\Tag;
 
 use App\Dto\Api\Admin\AdminCollectionQuery;
+use App\Entity\Admin\Content\Page\Page;
+use App\Entity\Admin\Content\Page\PageDraft;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Entity\Admin\Content\Tag\TagTranslation;
 use App\Repository\Trait\AdminCollectionQueryTrait;
@@ -58,8 +60,8 @@ class TagRepository extends ServiceEntityRepository
 
     /**
      * Page de la collection d'administration. Chaque ligne vaut [0 => Tag, 'label' => libellé de $locale, à défaut
-     * de $defaultLocale, 'pageCount' => nombre de pages, 'authorId', 'authorLogin'] ; l'auteur du tag reste un
-     * proxy non chargé, seuls son identifiant et son login sont lus
+     * de $defaultLocale, 'pageCount' => nombre de pages, brouillons compris, 'authorId', 'authorLogin'] ;
+     * l'auteur du tag reste un proxy non chargé, seuls son identifiant et son login sont lus
      * @param AdminCollectionQuery $query
      * @param string $locale
      * @param string $defaultLocale
@@ -68,7 +70,11 @@ class TagRepository extends ServiceEntityRepository
     public function getAdminCollection(AdminCollectionQuery $query, string $locale, string $defaultLocale): Paginator
     {
         $qb = $this->createQueryBuilder('tag')
-            ->addSelect('author.id AS authorId', 'author.login AS authorLogin', 'SIZE(tag.pages) AS pageCount')
+            ->addSelect(
+                'author.id AS authorId',
+                'author.login AS authorLogin',
+                $this->getPageCountDql() . ' AS pageCount',
+            )
             ->leftJoin('tag.user', 'author');
 
         $label = $this->joinTranslatedField($qb, 'tag.tagTranslations', 'label', $locale, $defaultLocale);
@@ -118,16 +124,31 @@ class TagRepository extends ServiceEntityRepository
     }
 
     /**
-     * Retourne le nombre de pages auxquelles le tag est rattaché
+     * Sous-requête DQL du nombre de pages auxquelles `tag` est rattaché, en ligne ou dans leur brouillon. Une page
+     * compte une seule fois
+     * @return string
+     */
+    private function getPageCountDql(): string
+    {
+        return sprintf(
+            '(SELECT COUNT(usage_page.id) FROM %s usage_page WHERE tag MEMBER OF usage_page.tags' .
+                ' OR EXISTS (SELECT usage_draft.id FROM %s usage_draft' .
+                " WHERE usage_draft.page = usage_page AND JSON_LIST_HAS(usage_draft.data, 'tags', tag.id) = 1))",
+            Page::class,
+            PageDraft::class,
+        );
+    }
+
+    /**
+     * Nombre de pages, brouillons compris, auxquelles le tag est rattaché
      * @param Tag $tag
      * @return int
      */
     public function countPages(Tag $tag): int
     {
-        return (int) $this->createQueryBuilder('t')
-            ->select('COUNT(p.id)')
-            ->innerJoin('t.pages', 'p')
-            ->where('t.id = :id')
+        return (int) $this->createQueryBuilder('tag')
+            ->select($this->getPageCountDql())
+            ->where('tag.id = :id')
             ->setParameter('id', $tag->getId())
             ->getQuery()
             ->getSingleScalarResult();

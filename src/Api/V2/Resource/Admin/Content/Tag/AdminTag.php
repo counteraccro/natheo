@@ -141,7 +141,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ],
                 openapi: new OpenApiOperation(
                     summary: 'Supprime un tag',
-                    description: 'Refusé en 409 tant que le tag est rattaché à une page.',
+                    description: 'Refusé en 409 tant que le tag est rattaché à une page, publiée ou en brouillon.',
                 ),
                 provider: AdminTagProvider::class,
                 processor: DeleteAdminTagProcessor::class,
@@ -182,7 +182,7 @@ final class AdminTag implements VersionedResourceInterface
     public array $translations = [];
 
     /**
-     * Nombre de pages rattachées, un tag utilisé ne peut pas être supprimé
+     * Nombre de pages rattachées, brouillons compris ; un tag utilisé ne peut pas être supprimé
      */
     #[ApiProperty(required: true)]
     #[Groups(['admin_tag:read', 'admin_tag:list'])]

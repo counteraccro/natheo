@@ -24,6 +24,7 @@ doctrine:
                 JSON_TEXT: App\Doctrine\Query\JsonTextFunction
             numeric_functions:
                 TO_INTEGER: App\Doctrine\Query\ToIntegerFunction
+                JSON_LIST_HAS: App\Doctrine\Query\JsonListHasFunction
 
 when@test:
     doctrine:
