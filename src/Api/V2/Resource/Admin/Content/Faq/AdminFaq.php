@@ -147,7 +147,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ],
                 openapi: new OpenApiOperation(
                     summary: 'Supprime une FAQ',
-                    description: 'Refusé en 409 tant que la FAQ est utilisée par un bloc de page.',
+                    description: 'Refusé en 409 tant qu\'une page, publiée ou en brouillon, affiche la FAQ.',
                 ),
                 provider: AdminFaqProvider::class,
                 processor: DeleteAdminFaqProcessor::class,
@@ -192,7 +192,7 @@ final class AdminFaq implements VersionedResourceInterface
     public int $questionCount = 0;
 
     /**
-     * Nombre de pages qui l'affichent, une FAQ utilisée ne peut pas être supprimée
+     * Nombre de pages qui l'affichent, brouillons compris ; une FAQ affichée ne peut pas être supprimée
      */
     #[ApiProperty(required: true)]
     #[Groups(['admin_faq:read', 'admin_faq:list'])]

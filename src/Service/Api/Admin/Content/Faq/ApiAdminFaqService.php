@@ -17,14 +17,11 @@ use App\Entity\Admin\Content\Faq\FaqCategoryTranslation;
 use App\Entity\Admin\Content\Faq\FaqQuestion;
 use App\Entity\Admin\Content\Faq\FaqQuestionTranslation;
 use App\Entity\Admin\Content\Faq\FaqTranslation;
-use App\Entity\Admin\Content\Page\PageContent;
 use App\Entity\Admin\System\User;
-use App\Enum\Admin\Content\Page\PageContentType;
 use App\Factory\Admin\Content\Faq\FaqFactory;
 use App\Repository\Admin\Content\Faq\FaqCategoryRepository;
 use App\Repository\Admin\Content\Faq\FaqQuestionRepository;
 use App\Repository\Admin\Content\Faq\FaqRepository;
-use App\Repository\Admin\Content\Page\PageContentRepository;
 use App\Service\Api\AppApiService;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Psr\Container\ContainerExceptionInterface;
@@ -114,7 +111,7 @@ class ApiAdminFaqService extends AppApiService
     }
 
     /**
-     * Nombre de pages qui affichent la FAQ
+     * Nombre de pages, brouillons compris, qui affichent la FAQ
      * @param Faq $faq
      * @return int
      * @throws ContainerExceptionInterface
@@ -122,9 +119,7 @@ class ApiAdminFaqService extends AppApiService
      */
     public function countPages(Faq $faq): int
     {
-        /** @var PageContentRepository $repository */
-        $repository = $this->getRepository(PageContent::class);
-        return $repository->countPagesByTypeAndTypeId(PageContentType::FAQ->value, (int) $faq->getId());
+        return $this->getFaqRepository()->countPages((int) $faq->getId());
     }
 
     /**
@@ -170,10 +165,10 @@ class ApiAdminFaqService extends AppApiService
     }
 
     /**
-     * Supprime une FAQ qu'aucune page n'affiche
+     * Supprime une FAQ qu'aucune page ni aucun brouillon n'affiche
      * @param Faq $faq
      * @return void
-     * @throws ConflictException si une page affiche la FAQ
+     * @throws ConflictException si une page ou un brouillon affiche la FAQ
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
