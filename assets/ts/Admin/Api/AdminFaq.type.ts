@@ -53,6 +53,7 @@ export interface AdminFaq {
   translations: AdminFaqTitleTranslation[];
   categoryCount: number;
   questionCount: number;
+  /** Pages qui l'affichent, brouillons compris */
   pageCount: number;
   author: ScreenAuthor | null;
   createdAt: string | null;
