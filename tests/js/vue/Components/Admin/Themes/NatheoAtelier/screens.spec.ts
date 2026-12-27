@@ -100,6 +100,23 @@ describe('AtelierList', () => {
     expect(wrapper.text()).toContain('tag.index.button_new');
   });
 
+  it('place la colonne d’aperçu devant le libellé, sans répéter le libellé', async () => {
+    const lead = { props: ['row', 'value', 'compact'], render: () => h('i', { class: 'apercu' }) };
+    const { wrapper } = await mountList('/tags/2', null, {
+      ...descriptor,
+      columns: [
+        { key: 'color', label: 'tag.index.column_color', lead: true, component: lead },
+        { key: 'label', label: 'tag.index.column_label' },
+        { key: 'pageCount', label: 'tag.index.column_pages', type: 'number' },
+      ],
+    });
+    const row = wrapper.find('li.atelier-row');
+    expect(row.findAll('.apercu')).toHaveLength(1);
+    expect(row.text()).toContain('tag.index.column_pages');
+    expect(row.text()).not.toMatch(/column_(label|color)/);
+    wrapper.unmount();
+  });
+
   it('filtre par pastille et se recharge quand un formulaire écrit la ressource', async () => {
     const { wrapper, getCollection } = await mountList();
     const chips = wrapper.findAll('button.atelier-chip');

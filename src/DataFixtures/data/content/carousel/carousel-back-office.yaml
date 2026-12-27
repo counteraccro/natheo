@@ -1,0 +1,33 @@
+carousel-back-office:
+    user: R-Admin
+    format: full_width
+    title:
+        fr: 'Le back-office en images'
+        en: 'The back office in pictures'
+        es: 'El back-office en imágenes'
+    images:
+        - media: cap-admin-dashboard-fr
+          caption:
+              fr: 'Le tableau de bord après la connexion'
+              en: 'The dashboard after signing in'
+              es: 'El panel tras iniciar sesión'
+        - media: cap-admin-page-fr
+          caption:
+              fr: 'Une page ouverte dans l''éditeur'
+              en: 'A page open in the editor'
+              es: 'Una página abierta en el editor'
+        - media: cap-admin-media-fr
+          caption:
+              fr: 'Les images rangées par dossier'
+              en: 'Images sorted into folders'
+              es: 'Las imágenes ordenadas por carpetas'
+        - media: cap-admin-menu-fr
+          caption:
+              fr: 'Le menu principal du site'
+              en: 'The main menu of the site'
+              es: 'El menú principal del sitio'
+        - media: cap-admin-translate-fr
+          caption:
+              fr: 'Les textes à traduire'
+              en: 'The texts to translate'
+              es: 'Los textos por traducir'

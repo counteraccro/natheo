@@ -21,6 +21,7 @@ use App\Service\Admin\System\User\UserService;
 use App\Service\Api\Admin\Content\Page\PageContentWriter;
 use App\Service\Api\System\User\UserSessionService;
 use App\Service\Global\Media\MediaStorage;
+use App\Service\Api\Content\ApiCarouselService;
 use App\Service\Global\Media\MediaUrlBuilder;
 use App\Service\Global\MarkdownService;
 use App\Service\Global\SupportedLocales;
@@ -71,6 +72,7 @@ class AppApiHandlerService
                 'mediaStorage' => MediaStorage::class,
                 'mediaUrlBuilder' => MediaUrlBuilder::class,
                 'markdownService' => MarkdownService::class,
+                'apiCarouselService' => ApiCarouselService::class,
                 'apiAuthUserLimiter' => new SubscribedService(
                     'apiAuthUserLimiter',
                     RateLimiterFactoryInterface::class,
@@ -232,6 +234,17 @@ class AppApiHandlerService
     protected function getPageService(): PageService
     {
         return $this->handlers->get('pageService');
+    }
+
+    /**
+     * Retourne ApiCarouselService
+     * @return ApiCarouselService
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    protected function getApiCarouselService(): ApiCarouselService
+    {
+        return $this->handlers->get('apiCarouselService');
     }
 
     /**

@@ -26,6 +26,8 @@ export interface CollectionColumn {
   hideBelow?: 'md' | 'lg';
   /** Composant du module, reçoit { row, value } */
   component?: ScreenComponent;
+  /** Composant placé devant le libellé dans une liste en lignes (aperçu de l'élément) */
+  lead?: boolean;
 }
 
 /** Liste de valeurs propre au module, paramètre de l'API */

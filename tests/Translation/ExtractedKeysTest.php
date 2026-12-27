@@ -30,6 +30,7 @@ class ExtractedKeysTest extends KernelTestCase
         'admin_auth',
         'api_doc',
         'api_token',
+        'carousel',
         'comment',
         'dashboard',
         'demo_overwrite',

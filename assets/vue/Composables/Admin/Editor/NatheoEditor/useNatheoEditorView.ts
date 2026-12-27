@@ -47,14 +47,14 @@ export function formatShortcut(shortcut: string, mac: boolean, shift: string): s
 }
 
 /**
- * Commandes des modules, dans l'ordre des modules
+ * Commandes permises des modules, dans l'ordre des modules
  * @param modules
  * @param context
  */
 export function commandsOf(modules: NatheoEditorModule[], context: NatheoEditorContext): NatheoEditorCommand[] {
-  return modules.flatMap((module) =>
-    typeof module.commands === 'function' ? module.commands(context) : (module.commands ?? [])
-  );
+  return modules
+    .flatMap((module) => (typeof module.commands === 'function' ? module.commands(context) : (module.commands ?? [])))
+    .filter((command) => command.operation === undefined || (context.can?.(command.operation) ?? true));
 }
 
 /** Lien vers une page du site */
@@ -114,6 +114,7 @@ function linkTitles(doc: ProseMirrorNode, t: NatheoEditorTranslate, pages: PageT
  * @param t traducteur
  * @param site thème du site et choix partagé du rendu du site
  * @param pages titres des pages des liens P#id, null sans accès au module Pages
+ * @param can droit sur une opération de l'API
  */
 export function useNatheoEditorView(
   props: AdminEditorProps,
@@ -121,9 +122,10 @@ export function useNatheoEditorView(
   modules: NatheoEditorModule[],
   t: NatheoEditorTranslate,
   site: { theme: AdminBootstrapSiteTheme | null; render: Ref<boolean> } = { theme: null, render: shallowRef(false) },
-  pages: PageTitles | null = null
+  pages: PageTitles | null = null,
+  can?: (operation: string) => boolean
 ): NatheoEditorView {
-  const context: NatheoEditorContext = { props, t };
+  const context: NatheoEditorContext = { props, t, can };
   const commands = computed(() => commandsOf(modules, context));
   const owners = new Map(modules.flatMap((module) => commandsOf([module], context).map((c) => [c.id, module])));
   const dialog = shallowRef<NatheoEditorOpenDialog | null>(null);

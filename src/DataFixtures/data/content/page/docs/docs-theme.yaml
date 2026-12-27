@@ -1,6 +1,6 @@
 docs-theme:
     user: R-Admin
-    render: ONE_BLOCK
+    render: TWO_BLOCK_BOTTOM
     category: DOCUMENTATION
     status: PUBLISH
     headerImg: hdr-docs-theme
@@ -24,4 +24,5 @@ docs-theme:
             en: 'theme, Vue 3, composables, Natheo-Base'
             es: 'tema, Vue 3, composables, Natheo-Base'
     blocks:
-        - { block: 1, type: TEXT }
+        - { block: 1, type: CAROUSEL, carousel: carousel-themes }
+        - { block: 2, type: TEXT, file: '1' }

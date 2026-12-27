@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   blocksOutside,
+  emptyBlockContent,
   newPageForm,
   slugify,
   toPageForm,
@@ -75,6 +76,24 @@ describe('toPagePayload', () => {
     expect(payload.blocks).toEqual([
       expect.objectContaining({ id: 7, slot: 1, type: 'text' }),
       { id: 8, slot: 2, type: 'faq', content: { faq: '/api/v2/admin/faqs/4' } },
+    ]);
+  });
+
+  it('écrit le carrousel d’un bloc par son IRI, null sans choix', () => {
+    const carousel = {
+      id: 3,
+      title: 'Vues',
+      disabled: false,
+      format: 'multiple' as const,
+      imageCount: 5,
+      visibleImageCount: 5,
+    };
+    const block = { id: null, slot: 1, type: 'carousel' as const, content: { carousel } };
+    const empty = { ...block, slot: 2, content: emptyBlockContent('carousel', LOCALES) };
+    const payload = toPagePayload(toPageForm({ ...content, blocks: [block, empty] }, LOCALES), iri);
+    expect(payload.blocks).toEqual([
+      { id: null, slot: 1, type: 'carousel', content: { carousel: '/api/v2/admin/carousels/3' } },
+      { id: null, slot: 2, type: 'carousel', content: { carousel: null } },
     ]);
   });
 

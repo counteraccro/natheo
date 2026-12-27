@@ -45,7 +45,8 @@ const view = useNatheoEditorView(
   modules,
   t,
   { theme: context?.bootstrap.site.theme ?? null, render: useSiteRender(inject(routerKey, null)) },
-  pages
+  pages,
+  context ? (operation) => context.can.canOperation(operation) : undefined
 );
 const Render = defineAsyncComponent(natheoEditorRender(props.theme));
 </script>

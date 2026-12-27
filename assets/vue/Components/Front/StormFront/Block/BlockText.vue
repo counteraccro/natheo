@@ -4,11 +4,12 @@
  * @version 1.0
  * Bloc texte, HTML rendu par l'API
  */
+import RichText from '@/vue/Components/Front/StormFront/Block/RichText.vue';
 import type { TextContent } from '@/ts/Front/Api/PageContent.type';
 
 defineProps<{ content: TextContent }>();
 </script>
 
 <template>
-  <div class="sf-prose" v-html="content.html" />
+  <RichText :html="content.html" :carousels="content.carousels" />
 </template>

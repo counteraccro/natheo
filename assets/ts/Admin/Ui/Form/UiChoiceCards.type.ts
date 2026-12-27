@@ -7,6 +7,8 @@
 export interface ChoiceCardOption<T extends string | number | null = string> {
   value: T;
   label: string;
+  /** Explication sous le libellé, disposition card seulement */
+  description?: string;
   disabled?: boolean;
 }
 

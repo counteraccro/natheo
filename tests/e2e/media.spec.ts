@@ -224,7 +224,7 @@ test.describe('administrateur', () => {
     await openLibrary(page);
     await select(page, [title]);
     await bulk(page).getByRole('button', { name: 'Mettre à la corbeille' }).click();
-    await expect(confirmDialog(page)).toContainText(`« ${title} » est utilisé par 1 page ou FAQ`);
+    await expect(confirmDialog(page)).toContainText(`« ${title} » est utilisé par 1 page, FAQ ou carrousel`);
     await confirmDialog(page).getByRole('button', { name: 'Mettre à la corbeille' }).click();
     await expect(toasts(page)).toContainText('1 élément mis à la corbeille');
 
@@ -234,7 +234,7 @@ test.describe('administrateur', () => {
     await tile(page, title).getByRole('button').first().click();
     await inspector(page, title).getByRole('button', { name: 'Supprimer définitivement' }).click();
     await confirmDialog(page).getByRole('button', { name: 'Supprimer' }).click();
-    await expect(toasts(page)).toContainText('Ce média est utilisé par 1 page ou FAQ.');
+    await expect(toasts(page)).toContainText('Ce média est utilisé par 1 page, FAQ ou carrousel.');
 
     await inspector(page, title).getByRole('button', { name: 'Restaurer' }).click();
     await expect(toasts(page)).toContainText('1 élément restauré');

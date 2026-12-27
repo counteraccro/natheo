@@ -3,9 +3,11 @@
  * @version 1.0
  * Contenu d'une page dans l'éditeur : formulaire complété pour chaque langue du site, corps envoyé à l'API
  */
+import { CAROUSEL_COLLECTION } from '@/vue/Composables/Admin/Carousel/useCarouselChoice';
 import { pageSlotCount } from '@/vue/Composables/Admin/Page/pageStates';
 import type {
   AdminPageBlock,
+  AdminPageCarouselBlock,
   AdminPageContent,
   AdminPageFaqBlock,
   AdminPageListingBlock,
@@ -64,6 +66,7 @@ function textTranslations(block: AdminPageTextBlock | undefined, locales: string
 export function emptyBlockContent(type: AdminPageBlock['type'], locales: string[]): AdminPageBlock['content'] {
   if (type === 'faq') return { faq: null };
   if (type === 'listing') return { category: 'page' };
+  if (type === 'carousel') return { carousel: null };
   return textTranslations(undefined, locales);
 }
 
@@ -145,6 +148,9 @@ export function toPagePayload(
         content = { faq: faq === null ? null : iri(FAQ_COLLECTION, faq.id) };
       } else if (block.type === 'listing') {
         content = { category: (block.content as AdminPageListingBlock).category };
+      } else if (block.type === 'carousel') {
+        const carousel = (block.content as AdminPageCarouselBlock).carousel;
+        content = { carousel: carousel === null ? null : iri(CAROUSEL_COLLECTION, carousel.id) };
       } else {
         content = { translations: (block.content as AdminPageTextBlock).translations.map((text) => ({ ...text })) };
       }

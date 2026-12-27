@@ -64,9 +64,12 @@ const rows = computed(() => tableSearch.displayed.value as unknown as ScreenItem
 // Colonne du libellé : la pastille, sinon le premier texte ; l'identifiant est montré en fin de ligne
 const badge = descriptor.columns.find((column) => column.type === 'badge');
 const labelColumn =
-  badge ?? descriptor.columns.find((column) => (column.type ?? 'text') === 'text' && column.key !== 'id');
+  badge ??
+  descriptor.columns.find((column) => (column.type ?? 'text') === 'text' && !column.lead && column.key !== 'id');
+const leadColumn = descriptor.columns.find((column) => column.lead && column.component);
+const leadComponent = leadColumn ? toComponent(leadColumn.component!) : null;
 const metaColumns = descriptor.columns.filter(
-  (column) => !column.hidden && column !== labelColumn && column.key !== 'id'
+  (column) => !column.hidden && column !== labelColumn && column !== leadColumn && column.key !== 'id'
 );
 const components = new Map(
   metaColumns.filter((column) => column.component).map((column) => [column.key, toComponent(column.component!)])
@@ -293,34 +296,43 @@ onMounted(() => void screen.collection.load());
           @change="toggle(row)"
         />
         <span v-else />
-        <div class="min-w-0">
-          <a
-            :href="hrefOf(row)"
-            class="flex items-center gap-2 font-semibold no-underline after:absolute after:inset-0"
-            :class="row.disabled ? 'text-fg-subtle' : 'text-fg'"
-            :aria-current="String(row.id) === currentId ? 'page' : undefined"
-          >
-            <span
-              v-if="badge"
-              class="size-[9px] shrink-0 rounded-full"
-              :style="row.disabled ? { boxShadow: `inset 0 0 0 1.5px ${colorOf(row)}` } : { background: colorOf(row) }"
-              aria-hidden="true"
-            />
-            <span class="truncate">{{ descriptor.rowLabel(row) }}</span>
-          </a>
-          <div v-if="metaColumns.length" class="mt-0.5 flex flex-wrap gap-x-3.5 pl-[17px] text-[12.5px] text-fg-subtle">
-            <template v-for="column in metaColumns" :key="column.key">
-              <span v-if="components.has(column.key) || screen.cellText(column, row) !== ''">
-                {{ t(column.label) }}
-                <component
-                  :is="components.get(column.key)"
-                  v-if="components.has(column.key)"
-                  :row="row"
-                  :value="fieldOf(row, column.key)"
-                />
-                <b v-else class="font-semibold text-fg-muted">{{ screen.cellText(column, row) }}</b>
-              </span>
-            </template>
+        <div class="min-w-0" :class="leadColumn && 'flex items-center gap-3'">
+          <component :is="leadComponent" v-if="leadColumn" compact :row="row" :value="fieldOf(row, leadColumn.key)" />
+          <div class="min-w-0 flex-1">
+            <a
+              :href="hrefOf(row)"
+              class="flex items-center gap-2 font-semibold no-underline after:absolute after:inset-0"
+              :class="row.disabled ? 'text-fg-subtle' : 'text-fg'"
+              :aria-current="String(row.id) === currentId ? 'page' : undefined"
+            >
+              <span
+                v-if="badge"
+                class="size-[9px] shrink-0 rounded-full"
+                :style="
+                  row.disabled ? { boxShadow: `inset 0 0 0 1.5px ${colorOf(row)}` } : { background: colorOf(row) }
+                "
+                aria-hidden="true"
+              />
+              <span class="truncate">{{ descriptor.rowLabel(row) }}</span>
+            </a>
+            <div
+              v-if="metaColumns.length"
+              class="mt-0.5 flex flex-wrap gap-x-3.5 text-[12.5px] text-fg-subtle"
+              :class="!leadColumn && 'pl-[17px]'"
+            >
+              <template v-for="column in metaColumns" :key="column.key">
+                <span v-if="components.has(column.key) || screen.cellText(column, row) !== ''">
+                  {{ t(column.label) }}
+                  <component
+                    :is="components.get(column.key)"
+                    v-if="components.has(column.key)"
+                    :row="row"
+                    :value="fieldOf(row, column.key)"
+                  />
+                  <b v-else class="font-semibold text-fg-muted">{{ screen.cellText(column, row) }}</b>
+                </span>
+              </template>
+            </div>
           </div>
         </div>
         <div class="relative z-10 flex items-center gap-1">

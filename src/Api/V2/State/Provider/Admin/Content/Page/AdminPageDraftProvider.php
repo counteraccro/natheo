@@ -126,6 +126,7 @@ final readonly class AdminPageDraftProvider implements ProviderInterface
             $menus,
             $tags,
             $this->pageService->getBlockFaqs($copy),
+            $this->pageService->getBlockCarousels($copy),
             ['count' => 0, 'draft' => false],
             $this->permissionResolver->forContent($copy),
             null,

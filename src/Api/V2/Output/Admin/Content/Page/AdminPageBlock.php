@@ -26,7 +26,8 @@ final readonly class AdminPageBlock
      * @param int|null $id null pour un bloc pas encore enregistré
      * @param int $slot emplacement dans la mise en page, de 1 à PageRender::getBlockCount()
      * @param string $type slug de PageContentType
-     * @param AdminPageTextBlock|AdminPageFaqBlock|AdminPageListingBlock $content selon le type
+     * @param AdminPageTextBlock|AdminPageFaqBlock|AdminPageListingBlock|AdminPageCarouselBlock $content selon
+     *   le type
      */
     public function __construct(
         #[Groups([self::GROUP])] #[ApiProperty(required: true)] public ?int $id,
@@ -42,6 +43,6 @@ final readonly class AdminPageBlock
         #[Groups([self::GROUP])] #[
             ApiProperty(required: true, genId: false),
         ]
-        public AdminPageTextBlock|AdminPageFaqBlock|AdminPageListingBlock $content,
+        public AdminPageTextBlock|AdminPageFaqBlock|AdminPageListingBlock|AdminPageCarouselBlock $content,
     ) {}
 }

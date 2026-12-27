@@ -45,6 +45,8 @@ export interface AdminMedia {
   /** null à la corbeille */
   url: string | null;
   thumbnailUrl: string | null;
+  /** Image de 1600 px de côté au plus, null si l'original suffit */
+  mediumUrl: string | null;
   folderPath: AdminMediaFolderPathItem[];
   trashed: boolean;
   trashedAt: string | null;
@@ -78,12 +80,12 @@ export interface AdminMediaFolder {
   permissions: AdminMediaPermissions;
 }
 
-export type AdminMediaUsageType = 'page_header' | 'page_text' | 'page_draft' | 'faq_text';
+export type AdminMediaUsageType = 'page_header' | 'page_text' | 'page_draft' | 'faq_text' | 'carousel';
 
-/** Page ou FAQ qui affiche un média */
+/** Page, FAQ ou carrousel qui affiche un média */
 export interface AdminMediaUsage {
   type: AdminMediaUsageType;
-  /** Identifiant de la page ou de la FAQ */
+  /** Identifiant de la page, de la FAQ ou du carrousel */
   id: number;
   title: string | null;
 }

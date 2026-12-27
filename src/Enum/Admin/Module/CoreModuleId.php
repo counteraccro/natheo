@@ -23,6 +23,8 @@ enum CoreModuleId: string
 
     case FAQ = 'faq';
 
+    case CAROUSEL = 'carousel';
+
     case TAG = 'tag';
 
     case COMMENT = 'comment';

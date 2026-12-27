@@ -27,6 +27,16 @@ class MediaImageProcessor
     public const int THUMBNAIL_SIZE = 480;
 
     /**
+     * Côté maximal d'une image de taille intermédiaire, en pixels
+     */
+    public const int MEDIUM_SIZE = 1600;
+
+    /**
+     * Poids au-delà duquel une image reçoit une taille intermédiaire, quelles que soient ses dimensions, en octets
+     */
+    private const int MEDIUM_MIN_WEIGHT = 300 * 1024;
+
+    /**
      * Côté maximal d'une couverture rangée, en pixels
      */
     public const int COVER_SIZE = 1280;
@@ -108,15 +118,30 @@ class MediaImageProcessor
     }
 
     /**
-     * Miniature WebP d'une image, null si GD ne sait pas la lire
+     * Miniature et taille intermédiaire WebP d'une image, décodée une seule fois. La miniature est null si GD ne sait
+     * pas lire l'image ; la taille intermédiaire aussi pour une image déjà légère ou un GIF, qui perdrait son animation
      * @param string $path
      * @param string $mimeType
-     * @return string|null
+     * @return array{thumbnail: ?string, medium: ?string}
      */
-    public function thumbnail(string $path, string $mimeType): ?string
+    public function renditions(string $path, string $mimeType): array
     {
         $image = $this->load($path, $mimeType);
-        return $image === null ? null : $this->toWebp($this->fit($image, self::THUMBNAIL_SIZE));
+        if ($image === null) {
+            return ['thumbnail' => null, 'medium' => null];
+        }
+        $weight = (int) filesize($path);
+        $medium = null;
+        if (
+            $mimeType !== 'image/gif' &&
+            (max(imagesx($image), imagesy($image)) > self::MEDIUM_SIZE || $weight > self::MEDIUM_MIN_WEIGHT)
+        ) {
+            $medium = $this->toWebp($this->fit($image, self::MEDIUM_SIZE));
+        }
+        return [
+            'thumbnail' => $this->toWebp($this->fit($image, self::THUMBNAIL_SIZE)),
+            'medium' => $medium !== null && strlen($medium) < $weight ? $medium : null,
+        ];
     }
 
     /**

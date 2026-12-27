@@ -56,6 +56,7 @@ final class ContentHtmlSanitizer
         'aria-hidden' => '*',
         'aria-label' => '*',
         'aria-labelledby' => '*',
+        'data-carousel-id' => ['div'],
         'data-video-id' => '*',
         'data-video-provider' => '*',
         'download' => ['a'],

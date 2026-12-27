@@ -4,6 +4,7 @@
  * @version 1.0
  * Bloc FAQ du thème Natheo-Base : questions dépliables par catégorie
  */
+import RichText from '@/vue/Components/Front/NatheoBase/Block/RichText.vue';
 import type { FaqContent } from '@/ts/Front/Api/PageContent.type';
 
 defineProps<{ content: FaqContent }>();
@@ -16,7 +17,7 @@ defineProps<{ content: FaqContent }>();
       <h3 class="text-xl font-semibold">{{ category.title }}</h3>
       <details v-for="question in category.questions" :key="question.title" class="border border-gray-200 p-3">
         <summary class="cursor-pointer font-medium">{{ question.title }}</summary>
-        <div class="natheo-base-content mt-2" v-html="question.answer"></div>
+        <RichText class="mt-2" :html="question.answer" :carousels="content.carousels" />
       </details>
     </section>
   </div>

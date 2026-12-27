@@ -87,7 +87,7 @@ installation.site.name: 'Nom du site'
 installation.site.locale: 'Langue par défaut'
 installation.site.address: 'Adresse du site'
 installation.site.demo: 'Ajouter le contenu de démonstration'
-installation.site.demo_help: "Pages, menus, FAQ, médias et commentaires d'exemple"
+installation.site.demo_help: "Pages, menus, FAQ, carrousels, médias et commentaires d'exemple"
 installation.account.title: 'Compte fondateur'
 installation.account.lead: 'Ce compte a tous les droits sur le site et le back-office.'
 installation.account.login: 'Identifiant'
@@ -117,7 +117,7 @@ installation.install.schema_detail: 'Structure de la base de données'
 installation.install.data_title: 'Données du site'
 installation.install.data_detail: 'Réglages, emails et compte fondateur'
 installation.install.demo_title: 'Contenu de démonstration'
-installation.install.demo_detail: 'Pages, menus, FAQ, médias et commentaires'
+installation.install.demo_detail: 'Pages, menus, FAQ, carrousels, médias et commentaires'
 installation.install.finish_title: 'Finalisation'
 installation.install.finish_detail: "Ouverture du back-office"
 installation.install.status_done: 'Fait'

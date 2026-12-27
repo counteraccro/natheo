@@ -6,7 +6,7 @@
 import type { ScreenAuthor } from '@/ts/Admin/Screen/Screen.type';
 
 /** Slugs de GlobalSearchEntity, identifiants des modules cherchés */
-export type AdminSearchType = 'page' | 'menu' | 'faq' | 'tag' | 'user' | 'comment' | 'media';
+export type AdminSearchType = 'page' | 'menu' | 'faq' | 'carousel' | 'tag' | 'user' | 'comment' | 'media';
 
 export interface AdminSearchResult {
   type: AdminSearchType;

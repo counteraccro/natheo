@@ -20,6 +20,7 @@ export function mediaOf(id: number, values: Partial<AdminMedia> = {}): AdminMedi
     duration: null,
     url: `/assets/medias/${id}.png`,
     thumbnailUrl: null,
+    mediumUrl: null,
     folderPath: [],
     trashed: false,
     trashedAt: null,

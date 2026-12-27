@@ -1,13 +1,15 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Sélecteur de médias : dossiers, recherche dans toute la médiathèque, envoi dans le dossier ouvert, choix d'une image,
- * d'un document ou d'une vidéo ; émet le média choisi dans la langue du texte
+ * d'un document ou d'une vidéo ; émet le média choisi dans la langue du texte, ou avec multiple les médias choisis
+ * dans l'ordre du choix
  */
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
-import { UiButton, UiDialog, UiEmptyState, UiFileDrop, UiIcon, UiProgress, UiSkeleton } from '@ui';
+import { UiButton, UiDialog, UiEmptyState, UiFileDrop, UiIcon, UiSkeleton } from '@ui';
 import MediaThumb from '@admin/Modules/Media/MediaThumb.vue';
+import MediaUploadRows from '@admin/Modules/Media/MediaUploadRows.vue';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
 import { CONTROL_CLASSES } from '@/vue/Composables/Admin/Ui/controlClasses';
 import { formatDuration, mediaRatio, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
@@ -19,10 +21,23 @@ import {
   type MediaPickerChoice,
   type MediaPickerType,
 } from '@/vue/Composables/Admin/Media/useMediaPicker';
+import type { AdminMedia } from '@/ts/Admin/Api/AdminMedia.type';
 
-const props = defineProps<{ type: MediaPickerType; locale: string }>();
+const props = withDefaults(
+  defineProps<{
+    type: MediaPickerType;
+    locale: string;
+    /** Choix de plusieurs images, émises par choose-many */
+    multiple?: boolean;
+    /** Avec multiple : médias déjà pris, non sélectionnables */
+    taken?: number[];
+    /** Avec multiple : nombre de médias qu'on peut encore prendre */
+    max?: number;
+  }>(),
+  { taken: () => [], max: Infinity }
+);
 const open = defineModel<boolean>('open', { default: false });
-const emit = defineEmits<{ choose: [choice: MediaPickerChoice] }>();
+const emit = defineEmits<{ choose: [choice: MediaPickerChoice]; 'choose-many': [medias: AdminMedia[]] }>();
 
 const { t, api, bootstrap, can, translator } = useAdminContext();
 translator.loadDomain('media').catch(() => undefined);
@@ -31,6 +46,7 @@ const picker = createMediaPicker({
   api,
   type: props.type,
   locale: props.locale,
+  multiple: props.multiple ? { taken: () => props.taken, max: () => props.max } : undefined,
   upload: canUpload
     ? {
         t,
@@ -40,7 +56,7 @@ const picker = createMediaPicker({
       }
     : undefined,
 });
-const { path, folders, medias, total, hasMore, loading, chosen, upload } = picker;
+const { path, folders, medias, total, hasMore, loading, chosen, selection, upload } = picker;
 const fileDrop = useTemplateRef<InstanceType<typeof UiFileDrop>>('fileDrop');
 const term = ref('');
 const loadingMore = ref(false);
@@ -79,7 +95,6 @@ const labels = computed(
 const accept = { img: 'image/*', video: 'video/*', file: undefined }[props.type];
 const searching = computed(() => picker.search.value.trim() !== '');
 const empty = computed(() => !loading.value && folders.value.length === 0 && medias.value.length === 0);
-const uploads = computed(() => upload?.items.filter((item) => item.status !== 'done') ?? []);
 
 const onSearch = (): void => {
   window.clearTimeout(timer);
@@ -97,7 +112,22 @@ const more = async (): Promise<void> => {
     loadingMore.value = false;
   }
 };
+const rankOf = (media: AdminMedia): number => selection.value.findIndex((item) => item.id === media.id) + 1;
+const isChosen = (media: AdminMedia): boolean => (props.multiple ? rankOf(media) > 0 : chosen.value?.id === media.id);
+const isTaken = (media: AdminMedia): boolean => props.multiple && picker.isTaken(media);
+const onChoose = (media: AdminMedia): void => (props.multiple ? picker.toggle(media) : picker.choose(media));
+const onDouble = (media: AdminMedia): void => {
+  if (props.multiple) return;
+  picker.choose(media);
+  submit();
+};
 const submit = (): void => {
+  if (props.multiple) {
+    if (!selection.value.length) return;
+    emit('choose-many', selection.value);
+    open.value = false;
+    return;
+  }
   if (!chosen.value) return;
   emit('choose', pickerChoice(chosen.value));
   open.value = false;
@@ -114,6 +144,7 @@ watch(
     if (!value) return;
     term.value = '';
     picker.choose(null);
+    selection.value = [];
     if (path.value.length || picker.search.value) picker.openFolder(null);
     else void picker.load();
   },
@@ -123,7 +154,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 </script>
 
 <template>
-  <UiDialog v-model:open="open" :title="labels.title" size="xl">
+  <UiDialog v-model:open="open" :title="multiple ? t('media.picker.title_many') : labels.title" size="xl">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
       <p v-if="searching" class="m-0 min-w-0 flex-[1_1_240px] truncate text-sm font-semibold">
         {{ t('media.explorer.results_title', { search: picker.search.value }) }}
@@ -177,48 +208,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
       </UiButton>
     </div>
 
-    <ul v-if="uploads.length" class="m-0 grid list-none gap-2 p-0" :aria-label="t('media.upload.label')">
-      <li v-for="item in uploads" :key="item.id" class="grid gap-1 rounded-md bg-surface px-3 py-2 text-[13px]">
-        <span class="flex items-center gap-2">
-          <span class="min-w-0 flex-1 truncate font-medium">{{ item.file.name }}</span>
-          <UiButton
-            v-if="item.status === 'error' && item.retry"
-            size="sm"
-            variant="ghost"
-            icon="refresh"
-            @click="upload!.retry(item)"
-          >
-            {{ t('media.upload.retry') }}
-          </UiButton>
-          <UiButton
-            v-if="item.status === 'duplicate'"
-            size="sm"
-            variant="ghost"
-            icon="upload"
-            @click="upload!.addDuplicate(item)"
-          >
-            {{ t('media.upload.duplicate_add') }}
-          </UiButton>
-          <UiButton
-            v-if="item.status === 'error' || item.status === 'duplicate'"
-            size="sm"
-            variant="ghost"
-            icon="close"
-            :aria-label="t('media.upload.close')"
-            @click="upload!.dismiss(item)"
-          />
-        </span>
-        <UiProgress
-          v-if="item.status === 'run' || item.status === 'wait'"
-          :value="item.progress"
-          :label="t('media.upload.progress_label', { name: item.file.name })"
-        />
-        <span v-else-if="item.status === 'duplicate'" class="text-warning">{{
-          t('media.upload.duplicate_unknown')
-        }}</span>
-        <span v-else-if="item.error" class="text-danger">{{ item.error }}</span>
-      </li>
-    </ul>
+    <MediaUploadRows v-if="upload" :upload="upload" />
 
     <UiFileDrop ref="fileDrop" :accept="accept" :disabled="!upload" @files="({ files }) => picker.addFiles(files)">
       <template #overlay>{{
@@ -260,23 +250,37 @@ onBeforeUnmount(() => window.clearTimeout(timer));
                 flex: `${mediaRatio(media)} 1 calc(${mediaRatio(media)} * 120px)`,
                 maxWidth: `calc(${mediaRatio(media)} * 240px)`,
               }"
-              :data-selected="chosen?.id === media.id || undefined"
+              :data-selected="isChosen(media) || undefined"
             >
               <button
                 type="button"
                 class="ui-ring grid w-full cursor-pointer gap-1.5 rounded-md text-left"
-                :aria-pressed="chosen?.id === media.id"
-                @click="picker.choose(media)"
-                @dblclick="(picker.choose(media), submit())"
+                :class="isTaken(media) && 'cursor-default!'"
+                :aria-pressed="isChosen(media)"
+                :aria-disabled="isTaken(media) || undefined"
+                @click="onChoose(media)"
+                @dblclick="onDouble(media)"
               >
                 <span
                   class="relative grid place-items-center overflow-hidden rounded-md bg-surface shadow-[inset_0_0_0_1px_rgb(17_17_20/0.06)]"
-                  :class="chosen?.id === media.id && 'bg-primary-soft! shadow-[inset_0_0_0_2px_var(--primary)]!'"
+                  :class="isChosen(media) && 'bg-primary-soft! shadow-[inset_0_0_0_2px_var(--primary)]!'"
                   :style="{ aspectRatio: mediaRatio(media) }"
                 >
-                  <MediaThumb :media="media" />
+                  <MediaThumb :media="media" :class="isTaken(media) && 'opacity-35'" />
                   <span
-                    v-if="chosen?.id === media.id"
+                    v-if="isTaken(media)"
+                    class="absolute bottom-2 left-2 rounded-md bg-image-badge/70 px-2 py-0.5 text-xs font-semibold text-on-image-badge"
+                  >
+                    {{ t('media.picker.taken') }}
+                  </span>
+                  <span
+                    v-else-if="multiple && isChosen(media)"
+                    class="absolute top-2 left-2 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[13px] font-bold text-on-primary tabular-nums"
+                  >
+                    {{ rankOf(media) }}
+                  </span>
+                  <span
+                    v-else-if="isChosen(media)"
                     class="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-primary text-on-primary"
                     aria-hidden="true"
                   >
@@ -307,11 +311,26 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 
     <template #footer>
       <p class="m-0 mr-auto min-w-0 self-center truncate text-[13px] text-fg-muted" aria-live="polite">
-        <template v-if="chosen">{{ t('media.picker.chosen', { title: chosen.title }) }}</template>
+        <template v-if="multiple && selection.length">
+          {{ t('media.picker.selected', { count: selection.length }) }}
+          <template v-if="selection.length >= max">{{ t('media.picker.selected_max') }}</template>
+          <button
+            type="button"
+            class="ui-ring ml-1 cursor-pointer rounded-sm font-semibold text-fg underline underline-offset-2"
+            @click="selection = []"
+          >
+            {{ t('media.picker.clear') }}
+          </button>
+        </template>
+        <template v-else-if="multiple">{{ t('media.picker.hint_many') }}</template>
+        <template v-else-if="chosen">{{ t('media.picker.chosen', { title: chosen.title }) }}</template>
         <template v-else>{{ labels.hint }}</template>
       </p>
       <UiButton size="sm" icon="close" @click="open = false">{{ t('media.picker.cancel') }}</UiButton>
-      <UiButton variant="primary" size="sm" icon="check" :disabled="!chosen" @click="submit">
+      <UiButton v-if="multiple" variant="primary" size="sm" icon="plus" :disabled="!selection.length" @click="submit">
+        {{ t('media.picker.add', { count: selection.length }) }}
+      </UiButton>
+      <UiButton v-else variant="primary" size="sm" icon="check" :disabled="!chosen" @click="submit">
         {{ t('media.picker.submit') }}
       </UiButton>
     </template>

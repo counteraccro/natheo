@@ -75,6 +75,7 @@ final readonly class AdminMediaCollectionProvider implements ProviderInterface
                     [],
                     $this->mediaService->getUrl($media),
                     $this->mediaService->getThumbnailUrl($media),
+                    $this->mediaService->getMediumUrl($media),
                     $this->countUsages($row),
                     $row['authorId'] === null
                         ? null

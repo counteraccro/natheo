@@ -60,6 +60,8 @@ export interface AdminBootstrapOptions {
   /** Pages soumises à validation avant publication (page_validation) */
   pageValidation: boolean;
   media: AdminBootstrapMediaUpload;
+  /** Dossier de la médiathèque où vont les images envoyées depuis un carrousel, dans la langue par défaut du site */
+  carouselFolder: string;
   /** Suppression d'un compte selon les options du site : anonymisation, suppression, ou fermée (null) */
   userDeletion: 'anonymize' | 'delete' | null;
 }

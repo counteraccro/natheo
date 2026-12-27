@@ -133,6 +133,20 @@ export interface FrontThreadTranslate {
   opened: string;
 }
 
+/** Textes d'un carrousel, {number} et {total} étant remplacés par le navigateur */
+export interface FrontCarouselTranslate {
+  previous: string;
+  next: string;
+  previousShort: string;
+  nextShort: string;
+  images: string;
+  show: string;
+  enlarge: string;
+  enlargeShort: string;
+  close: string;
+  position: string;
+}
+
 /** Figure d'une vidéo YouTube ou Dailymotion */
 export interface FrontVideoTranslate {
   /** Nom du lien de lecture, « {title} » et « {provider} » à la place du titre et de l'hébergeur */
@@ -150,4 +164,5 @@ export interface FrontTranslate {
   main: FrontMainTranslate;
   thread: FrontThreadTranslate;
   video: FrontVideoTranslate;
+  carousel: FrontCarouselTranslate;
 }

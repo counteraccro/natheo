@@ -89,16 +89,52 @@ class MediaImageProcessorTest extends TestCase
      */
     public function testThumbnail(): void
     {
-        $large = $this->processor->thumbnail($this->file(TestImage::jpeg(1200, 600, null)), 'image/jpeg');
+        $large = $this->processor->renditions($this->file(TestImage::jpeg(1200, 600, null)), 'image/jpeg')['thumbnail'];
         $size = getimagesizefromstring((string) $large);
         $this->assertSame('image/webp', $size['mime']);
         $this->assertSame([480, 240], [$size[0], $size[1]]);
 
-        $small = $this->processor->thumbnail($this->file(TestImage::png()), 'image/png');
+        $small = $this->processor->renditions($this->file(TestImage::png()), 'image/png')['thumbnail'];
         $size = getimagesizefromstring((string) $small);
         $this->assertSame([40, 20], [$size[0], $size[1]]);
 
-        $this->assertNull($this->processor->thumbnail($this->file('%PDF-1.4'), 'application/pdf'));
+        $this->assertSame(
+            ['thumbnail' => null, 'medium' => null],
+            $this->processor->renditions($this->file('%PDF-1.4'), 'application/pdf'),
+        );
+    }
+
+    /**
+     * La taille intermédiaire tient dans 1600 px ; une image légère ou un GIF n'en a pas
+     * @return void
+     */
+    public function testMedium(): void
+    {
+        $medium = $this->processor->renditions($this->file(TestImage::jpeg(2000, 1000, null)), 'image/jpeg')['medium'];
+        $size = getimagesizefromstring((string) $medium);
+        $this->assertSame('image/webp', $size['mime']);
+        $this->assertSame([1600, 800], [$size[0], $size[1]]);
+
+        $light = $this->file(TestImage::jpeg(1600, 800, null));
+        $this->assertNull($this->processor->renditions($light, 'image/jpeg')['medium']);
+
+        $gif = $this->file(TestImage::gif(2000, 1000));
+        $renditions = $this->processor->renditions($gif, 'image/gif');
+        $this->assertNotNull($renditions['thumbnail']);
+        $this->assertNull($renditions['medium']);
+    }
+
+    /**
+     * Une image lourde de moins de 1600 px garde ses dimensions dans la taille intermédiaire
+     * @return void
+     */
+    public function testMediumOfHeavyImage(): void
+    {
+        $path = $this->file(TestImage::noise(500, 400));
+        $this->assertGreaterThan(300 * 1024, filesize($path));
+
+        $size = getimagesizefromstring((string) $this->processor->renditions($path, 'image/png')['medium']);
+        $this->assertSame([500, 400], [$size[0], $size[1]]);
     }
 
     /**
@@ -107,7 +143,10 @@ class MediaImageProcessorTest extends TestCase
      */
     public function testThumbnailTooLargeForMemory(): void
     {
-        $this->assertNull($this->processor->thumbnail($this->file(TestImage::pngHeader(30000, 30000)), 'image/png'));
+        $this->assertSame(
+            ['thumbnail' => null, 'medium' => null],
+            $this->processor->renditions($this->file(TestImage::pngHeader(30000, 30000)), 'image/png'),
+        );
     }
 
     /**

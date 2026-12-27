@@ -85,6 +85,23 @@ class AdminMediaDeleteTest extends AdminMediaTestCase
     }
 
     /**
+     * Une image présente dans un carrousel n'est pas supprimée
+     * @return void
+     */
+    public function testUsedByCarousel(): void
+    {
+        $this->setAllowDelete(true);
+        $headers = $this->contributorHeaders($user);
+        $media = $this->createTitledMedia(null, $user, 'Plage', [
+            'trashedAt' => new \DateTimeImmutable(),
+            'trashRoot' => true,
+        ]);
+        $this->createCarousel($user, 'Accueil', [$media]);
+
+        $this->assertProblem($this->requestV2('DELETE', '/admin/medias/' . $media->getId(), headers: $headers), 409);
+    }
+
+    /**
      * Le média d'un autre n'est supprimé que par un admin
      * @return void
      */

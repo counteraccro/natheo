@@ -1,0 +1,22 @@
+carousel-themes:
+    format: thumbnails
+    title:
+        fr: 'Les thèmes du site public'
+        en: 'The themes of the public site'
+        es: 'Los temas del sitio público'
+    images:
+        - media: cap-front-horizon
+          caption:
+              fr: 'Natheo-Horizon en mode clair'
+              en: 'Natheo-Horizon in light mode'
+              es: 'Natheo-Horizon en modo claro'
+        - media: cap-front-horizon-dark
+          caption:
+              fr: 'Natheo-Horizon en mode sombre'
+              en: 'Natheo-Horizon in dark mode'
+              es: 'Natheo-Horizon en modo oscuro'
+        - media: cap-front-base
+          caption:
+              fr: 'Natheo-Base'
+              en: 'Natheo-Base'
+              es: 'Natheo-Base'

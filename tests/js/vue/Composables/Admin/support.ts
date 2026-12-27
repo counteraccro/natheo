@@ -92,6 +92,7 @@ export function bootstrap(values: Partial<AdminBootstrap> = {}): AdminBootstrap 
       openComment: true,
       commentWaitValidation: true,
       pageValidation: false,
+      carouselFolder: 'Carrousels',
       media: {
         extensions: ['png', 'jpg', 'pdf', 'mp4'],
         videoExtensions: ['mp4'],

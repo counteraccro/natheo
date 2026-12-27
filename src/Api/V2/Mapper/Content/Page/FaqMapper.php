@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Api\V2\Mapper\Content\Page;
 
+use App\Api\V2\Output\Content\Page\CarouselContent;
 use App\Api\V2\Output\Content\Page\FaqContent;
 use App\Api\V2\Output\Content\Page\FaqContentCategory;
 use App\Api\V2\Output\Content\Page\FaqContentQuestion;
@@ -24,9 +25,10 @@ final readonly class FaqMapper
     /**
      * @param Faq $faq
      * @param array<int, string> $answers réponses HTML indexées par id de question
+     * @param CarouselContent[] $carousels carrousels cités par les réponses
      * @return FaqContent
      */
-    public function map(Faq $faq, array $answers): FaqContent
+    public function map(Faq $faq, array $answers, array $carousels): FaqContent
     {
         $categories = [];
         foreach ($faq->getFaqCategories() as $faqCategory) {
@@ -52,6 +54,10 @@ final readonly class FaqMapper
             );
         }
 
-        return new FaqContent((string) $faq->getFaqTranslationByLocale($this->locale)?->getTitle(), $categories);
+        return new FaqContent(
+            (string) $faq->getFaqTranslationByLocale($this->locale)?->getTitle(),
+            $categories,
+            $carousels,
+        );
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Ressource API v2 d'administration : page ou FAQ qui affiche un média
+ * Ressource API v2 d'administration : page, FAQ ou carrousel qui affiche un média
  */
 
 namespace App\Api\V2\Resource\Admin\Content\Media;
@@ -39,8 +39,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 paginationEnabled: false,
                 errors: [ValidationException::class],
                 openapi: new OpenApiOperation(
-                    summary: 'Les pages et FAQ qui affichent un média',
-                    description: 'En-tête, blocs texte et brouillon des pages, réponses des FAQ ; titre dans la ' .
+                    summary: 'Les pages, FAQ et carrousels qui affichent un média',
+                    description: 'En-tête, blocs texte et brouillon des pages, réponses des FAQ, images des carrousels ; titre dans la ' .
                         'langue de contenu.',
                 ),
                 provider: AdminMediaUsageProvider::class,
@@ -63,8 +63,8 @@ final class AdminMediaUsage
 {
     /**
      * @param string $type endroit de l'usage
-     * @param int $id identifiant de la page ou de la FAQ
-     * @param string|null $title titre de la page ou de la FAQ
+     * @param int $id identifiant de la page, de la FAQ ou du carrousel
+     * @param string|null $title titre de la page, de la FAQ ou du carrousel
      */
     public function __construct(
         #[

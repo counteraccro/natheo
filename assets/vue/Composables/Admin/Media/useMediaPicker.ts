@@ -1,8 +1,8 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * État du sélecteur de médias : dossier ouvert ou recherche, médias d'un type, « Afficher plus », envoi dans le
- * dossier ouvert et média choisi
+ * dossier ouvert, média choisi ou suite de médias choisis
  */
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import { FOLDER_COLLECTION, MEDIA_COLLECTION } from '@/vue/Composables/Admin/Media/useMediaExplorer';
@@ -45,6 +45,15 @@ export interface MediaPickerDeps {
   locale: string;
   /** Envoi dans le dossier ouvert ; absent sans le droit d'ajouter */
   upload?: Omit<MediaUploadDeps, 'api' | 'onUploaded'>;
+  /** Choix de plusieurs médias ; un seul média sans lui */
+  multiple?: MediaPickerMultiple;
+}
+
+export interface MediaPickerMultiple {
+  /** Médias déjà pris, non sélectionnables */
+  taken: () => number[];
+  /** Nombre de médias qu'on peut encore prendre */
+  max: () => number;
 }
 
 export interface MediaPicker {
@@ -57,12 +66,17 @@ export interface MediaPicker {
   hasMore: ComputedRef<boolean>;
   loading: Ref<boolean>;
   chosen: ShallowRef<AdminMedia | null>;
+  /** Médias choisis avec multiple, dans l'ordre du choix */
+  selection: ShallowRef<AdminMedia[]>;
   upload: MediaUpload | null;
   load(): Promise<void>;
   loadMore(): Promise<void>;
   /** Ouvre un dossier (null : racine) et quitte la recherche */
   openFolder(folder: AdminMediaFolderPathItem | null): void;
   choose(media: AdminMedia | null): void;
+  /** Ajoute un média à la suite des choisis, ou l'en retire */
+  toggle(media: AdminMedia): void;
+  isTaken(media: AdminMedia): boolean;
   /** Envoie des fichiers dans le dossier ouvert ; ceux d'un autre type sont ignorés */
   addFiles(files: File[]): void;
 }
@@ -123,6 +137,7 @@ export function createMediaPicker(deps: MediaPickerDeps): MediaPicker {
   const lastPage = ref(1);
   const loading = ref(false);
   const chosen = shallowRef<AdminMedia | null>(null);
+  const selection = shallowRef<AdminMedia[]>([]);
   // Une réponse arrivée après une navigation plus récente est ignorée
   let sequence = 0;
 
@@ -182,12 +197,23 @@ export function createMediaPicker(deps: MediaPickerDeps): MediaPicker {
     search.value = '';
   };
 
+  const isTaken = (media: AdminMedia): boolean => deps.multiple?.taken().includes(media.id) ?? false;
+  const isSelected = (media: AdminMedia): boolean => selection.value.some((item) => item.id === media.id);
+  const select = (media: AdminMedia): void => {
+    if (isTaken(media) || isSelected(media) || selection.value.length >= (deps.multiple?.max() ?? 0)) return;
+    selection.value = [...selection.value, media];
+  };
+  const pick = (media: AdminMedia): void => {
+    if (deps.multiple) select(media);
+    else chosen.value = media;
+  };
+
   const upload = deps.upload
     ? createMediaUpload({
         ...deps.upload,
         api,
         onUploaded(media) {
-          chosen.value = media;
+          pick(media);
           void load();
         },
       })
@@ -202,9 +228,7 @@ export function createMediaPicker(deps: MediaPickerDeps): MediaPicker {
           const id = item.duplicateOf!.id;
           upload.dismiss(item);
           // Relu dans la langue du texte, pour son texte alternatif
-          void api
-            .get<AdminMedia>(`${MEDIA_COLLECTION}/${id}`, { locale: deps.locale })
-            .then((media) => (chosen.value = media));
+          void api.get<AdminMedia>(`${MEDIA_COLLECTION}/${id}`, { locale: deps.locale }).then(pick);
         }
       }
     );
@@ -221,11 +245,17 @@ export function createMediaPicker(deps: MediaPickerDeps): MediaPicker {
     hasMore: computed(() => page.value < lastPage.value),
     loading,
     chosen,
+    selection,
     upload,
     load,
     loadMore,
     openFolder,
     choose: (media) => (chosen.value = media),
+    toggle(media) {
+      if (isSelected(media)) selection.value = selection.value.filter((item) => item.id !== media.id);
+      else select(media);
+    },
+    isTaken,
     addFiles(files) {
       if (!upload) return;
       const accepted = files.filter((file) => acceptsFile(file, deps.type));

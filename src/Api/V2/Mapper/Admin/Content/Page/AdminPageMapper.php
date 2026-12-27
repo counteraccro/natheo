@@ -13,6 +13,8 @@ use App\Api\V2\Output\Admin\Content\Page\AdminPageBlock;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageBlockText;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageCan;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageComments;
+use App\Api\V2\Output\Admin\Content\Page\AdminPageCarousel;
+use App\Api\V2\Output\Admin\Content\Page\AdminPageCarouselBlock;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageFaq;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageFaqBlock;
 use App\Api\V2\Output\Admin\Content\Page\AdminPageLink;
@@ -90,6 +92,9 @@ final readonly class AdminPageMapper
      * @param array<int, array{id: int, name: string, position: int}> $menus menus affichés par la page
      * @param list<array{id: int, label: string, color: string, disabled: bool}> $tags
      * @param array<int, array{id: int, title: string, disabled: bool}> $faqs FAQ des blocs, indexées par id
+     * @param array<int, array{id: int, title: string, disabled: bool, format: string, imageCount: int,
+     *   visibleImageCount: int}> $carousels
+     *   carrousels des blocs, indexés par id
      * @param array{count: int, draft: bool} $state nombre de commentaires et brouillon en cours
      * @param Permissions $permissions
      * @param string|null $menuLock slug de MenuPageLock
@@ -103,6 +108,7 @@ final readonly class AdminPageMapper
         array $menus,
         array $tags,
         array $faqs,
+        array $carousels,
         array $state,
         Permissions $permissions,
         ?string $menuLock,
@@ -134,7 +140,7 @@ final readonly class AdminPageMapper
             (bool) $page->isOpenComment(),
             CommentStatus::tryFrom((int) $page->getRuleComment())?->getSlug() ?? '',
         );
-        $resource->blocks = $this->blocksOf($page, $faqs);
+        $resource->blocks = $this->blocksOf($page, $faqs, $carousels);
         $validator = $page->getValidationUser();
         $resource->validation = $this->validationOf(
             $page,
@@ -257,9 +263,11 @@ final readonly class AdminPageMapper
      * Blocs de la page triés par emplacement, un bloc de type inconnu étant ignoré
      * @param Page $page
      * @param array<int, array{id: int, title: string, disabled: bool}> $faqs
+     * @param array<int, array{id: int, title: string, disabled: bool, format: string, imageCount: int,
+     *   visibleImageCount: int}> $carousels
      * @return AdminPageBlock[]
      */
-    private function blocksOf(Page $page, array $faqs): array
+    private function blocksOf(Page $page, array $faqs, array $carousels): array
     {
         $contents = $page->getPageContents()->toArray();
         usort(
@@ -275,6 +283,7 @@ final readonly class AdminPageMapper
         foreach ($contents as $content) {
             $type = PageContentType::tryFrom((int) $content->getType());
             $faq = $faqs[(int) $content->getTypeId()] ?? null;
+            $carousel = $carousels[(int) $content->getTypeId()] ?? null;
             $value = match ($type) {
                 PageContentType::TEXT => new AdminPageTextBlock($this->textsOf($content)),
                 PageContentType::FAQ => new AdminPageFaqBlock(
@@ -282,6 +291,9 @@ final readonly class AdminPageMapper
                 ),
                 PageContentType::LISTING => new AdminPageListingBlock(
                     PageCategory::tryFrom((int) $content->getTypeId())?->getSlug() ?? '',
+                ),
+                PageContentType::CAROUSEL => new AdminPageCarouselBlock(
+                    $carousel === null ? null : new AdminPageCarousel(...$carousel),
                 ),
                 default => null,
             };

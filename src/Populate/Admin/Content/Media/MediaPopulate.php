@@ -34,6 +34,7 @@ class MediaPopulate
             ->setWidth($file->width)
             ->setHeight($file->height)
             ->setHash($file->hash)
-            ->setHasThumbnail($file->hasThumbnail);
+            ->setHasThumbnail($file->hasThumbnail)
+            ->setHasMedium($file->hasMedium);
     }
 }

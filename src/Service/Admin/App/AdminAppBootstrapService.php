@@ -145,6 +145,11 @@ class AdminAppBootstrapService extends AppAdminService
                 'commentWaitValidation' => $systemOptions->bool(SystemOption::COMMENT_MODERATION),
                 'pageValidation' => $systemOptions->bool(SystemOption::PAGE_VALIDATION),
                 'media' => $this->getMediaUpload(),
+                'carouselFolder' => $this->getTranslator()->trans(
+                    'carousel.images.folder',
+                    domain: 'carousel',
+                    locale: $systemOptions->defaultLanguage(),
+                ),
                 'userDeletion' => $this->adminUserService->getDeletionMode(),
             ],
             'notifications' => [

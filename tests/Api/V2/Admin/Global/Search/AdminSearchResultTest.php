@@ -35,7 +35,7 @@ class AdminSearchResultTest extends AppApiV2TestCase
         $content = $this->createPageContent($byText);
         $this->createPageContentTranslation($content, [
             'locale' => 'fr',
-            'text' => "Début du texte.\n\nUn **ZORGLUB** en gras au milieu.",
+            'text' => "Début du texte.\n\n[[carousel:3]]\n\nUn **ZORGLUB** en gras au milieu.",
         ]);
         $byAuthor = $this->createSearchPage($author, 'Auteur', 'auteur', PageStatus::PUBLISH);
         $this->createSearchPage($user, 'Rien', 'rien', PageStatus::PUBLISH);
@@ -61,7 +61,7 @@ class AdminSearchResultTest extends AppApiV2TestCase
     }
 
     /**
-     * Menus, FAQ, tags, utilisateurs, commentaires et médias, chacun dans son type
+     * Menus, FAQ, carrousels, tags, utilisateurs, commentaires et médias, chacun dans son type
      * @return void
      */
     public function testOtherTypes(): void
@@ -81,6 +81,9 @@ class AdminSearchResultTest extends AppApiV2TestCase
             'title' => 'Une question',
             'answer' => 'La réponse parle de *zorglub*.',
         ]);
+
+        $carousel = $this->createCarousel($user, 'Accueil', [$this->createMedia()]);
+        $this->createCarouselCaption($carousel->getCarouselImages()->first(), 'Une légende zorglub');
 
         $tag = $this->createTag($user);
         $this->createTagTranslation($tag, ['locale' => 'fr', 'label' => 'Zorglub']);
@@ -105,6 +108,10 @@ class AdminSearchResultTest extends AppApiV2TestCase
         $this->assertSame(
             [[$faq->getId(), 'Questions', ['La réponse parle de zorglub.']]],
             $this->results('faq', $headers),
+        );
+        $this->assertSame(
+            [[$carousel->getId(), 'Accueil', ['Une légende zorglub']]],
+            $this->results('carousel', $headers),
         );
         $this->assertSame([[$tag->getId(), 'Zorglub', []]], $this->results('tag', $headers));
         $this->assertSame([[$member->getId(), 'membre', ['zorglub@example.org']]], $this->results('user', $headers));
@@ -183,7 +190,7 @@ class AdminSearchResultTest extends AppApiV2TestCase
         $this->createPageContentTranslation($this->createPageContent($page), ['locale' => 'fr', 'text' => 'zorglub']);
         $connection = $this->container->get(Connection::class);
 
-        foreach (['page', 'menu', 'faq', 'tag', 'user', 'comment', 'media'] as $type) {
+        foreach (['page', 'menu', 'faq', 'carousel', 'tag', 'user', 'comment', 'media'] as $type) {
             $path = '/admin/search_results?sql=true&q=' . 'zorglub' . '&type=' . $type;
             $content = $this->decode($this->requestV2('GET', $path, headers: $headers));
             $rows = $connection->executeQuery($content['sql'])->fetchAllAssociative();

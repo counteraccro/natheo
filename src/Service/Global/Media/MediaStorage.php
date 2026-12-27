@@ -69,9 +69,14 @@ class MediaStorage
             $this->writeFile($this->servedFilesystem(), $key, $workPath);
 
             try {
-                $thumbnail = $isImage ? $this->imageProcessor->thumbnail($workPath, $mimeType) : null;
+                $renditions = $isImage ? $this->imageProcessor->renditions($workPath, $mimeType) : [];
+                $thumbnail = $renditions['thumbnail'] ?? null;
+                $medium = $renditions['medium'] ?? null;
                 if ($thumbnail !== null) {
                     $this->servedFilesystem()->write(MediaStorageConfig::thumbnailKey($key), $thumbnail);
+                }
+                if ($medium !== null) {
+                    $this->servedFilesystem()->write(MediaStorageConfig::mediumKey($key), $medium);
                 }
             } catch (\Throwable $exception) {
                 $this->delete($key);
@@ -86,6 +91,7 @@ class MediaStorage
                 $dimensions[0] ?? null,
                 $dimensions[1] ?? null,
                 $thumbnail !== null,
+                $medium !== null,
             );
         } finally {
             @unlink($workPath);
@@ -141,6 +147,7 @@ class MediaStorage
         foreach ([$this->servedFilesystem(), $this->trashFilesystem()] as $filesystem) {
             $filesystem->delete($key);
             $filesystem->delete(MediaStorageConfig::thumbnailKey($key));
+            $filesystem->delete(MediaStorageConfig::mediumKey($key));
         }
     }
 
@@ -253,7 +260,7 @@ class MediaStorage
      */
     private function transfer(string $key, FilesystemOperator $from, FilesystemOperator $to): void
     {
-        foreach ([$key, MediaStorageConfig::thumbnailKey($key)] as $path) {
+        foreach ([$key, MediaStorageConfig::thumbnailKey($key), MediaStorageConfig::mediumKey($key)] as $path) {
             if (!$from->fileExists($path)) {
                 continue;
             }

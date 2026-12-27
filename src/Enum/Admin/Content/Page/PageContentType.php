@@ -27,4 +27,9 @@ enum PageContentType: int
      * Type listing pour les pages contents
      */
     case LISTING = 3;
+
+    /**
+     * Type carrousel pour les pages contents
+     */
+    case CAROUSEL = 4;
 }

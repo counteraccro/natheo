@@ -28,6 +28,7 @@ class TranslationKeyConventionTest extends TestCase
         'api_doc',
         'api_token',
         'command',
+        'carousel',
         'comment',
         'dashboard',
         'database_manager',

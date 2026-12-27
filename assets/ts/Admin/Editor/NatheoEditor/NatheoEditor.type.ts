@@ -13,7 +13,7 @@ import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 /**
  * Groupe d'une commande, dans lequel le rendu la range : heading (paragraphe et titres), block (citation, code),
  * table (commandes affichées dans un tableau), imageSize et imageAlign (commandes d'une image sélectionnée), video
- * (commandes d'une vidéo sélectionnée)
+ * (commandes d'une vidéo sélectionnée), carousel (commandes d'un carrousel sélectionné)
  */
 export type NatheoEditorGroup =
   | 'history'
@@ -26,6 +26,7 @@ export type NatheoEditorGroup =
   | 'imageSize'
   | 'imageAlign'
   | 'video'
+  | 'carousel'
   | 'keyword'
   | 'other';
 
@@ -52,6 +53,8 @@ export interface NatheoEditorCommand {
   isEnabled?: (editor: Editor) => boolean;
   /** Commande montrée seulement selon la position du curseur ; son raccourci n'agit qu'à ces positions */
   visible?: (editor: Editor) => boolean;
+  /** Opération de l'API sans laquelle la commande est masquée, le contenu déjà écrit restant lu et gardé */
+  operation?: string;
   /** Nom du nœud dont le double-clic ouvre la fenêtre du module (commande sans run) */
   doubleClick?: string;
 }
@@ -71,6 +74,8 @@ export interface NatheoEditorContext {
   props: AdminEditorProps;
   /** Traducteur des textes affichés dans le contenu, absent hors de la vue */
   t?: NatheoEditorTranslate;
+  /** Droit sur une opération de l'API, toutes permises sans lui */
+  can?: (operation: string) => boolean;
 }
 
 /** Module de Natheo-Editor (module.ts de son dossier) */

@@ -18,6 +18,7 @@ use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Metadata\AcceptLanguageParameter;
 use App\Api\V2\Metadata\EnumSlugPropertyMetadataFactory;
 use App\Api\V2\Metadata\LocaleParameter;
+use App\Api\V2\Output\Content\Page\CarouselContent;
 use App\Api\V2\Output\Content\Page\FaqContent;
 use App\Api\V2\Output\Content\Page\ListingContent;
 use App\Api\V2\Output\Content\Page\TextContent;
@@ -34,7 +35,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 errors: [NotFoundException::class, ValidationException::class],
                 requirements: ['id' => '\d+'],
                 openapi: new OpenApiOperation(
-                    summary: 'Le rendu d\'un bloc : HTML (text), questions (faq) ou catégorie à lister (listing)',
+                    summary: 'Le rendu d\'un bloc : HTML (text), questions (faq), catégorie à lister (listing) ou images (carousel)',
                 ),
                 normalizationContext: ['groups' => ['page_content:read']],
                 security: "is_granted('ROLE_READ_API')",
@@ -51,7 +52,7 @@ final class PageContent
     public int $id = 0;
 
     /**
-     * Type de bloc : text, faq, listing
+     * Type de bloc : text, faq, listing, carousel
      */
     #[
         ApiProperty(
@@ -70,9 +71,10 @@ final class PageContent
     public int $position = 0;
 
     /**
-     * Selon le type du bloc : TextContent (text), FaqContent (faq) ou ListingContent (listing)
+     * Selon le type du bloc : TextContent (text), FaqContent (faq), ListingContent (listing) ou CarouselContent
+     * (carousel)
      */
     #[ApiProperty(genId: false, required: true)]
     #[Groups(['page_content:read'])]
-    public TextContent|FaqContent|ListingContent|null $content = null;
+    public TextContent|FaqContent|ListingContent|CarouselContent|null $content = null;
 }

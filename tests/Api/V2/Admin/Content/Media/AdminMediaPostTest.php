@@ -79,6 +79,25 @@ class AdminMediaPostTest extends AdminMediaTestCase
     }
 
     /**
+     * Une grande image reçoit l'adresse de sa taille intermédiaire
+     * @return void
+     */
+    public function testUploadLargeImage(): void
+    {
+        $response = $this->upload(
+            '/admin/medias',
+            [],
+            ['file' => $this->uploadedFile(TestImage::jpeg(2000, 1000, null), 'grande.jpg')],
+            $this->contributorHeaders(),
+        );
+        $this->assertEquals(201, $response->getStatusCode(), (string) $response->getContent());
+        $content = $this->decode($response);
+        $this->assertSame(2000, $content['width']);
+        $this->assertStringContainsString('/medium/', $content['mediumUrl']);
+        $this->assertStringEndsWith('.webp', $content['mediumUrl']);
+    }
+
+    /**
      * Vidéo : dimensions et durée lues par le navigateur, couverture réencodée en miniature
      * @return void
      */

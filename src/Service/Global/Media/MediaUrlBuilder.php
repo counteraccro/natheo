@@ -54,4 +54,14 @@ class MediaUrlBuilder
     {
         return $this->configResolver->resolve()->url(MediaStorageConfig::thumbnailKey($key));
     }
+
+    /**
+     * URL de la taille intermédiaire d'une image
+     * @param string $key clé du fichier dans le stockage
+     * @return string
+     */
+    public function mediumUrl(string $key): string
+    {
+        return $this->configResolver->resolve()->url(MediaStorageConfig::mediumKey($key));
+    }
 }

@@ -87,6 +87,38 @@ class TestImage
     }
 
     /**
+     * GIF à une image
+     * @param int $width
+     * @param int $height
+     * @return string
+     */
+    public static function gif(int $width = 40, int $height = 20): string
+    {
+        ob_start();
+        imagegif(self::image($width, $height));
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * PNG de pixels aléatoires, lourd malgré ses petites dimensions
+     * @param int $width
+     * @param int $height
+     * @return string
+     */
+    public static function noise(int $width, int $height): string
+    {
+        $image = imagecreatetruecolor($width, $height);
+        for ($x = 0; $x < $width; $x++) {
+            for ($y = 0; $y < $height; $y++) {
+                imagesetpixel($image, $x, $y, random_int(0, 0xffffff));
+            }
+        }
+        ob_start();
+        imagepng($image);
+        return (string) ob_get_clean();
+    }
+
+    /**
      * PNG réduit à sa signature et à son en-tête : dimensions annoncées sans pixels à décoder
      * @param int $width
      * @param int $height
