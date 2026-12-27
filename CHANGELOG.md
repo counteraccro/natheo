@@ -186,6 +186,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Logs : en production, le log principal (`var/log/prod-<date>.log`) ne garde que les requêtes en erreur, avec les messages qui les précèdent, et n'est plus recopié sur la sortie d'erreur du serveur ([#611](https://github.com/counteraccro/natheo/issues/611))
 - Back-office : le menu utilisateur propose de nouveau « Voir le site », ouvert dans un nouvel onglet, vers l'adresse du site des options système ou, tant qu'elle n'est pas renseignée, vers l'accueil du site. Le logo et le lien « Accueil » de la page de connexion suivent la même adresse ([#628](https://github.com/counteraccro/natheo/issues/628))
 - Site public : une page de contenu inconnue ou non publiée répond 404 au lieu de 200, avec le message du thème. Les métas SEO ne sont plus répétées quand le slug est le même dans plusieurs langues ([#618](https://github.com/counteraccro/natheo/issues/618))
+- FAQ : une FAQ affichée seulement par le brouillon d'une page ne peut plus être supprimée (409), et le nombre de pages de la liste compte les brouillons ([#640](https://github.com/counteraccro/natheo/issues/640))
 
 ### Sécurité
 
