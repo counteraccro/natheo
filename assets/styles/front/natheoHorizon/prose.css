@@ -11,6 +11,7 @@
 @layer components {
     .nh-prose {
         max-width: 70ch;
+        overflow-wrap: break-word;
 
         /* Vidéos */
         --video-bg: var(--night);
