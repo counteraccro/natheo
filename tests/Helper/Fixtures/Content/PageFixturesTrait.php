@@ -401,4 +401,19 @@ trait PageFixturesTrait
         $this->persistAndFlush($draft);
         return $draft;
     }
+
+    /**
+     * Brouillon d'une page réduit à un bloc
+     * @param Page $page
+     * @param array<string, mixed> $content contenu du bloc
+     * @return PageDraft
+     */
+    public function createPageBlockDraft(Page $page, array $content): PageDraft
+    {
+        $draft = (new PageDraft())
+            ->setPage($this->em->find(Page::class, $page->getId()))
+            ->setData(['blocks' => [['content' => $content]]]);
+        $this->persistAndFlush($draft);
+        return $draft;
+    }
 }

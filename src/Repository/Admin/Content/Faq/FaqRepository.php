@@ -10,10 +10,10 @@ use App\Entity\Admin\Content\Faq\FaqCategoryTranslation;
 use App\Entity\Admin\Content\Faq\FaqQuestion;
 use App\Entity\Admin\Content\Faq\FaqQuestionTranslation;
 use App\Entity\Admin\Content\Faq\FaqTranslation;
-use App\Entity\Admin\Content\Page\PageContent;
 use App\Enum\Admin\Content\Page\PageContentType;
 use App\Repository\Trait\AdminCollectionQueryTrait;
 use App\Repository\Trait\LikeQueryTrait;
+use App\Repository\Trait\PageUsageQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -34,6 +34,7 @@ class FaqRepository extends ServiceEntityRepository
     use LikeQueryTrait;
     use TranslatedFieldQueryTrait;
     use AdminSearchQueryTrait;
+    use PageUsageQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -90,12 +91,9 @@ class FaqRepository extends ServiceEntityRepository
                     FaqQuestion::class .
                     ' question JOIN question.faqCategory question_category' .
                     ' WHERE question_category.faq = faq) AS questionCount',
-                '(SELECT COUNT(DISTINCT IDENTITY(page_content.page)) FROM ' .
-                    PageContent::class .
-                    ' page_content WHERE page_content.type = :faq_type AND page_content.typeId = faq.id) AS pageCount',
+                $this->getPageCountDql(PageContentType::FAQ, 'faq.id') . ' AS pageCount',
             )
-            ->leftJoin('faq.user', 'author')
-            ->setParameter('faq_type', PageContentType::FAQ->value);
+            ->leftJoin('faq.user', 'author');
 
         $title = $this->joinTranslatedField($qb, 'faq.faqTranslations', 'title', $locale, $defaultLocale);
         $qb->addSelect($title . ' AS title');
@@ -114,6 +112,21 @@ class FaqRepository extends ServiceEntityRepository
             'faq.user',
             orderFields: ['title' => 'title'],
         );
+    }
+
+    /**
+     * Nombre de pages, brouillons compris, qui affichent une FAQ
+     * @param int $id
+     * @return int
+     */
+    public function countPages(int $id): int
+    {
+        return (int) $this->createQueryBuilder('faq')
+            ->select($this->getPageCountDql(PageContentType::FAQ, 'faq.id'))
+            ->where('faq.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**

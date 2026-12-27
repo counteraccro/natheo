@@ -36,10 +36,10 @@ class AdminCarouselUsageTest extends AdminCarouselTestCase
         $this->assertSame(1, $this->pageCount($carousel, $headers));
         $this->assertRefused($carousel, $headers, '1 page');
 
-        $draft = $this->addDraft($page, ['carousel' => $carousel->getId()]);
+        $draft = $this->createPageBlockDraft($page, ['carousel' => $carousel->getId()]);
         $this->assertSame(1, $this->pageCount($carousel, $headers));
 
-        $this->addDraft($this->createPage(), ['carousel' => $carousel->getId()]);
+        $this->createPageBlockDraft($this->createPage(), ['carousel' => $carousel->getId()]);
         $this->assertSame(2, $this->pageCount($carousel, $headers));
 
         $draft = $this->em->find(PageDraft::class, $draft->getId());
@@ -62,7 +62,7 @@ class AdminCarouselUsageTest extends AdminCarouselTestCase
 
         $page = $this->createPage();
         $this->createPageContent($page, ['type' => PageContentType::FAQ->value, 'typeId' => $id]);
-        $this->addDraft($page, [
+        $this->createPageBlockDraft($page, [
             'faq' => $id,
             'carousel' => $id * 10,
             'translations' => [['locale' => 'fr', 'text' => '{"carousel": ' . $id . ', "carousel":' . $id . '}']],
@@ -93,7 +93,7 @@ class AdminCarouselUsageTest extends AdminCarouselTestCase
         $this->addBlock($page, $carousel);
         $this->assertSame(1, $this->pageCount($carousel, $headers));
 
-        $this->addDraft($this->createPage(), [
+        $this->createPageBlockDraft($this->createPage(), [
             'translations' => [['locale' => 'fr', 'text' => "Texte\n\n[[carousel:" . $id . ']]']],
         ]);
         $this->assertSame(2, $this->pageCount($carousel, $headers));
@@ -194,21 +194,5 @@ class AdminCarouselUsageTest extends AdminCarouselTestCase
             'type' => PageContentType::TEXT->value,
         ]);
         $this->createPageContentTranslation($block, ['locale' => $locale, 'text' => $text]);
-    }
-
-    /**
-     * Brouillon d'une page avec un seul bloc
-     * @param Page $page
-     * @param array<string, mixed> $content contenu du bloc
-     * @return PageDraft
-     */
-    private function addDraft(Page $page, array $content): PageDraft
-    {
-        $draft = (new PageDraft())
-            ->setPage($this->em->find(Page::class, $page->getId()))
-            ->setData(['blocks' => [['content' => $content]]]);
-        $this->em->persist($draft);
-        $this->em->flush();
-        return $draft;
     }
 }
