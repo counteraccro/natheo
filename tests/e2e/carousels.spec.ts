@@ -7,7 +7,7 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { storageState } from './accounts';
-import { SITE_THEMES, chooseSiteTheme } from './siteThemes';
+import { chooseSiteTheme, siteThemes } from './siteThemes';
 import { currentTheme, labelFor } from './themes';
 import { CAROUSEL_LIST, FAQ_LIST } from './themes/theme';
 
@@ -158,7 +158,7 @@ test.describe('super administrateur', () => {
     await dialog(page).getByRole('button', { name: 'Publier' }).click();
     await expect(toasts(page)).toContainText('publiée.');
 
-    for (const theme of SITE_THEMES) {
+    for (const theme of await siteThemes(page)) {
       await chooseSiteTheme(page, theme);
       await page.goto(`/fr/page/${slug}`);
       const carousel = page.getByRole('region', { name: 'Carrousel Interne' });
@@ -223,7 +223,7 @@ test.describe('super administrateur', () => {
     await dialog(page).getByRole('button', { name: 'Publier' }).click();
     await expect(toasts(page)).toContainText('publiée.');
 
-    for (const theme of SITE_THEMES) {
+    for (const theme of await siteThemes(page)) {
       await chooseSiteTheme(page, theme);
       await page.goto(`/fr/page/${slug}`);
       const carousels = page.getByRole('region', { name: 'Carrousel Interne' });
