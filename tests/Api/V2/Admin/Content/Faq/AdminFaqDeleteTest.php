@@ -9,10 +9,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Api\V2\Admin\Content\Faq;
 
+use App\Api\V2\Resource\Admin\Content\Faq\AdminFaq;
 use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Faq\FaqQuestion;
-use App\Entity\Admin\Content\Page\Page;
-use App\Entity\Admin\Content\Page\PageDraft;
 use App\Enum\Admin\Content\Page\PageContentType;
 
 class AdminFaqDeleteTest extends AdminFaqTestCase
@@ -54,14 +53,14 @@ class AdminFaqDeleteTest extends AdminFaqTestCase
         $headers = $this->contributorHeaders($user);
         $faq = $this->createTitledFaq($user, 'Produit');
 
-        $this->addDraft($this->createPage(), ['faq' => $faq->getId(), 'category' => null]);
+        $this->createPageBlockDraft($this->createPage(), ['faq' => $faq->getId(), 'category' => null]);
         $this->assertUsed($faq, 1, $headers);
 
         $page = $this->createPage();
         $this->createPageContent($page, ['type' => PageContentType::FAQ->value, 'typeId' => $faq->getId()]);
         $this->assertUsed($faq, 2, $headers);
 
-        $this->addDraft($page, ['faq' => $faq->getId(), 'category' => null]);
+        $this->createPageBlockDraft($page, ['faq' => $faq->getId(), 'category' => null]);
         $this->assertUsed($faq, 2, $headers);
     }
 
@@ -75,7 +74,7 @@ class AdminFaqDeleteTest extends AdminFaqTestCase
         $headers = $this->contributorHeaders($user);
         $faq = $this->createTitledFaq($user, 'Produit');
         $id = (int) $faq->getId();
-        $this->addDraft($this->createPage(), ['faq' => $id * 10, 'carousel' => $id]);
+        $this->createPageBlockDraft($this->createPage(), ['faq' => $id * 10, 'carousel' => $id]);
 
         $response = $this->requestV2('DELETE', '/admin/faqs/' . $id, headers: $headers);
         $this->assertEquals(204, $response->getStatusCode());
@@ -119,30 +118,18 @@ class AdminFaqDeleteTest extends AdminFaqTestCase
     private function assertUsed(Faq $faq, int $count, array $headers): void
     {
         $list = $this->decode($this->requestV2('GET', '/admin/faqs', headers: $headers));
+        $this->assertMatchesResourceCollectionJsonSchema(AdminFaq::class);
         $this->assertSame([$count], array_column($list['member'], 'pageCount'));
 
         $path = '/admin/faqs/' . $faq->getId();
-        $this->assertSame($count, $this->decode($this->requestV2('GET', $path, headers: $headers))['pageCount']);
+        $item = $this->decode($this->requestV2('GET', $path, headers: $headers));
+        $this->assertMatchesResourceItemJsonSchema(AdminFaq::class);
+        $this->assertSame($count, $item['pageCount']);
 
         $content = $this->assertProblem($this->requestV2('DELETE', $path, headers: $headers), 409);
         $this->assertSame(
             $this->translator->trans('faq.error.delete.used', ['nb' => $count], 'faq'),
             $content['detail'],
         );
-    }
-
-    /**
-     * Brouillon d'une page avec un seul bloc
-     * @param Page $page
-     * @param array<string, mixed> $content contenu du bloc
-     * @return void
-     */
-    private function addDraft(Page $page, array $content): void
-    {
-        $draft = (new PageDraft())
-            ->setPage($this->em->find(Page::class, $page->getId()))
-            ->setData(['blocks' => [['content' => $content]]]);
-        $this->em->persist($draft);
-        $this->em->flush();
     }
 }
