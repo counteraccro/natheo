@@ -127,6 +127,11 @@
         border-bottom: 1px solid var(--line);
     }
 
+    /* Avec break-word, un code long élargirait sa colonne */
+    .nh-prose :where(td, th) code {
+        overflow-wrap: anywhere;
+    }
+
     .nh-prose hr {
         border-top: 1px solid var(--line);
     }

@@ -5,14 +5,16 @@
  */
 import { expect, test } from '@playwright/test';
 import { storageState } from './accounts';
-import { SITE_THEMES, chooseSiteTheme } from './siteThemes';
+import { chooseSiteTheme, siteThemes } from './siteThemes';
 
 test.use({ storageState: storageState('admin') });
 
 test('un code long ne fait pas déborder la page sur mobile', async ({ page }) => {
   test.skip(test.info().project.name !== 'natheo_studio', 'Le site public ne dépend pas du thème du back-office');
   const desktop = page.viewportSize()!;
-  for (const theme of SITE_THEMES) {
+  const themes = await siteThemes(page);
+  expect(themes.length).toBeGreaterThan(1);
+  for (const theme of themes) {
     await page.setViewportSize(desktop);
     await chooseSiteTheme(page, theme);
     await page.setViewportSize({ width: 375, height: 812 });
@@ -22,7 +24,9 @@ test('un code long ne fait pas déborder la page sur mobile', async ({ page }) =
     await expect(block).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), theme).toBe(375);
     expect(await block.evaluate((element) => element.scrollWidth > element.clientWidth), theme).toBe(true);
-    const inline = (await page.locator('p > code').boundingBox())!;
-    expect(inline.x + inline.width, theme).toBeLessThanOrEqual(375);
+    for (const inline of [page.locator('p > code'), page.locator('td > code')]) {
+      const box = (await inline.boundingBox())!;
+      expect(box.x + box.width, theme).toBeLessThanOrEqual(375);
+    }
   }
 });

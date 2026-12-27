@@ -285,7 +285,7 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
     }
 
     /**
-     * Page dont le texte a un code en ligne et un bloc de code plus larges qu'un écran de mobile
+     * Page dont le texte a un code plus large qu'un écran de mobile : en ligne, dans un tableau et dans un bloc
      * @param User $user
      * @return void
      */
@@ -298,7 +298,9 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         foreach ($this->locales as $locale) {
             $this->createPageContentTranslation($content, [
                 'locale' => $locale,
-                'text' => "Variable `$code` à renseigner.\n\n```\n$code\n```",
+                'text' =>
+                    "Variable `$code` à renseigner.\n\n| Variable | Rôle |\n|---|---|\n| `$code` | Base de données |" .
+                    "\n\n```\n$code\n```",
             ]);
         }
     }
