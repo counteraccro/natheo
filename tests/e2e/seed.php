@@ -113,6 +113,7 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
         // Une page à archiver par thème du back-office
         $this->createTitledPage($users['admin'], 'Archivage Studio', 'archivage-studio');
         $this->createTitledPage($users['admin'], 'Archivage Atelier', 'archivage-atelier');
+        $this->createCodePage($users['admin']);
         $this->createNotifications($users['admin']);
         $this->createLogs($used, $users['admin'], $users['contributor']);
         $this->createBackups();
@@ -281,6 +282,25 @@ $seeder = new class ($kernel->getContainer()->get('test.service_container')) {
             ]);
         }
         return $page;
+    }
+
+    /**
+     * Page dont le texte a un code en ligne et un bloc de code plus larges qu'un écran de mobile
+     * @param User $user
+     * @return void
+     */
+    private function createCodePage(User $user): void
+    {
+        $code = 'DATABASE_URL=' . str_repeat('abcdefghij', 10);
+        $content = $this->createPageContent($this->createTitledPage($user, 'Code long', 'code-long'), [
+            'type' => PageContentType::TEXT->value,
+        ]);
+        foreach ($this->locales as $locale) {
+            $this->createPageContentTranslation($content, [
+                'locale' => $locale,
+                'text' => "Variable `$code` à renseigner.\n\n```\n$code\n```",
+            ]);
+        }
     }
 
     /**
