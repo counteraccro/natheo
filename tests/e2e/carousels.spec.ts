@@ -7,6 +7,7 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { storageState } from './accounts';
+import { chooseSiteTheme, siteThemes } from './siteThemes';
 import { currentTheme, labelFor } from './themes';
 import { CAROUSEL_LIST, FAQ_LIST } from './themes/theme';
 
@@ -129,17 +130,6 @@ test.describe('contributeur', () => {
 test.describe('super administrateur', () => {
   test.use({ storageState: storageState('superAdmin') });
 
-  /**
-   * Choisit le thème du site public
-   */
-  const chooseTheme = async (page: Page, theme: string): Promise<void> => {
-    await page.goto('/admin/fr/system-options?category=site');
-    const field = page.getByRole('combobox', { name: /^Thème du site/ });
-    if ((await field.locator('option:checked').innerText()).includes(theme)) return;
-    await field.selectOption({ label: theme });
-    await expect(page.getByText('Enregistré', { exact: true })).toBeVisible();
-  };
-
   test('carrousel ajouté à une page, parcouru au clavier dans chaque thème, puis suppression refusée', async ({
     page,
   }) => {
@@ -168,8 +158,8 @@ test.describe('super administrateur', () => {
     await dialog(page).getByRole('button', { name: 'Publier' }).click();
     await expect(toasts(page)).toContainText('publiée.');
 
-    for (const theme of ['Natheo-Base', 'StormFront', 'Natheo-Horizon']) {
-      await chooseTheme(page, theme);
+    for (const theme of await siteThemes(page)) {
+      await chooseSiteTheme(page, theme);
       await page.goto(`/fr/page/${slug}`);
       const carousel = page.getByRole('region', { name: 'Carrousel Interne' });
       const list = carousel.getByRole('list', { name: 'Images' });
@@ -233,8 +223,8 @@ test.describe('super administrateur', () => {
     await dialog(page).getByRole('button', { name: 'Publier' }).click();
     await expect(toasts(page)).toContainText('publiée.');
 
-    for (const theme of ['Natheo-Base', 'StormFront', 'Natheo-Horizon']) {
-      await chooseTheme(page, theme);
+    for (const theme of await siteThemes(page)) {
+      await chooseSiteTheme(page, theme);
       await page.goto(`/fr/page/${slug}`);
       const carousels = page.getByRole('region', { name: 'Carrousel Interne' });
       await expect(carousels).toHaveCount(1);

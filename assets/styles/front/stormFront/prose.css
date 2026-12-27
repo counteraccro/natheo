@@ -13,6 +13,7 @@
         max-width: 680px;
         font-size: 1.125rem;
         line-height: 1.7;
+        overflow-wrap: break-word;
 
         /* Vidéos */
         --video-bg: var(--rail);
@@ -114,6 +115,11 @@
         text-align: left;
         padding: 0.6rem 0.8rem;
         border-bottom: 1px solid var(--line);
+    }
+
+    /* Avec break-word, un code long élargirait sa colonne */
+    .sf-prose :where(td, th) code {
+        overflow-wrap: anywhere;
     }
 
     .sf-prose hr {
