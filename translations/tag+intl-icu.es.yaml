@@ -3,7 +3,7 @@ tag.error.not_found: Esta etiqueta no existe o ha sido eliminada.
 tag.error.label.blank: El nombre de la etiqueta no puede estar vacío.
 tag.error.label.length: El nombre de la etiqueta no puede superar los 255 caracteres.
 tag.error.color: 'El color debe tener el formato #rrggbb.'
-tag.error.delete_used: 'Esta etiqueta se utiliza en {count, plural, one {# página} other {# páginas}}, no se puede eliminar. Corrija su nombre o retírela de esas páginas.'
+tag.error.delete_used: 'Esta etiqueta se utiliza en {count, plural, one {# página} other {# páginas}} (borradores incluidos), no se puede eliminar. Corrija su nombre o retírela de esas páginas.'
 tag.error.translations_required: 'Indique al menos un nombre.'
 tag.error.locale: 'Idioma no admitido: {locale}.'
 tag.error.locale_duplicate: 'El idioma {locale} se envía dos veces.'
@@ -14,7 +14,7 @@ tag.collection.column_id: 'ID'
 tag.collection.column_label: 'Nombre'
 tag.collection.column_pages: 'Páginas'
 tag.collection.column_updated_at: 'Actualización'
-tag.collection.description: 'Las etiquetas agrupan las páginas por tema. Una etiqueta asociada a una página no se puede eliminar.'
+tag.collection.description: 'Las etiquetas agrupan las páginas por tema. Una etiqueta asociada a una página, incluso en borrador, no se puede eliminar.'
 tag.collection.title: 'Gestión de etiquetas'
 tag.dialog.confirm_delete: '¿Eliminar la etiqueta «{label}»?'
 tag.dialog.confirm_disable: '¿Desactivar la etiqueta «{label}»?'

@@ -18,6 +18,7 @@ export interface AdminTag {
   disabled: boolean;
   /** Lecture d'un élément seulement */
   translations: AdminTagTranslation[];
+  /** Pages rattachées, brouillons compris */
   pageCount: number;
   author: ScreenAuthor | null;
   createdAt: string | null;

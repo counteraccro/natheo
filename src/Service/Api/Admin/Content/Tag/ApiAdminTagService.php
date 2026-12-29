@@ -116,10 +116,10 @@ class ApiAdminTagService extends AppApiService
     }
 
     /**
-     * Supprime un tag qui n'est rattaché à aucune page
+     * Supprime un tag qui n'est rattaché à aucune page ni à aucun brouillon
      * @param Tag $tag
      * @return void
-     * @throws ConflictException si le tag est rattaché à une page
+     * @throws ConflictException si le tag est rattaché à une page ou à un brouillon
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -136,6 +136,7 @@ class ApiAdminTagService extends AppApiService
     }
 
     /**
+     * Nombre de pages, brouillons compris, auxquelles le tag est rattaché
      * @param Tag $tag
      * @return int
      * @throws ContainerExceptionInterface

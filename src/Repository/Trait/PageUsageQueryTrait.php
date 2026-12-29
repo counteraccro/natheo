@@ -3,8 +3,8 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
- * Nombre de pages qui affichent un contenu, en ligne ou dans leur brouillon
+ * @version 1.2
+ * Nombre de pages qui utilisent un contenu, en ligne ou dans leur brouillon
  */
 
 namespace App\Repository\Trait;
@@ -53,19 +53,36 @@ trait PageUsageQueryTrait
             );
         }
 
+        return $this->buildPageCountDql(
+            sprintf(
+                'EXISTS (SELECT usage_content.id FROM %s usage_content' .
+                    ' WHERE usage_content.page = usage_page AND usage_content.type = %d AND usage_content.typeId = %s)%s',
+                PageContent::class,
+                $type->value,
+                $id,
+                $textCondition,
+            ),
+            implode(' OR ', $draftConditions),
+        );
+    }
+
+    /**
+     * Sous-requête DQL du nombre de pages qui remplissent une condition, en ligne ou dans leur brouillon. Une page
+     * compte une seule fois
+     * @param string $pageCondition condition DQL sur `usage_page`
+     * @param string $draftCondition condition DQL sur `usage_draft`
+     * @return string
+     */
+    private function buildPageCountDql(string $pageCondition, string $draftCondition): string
+    {
         return sprintf(
-            '(SELECT COUNT(usage_page.id) FROM %s usage_page' .
-                ' WHERE EXISTS (SELECT usage_content.id FROM %s usage_content' .
-                ' WHERE usage_content.page = usage_page AND usage_content.type = %d AND usage_content.typeId = %s)%s' .
+            '(SELECT COUNT(usage_page.id) FROM %s usage_page WHERE %s' .
                 ' OR EXISTS (SELECT usage_draft.id FROM %s usage_draft' .
                 ' WHERE usage_draft.page = usage_page AND (%s)))',
             Page::class,
-            PageContent::class,
-            $type->value,
-            $id,
-            $textCondition,
+            $pageCondition,
             PageDraft::class,
-            implode(' OR ', $draftConditions),
+            $draftCondition,
         );
     }
 }

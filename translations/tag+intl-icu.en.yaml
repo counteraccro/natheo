@@ -3,7 +3,7 @@ tag.error.not_found: This tag does not exist or has been deleted.
 tag.error.label.blank: The tag label cannot be empty.
 tag.error.label.length: The tag label cannot exceed 255 characters.
 tag.error.color: 'The color must use the #rrggbb format.'
-tag.error.delete_used: 'This tag is used by {count, plural, one {# page} other {# pages}}, it cannot be deleted. Fix its label instead or remove it from those pages.'
+tag.error.delete_used: 'This tag is used by {count, plural, one {# page} other {# pages}} (drafts included), it cannot be deleted. Fix its label instead or remove it from those pages.'
 tag.error.translations_required: 'Enter at least one label.'
 tag.error.locale: 'Unsupported language: {locale}.'
 tag.error.locale_duplicate: 'The language {locale} is sent twice.'
@@ -14,7 +14,7 @@ tag.collection.column_id: 'ID'
 tag.collection.column_label: 'Label'
 tag.collection.column_pages: 'Pages'
 tag.collection.column_updated_at: 'Updated'
-tag.collection.description: 'Tags group pages by topic. A tag attached to a page cannot be deleted.'
+tag.collection.description: 'Tags group pages by topic. A tag attached to a page, even in a draft, cannot be deleted.'
 tag.collection.title: 'Tag management'
 tag.dialog.confirm_delete: 'Delete the tag "{label}"?'
 tag.dialog.confirm_disable: 'Disable the tag "{label}"?'
