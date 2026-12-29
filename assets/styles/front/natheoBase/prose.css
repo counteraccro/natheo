@@ -9,6 +9,10 @@
 @import '../text-carousel.css';
 
 @layer components {
+    .natheo-base-content {
+        overflow-wrap: break-word;
+    }
+
     .natheo-base-content :where(h1, h2, h3) {
         margin-top: 1rem;
         margin-bottom: 0.5rem;
@@ -17,6 +21,15 @@
 
     .natheo-base-content :where(p, ul, ol) {
         margin-bottom: 0.75rem;
+    }
+
+    .natheo-base-content :where(pre) {
+        overflow-x: auto;
+    }
+
+    /* Avec break-word, un code long élargirait sa colonne */
+    .natheo-base-content :where(td, th) code {
+        overflow-wrap: anywhere;
     }
 
     .natheo-base-content :where(a) {
