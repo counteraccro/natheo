@@ -10,11 +10,10 @@ declare(strict_types=1);
 namespace App\Repository\Admin\Content\Tag;
 
 use App\Dto\Api\Admin\AdminCollectionQuery;
-use App\Entity\Admin\Content\Page\Page;
-use App\Entity\Admin\Content\Page\PageDraft;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Entity\Admin\Content\Tag\TagTranslation;
 use App\Repository\Trait\AdminCollectionQueryTrait;
+use App\Repository\Trait\PageUsageQueryTrait;
 use App\Repository\Trait\TranslatedFieldQueryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -34,6 +33,7 @@ class TagRepository extends ServiceEntityRepository
     use AdminCollectionQueryTrait;
     use TranslatedFieldQueryTrait;
     use AdminSearchQueryTrait;
+    use PageUsageQueryTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -73,7 +73,7 @@ class TagRepository extends ServiceEntityRepository
             ->addSelect(
                 'author.id AS authorId',
                 'author.login AS authorLogin',
-                $this->getPageCountDql() . ' AS pageCount',
+                $this->getTagPageCountDql() . ' AS pageCount',
             )
             ->leftJoin('tag.user', 'author');
 
@@ -124,18 +124,14 @@ class TagRepository extends ServiceEntityRepository
     }
 
     /**
-     * Sous-requête DQL du nombre de pages auxquelles `tag` est rattaché, en ligne ou dans leur brouillon. Une page
-     * compte une seule fois
+     * Sous-requête DQL du nombre de pages, brouillons compris, auxquelles `tag` est rattaché
      * @return string
      */
-    private function getPageCountDql(): string
+    private function getTagPageCountDql(): string
     {
-        return sprintf(
-            '(SELECT COUNT(usage_page.id) FROM %s usage_page WHERE tag MEMBER OF usage_page.tags' .
-                ' OR EXISTS (SELECT usage_draft.id FROM %s usage_draft' .
-                " WHERE usage_draft.page = usage_page AND JSON_LIST_HAS(usage_draft.data, 'tags', tag.id) = 1))",
-            Page::class,
-            PageDraft::class,
+        return $this->buildPageCountDql(
+            'tag MEMBER OF usage_page.tags',
+            "JSON_LIST_HAS(usage_draft.data, 'tags', tag.id) = 1",
         );
     }
 
@@ -147,7 +143,7 @@ class TagRepository extends ServiceEntityRepository
     public function countPages(Tag $tag): int
     {
         return (int) $this->createQueryBuilder('tag')
-            ->select($this->getPageCountDql())
+            ->select($this->getTagPageCountDql())
             ->where('tag.id = :id')
             ->setParameter('id', $tag->getId())
             ->getQuery()
