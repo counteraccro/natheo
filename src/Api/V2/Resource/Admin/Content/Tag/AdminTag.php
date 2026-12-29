@@ -141,7 +141,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ],
                 openapi: new OpenApiOperation(
                     summary: 'Supprime un tag',
-                    description: 'Refusé en 409 tant que le tag est rattaché à une page, publiée ou en brouillon.',
+                    description: 'Refusé en 409 tant que le tag est rattaché à une page ou à son brouillon.',
                 ),
                 provider: AdminTagProvider::class,
                 processor: DeleteAdminTagProcessor::class,

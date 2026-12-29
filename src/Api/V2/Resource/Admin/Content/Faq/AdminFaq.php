@@ -147,7 +147,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ],
                 openapi: new OpenApiOperation(
                     summary: 'Supprime une FAQ',
-                    description: 'Refusé en 409 tant qu\'une page, publiée ou en brouillon, affiche la FAQ.',
+                    description: 'Refusé en 409 tant qu\'une page ou son brouillon affiche la FAQ.',
                 ),
                 provider: AdminFaqProvider::class,
                 processor: DeleteAdminFaqProcessor::class,
