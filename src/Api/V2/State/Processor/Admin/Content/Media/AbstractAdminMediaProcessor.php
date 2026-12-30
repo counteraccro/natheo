@@ -14,7 +14,6 @@ use App\Api\V2\State\Processor\Admin\AbstractAdminProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Media\AdminMediaProvider;
 use App\Service\Api\Admin\Content\Media\ApiAdminMediaService;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -28,7 +27,6 @@ abstract class AbstractAdminMediaProcessor extends AbstractAdminProcessor
     public function __construct(
         protected readonly ApiAdminMediaService $mediaService,
         protected readonly AdminMediaProvider $mediaProvider,
-        protected readonly TranslatorInterface $translator,
     ) {}
 
     /**

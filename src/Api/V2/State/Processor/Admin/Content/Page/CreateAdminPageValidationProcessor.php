@@ -59,7 +59,7 @@ final class CreateAdminPageValidationProcessor extends AbstractAdminPageProcesso
 
         if (in_array($decision, [PageValidationDecision::APPROVE, PageValidationDecision::REFUSE], true)) {
             if (!$this->validationService->canValidate()) {
-                throw new ForbiddenException($this->translator->trans('page.error.forbidden', domain: 'page'));
+                throw new ForbiddenException($this->getForbiddenMessage()->trans($this->translator));
             }
         } else {
             $this->denyUnlessGranted(ContentVoter::EDIT, $page);
