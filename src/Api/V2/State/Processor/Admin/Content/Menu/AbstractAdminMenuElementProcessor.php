@@ -17,7 +17,6 @@ use App\Api\V2\State\Provider\Admin\Content\Menu\AdminMenuProvider;
 use App\Entity\Admin\Content\Menu\MenuElement;
 use App\Entity\Admin\Content\Page\Page;
 use App\Service\Api\Admin\Content\Menu\ApiAdminMenuService;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -30,11 +29,10 @@ abstract class AbstractAdminMenuElementProcessor extends AbstractAdminMenuProces
     public function __construct(
         ApiAdminMenuService $menuService,
         AdminMenuProvider $menuProvider,
-        AuthorizationCheckerInterface $authorizationChecker,
         private readonly TranslatorInterface $translator,
         protected readonly AdminMenuElementProvider $elementProvider,
     ) {
-        parent::__construct($menuService, $menuProvider, $authorizationChecker, $translator);
+        parent::__construct($menuService, $menuProvider, $translator);
     }
 
     /**

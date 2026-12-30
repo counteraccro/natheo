@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace App\Api\V2\State\Processor\Admin\Content\Page;
 
-use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPageDraft;
@@ -17,8 +16,10 @@ use App\Api\V2\State\Processor\Admin\AbstractAdminProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageProvider;
 use App\Entity\Admin\Content\Page\Page;
 use App\Service\Api\Admin\Content\Page\ApiAdminPageService;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * @template T1
@@ -30,7 +31,6 @@ abstract class AbstractAdminPageProcessor extends AbstractAdminProcessor
     public function __construct(
         protected readonly ApiAdminPageService $pageService,
         protected readonly AdminPageProvider $pageProvider,
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
         protected readonly TranslatorInterface $translator,
     ) {}
 
@@ -46,16 +46,11 @@ abstract class AbstractAdminPageProcessor extends AbstractAdminProcessor
     }
 
     /**
-     * @param string $attribute droit de ContentVoter
-     * @param Page $page
-     * @return void
-     * @throws ForbiddenException
+     * @return TranslatableMessage
      */
-    protected function denyUnlessGranted(string $attribute, Page $page): void
+    protected function getForbiddenMessage(): TranslatableMessage
     {
-        if (!$this->authorizationChecker->isGranted($attribute, $page)) {
-            throw new ForbiddenException($this->translator->trans('page.error.forbidden', domain: 'page'));
-        }
+        return t('page.error.forbidden', domain: 'page');
     }
 
     /**

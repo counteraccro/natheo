@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace App\Api\V2\State\Processor\Admin\Content\Menu;
 
 use ApiPlatform\Metadata\Operation;
-use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Resource\Admin\Content\Menu\AdminMenu;
 use App\Api\V2\State\Processor\Admin\AbstractAdminProcessor;
@@ -18,8 +17,10 @@ use App\Api\V2\State\Provider\Admin\Content\Menu\AdminMenuProvider;
 use App\Entity\Admin\Content\Menu\Menu;
 use App\Enum\Admin\System\ActionLog\ActionLogAction;
 use App\Service\Api\Admin\Content\Menu\ApiAdminMenuService;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * @template T1
@@ -31,7 +32,6 @@ abstract class AbstractAdminMenuProcessor extends AbstractAdminProcessor
     public function __construct(
         protected readonly ApiAdminMenuService $menuService,
         protected readonly AdminMenuProvider $menuProvider,
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly TranslatorInterface $translator,
     ) {}
 
@@ -47,16 +47,11 @@ abstract class AbstractAdminMenuProcessor extends AbstractAdminProcessor
     }
 
     /**
-     * @param string $attribute droit de ContentVoter
-     * @param Menu|null $menu
-     * @return void
-     * @throws ForbiddenException
+     * @return TranslatableMessage
      */
-    protected function denyUnlessGranted(string $attribute, ?Menu $menu): void
+    protected function getForbiddenMessage(): TranslatableMessage
     {
-        if ($menu === null || !$this->authorizationChecker->isGranted($attribute, $menu)) {
-            throw new ForbiddenException($this->translator->trans('menu.error.forbidden', domain: 'menu'));
-        }
+        return t('menu.error.forbidden', domain: 'menu');
     }
 
     /**

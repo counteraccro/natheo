@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Base des processors d'administration, qui contrôle If-Match avant l'écriture puis trace l'action dans le journal
  */
 
@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Api\V2\Concurrency\Etag;
 use App\Api\V2\Concurrency\VersionedResourceInterface;
+use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\PreconditionFailedException;
 use App\Api\V2\Input\Admin\StatusInputInterface;
 use App\Api\V2\Metadata\OperationSecurityMetadataFactory;
@@ -22,8 +23,12 @@ use App\Formatter\Admin\System\ActionLogChangeFormatter;
 use App\Security\Voter\ContentVoter;
 use App\Service\Api\Admin\ActionLogService;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * @template T1
@@ -38,11 +43,14 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
 
     private CurrentUserResolver $currentUserResolver;
 
+    private AuthorizationCheckerInterface $authorizationChecker;
+
     /**
      * Dépendances de la base, injectées sans passer par le constructeur des processors
      * @param TranslatorInterface $translator
      * @param ActionLogService $actionLogService
      * @param CurrentUserResolver $currentUserResolver
+     * @param AuthorizationCheckerInterface $authorizationChecker
      * @return void
      */
     #[Required]
@@ -50,10 +58,12 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
         TranslatorInterface $translator,
         ActionLogService $actionLogService,
         CurrentUserResolver $currentUserResolver,
+        AuthorizationCheckerInterface $authorizationChecker,
     ): void {
         $this->translator = $translator;
         $this->actionLogService = $actionLogService;
         $this->currentUserResolver = $currentUserResolver;
+        $this->authorizationChecker = $authorizationChecker;
     }
 
     /**
@@ -132,6 +142,29 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
             $label,
             $changes,
         );
+    }
+
+    /**
+     * Refuse l'écriture sans le droit demandé, ou sans élément sur lequel le contrôler
+     * @param string $attribute droit de ContentVoter
+     * @param object|null $subject
+     * @return void
+     * @throws ForbiddenException
+     */
+    protected function denyUnlessGranted(string $attribute, ?object $subject): void
+    {
+        if ($subject === null || !$this->authorizationChecker->isGranted($attribute, $subject)) {
+            throw new ForbiddenException($this->getForbiddenMessage()->trans($this->translator));
+        }
+    }
+
+    /**
+     * Message d'un refus de denyUnlessGranted()
+     * @return TranslatableMessage
+     */
+    protected function getForbiddenMessage(): TranslatableMessage
+    {
+        return t('api_errors.access.denied', domain: 'api_errors');
     }
 
     /**
