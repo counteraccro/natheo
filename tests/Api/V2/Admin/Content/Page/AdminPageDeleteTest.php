@@ -53,7 +53,11 @@ class AdminPageDeleteTest extends AdminPageTestCase
             409,
         );
         $this->assertStringContainsString('2', $content['detail']);
-        $this->assertProblem($this->requestV2('DELETE', '/admin/pages/' . $other->getId(), headers: $headers), 403);
+        $content = $this->assertProblem(
+            $this->requestV2('DELETE', '/admin/pages/' . $other->getId(), headers: $headers),
+            403,
+        );
+        $this->assertSame($this->translator->trans('page.error.forbidden', domain: 'page'), $content['detail']);
         $this->assertProblem($this->requestV2('DELETE', '/admin/pages/999999', headers: $headers), 404);
 
         $this->setSystemOption(SystemOption::DATA_DELETION, false);

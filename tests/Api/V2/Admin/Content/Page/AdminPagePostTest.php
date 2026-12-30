@@ -100,6 +100,51 @@ class AdminPagePostTest extends AdminPageTestCase
     }
 
     /**
+     * Langue inconnue ou répétée, dans les traductions de la page et dans un bloc de texte
+     * @return void
+     */
+    public function testLocales(): void
+    {
+        $body = $this->pageBody('Test', [
+            'blocks' => [
+                [
+                    'slot' => 1,
+                    'type' => 'text',
+                    'content' => [
+                        'translations' => [
+                            ['locale' => 'de', 'text' => 'Hallo'],
+                            ['locale' => 'fr', 'text' => 'Bonjour'],
+                            ['locale' => 'fr', 'text' => 'Doublon'],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+        $translations = $body['translations'];
+        $body['translations'] = [
+            [...$translations[0], 'locale' => 'de', 'title' => ' '],
+            [...$translations[0], 'title' => ' '],
+            [...$translations[0], 'title' => ' '],
+            $translations[1],
+            $translations[2],
+        ];
+
+        $content = $this->assertProblem($this->post($body, $this->contributorHeaders()), 422);
+        $unknown = $this->translator->trans('page.error.locale', ['locale' => 'de'], 'page');
+        $duplicate = $this->translator->trans('page.error.locale_duplicate', ['locale' => 'fr'], 'page');
+        $this->assertSame(
+            [
+                'translations[0].locale' => $unknown,
+                'translations[1].title' => $this->translator->trans('page.error.title_blank', domain: 'page'),
+                'translations[2].locale' => $duplicate,
+                'blocks[0].content.translations[0].locale' => $unknown,
+                'blocks[0].content.translations[2].locale' => $duplicate,
+            ],
+            array_column($content['violations'], 'message', 'propertyPath'),
+        );
+    }
+
+    /**
      * Champs requis, traductions manquantes, slug hors format ou déjà pris, emplacements et contenus des blocs
      * @return void
      */
