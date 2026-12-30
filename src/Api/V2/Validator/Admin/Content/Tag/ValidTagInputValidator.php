@@ -64,26 +64,16 @@ final class ValidTagInputValidator extends AbstractTranslatedInputValidator
      */
     private function validateTranslations(array $translations): void
     {
-        $locales = $this->tagService->getLocales();
         $excludedTagId = $this->getEditedTagId();
-        $seen = [];
-        foreach (array_values($translations) as $i => $translation) {
+        $valid = $this->filterLocales(
+            $translations,
+            $this->tagService->getLocales(),
+            'translations',
+            t('tag.error.locale', domain: 'tag'),
+            t('tag.error.locale_duplicate', domain: 'tag'),
+        );
+        foreach ($valid as $i => $translation) {
             $path = 'translations[' . $i . ']';
-            if (!in_array($translation->locale, $locales, true)) {
-                $this->addViolation(
-                    t('tag.error.locale', ['{locale}' => $translation->locale], 'tag'),
-                    $path . '.locale',
-                );
-                continue;
-            }
-            if (isset($seen[$translation->locale])) {
-                $this->addViolation(
-                    t('tag.error.locale_duplicate', ['{locale}' => $translation->locale], 'tag'),
-                    $path . '.locale',
-                );
-                continue;
-            }
-            $seen[$translation->locale] = true;
 
             $label = trim($translation->label);
             if ($label === '') {

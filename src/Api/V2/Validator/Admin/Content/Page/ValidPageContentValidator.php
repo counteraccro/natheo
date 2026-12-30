@@ -136,22 +136,15 @@ final class ValidPageContentValidator extends AbstractTranslatedInputValidator
         }
 
         $seen = [];
-        foreach (array_values($translations ?? []) as $i => $translation) {
+        $valid = $this->filterLocales(
+            $translations ?? [],
+            $locales,
+            'translations',
+            t('page.error.locale', domain: 'page'),
+            t('page.error.locale_duplicate', domain: 'page'),
+        );
+        foreach ($valid as $i => $translation) {
             $path = 'translations[' . $i . ']';
-            if (!in_array($translation->locale, $locales, true)) {
-                $this->addViolation(
-                    t('page.error.locale', ['locale' => $translation->locale], 'page'),
-                    $path . '.locale',
-                );
-                continue;
-            }
-            if (isset($seen[$translation->locale])) {
-                $this->addViolation(
-                    t('page.error.locale_duplicate', ['locale' => $translation->locale], 'page'),
-                    $path . '.locale',
-                );
-                continue;
-            }
             $seen[$translation->locale] = true;
 
             $title = trim($translation->title);
@@ -273,26 +266,15 @@ final class ValidPageContentValidator extends AbstractTranslatedInputValidator
             $content = $block->content;
             switch (PageContentType::tryFromSlug($block->type)) {
                 case PageContentType::TEXT:
-                    $seen = [];
-                    foreach (array_values($content?->translations ?? []) as $j => $text) {
-                        $error = match (true) {
-                            !in_array($text->locale, $locales, true) => t(
-                                'page.error.locale',
-                                ['locale' => $text->locale],
-                                'page',
-                            ),
-                            isset($seen[$text->locale]) => t(
-                                'page.error.locale_duplicate',
-                                ['locale' => $text->locale],
-                                'page',
-                            ),
-                            default => null,
-                        };
-                        if ($error !== null) {
-                            $this->addViolation($error, $path . '.content.translations[' . $j . '].locale');
-                        }
-                        $seen[$text->locale] = true;
-                    }
+                    iterator_to_array(
+                        $this->filterLocales(
+                            $content?->translations ?? [],
+                            $locales,
+                            $path . '.content.translations',
+                            t('page.error.locale', domain: 'page'),
+                            t('page.error.locale_duplicate', domain: 'page'),
+                        ),
+                    );
                     break;
                 case PageContentType::FAQ:
                     if ($content?->faq === null) {

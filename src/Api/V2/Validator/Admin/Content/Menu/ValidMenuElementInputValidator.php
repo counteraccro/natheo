@@ -138,22 +138,15 @@ final class ValidMenuElementInputValidator extends AbstractTranslatedInputValida
     ): void {
         $locales = $this->menuService->getLocales();
         $seen = [];
-        foreach (array_values($translations) as $i => $translation) {
+        $valid = $this->filterLocales(
+            $translations,
+            $locales,
+            'translations',
+            t('menu.error.locale', domain: 'menu'),
+            t('menu.error.locale_duplicate', domain: 'menu'),
+        );
+        foreach ($valid as $i => $translation) {
             $path = 'translations[' . $i . ']';
-            if (!in_array($translation->locale, $locales, true)) {
-                $this->addViolation(
-                    t('menu.error.locale', ['locale' => $translation->locale], 'menu'),
-                    $path . '.locale',
-                );
-                continue;
-            }
-            if (isset($seen[$translation->locale])) {
-                $this->addViolation(
-                    t('menu.error.locale_duplicate', ['locale' => $translation->locale], 'menu'),
-                    $path . '.locale',
-                );
-                continue;
-            }
             $seen[$translation->locale] = true;
 
             $label = trim($translation->label);

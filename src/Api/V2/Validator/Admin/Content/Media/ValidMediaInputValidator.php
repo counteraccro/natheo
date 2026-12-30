@@ -152,26 +152,16 @@ final class ValidMediaInputValidator extends AbstractTranslatedInputValidator
      */
     private function validateTranslations(array $translations): void
     {
-        $locales = $this->mediaService->getLocales();
         $defaultLocale = $this->mediaService->getDefaultLocale();
-        $seen = [];
-        foreach (array_values($translations) as $i => $translation) {
+        $valid = $this->filterLocales(
+            $translations,
+            $this->mediaService->getLocales(),
+            'translations',
+            t('media.error.locale', domain: 'media'),
+            t('media.error.locale_duplicate', domain: 'media'),
+        );
+        foreach ($valid as $i => $translation) {
             $path = 'translations[' . $i . ']';
-            if (!in_array($translation->locale, $locales, true)) {
-                $this->addViolation(
-                    t('media.error.locale', ['{locale}' => $translation->locale], 'media'),
-                    $path . '.locale',
-                );
-                continue;
-            }
-            if (isset($seen[$translation->locale])) {
-                $this->addViolation(
-                    t('media.error.locale_duplicate', ['{locale}' => $translation->locale], 'media'),
-                    $path . '.locale',
-                );
-                continue;
-            }
-            $seen[$translation->locale] = true;
 
             if ($translation->locale === $defaultLocale && trim((string) $translation->title) === '') {
                 $this->addViolation(t('media.error.title_required', domain: 'media'), $path . '.title');
