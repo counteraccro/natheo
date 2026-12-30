@@ -1,17 +1,17 @@
 <script setup lang="ts">
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Aperçu du menu au rendu du thème du site, dans une iframe réduite à la largeur du cadre : arbre enregistré, position
  * et type du formulaire, mise en page choisie dans la ligne ouverte ; langue, largeur et mode sombre
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { UiIcon } from '@ui';
 import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { useSitePreview } from '@/vue/Composables/Admin/Screen/useSitePreview';
 import { localeName } from '@/vue/Composables/Admin/Screen/screenFormat';
 import { adminMenuToApiMenu } from '@/vue/Composables/Admin/Menu/menuPreview';
 import { MENU_ELEMENT_LAYOUTS, menuTypeLabel } from '@/vue/Composables/Admin/Menu/menuLayouts';
-import { postPreviewMessage, readPreviewMessage } from '@/vue/Composables/Global/previewMessage';
 import type { MenuTree } from '@/vue/Composables/Admin/Menu/useMenuTree';
 import type { FormScreenState } from '@/ts/Admin/Screen/FormScreen.type';
 import type { AdminMenu } from '@/ts/Admin/Api/AdminMenu.type';
@@ -27,9 +27,6 @@ const props = defineProps<{ data: Partial<AdminMenu>; screen: FormScreenState<Ad
 const { t, bootstrap } = useAdminContext();
 const locale = ref(props.screen.currentLocale);
 const device = ref<keyof typeof WIDTHS>('desktop');
-const dark = ref(false);
-const height = ref(MIN_HEIGHT);
-const ready = ref(false);
 const frame = ref<HTMLIFrameElement | null>(null);
 const stage = ref<HTMLElement | null>(null);
 /** Place disponible pour le site, bordures du cadre déduites */
@@ -81,43 +78,20 @@ const scale = computed(() => (stageWidth.value > 0 ? Math.min(1, stageWidth.valu
 const languages = props.screen.locales.map((code) => ({ code, label: localeName(code, bootstrap.locale) }));
 const themeLabel = bootstrap.site.theme?.label ?? '';
 
-const send = (): void => {
-  if (!ready.value) return;
-  // Copie simple : un objet réactif ne passe pas par postMessage
-  postPreviewMessage(frame.value?.contentWindow, { type: 'data', data: JSON.parse(JSON.stringify(menu.value)) });
-  postPreviewMessage(frame.value?.contentWindow, { type: 'scheme', dark: dark.value });
-};
-
-const onMessage = (event: MessageEvent): void => {
-  const message = readPreviewMessage(event, frame.value?.contentWindow);
-  if (message?.type === 'ready') {
-    ready.value = true;
-    send();
-  } else if (message?.type === 'height') {
-    height.value = Math.max(MIN_HEIGHT, message.height);
-  } else if (message?.type === 'scheme') {
-    dark.value = message.dark;
-  }
-};
-
-watch([menu, dark], send, { deep: true });
-// Nouvelle langue : l'iframe se recharge et redemande le menu
-watch(locale, () => {
-  ready.value = false;
-  height.value = MIN_HEIGHT;
+const { dark, height } = useSitePreview({
+  frame: () => frame.value,
+  data: () => menu.value,
+  locale,
+  minHeight: MIN_HEIGHT,
 });
 
 const available = ref(0);
 watch([available, border], () => (stageWidth.value = Math.max(0, available.value - border.value)));
 const resize = new ResizeObserver(([entry]) => (available.value = entry.contentRect.width));
 onMounted(() => {
-  window.addEventListener('message', onMessage);
   if (stage.value?.parentElement) resize.observe(stage.value.parentElement);
 });
-onBeforeUnmount(() => {
-  window.removeEventListener('message', onMessage);
-  resize.disconnect();
-});
+onBeforeUnmount(() => resize.disconnect());
 
 const SEGMENT = 'flex rounded-lg bg-surface p-0.5';
 const SEGMENT_BUTTON =
