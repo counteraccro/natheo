@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createMenuPages, lockReason } from '@/vue/Composables/Admin/Menu/useMenuPages';
+import { adminPage } from '@tests/vue/Composables/Admin/Page/support';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminMenuPage } from '@/ts/Admin/Api/AdminMenu.type';
 import type { AdminPage, AdminPageMenuLock } from '@/ts/Admin/Api/AdminPage.type';
@@ -7,27 +8,8 @@ import type { AdminPage, AdminPageMenuLock } from '@/ts/Admin/Api/AdminPage.type
 const t = (key: string, params: Record<string, unknown> = {}): string =>
   Object.keys(params).length ? `${key} ${JSON.stringify(params)}` : key;
 
-const page = (id: number, menuLock: AdminPageMenuLock | null = null, menus: AdminPage['menus'] = []): AdminPage => ({
-  id,
-  title: `P${id}`,
-  status: 'publish',
-  disabled: false,
-  validationStatus: 'none',
-  category: 'page',
-  translations: [{ locale: 'fr', title: `P${id}`, slug: `p${id}` }],
-  menus,
-  landingPage: false,
-  hasDraft: false,
-  tags: [],
-  author: null,
-  readCount: 0,
-  commentCount: 0,
-  validation: null,
-  createdAt: null,
-  updatedAt: null,
-  permissions: { edit: true, disable: true, delete: true },
-  menuLock,
-});
+const page = (id: number, menuLock: AdminPageMenuLock | null = null, menus: AdminPage['menus'] = []): AdminPage =>
+  adminPage(id, { menuLock, menus });
 
 function pagesWith(members: AdminPage[], attached: AdminMenuPage[] = []) {
   let pages = attached;

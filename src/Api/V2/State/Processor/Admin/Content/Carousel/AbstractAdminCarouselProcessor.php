@@ -9,16 +9,15 @@ declare(strict_types=1);
 
 namespace App\Api\V2\State\Processor\Admin\Content\Carousel;
 
-use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Input\Admin\Content\Carousel\CarouselImageInput;
 use App\Api\V2\Input\Admin\Global\TitleTranslationInput;
 use App\Api\V2\Resource\Admin\Content\Carousel\AdminCarousel;
 use App\Api\V2\State\Processor\Admin\AbstractAdminProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Carousel\AdminCarouselProvider;
-use App\Entity\Admin\Content\Carousel\Carousel;
 use App\Service\Api\Admin\Content\Carousel\ApiAdminCarouselService;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * @template T1
@@ -30,21 +29,14 @@ abstract class AbstractAdminCarouselProcessor extends AbstractAdminProcessor
     public function __construct(
         protected readonly ApiAdminCarouselService $carouselService,
         protected readonly AdminCarouselProvider $carouselProvider,
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
-        private readonly TranslatorInterface $translator,
     ) {}
 
     /**
-     * @param string $attribute droit de ContentVoter
-     * @param Carousel $carousel
-     * @return void
-     * @throws ForbiddenException
+     * @return TranslatableMessage
      */
-    protected function denyUnlessGranted(string $attribute, Carousel $carousel): void
+    protected function getForbiddenMessage(): TranslatableMessage
     {
-        if (!$this->authorizationChecker->isGranted($attribute, $carousel)) {
-            throw new ForbiddenException($this->translator->trans('carousel.error.forbidden', domain: 'carousel'));
-        }
+        return t('carousel.error.forbidden', domain: 'carousel');
     }
 
     /**

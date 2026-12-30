@@ -49,7 +49,8 @@ class AdminCarouselDeleteTest extends AdminCarouselTestCase
         $mine = '/admin/carousels/' . $this->createCarousel($user)->getId();
         $other = '/admin/carousels/' . $this->createCarousel()->getId();
 
-        $this->assertProblem($this->requestV2('DELETE', $other, headers: $headers), 403);
+        $content = $this->assertProblem($this->requestV2('DELETE', $other, headers: $headers), 403);
+        $this->assertSame($this->translator->trans('carousel.error.forbidden', domain: 'carousel'), $content['detail']);
         $this->assertProblem(
             $this->requestV2('DELETE', $mine, headers: ['HTTP_IF_MATCH' => '"perime"', ...$headers]),
             412,

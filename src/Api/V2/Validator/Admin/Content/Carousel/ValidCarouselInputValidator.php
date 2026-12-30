@@ -147,26 +147,14 @@ final class ValidCarouselInputValidator extends AbstractTranslatedInputValidator
      */
     private function validateLocales(array $translations, string $path): array
     {
-        $locales = $this->carouselService->getLocales();
-        $seen = [];
-        foreach ($translations as $i => $translation) {
-            $locale = $translation->locale;
-            $error = match (true) {
-                !in_array($locale, $locales, true) => t('carousel.error.locale', ['{locale}' => $locale], 'carousel'),
-                in_array($locale, $seen, true) => t(
-                    'carousel.error.locale_duplicate',
-                    ['{locale}' => $locale],
-                    'carousel',
-                ),
-                default => null,
-            };
-            if ($error !== null) {
-                $this->addViolation($error, $path . '[' . $i . '].locale');
-                continue;
-            }
-            $seen[] = $locale;
-        }
-        return $seen;
+        $valid = $this->filterLocales(
+            $translations,
+            $this->carouselService->getLocales(),
+            $path,
+            t('carousel.error.locale', domain: 'carousel'),
+            t('carousel.error.locale_duplicate', domain: 'carousel'),
+        );
+        return array_column(iterator_to_array($valid), 'locale');
     }
 
     /**

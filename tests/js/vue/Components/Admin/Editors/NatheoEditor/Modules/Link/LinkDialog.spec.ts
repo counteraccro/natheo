@@ -9,6 +9,7 @@ import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
 import { UI_LABELS } from '@/vue/Composables/Admin/Ui/useUiLabels';
 import type { Editor } from '@tiptap/core';
 import type { AdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { adminPage } from '@tests/vue/Composables/Admin/Page/support';
 import type { AdminPage } from '@/ts/Admin/Api/AdminPage.type';
 
 /** happy-dom ne fournit pas showModal */
@@ -178,25 +179,5 @@ function mountWithContext(editor: Editor, context: AdminContext) {
  * @param status
  */
 function pageOf(id: number, title: string, status: AdminPage['status']): AdminPage {
-  return {
-    id,
-    title,
-    status,
-    disabled: false,
-    validationStatus: 'none',
-    category: 'page',
-    translations: [{ locale: 'fr', title, slug: title.toLowerCase() }],
-    menus: [],
-    landingPage: false,
-    hasDraft: false,
-    tags: [],
-    author: null,
-    readCount: 0,
-    commentCount: 0,
-    validation: null,
-    createdAt: null,
-    updatedAt: null,
-    permissions: { edit: true, disable: true, delete: true },
-    menuLock: null,
-  };
+  return adminPage(id, { title, status, translations: [{ locale: 'fr', title, slug: title.toLowerCase() }] });
 }

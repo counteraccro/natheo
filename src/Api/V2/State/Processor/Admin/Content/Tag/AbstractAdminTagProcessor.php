@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace App\Api\V2\State\Processor\Admin\Content\Tag;
 
-use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Input\Admin\Global\LabelTranslationInput;
 use App\Api\V2\Resource\Admin\Content\Tag\AdminTag;
@@ -17,8 +16,10 @@ use App\Api\V2\State\Processor\Admin\AbstractAdminProcessor;
 use App\Api\V2\State\Provider\Admin\Content\Tag\AdminTagProvider;
 use App\Entity\Admin\Content\Tag\Tag;
 use App\Service\Api\Admin\Content\Tag\ApiAdminTagService;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * @template T1
@@ -30,7 +31,6 @@ abstract class AbstractAdminTagProcessor extends AbstractAdminProcessor
     public function __construct(
         protected readonly ApiAdminTagService $tagService,
         protected readonly AdminTagProvider $tagProvider,
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly TranslatorInterface $translator,
     ) {}
 
@@ -47,16 +47,11 @@ abstract class AbstractAdminTagProcessor extends AbstractAdminProcessor
     }
 
     /**
-     * @param string $attribute droit de ContentVoter
-     * @param Tag $tag
-     * @return void
-     * @throws ForbiddenException
+     * @return TranslatableMessage
      */
-    protected function denyUnlessGranted(string $attribute, Tag $tag): void
+    protected function getForbiddenMessage(): TranslatableMessage
     {
-        if (!$this->authorizationChecker->isGranted($attribute, $tag)) {
-            throw new ForbiddenException($this->translator->trans('tag.error.forbidden', domain: 'tag'));
-        }
+        return t('tag.error.forbidden', domain: 'tag');
     }
 
     /**

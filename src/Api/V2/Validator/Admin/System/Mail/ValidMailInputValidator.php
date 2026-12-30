@@ -64,25 +64,15 @@ final class ValidMailInputValidator extends AbstractTranslatedInputValidator
     {
         $previous = $this->requestStack->getCurrentRequest()?->attributes->get('previous_data');
         $mail = $previous instanceof AdminMail ? $this->mailService->find($previous->id) : null;
-        $locales = $this->mailService->getLocales();
-        $seen = [];
-        foreach (array_values($input->translations ?? []) as $i => $translation) {
+        $valid = $this->filterLocales(
+            $input->translations ?? [],
+            $this->mailService->getLocales(),
+            'translations',
+            t('mail.error.locale', domain: 'mail'),
+            t('mail.error.locale_duplicate', domain: 'mail'),
+        );
+        foreach ($valid as $i => $translation) {
             $path = 'translations[' . $i . ']';
-            if (!in_array($translation->locale, $locales, true)) {
-                $this->addViolation(
-                    t('mail.error.locale', ['{locale}' => $translation->locale], 'mail'),
-                    $path . '.locale',
-                );
-                continue;
-            }
-            if (isset($seen[$translation->locale])) {
-                $this->addViolation(
-                    t('mail.error.locale_duplicate', ['{locale}' => $translation->locale], 'mail'),
-                    $path . '.locale',
-                );
-                continue;
-            }
-            $seen[$translation->locale] = true;
             $this->validateTitle($translation->title, $path . '.title', true);
             if (trim($translation->content) === '') {
                 $this->addViolation(t('mail.error.content_blank', domain: 'mail'), $path . '.content');

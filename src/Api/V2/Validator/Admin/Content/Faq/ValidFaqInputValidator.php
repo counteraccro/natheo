@@ -82,22 +82,15 @@ final class ValidFaqInputValidator extends AbstractTranslatedInputValidator
     {
         $locales = $this->faqService->getLocales();
         $seen = [];
-        foreach (array_values($translations) as $i => $translation) {
+        $valid = $this->filterLocales(
+            $translations,
+            $locales,
+            'translations',
+            t('faq.error.locale', domain: 'faq'),
+            t('faq.error.locale_duplicate', domain: 'faq'),
+        );
+        foreach ($valid as $i => $translation) {
             $path = 'translations[' . $i . ']';
-            if (!in_array($translation->locale, $locales, true)) {
-                $this->addViolation(
-                    t('faq.error.locale', ['{locale}' => $translation->locale], 'faq'),
-                    $path . '.locale',
-                );
-                continue;
-            }
-            if (isset($seen[$translation->locale])) {
-                $this->addViolation(
-                    t('faq.error.locale_duplicate', ['{locale}' => $translation->locale], 'faq'),
-                    $path . '.locale',
-                );
-                continue;
-            }
             $seen[$translation->locale] = true;
 
             $title = trim($translation->title);

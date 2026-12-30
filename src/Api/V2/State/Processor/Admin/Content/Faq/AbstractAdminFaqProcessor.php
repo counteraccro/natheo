@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace App\Api\V2\State\Processor\Admin\Content\Faq;
 
-use App\Api\V2\Exception\ForbiddenException;
 use App\Api\V2\Exception\NotFoundException;
 use App\Api\V2\Input\Admin\Content\Faq\FaqQuestionTranslationInput;
 use App\Api\V2\Input\Admin\Global\TitleTranslationInput;
@@ -25,8 +24,10 @@ use App\Entity\Admin\Content\Faq\Faq;
 use App\Entity\Admin\Content\Faq\FaqCategory;
 use App\Entity\Admin\Content\Faq\FaqQuestion;
 use App\Service\Api\Admin\Content\Faq\ApiAdminFaqService;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * @template T1
@@ -40,7 +41,6 @@ abstract class AbstractAdminFaqProcessor extends AbstractAdminProcessor
         protected readonly AdminFaqProvider $faqProvider,
         protected readonly AdminFaqCategoryProvider $categoryProvider,
         protected readonly AdminFaqQuestionProvider $questionProvider,
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly TranslatorInterface $translator,
     ) {}
 
@@ -78,16 +78,11 @@ abstract class AbstractAdminFaqProcessor extends AbstractAdminProcessor
     }
 
     /**
-     * @param string $attribute droit de ContentVoter
-     * @param Faq|null $faq
-     * @return void
-     * @throws ForbiddenException
+     * @return TranslatableMessage
      */
-    protected function denyUnlessGranted(string $attribute, ?Faq $faq): void
+    protected function getForbiddenMessage(): TranslatableMessage
     {
-        if ($faq === null || !$this->authorizationChecker->isGranted($attribute, $faq)) {
-            throw new ForbiddenException($this->translator->trans('faq.error.forbidden', domain: 'faq'));
-        }
+        return t('faq.error.forbidden', domain: 'faq');
     }
 
     /**

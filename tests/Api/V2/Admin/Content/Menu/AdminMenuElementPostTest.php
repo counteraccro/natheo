@@ -157,6 +157,47 @@ class AdminMenuElementPostTest extends AdminMenuTestCase
     }
 
     /**
+     * Langue inconnue ou répétée, à sa place parmi les autres erreurs
+     * @return void
+     */
+    public function testLocales(): void
+    {
+        $headers = $this->contributorHeaders($user);
+        $menu = $this->createNamedMenu($user, 'Principal');
+
+        $content = $this->assertProblem(
+            $this->requestV2(
+                'POST',
+                '/admin/menu_elements',
+                body: [
+                    'menu' => '/api/v2/admin/menus/' . $menu->getId(),
+                    'translations' => [
+                        ['locale' => 'de', 'label' => ' ', 'url' => '/a'],
+                        ['locale' => 'fr', 'label' => ' ', 'url' => '/a'],
+                        ['locale' => 'fr', 'label' => ' ', 'url' => '/a'],
+                        ['locale' => 'en', 'label' => 'A', 'url' => '/a'],
+                        ['locale' => 'es', 'label' => 'A', 'url' => '/a'],
+                    ],
+                ],
+                headers: $headers,
+            ),
+            422,
+        );
+        $this->assertSame(
+            [
+                'translations[0].locale' => $this->translator->trans('menu.error.locale', ['locale' => 'de'], 'menu'),
+                'translations[1].label' => $this->translator->trans('menu.error.label_blank', domain: 'menu'),
+                'translations[2].locale' => $this->translator->trans(
+                    'menu.error.locale_duplicate',
+                    ['locale' => 'fr'],
+                    'menu',
+                ),
+            ],
+            array_column($content['violations'], 'message', 'propertyPath'),
+        );
+    }
+
+    /**
      * Menu d'un autre contributeur : 403 ; menu inconnu : 404
      * @return void
      */

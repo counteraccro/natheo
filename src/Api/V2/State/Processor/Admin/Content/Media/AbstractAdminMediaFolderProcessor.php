@@ -18,7 +18,10 @@ use App\Api\V2\State\Provider\Admin\Content\Media\AdminMediaFolderProvider;
 use App\Entity\Admin\Content\Media\MediaFolder;
 use App\Service\Api\Admin\Content\Media\ApiAdminMediaFolderService;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * @template T1
@@ -36,16 +39,11 @@ abstract class AbstractAdminMediaFolderProcessor extends AbstractAdminProcessor
     ) {}
 
     /**
-     * @param string $attribute droit de ContentVoter
-     * @param MediaFolder $folder
-     * @return void
-     * @throws ForbiddenException
+     * @return TranslatableMessage
      */
-    protected function denyUnlessGranted(string $attribute, MediaFolder $folder): void
+    protected function getForbiddenMessage(): TranslatableMessage
     {
-        if (!$this->authorizationChecker->isGranted($attribute, $folder)) {
-            throw new ForbiddenException($this->translator->trans('media.error.folder.forbidden', domain: 'media'));
-        }
+        return t('media.error.folder.forbidden', domain: 'media');
     }
 
     /**
