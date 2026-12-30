@@ -266,6 +266,7 @@ final class ValidPageContentValidator extends AbstractTranslatedInputValidator
             $content = $block->content;
             switch (PageContentType::tryFromSlug($block->type)) {
                 case PageContentType::TEXT:
+                    // Parcours nécessaire : les langues sont contrôlées à la lecture du générateur
                     iterator_to_array(
                         $this->filterLocales(
                             $content?->translations ?? [],
