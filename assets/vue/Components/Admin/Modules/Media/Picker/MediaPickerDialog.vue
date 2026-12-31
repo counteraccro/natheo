@@ -10,7 +10,7 @@ import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { UiButton, UiDialog, UiEmptyState, UiFileDrop, UiIcon, UiSkeleton } from '@ui';
 import MediaThumb from '@admin/Modules/Media/MediaThumb.vue';
 import MediaUploadRows from '@admin/Modules/Media/MediaUploadRows.vue';
-import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { useEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import { CONTROL_CLASSES } from '@/vue/Composables/Admin/Ui/controlClasses';
 import { formatDuration, mediaRatio, pathLabel } from '@/vue/Composables/Admin/Media/mediaFormat';
 import { formatSize } from '@/vue/Composables/Admin/Screen/screenFormat';
@@ -39,7 +39,7 @@ const props = withDefaults(
 const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ choose: [choice: MediaPickerChoice]; 'choose-many': [medias: AdminMedia[]] }>();
 
-const { t, api, bootstrap, can, translator } = useAdminContext();
+const { t, api, bootstrap, can, translator } = useEditorContext();
 translator.loadDomain('media').catch(() => undefined);
 const canUpload = can.canOperation('admin_media_post');
 const picker = createMediaPicker({

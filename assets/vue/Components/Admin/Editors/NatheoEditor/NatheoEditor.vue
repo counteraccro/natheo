@@ -7,7 +7,7 @@
  */
 import { defineAsyncComponent, inject } from 'vue';
 import { routerKey } from 'vue-router';
-import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
+import { findEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import { SITE_EDITOR } from '@/vue/Composables/Admin/Editor/NatheoEditor/siteEditor';
 import { useSiteRender } from '@/vue/Composables/Admin/Editor/NatheoEditor/siteRender';
 import {
@@ -24,7 +24,7 @@ import type { NatheoEditorTranslate } from '@/ts/Admin/Editor/NatheoEditor/Nathe
 const props = defineProps<AdminEditorProps>();
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
-const context = inject(ADMIN_CONTEXT, null);
+const context = findEditorContext();
 const site = inject(SITE_EDITOR, null);
 const t: NatheoEditorTranslate = (key, params) => context?.translator.t(key, params) ?? key;
 // Préréglage et modules visibles lus à la création

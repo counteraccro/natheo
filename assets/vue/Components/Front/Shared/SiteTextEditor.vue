@@ -8,7 +8,7 @@
 import '@/styles/app_site_editor.css';
 import { defineAsyncComponent, onUnmounted, provide, type Component } from 'vue';
 import { buildUiLabels, provideUiLabels } from '@ui';
-import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
+import { EDITOR_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
 import { SITE_EDITOR } from '@/vue/Composables/Admin/Editor/NatheoEditor/siteEditor';
 import { OVERLAY_TARGET } from '@/vue/Composables/Admin/Ui/overlayTarget';
 import { DEFAULT_ADMIN_THEME } from '@/vue/Composables/Admin/loadAdminTheme';
@@ -48,7 +48,7 @@ overlay.className = 'natheo-admin';
 document.body.append(overlay);
 onUnmounted(() => overlay.remove());
 
-provide(ADMIN_CONTEXT, editing.context);
+provide(EDITOR_CONTEXT, editing.context);
 provide(OVERLAY_TARGET, overlay);
 provide(SITE_EDITOR, {
   theme: document.documentElement.dataset.frontTheme ?? '',

@@ -7,7 +7,7 @@
 import { shallowRef } from 'vue';
 import { createCan } from '@/vue/Composables/Admin/useCan';
 import { createTranslator } from '@/vue/Composables/Admin/useTranslate';
-import type { AdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import type { EditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import type { FrontContext } from '@/vue/Composables/Front/useFrontContext';
 import type { AdminModule } from '@/ts/Admin/Api/AdminModule.type';
 import type { AdminTranslationCatalogue } from '@/ts/Admin/Api/AdminTranslationCatalogue.type';
@@ -16,7 +16,7 @@ import type { AdminTranslationCatalogue } from '@/ts/Admin/Api/AdminTranslationC
 const DOMAINS = ['admin_ui', 'admin_app'];
 
 export interface SiteEditorContext {
-  context: AdminContext;
+  context: EditorContext;
   /** Charge les modules visibles et les libellés communs */
   load(): Promise<void>;
 }
@@ -33,12 +33,11 @@ export function createSiteEditorContext(front: FrontContext): SiteEditorContext 
     return catalogue.messages;
   });
   const menu = {
-    modules,
     isModuleVisible: (id: string) => modules.value.some((module) => module.id === id),
     hasOperation: (name: string) => modules.value.some((module) => module.operations.includes(name)),
   };
   // Partie du contexte lue par l'éditeur : ni sidebar, ni écrans, ni notifications sur le site
-  const context = {
+  const context: EditorContext = {
     api,
     translator,
     t: translator.t,
@@ -47,13 +46,12 @@ export function createSiteEditorContext(front: FrontContext): SiteEditorContext 
     bootstrap: {
       api: { prefix: urls.api },
       locale: datas.locale,
-      locales: datas.locales,
       defaultLocale: datas.edit?.defaultLocale ?? datas.locale,
       site: { theme: null },
       // Sans opération d'envoi ouverte au site, aucune limite de fichier n'est lue
       options: { media: { extensions: [], videoExtensions: [], maxSize: 0, videoMaxSize: 0 } },
     },
-  } as unknown as AdminContext;
+  };
 
   return {
     context,

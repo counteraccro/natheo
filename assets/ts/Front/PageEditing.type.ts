@@ -4,7 +4,7 @@
  * Édition d'une page depuis le site public
  */
 import type { ComputedRef, Ref, ShallowRef, WritableComputedRef } from 'vue';
-import type { AdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import type { EditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import type { Translator } from '@/vue/Composables/Admin/useTranslate';
 import type { PageEditor } from '@/vue/Composables/Admin/Page/usePageEditor';
 import type { AdminPageBlock } from '@/ts/Admin/Api/AdminPage.type';
@@ -48,5 +48,5 @@ export interface PageEditing {
   /** Adresse de la page sans le mode édition */
   leaveUrl: string;
   /** Contexte de l'éditeur de texte, fourni par SiteTextEditor */
-  context: AdminContext;
+  context: EditorContext;
 }
