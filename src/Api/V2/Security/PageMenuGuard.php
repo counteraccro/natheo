@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * @author Gourdon Aymeric
+ * @version 1.0
+ * Refuse à une session du site public de changer les menus d'une page
+ */
+
+namespace App\Api\V2\Security;
+
+use App\Api\V2\Exception\ForbiddenException;
+use App\Entity\Admin\Content\Menu\Menu;
+use App\Entity\Admin\Content\Page\Page;
+use App\Service\Api\Admin\Content\Page\ApiAdminPageDraftService;
+use App\Service\Api\Admin\Content\Page\ApiAdminPageService;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+final readonly class PageMenuGuard
+{
+    public function __construct(
+        private CurrentUserResolver $currentUserResolver,
+        private ApiAdminPageService $pageService,
+        private ApiAdminPageDraftService $draftService,
+        private TranslatorInterface $translator,
+    ) {}
+
+    /**
+     * Les menus déjà enregistrés, renvoyés sans changement, sont acceptés
+     * @param Page|null $page null pour une page pas encore créée
+     * @param array<string, mixed> $content contenu envoyé, au format de PageContentWriter
+     * @return void
+     * @throws ForbiddenException
+     */
+    public function denyMenuChange(?Page $page, array $content): void
+    {
+        if (!$this->currentUserResolver->isSiteSession()) {
+            return;
+        }
+        $pageMenus =
+            $page === null ? [] : array_map(fn(Menu $menu) => (int) $menu->getId(), $page->getMenus()->toArray());
+        $draft = $page === null ? null : $this->draftService->find($page);
+        // Un menu supprimé depuis l'enregistrement du brouillon n'est plus lu par le formulaire
+        $current =
+            $draft === null
+                ? $pageMenus
+                : array_keys($this->pageService->findMenus($draft->getData()['menus'] ?? $pageMenus));
+        // Un contenu sans menus reprend ceux de la page
+        $sent = array_unique($content['menus'] ?? $pageMenus);
+        if (array_diff($sent, $current) !== [] || array_diff($current, $sent) !== []) {
+            throw new ForbiddenException($this->translator->trans('page.error.menus_locked', domain: 'page'));
+        }
+    }
+}
