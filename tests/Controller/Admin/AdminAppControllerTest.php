@@ -128,6 +128,21 @@ class AdminAppControllerTest extends AppWebTestCase
     }
 
     /**
+     * Adresse de l'avatar, à la racine du domaine puis dans un sous-dossier
+     * @return void
+     */
+    public function testIndexAvatar(): void
+    {
+        $this->loginContributeur(['avatar' => 'ada.png']);
+        $this->client->request('GET', '/admin/fr/dashboard', server: self::HTML);
+        $this->assertSame('/uploads/avatars/ada.png', $this->getBootstrap()['user']['avatar']);
+
+        $server = [...self::HTML, 'SCRIPT_NAME' => '/natheo/index.php', 'SCRIPT_FILENAME' => '/var/www/index.php'];
+        $this->client->request('GET', '/natheo/admin/fr/dashboard', server: $server);
+        $this->assertSame('/natheo/uploads/avatars/ada.png', $this->getBootstrap()['user']['avatar']);
+    }
+
+    /**
      * Fondateur : adresse d'usurpation par identifiant, mode de suppression des comptes selon les options
      * @return void
      */

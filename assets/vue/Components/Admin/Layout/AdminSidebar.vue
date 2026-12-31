@@ -119,10 +119,11 @@ const groups = computed(() => props.items.map((item) => ({ item, group: !item.hr
 
     <div v-if="user" class="mx-3 mb-3 flex items-center gap-2.5 rounded-md border border-side-line bg-side-card p-2.5">
       <span
-        class="grid size-[34px] shrink-0 place-items-center rounded-full bg-primary-on-dark text-sm font-bold text-on-side-accent"
+        class="grid size-[34px] shrink-0 place-items-center overflow-hidden rounded-full bg-primary-on-dark text-sm font-bold text-on-side-accent"
         aria-hidden="true"
       >
-        {{ user.initials }}
+        <img v-if="user.avatar" :src="user.avatar" alt="" class="size-full object-cover" />
+        <template v-else>{{ user.initials }}</template>
       </span>
       <div class="min-w-0 flex-1">
         <b class="block truncate text-sm leading-tight font-semibold text-on-side">{{ user.name }}</b>
