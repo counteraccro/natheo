@@ -99,6 +99,40 @@ describe('startPageEditing', () => {
     expect(previews()[1]).toContain('locale=en');
   });
 
+  it('montre une sauvegarde restaurée', async () => {
+    const { calls, json } = stubEditApi({
+      'GET /admin/page_revisions/12': () => json({ id: 12, translations: [{ locale: 'fr', title: 'Restauré' }] }),
+    });
+    const { editing } = await mountEditing();
+    expect(await editing.editor.restore(12)).toBe(true);
+    await flushPromises();
+    expect(editing.title.value).toBe('Restauré');
+    expect(calls.filter((call) => call.includes('page_previews'))).toEqual([
+      'GET /admin/page_previews/4?locale=fr&revision=12',
+    ]);
+  });
+
+  it('laisse un bloc à son emplacement quand le précédent est vide', async () => {
+    stubEditApi();
+    const preview = previewOf('En ligne');
+    preview.page.render = 'one_two_block';
+    preview.page.contents[0].position = 3;
+    let sizes: string[] = [];
+    const Page = defineComponent({
+      setup() {
+        const { data } = usePage();
+        const { blocks } = usePageBlocks(data, { text: Page });
+        return () => {
+          sizes = blocks.value.map((block) => `${block.position} ${block.size}`);
+          return null;
+        };
+      },
+    });
+    wrapper = mountFront(Page, {}, { edit: EDIT, preview });
+    await flushPromises();
+    expect(sizes).toEqual(['3 half']);
+  });
+
   it('garde l’aperçu précédent quand sa lecture échoue', async () => {
     const { json } = stubEditApi({ 'GET /admin/page_previews/4': () => json({ title: 'Erreur' }, 500) });
     const { editing, page } = await mountEditing();

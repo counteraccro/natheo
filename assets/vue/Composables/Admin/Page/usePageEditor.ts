@@ -55,6 +55,8 @@ export interface PageEditorDeps {
   locales: string[];
   openComment: boolean;
   commentWaitValidation: boolean;
+  /** Une sauvegarde restaurée garde les menus de la page, quand l'utilisateur ne peut pas les changer */
+  keepMenus?: boolean;
   /** Délai de la sauvegarde automatique, remplacé dans les tests */
   autosaveDelay?: number;
 }
@@ -84,7 +86,7 @@ export interface PageEditor {
   publishable: ComputedRef<boolean>;
   autosave: Ref<AutosaveState>;
   autosavedAt: Ref<string | null>;
-  /** Dernière sauvegarde automatique des modifications en cours, null une fois la page enregistrée ou relue */
+  /** Sauvegarde automatique des modifications en cours, envoyée ou restaurée, null une fois la page enregistrée ou relue */
   autosavedRevision: Ref<number | null>;
   /** Sauvegarde automatique plus récente que la version enregistrée, proposée à la restauration */
   newerRevision: Ref<AdminPageRevision | null>;
@@ -127,6 +129,8 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
   let draftEtag: string | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let lastRevision = '';
+  // Augmente à chaque changement de référence : la réponse d'une sauvegarde plus ancienne est ignorée
+  let revisionRequest = 0;
 
   const iri = (collection: string, itemId: number): string => `${deps.apiPrefix}${collection}/${itemId}`;
   const payload = (): Record<string, unknown> => toPagePayload(form.value!, iri);
@@ -146,8 +150,15 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
     () => page.value !== null && (page.value.status === 'draft' || page.value.hasDraft || dirty.value)
   );
 
+  const cancelRevision = (): void => {
+    revisionRequest++;
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+  };
+
   const track = (): void => {
     leaveGuard.track(PAGE_LEAVE_KEY, () => form.value);
+    cancelRevision();
     lastRevision = JSON.stringify(form.value);
     autosave.value = 'idle';
     autosavedRevision.value = null;
@@ -237,17 +248,19 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
     timer = null;
     if (form.value === null || readOnly.value) return;
     const snapshot = JSON.stringify(form.value);
+    const request = ++revisionRequest;
     try {
       const revision = await api.post<AdminPageRevision>(PAGE_REVISION_COLLECTION, {
         page: id.value === null ? null : iri(PAGE_COLLECTION, id.value),
         content: payload(),
       });
+      if (request !== revisionRequest) return;
       lastRevision = snapshot;
       autosave.value = 'saved';
       autosavedAt.value = revision.createdAt;
       autosavedRevision.value = revision.id;
     } catch {
-      autosave.value = 'error';
+      if (request === revisionRequest) autosave.value = 'error';
     }
   };
 
@@ -400,7 +413,12 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
     restore: (revisionId) =>
       write(async () => {
         const revision = await api.get<AdminPageRevision>(`${PAGE_REVISION_COLLECTION}/${revisionId}`);
-        form.value = toPageForm(revision, locales);
+        const menus = form.value?.menus;
+        cancelRevision();
+        form.value = toPageForm(deps.keepMenus && menus ? { ...revision, menus } : revision, locales);
+        lastRevision = JSON.stringify(form.value);
+        autosave.value = 'idle';
+        autosavedRevision.value = revisionId;
         newerRevision.value = null;
         errors.clearAll();
       }),

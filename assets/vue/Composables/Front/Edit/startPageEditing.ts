@@ -30,6 +30,7 @@ export function startPageEditing(): PageEditing {
     locales,
     openComment: false,
     commentWaitValidation: false,
+    keepMenus: true,
   });
   const ready = ref(false);
   const error = shallowRef<unknown>(null);
