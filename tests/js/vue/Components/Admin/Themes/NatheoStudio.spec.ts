@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import NatheoStudioLayout from '@/vue/Components/Admin/Themes/NatheoStudio/NatheoStudioLayout.vue';
@@ -60,6 +61,20 @@ describe('NatheoStudioLayout', () => {
     const { wrapper } = mountWith(NatheoStudioLayout, layoutProps(data), data);
     expect(wrapper.find('[aria-label="admin_ui.header.notifications"]').exists()).toBe(false);
     expect(wrapper.find('a[href="/admin/fr/dashboard/index?_switch_user=_exit"]').exists()).toBe(true);
+  });
+
+  it('montre l’avatar dans la sidebar et l’en-tête dès son changement, les initiales sans image', async () => {
+    const data = bootstrap();
+    const { wrapper, context } = mountWith(NatheoStudioLayout, layoutProps(data), data);
+    wrapper.unmount();
+    const layout = mountWith(NatheoStudioLayout, layoutProps(context.bootstrap), context.bootstrap).wrapper;
+    expect(layout.findAll('img')).toHaveLength(0);
+    context.bootstrap.user.avatar = '/uploads/avatars/a.png';
+    await nextTick();
+    expect(layout.findAll('img').map((image) => image.attributes('src'))).toEqual([
+      '/uploads/avatars/a.png',
+      '/uploads/avatars/a.png',
+    ]);
   });
 
   it('ouvre les résultats de la recherche globale', async () => {

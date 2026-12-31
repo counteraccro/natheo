@@ -104,6 +104,14 @@ describe('useAccount', () => {
     expect(account.resource.data.value?.firstname).toBe('Augusta');
   });
 
+  it('transmet au back-office l’avatar envoyé, puis son retrait', async () => {
+    const { account, context } = await setup();
+    await account.uploadAvatar(new File(['x'], 'a.png', { type: 'image/png' }));
+    expect(context.bootstrap.user.avatar).toBe('/uploads/avatar/a.png');
+    await account.removeAvatar();
+    expect(context.bootstrap.user.avatar).toBeNull();
+  });
+
   it('montre les règles manquantes du mot de passe renvoyées par l’API', async () => {
     const violations = [
       { propertyPath: 'password', message: 'Ajoutez une majuscule.' },

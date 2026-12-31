@@ -88,6 +88,16 @@ describe('NatheoAtelierLayout', () => {
     expect(entries[0].getAttribute('aria-current')).toBe('page');
   });
 
+  it('montre l’avatar dans le bouton du compte, les initiales sans image', () => {
+    const account = (avatar: string | null) => {
+      const data = bootstrap({ user: { ...bootstrap().user, avatar } });
+      const layout = mountWith(NatheoAtelierLayout, { items, section: null, shortcuts, bootstrap: data });
+      return layout.get('[aria-label="admin_ui.sidebar.user_menu"]');
+    };
+    expect(account('/uploads/avatars/a.png').get('img').attributes('src')).toBe('/uploads/avatars/a.png');
+    expect(account(null).text()).toBe('A');
+  });
+
   it('affiche les modules d’une autre section choisie', async () => {
     const layout = mountWith(NatheoAtelierLayout, { items, section: null, shortcuts, bootstrap: bootstrap() });
     const system = layout.findAll('nav[aria-label="admin_app.atelier.sections"] button')[2];

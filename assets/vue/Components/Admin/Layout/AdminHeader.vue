@@ -22,6 +22,8 @@ withDefaults(
     shortcuts?: HeaderShortcut[];
     notifications?: number;
     userInitials?: string;
+    /** Adresse de l'avatar, affiché à la place des initiales */
+    userAvatar?: string | null;
     /** Nom de l'utilisateur usurpé, et lien pour revenir à son compte */
     impersonating?: { name: string; exitHref: string };
     searchable?: boolean;
@@ -144,9 +146,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', focusSearch));
               v-bind="triggerProps"
               type="button"
               :aria-label="labels.sidebar.userMenu"
-              class="ui-ring size-9 cursor-pointer rounded-full border-0 bg-primary-soft p-0 text-sm font-bold text-on-primary-soft aria-expanded:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_25%,transparent)]"
+              class="ui-ring size-9 cursor-pointer overflow-hidden rounded-full border-0 bg-primary-soft p-0 text-sm font-bold text-on-primary-soft aria-expanded:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_25%,transparent)]"
             >
-              {{ userInitials }}
+              <img v-if="userAvatar" :src="userAvatar" alt="" class="size-full object-cover" />
+              <template v-else>{{ userInitials }}</template>
             </button>
           </template>
           <slot name="user-menu" />
