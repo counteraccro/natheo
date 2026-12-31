@@ -19,6 +19,7 @@ use App\Api\V2\Resource\Content\Page\Page as PageResource;
 use App\Api\V2\Resource\Content\Page\PageContent;
 use App\Entity\Admin\Content\Page\Page;
 use App\Entity\Admin\Content\Page\PageRevision;
+use App\Enum\Admin\Content\Page\PageContentType;
 use App\Service\Api\Admin\Content\Page\ApiAdminPageRevisionService;
 use App\Service\Api\Content\Page\ApiPageContentService;
 use App\Service\Api\Content\Page\ApiPageService;
@@ -86,7 +87,7 @@ class FrontPreviewService extends AppFrontService
             $revision === null
                 ? $this->apiPageService->getPreviewPageOf($page, true) ?? $page
                 : $this->revisionService->createCopy($revision, $page);
-        return $this->render($preview, $page, $locale);
+        return $this->render($preview, $page, $locale, true);
     }
 
     /**
@@ -94,17 +95,18 @@ class FrontPreviewService extends AppFrontService
      * @param Page $preview page à montrer, $page ou une copie de travail
      * @param Page $page page enregistrée
      * @param string $locale
+     * @param bool $keepEmptyTexts garde les blocs de texte vides, que l'éditeur doit pouvoir remplir
      * @return array{page: array, contents: array}
      * @throws CommonMarkException
      * @throws ContainerExceptionInterface
      * @throws ExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function render(Page $preview, Page $page, string $locale): array
+    private function render(Page $preview, Page $page, string $locale, bool $keepEmptyTexts = false): array
     {
         $pageMapper = new PageMapper($locale);
         try {
-            $contents = $this->buildContents($preview, $locale);
+            $contents = $this->buildContents($preview, $locale, $keepEmptyTexts);
             $menuMapper = new MenuMapper($locale);
             $menus = array_map($menuMapper->map(...), $this->apiPageService->getMenusForPage($preview));
             $resource = $pageMapper->map($preview, menus: $menus);
@@ -146,12 +148,13 @@ class FrontPreviewService extends AppFrontService
      * Blocs de la page ; ceux d'un brouillon, pas encore enregistrés, reçoivent un identifiant négatif
      * @param Page $preview
      * @param string $locale
+     * @param bool $keepEmptyTexts
      * @return PageContent[]
      * @throws CommonMarkException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function buildContents(Page $preview, string $locale): array
+    private function buildContents(Page $preview, string $locale, bool $keepEmptyTexts): array
     {
         $contents = [];
         $newId = 0;
@@ -159,6 +162,9 @@ class FrontPreviewService extends AppFrontService
         $pagesIri = $this->iriConverter->getIriFromResource(PageResource::class, operation: new GetCollection());
         foreach ($preview->getPageContents() as $entity) {
             $rendered = $this->apiPageContentService->getRenderedContent($entity, $locale);
+            if ($rendered === null && $keepEmptyTexts && $entity->getType() === PageContentType::TEXT->value) {
+                $rendered = ['type' => PageContentType::TEXT, 'html' => '', 'carousels' => []];
+            }
             if ($rendered !== null) {
                 $contents[] = $mapper->map($entity, $rendered, $pagesIri, $entity->getId() ?? --$newId);
             }

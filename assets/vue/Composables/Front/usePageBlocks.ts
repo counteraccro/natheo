@@ -53,8 +53,10 @@ export function usePageBlocks(page: Ref<Page | null>, components: BlockComponent
     }
     const sizes = LAYOUTS[page.value.render] ?? LAYOUTS.one_block;
     const sorted = [...page.value.contents].sort((a, b) => a.position - b.position);
+    // En édition, un emplacement vide reste à sa place : ses voisins ne changent pas de taille
+    const editing = context.datas.edit !== null;
     return sizes.flatMap((size, index) => {
-      const summary = sorted[index];
+      const summary = editing ? sorted.find((content) => content.position === index + 1) : sorted[index];
       const component = summary ? components[summary.type] : undefined;
       return summary && component ? [{ summary, size, component }] : [];
     });

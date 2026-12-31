@@ -44,7 +44,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                     description: 'La page et ses blocs dans la langue de contenu, au format de GET /pages/{id} et de ' .
                         'GET /page_contents/{id}. Le brouillon est montré s\'il existe, la page enregistrée sinon, ou ' .
                         'la sauvegarde automatique demandée par revision. Un bloc pas encore enregistré a un ' .
-                        'identifiant négatif ; un bloc sans contenu à afficher est absent.',
+                        'identifiant négatif ; un texte vide est gardé, un autre bloc sans contenu à afficher est absent.',
                 ),
                 provider: AdminPagePreviewProvider::class,
                 parameters: [

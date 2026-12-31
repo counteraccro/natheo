@@ -59,7 +59,7 @@ class AdminPagePreviewTest extends AdminPageTestCase
     }
 
     /**
-     * Sauvegardes incomplètes : titre et texte vides, blocs sans contenu choisi, contenu vide
+     * Sauvegardes incomplètes : contenu vide, titre vide, texte vide gardé, blocs sans contenu choisi absents
      * @return void
      */
     public function testIncompleteRevision(): void
@@ -85,7 +85,13 @@ class AdminPagePreviewTest extends AdminPageTestCase
             $response = $this->requestV2('GET', $path . $revision, headers: $headers);
             $this->assertEquals(200, $response->getStatusCode());
             $this->assertMatchesResourceItemJsonSchema(AdminPagePreview::class);
-            $this->assertSame([], $this->decode($response)['contents']);
+            $this->assertSame(
+                isset($content['render']) ? [['text', 1, '']] : [],
+                array_map(
+                    fn(array $block) => [$block['type'], $block['position'], $block['content']['html']],
+                    $this->decode($response)['contents'],
+                ),
+            );
         }
     }
 
