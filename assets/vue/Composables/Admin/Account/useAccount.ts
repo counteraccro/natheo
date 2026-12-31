@@ -118,7 +118,7 @@ export function useAccount(): Account {
 
   onMounted(async () => {
     await resource.load();
-    avatar.value = resource.data.value?.avatar ?? null;
+    if (resource.data.value !== null) showAvatar(resource.data.value.avatar);
     await loadGuide();
   });
 

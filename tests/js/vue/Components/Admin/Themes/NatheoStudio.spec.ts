@@ -64,17 +64,21 @@ describe('NatheoStudioLayout', () => {
   });
 
   it('montre l’avatar dans la sidebar et l’en-tête dès son changement, les initiales sans image', async () => {
-    const data = bootstrap();
-    const { wrapper, context } = mountWith(NatheoStudioLayout, layoutProps(data), data);
-    wrapper.unmount();
-    const layout = mountWith(NatheoStudioLayout, layoutProps(context.bootstrap), context.bootstrap).wrapper;
-    expect(layout.findAll('img')).toHaveLength(0);
-    context.bootstrap.user.avatar = '/uploads/avatars/a.png';
+    const { bootstrap: data } = createAdminContext(bootstrap());
+    const { wrapper } = mountWith(NatheoStudioLayout, layoutProps(data), data);
+    const places = [
+      wrapper.get('header [aria-label="admin_ui.sidebar.user_menu"]'),
+      wrapper.get('aside .bg-primary-on-dark.rounded-full'),
+    ];
+    const shown = () =>
+      places.map((place) => (place.find('img').exists() ? place.get('img').attributes('src') : place.text()));
+    expect(shown()).toEqual(['A', 'A']);
+    data.user.avatar = '/uploads/avatars/a.png';
     await nextTick();
-    expect(layout.findAll('img').map((image) => image.attributes('src'))).toEqual([
-      '/uploads/avatars/a.png',
-      '/uploads/avatars/a.png',
-    ]);
+    expect(shown()).toEqual(['/uploads/avatars/a.png', '/uploads/avatars/a.png']);
+    data.user.avatar = null;
+    await nextTick();
+    expect(shown()).toEqual(['A', 'A']);
   });
 
   it('ouvre les résultats de la recherche globale', async () => {
