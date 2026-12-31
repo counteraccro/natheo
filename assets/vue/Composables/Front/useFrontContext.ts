@@ -6,7 +6,7 @@
 import { getCurrentInstance, inject, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue';
 import { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
-import { createAdminAccessToken } from '@/vue/Composables/Admin/adminAccessToken';
+import { createAccessToken } from '@/vue/Composables/Global/Api/accessToken';
 import { reloadOnExpiredToken } from '@/vue/Composables/Front/reloadOnExpiredToken';
 import { useVideoEmbeds } from '@/vue/Composables/Front/useVideoEmbeds';
 import type { FrontPreview, FrontThemeDatas, FrontThemeProps, FrontThemeUrls } from '@/ts/Front/FrontProps.type';
@@ -48,7 +48,7 @@ export function createFrontContext(props: FrontThemeProps): FrontContext {
   const { edit } = props.datas;
   // Une page en cours d'édition n'est jamais rechargée : la saisie serait perdue
   const editToken = edit
-    ? createAdminAccessToken({ accessToken: props.datas.userToken, expiresAt: edit.expiresAt ?? '' }, edit.tokenUrl, {
+    ? createAccessToken({ accessToken: props.datas.userToken, expiresAt: edit.expiresAt ?? '' }, edit.tokenUrl, {
         reload: () => undefined,
       })
     : null;

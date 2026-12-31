@@ -6,7 +6,7 @@
  */
 import { inject, ref, type InjectionKey, type Ref } from 'vue';
 import { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
-import { createAdminAccessToken, type AdminAccessTokenOptions } from '@/vue/Composables/Admin/adminAccessToken';
+import { createAccessToken, type AccessTokenOptions } from '@/vue/Composables/Global/Api/accessToken';
 import { createAdminLeave, type AdminLeave } from '@/vue/Composables/Admin/adminLeave';
 import { createAdminMenu, type AdminMenu } from '@/vue/Composables/Admin/useAdminMenu';
 import { createCan, type AdminCan } from '@/vue/Composables/Admin/useCan';
@@ -38,8 +38,8 @@ export const ADMIN_CONTEXT: InjectionKey<AdminContext> = Symbol('natheo.admin.co
  * @param bootstrap données de démarrage lues dans la page
  * @param options rechargement et horloge du token, remplacés dans les tests
  */
-export function createAdminContext(bootstrap: AdminBootstrap, options: AdminAccessTokenOptions = {}): AdminContext {
-  const accessToken = createAdminAccessToken(bootstrap.api, bootstrap.api.tokenUrl, options);
+export function createAdminContext(bootstrap: AdminBootstrap, options: AccessTokenOptions = {}): AdminContext {
+  const accessToken = createAccessToken(bootstrap.api, bootstrap.api.tokenUrl, options);
   const api = new ApiClient({
     baseUrl: bootstrap.api.prefix,
     locale: bootstrap.locale,
