@@ -2,11 +2,13 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Natheo-Editor : crée l'éditeur avec les modules du préréglage et l'affiche avec le rendu du thème courant
+ * Natheo-Editor : crée l'éditeur avec les modules du préréglage et l'affiche avec le rendu du thème courant, ou
+ * celui du site
  */
 import { defineAsyncComponent, inject } from 'vue';
 import { routerKey } from 'vue-router';
 import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
+import { SITE_EDITOR } from '@/vue/Composables/Admin/Editor/NatheoEditor/siteEditor';
 import { useSiteRender } from '@/vue/Composables/Admin/Editor/NatheoEditor/siteRender';
 import {
   moduleDomains,
@@ -23,6 +25,7 @@ const props = defineProps<AdminEditorProps>();
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
 const context = inject(ADMIN_CONTEXT, null);
+const site = inject(SITE_EDITOR, null);
 const t: NatheoEditorTranslate = (key, params) => context?.translator.t(key, params) ?? key;
 // Préréglage et modules visibles lus à la création
 const modules = modulesForPreset(
@@ -44,11 +47,15 @@ const view = useNatheoEditorView(
   (value) => emit('update:modelValue', value),
   modules,
   t,
-  { theme: context?.bootstrap.site.theme ?? null, render: useSiteRender(inject(routerKey, null)) },
+  {
+    theme: context?.bootstrap.site.theme ?? null,
+    render: useSiteRender(inject(routerKey, null)),
+    text: site ? { class: site.textClass, 'data-front-theme': site.theme } : undefined,
+  },
   pages,
   context ? (operation) => context.can.canOperation(operation) : undefined
 );
-const Render = defineAsyncComponent(natheoEditorRender(props.theme));
+const Render = site?.render ?? defineAsyncComponent(natheoEditorRender(props.theme));
 </script>
 
 <template>

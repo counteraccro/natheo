@@ -60,6 +60,13 @@ export function commandsOf(modules: NatheoEditorModule[], context: NatheoEditorC
 /** Lien vers une page du site */
 const PAGE_HREF = /^P#(\d+)$/;
 
+/** Rendu du site : thème et choix partagé, ou attributs du texte quand l'éditeur est posé dans le site */
+export interface NatheoEditorSite {
+  theme: AdminBootstrapSiteTheme | null;
+  render: Ref<boolean>;
+  text?: Record<string, string>;
+}
+
 /** Clé du plugin des infobulles des liens */
 const linkTitlesKey = new PluginKey<DecorationSet>('natheoEditorLinkTitles');
 
@@ -112,7 +119,7 @@ function linkTitles(doc: ProseMirrorNode, t: NatheoEditorTranslate, pages: PageT
  * @param emit émet le Markdown modifié
  * @param modules modules retenus pour le préréglage
  * @param t traducteur
- * @param site thème du site et choix partagé du rendu du site
+ * @param site rendu du site
  * @param pages titres des pages des liens P#id, null sans accès au module Pages
  * @param can droit sur une opération de l'API
  */
@@ -121,7 +128,7 @@ export function useNatheoEditorView(
   emit: (value: string) => void,
   modules: NatheoEditorModule[],
   t: NatheoEditorTranslate,
-  site: { theme: AdminBootstrapSiteTheme | null; render: Ref<boolean> } = { theme: null, render: shallowRef(false) },
+  site: NatheoEditorSite = { theme: null, render: shallowRef(false) },
   pages: PageTitles | null = null,
   can?: (operation: string) => boolean
 ): NatheoEditorView {
@@ -221,7 +228,7 @@ export function useNatheoEditorView(
   const editor = (): Editor => state.editor.value;
 
   // Rendu du site : classe du texte et couleurs du thème sur la zone seule, feuille chargée au premier passage
-  const siteTheme = site.theme?.stylesheet ? site.theme : null;
+  const siteTheme = !site.text && site.theme?.stylesheet ? site.theme : null;
   watch(
     site.render,
     (render) => {
@@ -229,7 +236,7 @@ export function useNatheoEditorView(
         loadSiteStylesheet(siteTheme.stylesheet);
         state.contentAttributes.value = { class: siteTheme.textClass, 'data-front-theme': siteTheme.id };
       } else {
-        state.contentAttributes.value = { class: 'natheo-editor-admin' };
+        state.contentAttributes.value = site.text ?? { class: 'natheo-editor-admin' };
       }
     },
     { immediate: true }

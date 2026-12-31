@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Éditeur d'une page : lecture de la page et de son brouillon, enregistrement dans la bonne ressource (page jamais
  * publiée, brouillon d'une page publiée), publication, validation, archivage, suppression et sauvegardes automatiques
  */
@@ -84,6 +84,8 @@ export interface PageEditor {
   publishable: ComputedRef<boolean>;
   autosave: Ref<AutosaveState>;
   autosavedAt: Ref<string | null>;
+  /** Dernière sauvegarde automatique des modifications en cours, null une fois la page enregistrée ou relue */
+  autosavedRevision: Ref<number | null>;
   /** Sauvegarde automatique plus récente que la version enregistrée, proposée à la restauration */
   newerRevision: Ref<AdminPageRevision | null>;
   load(id?: number | null): Promise<void>;
@@ -119,6 +121,7 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
   const error = shallowRef<ApiError | null>(null);
   const autosave = ref<AutosaveState>('idle');
   const autosavedAt = ref<string | null>(null);
+  const autosavedRevision = ref<number | null>(null);
   const newerRevision = ref<AdminPageRevision | null>(null) as Ref<AdminPageRevision | null>;
   let pageEtag: string | null = null;
   let draftEtag: string | null = null;
@@ -147,6 +150,7 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
     leaveGuard.track(PAGE_LEAVE_KEY, () => form.value);
     lastRevision = JSON.stringify(form.value);
     autosave.value = 'idle';
+    autosavedRevision.value = null;
   };
 
   /**
@@ -241,6 +245,7 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
       lastRevision = snapshot;
       autosave.value = 'saved';
       autosavedAt.value = revision.createdAt;
+      autosavedRevision.value = revision.id;
     } catch {
       autosave.value = 'error';
     }
@@ -345,6 +350,7 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
     publishable,
     autosave,
     autosavedAt,
+    autosavedRevision,
     newerRevision,
     load,
     save: () => write(saveForm),

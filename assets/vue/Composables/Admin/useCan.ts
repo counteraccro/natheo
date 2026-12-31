@@ -27,7 +27,7 @@ export interface AdminCan {
  * @param roles rôles atteignables, donnés par le JSON de démarrage
  * @param menu modules visibles, avec leurs opérations
  */
-export function createCan(roles: string[], menu: AdminMenu): AdminCan {
+export function createCan(roles: string[], menu: Pick<AdminMenu, 'hasOperation'>): AdminCan {
   const reached = new Set(roles);
   const canOperation = (name: string): boolean => menu.hasOperation(name);
 

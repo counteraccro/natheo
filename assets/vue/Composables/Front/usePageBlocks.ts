@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Blocs d'une page : disposition selon le rendu, contenu chargé et composant du thème selon le type
  */
 import { computed, shallowRef, watch, type Component, type ComputedRef, type Ref, type ShallowRef } from 'vue';
@@ -27,6 +27,8 @@ export type BlockComponents = Partial<Record<PageContentType, Component>>;
 
 export interface PageBlock {
   id: number;
+  /** Emplacement dans la page, qui ne change pas quand un bloc est enregistré */
+  position: number;
   type: PageContentType;
   size: BlockSize;
   component: Component;
@@ -61,14 +63,17 @@ export function usePageBlocks(page: Ref<Page | null>, components: BlockComponent
   watch(
     layout,
     async (items) => {
+      const previews = context.preview.value?.contents ?? [];
+      const known = items.flatMap(({ summary }) => previews.find((content) => content.id === summary.id) ?? []);
+      if (known.length === items.length) {
+        // Remplacés d'un coup : un état de chargement recréerait le bloc en cours d'édition
+        contents.value = Object.fromEntries(known.map((content) => [content.id, { content, error: null }]));
+        loading.value = false;
+        return;
+      }
       loading.value = true;
-      const previews = context.datas.preview?.contents ?? [];
       const loaded = await Promise.all(
         items.map(async ({ summary }) => {
-          const preview = previews.find((content) => content.id === summary.id);
-          if (preview !== undefined) {
-            return [summary.id, { content: preview, error: null }] as const;
-          }
           try {
             return [summary.id, { content: await context.api.get<PageContent>(summary['@id']), error: null }] as const;
           } catch (error) {
@@ -85,6 +90,7 @@ export function usePageBlocks(page: Ref<Page | null>, components: BlockComponent
   const blocks = computed(() =>
     layout.value.map(({ summary, size, component }) => ({
       id: summary.id,
+      position: summary.position,
       type: summary.type,
       size,
       component,

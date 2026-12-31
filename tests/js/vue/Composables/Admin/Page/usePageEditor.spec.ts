@@ -77,6 +77,23 @@ describe('createPageEditor', () => {
     expect(editor.dirty.value).toBe(false);
   });
 
+  it('donne la dernière sauvegarde automatique, oubliée une fois la page enregistrée', async () => {
+    vi.useFakeTimers();
+    const editor = editorWith({
+      getResource: vi.fn().mockResolvedValue({ data: pageItem(), etag: '"v1"' }),
+      post: vi.fn().mockResolvedValue({ id: 12, createdAt: '2026-12-02T10:00:00+00:00' }),
+      patchResource: vi.fn().mockResolvedValue({ data: pageItem({ title: 'Suite' }), etag: '"v2"' }),
+    });
+    await editor.load(4);
+    expect(editor.autosavedRevision.value).toBeNull();
+    editor.form.value!.translations[0].title = 'Suite';
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(20);
+    expect(editor.autosavedRevision.value).toBe(12);
+    await editor.save();
+    expect(editor.autosavedRevision.value).toBeNull();
+  });
+
   it('modifie une page jamais publiée par PATCH avec son ETag', async () => {
     const patchResource = vi.fn().mockResolvedValue({ data: pageItem({ title: 'Nouveau' }), etag: '"v2"' });
     const editor = editorWith({

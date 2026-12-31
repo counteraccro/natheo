@@ -1,0 +1,36 @@
+/*!
+ * Author : Gourdon Aymeric
+ * Version : 1.0
+ * Styles de Natheo-Editor sur le site public, chargés avec SiteTextEditor : utilitaires limités à .natheo-admin,
+ * aucune variable ni règle posée sur le reste de la page
+ */
+
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme) theme(inline);
+@import './admin_app/theme.css' theme(inline);
+@import './site_editor/tokens.css';
+@import './site_editor/base.css';
+@import './admin_app/ui.css';
+@import './admin_app/natheo-editor.css';
+
+/* Seuls l'éditeur, ses fenêtres et le design system sont scannés */
+@source '../vue/Components/Admin/Ui';
+@source '../vue/Components/Admin/Editors';
+@source '../vue/Components/Admin/Themes/NatheoStudio/Editor';
+@source '../vue/Components/Admin/Modules/Media/Picker';
+@source '../vue/Components/Admin/Modules/Media/MediaThumb.vue';
+@source '../vue/Components/Admin/Modules/Media/MediaUploadRows.vue';
+@source '../vue/Components/Admin/Modules/Carousel/CarouselFormatThumbnail.vue';
+@source '../vue/Components/Global/Ui';
+@source '../vue/Composables/Admin/Ui';
+@source '../vue/Composables/Admin/Editor';
+@source '../overwrite/vue/Components/Admin';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer utilities {
+    .natheo-admin {
+        @tailwind utilities source(none);
+    }
+}

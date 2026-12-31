@@ -9,6 +9,7 @@
 @import './front/stormFront/theme.css';
 @import './front/stormFront/base.css';
 @import './front/stormFront/prose.css';
+@import './front/stormFront/content.css';
 
 /* Seuls les fichiers du thème sont scannés */
 @source '../vue/controllers/Front/StormFront';
