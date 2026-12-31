@@ -233,4 +233,26 @@ class SitePageEditingTest extends AdminPageTestCase
         );
         $this->assertEquals(200, $this->requestV2('PATCH', $path, body: $body, headers: $backOffice)->getStatusCode());
     }
+
+    /**
+     * Archivage, activation, landing page et sauvegarde d'une nouvelle page réservés au back-office
+     * @return void
+     */
+    public function testStateAndNewPage(): void
+    {
+        $headers = $this->siteHeaders($user);
+        $page = $this->createTitledPage($user, 'En ligne');
+        $path = '/admin/pages/' . $page->getId();
+        foreach ([['status' => 'archived'], ['disabled' => true], ['landingPage' => true]] as $body) {
+            $this->assertProblem($this->requestV2('PATCH', $path, body: $body, headers: $headers), 403);
+        }
+        $saved = $this->reload(Page::class, $page->getId());
+        $this->assertSame([PageStatus::PUBLISH->value, false], [$saved?->getStatus(), $saved?->isDisabled()]);
+
+        $revision = ['content' => $this->pageBody('Nouvelle')];
+        $this->assertProblem(
+            $this->requestV2('POST', '/admin/page_revisions', body: $revision, headers: $headers),
+            403,
+        );
+    }
 }

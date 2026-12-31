@@ -13,7 +13,7 @@ use ApiPlatform\Metadata\Operation;
 use App\Api\V2\Input\Admin\Content\Page\PutPageDraftInput;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPageDraft;
 use App\Api\V2\Security\CurrentUserResolver;
-use App\Api\V2\Security\PageMenuGuard;
+use App\Api\V2\Security\SitePageEditingGuard;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageDraftProvider;
 use App\Enum\Admin\System\ActionLog\ActionLogAction;
 use App\Formatter\Admin\System\ActionLogChangeFormatter;
@@ -32,7 +32,7 @@ final class PutAdminPageDraftProcessor extends AbstractAdminPageProcessor
 
     private CurrentUserResolver $currentUserResolver;
 
-    private PageMenuGuard $menuGuard;
+    private SitePageEditingGuard $siteGuard;
 
     private bool $created = false;
 
@@ -46,7 +46,7 @@ final class PutAdminPageDraftProcessor extends AbstractAdminPageProcessor
      * @param ApiAdminPageDraftService $draftService
      * @param AdminPageDraftProvider $draftProvider
      * @param CurrentUserResolver $currentUserResolver
-     * @param PageMenuGuard $menuGuard
+     * @param SitePageEditingGuard $siteGuard
      * @return void
      */
     #[Required]
@@ -54,12 +54,12 @@ final class PutAdminPageDraftProcessor extends AbstractAdminPageProcessor
         ApiAdminPageDraftService $draftService,
         AdminPageDraftProvider $draftProvider,
         CurrentUserResolver $currentUserResolver,
-        PageMenuGuard $menuGuard,
+        SitePageEditingGuard $siteGuard,
     ): void {
         $this->draftService = $draftService;
         $this->draftProvider = $draftProvider;
         $this->currentUserResolver = $currentUserResolver;
-        $this->menuGuard = $menuGuard;
+        $this->siteGuard = $siteGuard;
     }
 
     /**
@@ -74,7 +74,7 @@ final class PutAdminPageDraftProcessor extends AbstractAdminPageProcessor
         $page = $this->findPage((int) ($uriVariables['id'] ?? 0));
         $this->denyUnlessGranted(ContentVoter::EDIT, $page);
         $content = $data->toContent();
-        $this->menuGuard->denyMenuChange($page, $content);
+        $this->siteGuard->denyMenuChange($page, $content);
         $this->previousContent = $this->draftService->find($page)?->getData();
         [$draft, $this->created] = $this->draftService->write($page, $content, $this->currentUserResolver->getUser());
         return $this->draftProvider->map($page, $draft);

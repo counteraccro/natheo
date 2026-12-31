@@ -50,6 +50,8 @@ page.error.nothing_to_publish: 'Esta página en línea no tiene borrador para pu
 page.error.validation_already_pending: 'Esta página ya está pendiente de validación.'
 page.error.revision_not_found: 'Esta copia automática no existe o ha sido eliminada.'
 page.error.menus_locked: 'Los menús de la página se modifican en el back-office.'
+page.error.state_locked: 'El archivado, la desactivación y la landing page se gestionan en el back-office.'
+page.error.creation_locked: 'Una página se crea en el back-office.'
 page.collection.title: 'Gestión de páginas'
 page.collection.description: 'Las páginas del sitio y su estado de publicación.'
 page.collection.column_id: 'ID'

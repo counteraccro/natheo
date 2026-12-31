@@ -18,7 +18,7 @@ use App\Api\V2\Input\Admin\Content\Page\CreatePageRevisionInput;
 use App\Api\V2\Output\Admin\Global\AdminAuthor;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPageRevision;
 use App\Api\V2\Security\CurrentUserResolver;
-use App\Api\V2\Security\PageMenuGuard;
+use App\Api\V2\Security\SitePageEditingGuard;
 use App\Api\V2\State\Provider\Admin\Content\Page\AdminPageRevisionProvider;
 use App\Security\Voter\ContentVoter;
 use App\Service\Api\Admin\Content\Page\ApiAdminPageRevisionService;
@@ -36,7 +36,7 @@ final readonly class CreateAdminPageRevisionProcessor implements ProcessorInterf
         private ApiAdminPageRevisionService $revisionService,
         private AdminPageRevisionProvider $revisionProvider,
         private CurrentUserResolver $currentUserResolver,
-        private PageMenuGuard $menuGuard,
+        private SitePageEditingGuard $siteGuard,
         private AuthorizationCheckerInterface $authorizationChecker,
         private TranslatorInterface $translator,
     ) {}
@@ -47,7 +47,7 @@ final readonly class CreateAdminPageRevisionProcessor implements ProcessorInterf
      * @param array $uriVariables
      * @param array $context
      * @return AdminPageRevision
-     * @throws ForbiddenException sans utilisateur, sans droit sur la page ou menus changés depuis le site
+     * @throws ForbiddenException sans utilisateur, sans droit sur la page ou au-delà de ce que permet le site
      * @throws NotFoundException
      */
     public function process(
@@ -57,17 +57,19 @@ final readonly class CreateAdminPageRevisionProcessor implements ProcessorInterf
         array $context = [],
     ): AdminPageRevision {
         $user = $this->currentUserResolver->getUser() ?? throw new ForbiddenException();
+        $content = (array) $data->content?->toContent();
         $page = null;
-        if ($data->page !== null) {
+        if ($data->page === null) {
+            $this->siteGuard->denyNewPage();
+        } else {
             $page =
                 $this->pageService->find($data->page->id) ??
                 throw new NotFoundException($this->translator->trans('page.error.not_found', domain: 'page'));
             if (!$this->authorizationChecker->isGranted(ContentVoter::EDIT, $page)) {
                 throw new ForbiddenException($this->translator->trans('page.error.forbidden', domain: 'page'));
             }
+            $this->siteGuard->denyMenuChange($page, $content);
         }
-        $content = (array) $data->content?->toContent();
-        $this->menuGuard->denyMenuChange($page, $content);
         $revision = $this->revisionService->create($page, $user, $content);
         return $this->revisionProvider->summary(
             (int) $revision->getId(),
