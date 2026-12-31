@@ -208,7 +208,7 @@ class UserSessionService extends AppApiService
      * @param SessionInterface $phpSession
      * @param string|null $userAgent
      * @param string|null $ip
-     * @return string chaîne vide si le token d'API du site public est absent ou invalide
+     * @return UserSessionAccessToken|null null si le token d'API du site public est absent ou invalide
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -218,11 +218,11 @@ class UserSessionService extends AppApiService
         SessionInterface $phpSession,
         ?string $userAgent,
         ?string $ip,
-    ): string {
+    ): ?UserSessionAccessToken {
         /** @var ApiToken|null $frontApiToken */
         $frontApiToken = $this->findOneBy(ApiToken::class, 'token', TokenHasher::hash($apiToken));
         if ($frontApiToken === null || $frontApiToken->isDisabled() || $frontApiToken->isExpired()) {
-            return '';
+            return null;
         }
 
         return $this->getStoredAccessToken(
@@ -235,7 +235,7 @@ class UserSessionService extends AppApiService
             $phpSession,
             $userAgent,
             $ip,
-        )->token;
+        );
     }
 
     /**

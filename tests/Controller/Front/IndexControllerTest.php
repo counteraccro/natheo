@@ -490,6 +490,52 @@ class IndexControllerTest extends AppWebTestCase
     }
 
     /**
+     * Édition depuis le site : page en cours d'édition, sans script ni bandeau, pour qui peut la modifier
+     * @return void
+     */
+    public function testIndexEdit(): void
+    {
+        $owner = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
+        $other = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
+        $page = $this->createPageAllDataDefault($owner);
+        $this->createApiToken(['token' => TokenHasher::hash('front-token-test'), 'disabled' => false]);
+        $this->setScripts();
+        $this->setSystemOption(SystemOption::CONSENT_ENABLED, true);
+        $url = $this->pageUrl($page);
+
+        $this->client->request('GET', '/fr/session-token');
+        $this->assertResponseStatusCodeSame(403);
+        $datas = $this->getVueProps($this->client->request('GET', $url . '?edit=1'))['datas'];
+        $this->assertSame([null, null], [$datas['edit'], $datas['preview']]);
+        $this->client->loginUser($other, 'admin');
+        $this->assertNull($this->getVueProps($this->client->request('GET', $url . '?edit=1'))['datas']['edit']);
+
+        $this->client->loginUser($owner, 'admin');
+        $this->assertNull($this->getVueProps($this->client->request('GET', $url))['datas']['edit']);
+        $datas = $this->getVueProps($this->client->request('GET', $url . '?edit=1'))['datas'];
+        $this->assertSame($page->getId(), $datas['edit']['page']);
+        $this->assertSame('nh-prose', $datas['edit']['textClass']);
+        $this->assertSame($page->getPageTranslationByLocale('fr')->getTitre(), $datas['preview']['page']['title']);
+        $this->assertNull($datas['consent']);
+        $this->assertStringNotContainsString('data-test=', (string) $this->client->getResponse()->getContent());
+
+        $this->client->request('GET', $datas['edit']['tokenUrl']);
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString(
+            'no-store',
+            (string) $this->client->getResponse()->headers->get('Cache-Control'),
+        );
+        $this->assertEquals(
+            ['accessToken' => $datas['userToken'], 'expiresAt' => $datas['edit']['expiresAt']],
+            json_decode((string) $this->client->getResponse()->getContent(), true),
+        );
+
+        $this->createPageDraft($this->em->getRepository(Page::class)->find($page->getId()));
+        $datas = $this->getVueProps($this->client->request('GET', $url . '?edit=1'))['datas'];
+        $this->assertSame('Brouillon fr', $datas['preview']['page']['title']);
+    }
+
+    /**
      * Prévisualisation d'un brouillon : aucun script injecté, pas de bandeau
      * @return void
      */

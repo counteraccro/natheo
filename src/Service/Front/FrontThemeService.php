@@ -4,11 +4,12 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Props communes des thèmes du site public et gabarit de l'aperçu de menu
+ * Props communes des thèmes du site public, données d'une page en édition et gabarit de l'aperçu de menu
  */
 
 namespace App\Service\Front;
 
+use App\Entity\Admin\Content\Page\Page;
 use App\Enum\Front\Template;
 use App\Service\Global\SupportedLocales;
 use Psr\Container\ContainerExceptionInterface;
@@ -80,7 +81,7 @@ class FrontThemeService extends AppFrontService
      * Données passées à un thème pour un visiteur anonyme, sans page à prévisualiser
      * @param string $locale
      * @param string|null $slug
-     * @return array{slug: ?string, locale: string, locales: string[], apiToken: string, userToken: string, user: null, preview: null, consent: null}
+     * @return array{slug: ?string, locale: string, locales: string[], apiToken: string, userToken: string, user: null, preview: null, consent: null, edit: null}
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
@@ -95,6 +96,27 @@ class FrontThemeService extends AppFrontService
             'user' => null,
             'preview' => null,
             'consent' => null,
+            'edit' => null,
+        ];
+    }
+
+    /**
+     * Données d'une page ouverte en édition depuis le site
+     * @param Page $page
+     * @param string $locale
+     * @param \DateTimeImmutable|null $expiresAt expiration du token de l'utilisateur
+     * @return array{page: int, defaultLocale: string, textClass: string, tokenUrl: string, expiresAt: ?string}
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getEditDatas(Page $page, string $locale, ?\DateTimeImmutable $expiresAt): array
+    {
+        return [
+            'page' => (int) $page->getId(),
+            'defaultLocale' => $this->getSystemOptions()->defaultLanguage(),
+            'textClass' => Template::from($this->getThemeId())->getTextClass(),
+            'tokenUrl' => $this->getRouter()->generate('front_session_token', ['locale' => $locale]),
+            'expiresAt' => $expiresAt?->format(\DateTimeInterface::ATOM),
         ];
     }
 
