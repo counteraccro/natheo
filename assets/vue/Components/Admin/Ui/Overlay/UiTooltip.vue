@@ -7,6 +7,7 @@
  */
 import { onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import { useFloating } from '@/vue/Composables/Admin/Ui/useFloating';
+import { useOverlayTarget } from '@/vue/Composables/Admin/Ui/overlayTarget';
 import type { FloatingPlacement } from '@/ts/Admin/Ui/Overlay/UiFloating.type';
 
 const props = withDefaults(defineProps<{ text: string; placement?: FloatingPlacement; delay?: number }>(), {
@@ -14,6 +15,7 @@ const props = withDefaults(defineProps<{ text: string; placement?: FloatingPlace
   delay: 300,
 });
 
+const overlayTarget = useOverlayTarget();
 const id = `ui-tooltip-${useId()}`;
 const open = ref(false);
 const wrapper = ref<HTMLElement | null>(null);
@@ -61,7 +63,7 @@ onBeforeUnmount(() => clearTimeout(timer));
   >
     <slot />
   </span>
-  <Teleport to="body">
+  <Teleport :to="overlayTarget">
     <div
       v-show="open"
       :id="id"
