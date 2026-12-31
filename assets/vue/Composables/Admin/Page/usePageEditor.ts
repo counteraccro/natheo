@@ -129,7 +129,7 @@ export function createPageEditor(deps: PageEditorDeps): PageEditor {
   let draftEtag: string | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let lastRevision = '';
-  // Augmente à chaque changement de référence : la réponse d'une sauvegarde plus ancienne est ignorée
+  // Numéro de la dernière sauvegarde envoyée, pour ignorer les réponses dépassées
   let revisionRequest = 0;
 
   const iri = (collection: string, itemId: number): string => `${deps.apiPrefix}${collection}/${itemId}`;

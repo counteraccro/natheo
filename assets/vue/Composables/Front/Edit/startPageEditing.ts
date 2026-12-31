@@ -67,7 +67,7 @@ export function startPageEditing(): PageEditing {
     }
   };
 
-  // Version montrée : page et brouillon sont remplacés à chaque enregistrement
+  // La page et le brouillon sont remplacés à chaque enregistrement
   const version = () => [editor.autosavedRevision.value, editor.page.value, editor.draft.value, locale.value];
   let shown = version();
   watch([version, editor.busy, editor.loading], () => {

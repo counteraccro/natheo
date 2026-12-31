@@ -53,7 +53,7 @@ export function usePageBlocks(page: Ref<Page | null>, components: BlockComponent
     }
     const sizes = LAYOUTS[page.value.render] ?? LAYOUTS.one_block;
     const sorted = [...page.value.contents].sort((a, b) => a.position - b.position);
-    // En édition, un emplacement vide reste à sa place : ses voisins ne changent pas de taille
+    // En édition, un emplacement vide garde sa place et ses voisins leur taille
     const editing = context.datas.edit !== null;
     return sizes.flatMap((size, index) => {
       const summary = editing ? sorted.find((content) => content.position === index + 1) : sorted[index];
@@ -68,7 +68,7 @@ export function usePageBlocks(page: Ref<Page | null>, components: BlockComponent
       const previews = context.preview.value?.contents ?? [];
       const known = items.flatMap(({ summary }) => previews.find((content) => content.id === summary.id) ?? []);
       if (known.length === items.length) {
-        // Remplacés d'un coup : un état de chargement recréerait le bloc en cours d'édition
+        // Un état de chargement recréerait le bloc en cours d'édition
         contents.value = Object.fromEntries(known.map((content) => [content.id, { content, error: null }]));
         loading.value = false;
         return;

@@ -71,7 +71,7 @@ class FrontPreviewService extends AppFrontService
     }
 
     /**
-     * Page en cours d'édition et ses blocs : sauvegarde $revision, sinon le brouillon, sinon la page enregistrée
+     * Page et blocs de la sauvegarde $revision, à défaut du brouillon ou de la page enregistrée
      * @param Page $page
      * @param string $locale
      * @param PageRevision|null $revision sauvegarde de $page

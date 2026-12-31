@@ -39,7 +39,7 @@ export interface PageEditing {
   setTextAt(slot: number, text: string): void;
   /** Aperçu en cours de lecture */
   refreshing: Ref<boolean>;
-  /** Échec de la dernière lecture de l'aperçu : la page montre la version précédente */
+  /** Échec de la dernière lecture de l'aperçu, la page montre alors la version précédente */
   previewError: ShallowRef<unknown>;
   refreshPreview(): Promise<void>;
   /** Messages des enregistrements et des erreurs, à montrer par le thème */

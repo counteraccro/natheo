@@ -490,7 +490,7 @@ class IndexControllerTest extends AppWebTestCase
     }
 
     /**
-     * Édition depuis le site : page en cours d'édition, sans script ni bandeau, pour qui peut la modifier
+     * Page ouverte en édition par un utilisateur qui peut la modifier
      * @return void
      */
     public function testIndexEdit(): void

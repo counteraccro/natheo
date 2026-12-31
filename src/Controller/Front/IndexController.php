@@ -162,7 +162,7 @@ class IndexController extends AppFrontController
 
         $displayedPage = $editablePage ?? $apiPageService->findPublishedPageBySlug((string) $slug, $locale);
 
-        // Une prévisualisation ou une édition n'exécute aucun script, et n'a donc pas de bandeau
+        // Pas de bandeau en prévisualisation et en édition, où les scripts sont retirés
         $frontScripts = [];
         $consentRequired = false;
         if ($datas['preview'] === null) {

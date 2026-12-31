@@ -203,7 +203,7 @@ class SitePageEditingTest extends AdminPageTestCase
             $this->assertEquals(201, $response->getStatusCode());
         }
 
-        // Menus changés dans le brouillon depuis le back-office : ce sont eux que le site doit garder
+        // Le site garde les menus changés dans le brouillon depuis le back-office
         $this->assertEquals(
             200,
             $this->requestV2('PUT', $draft, body: $changed, headers: $backOffice)->getStatusCode(),

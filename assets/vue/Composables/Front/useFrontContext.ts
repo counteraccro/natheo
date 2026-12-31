@@ -46,7 +46,7 @@ const FRONT_CONTEXT_KEY: InjectionKey<FrontContext> = Symbol('natheo.front.conte
  */
 export function createFrontContext(props: FrontThemeProps): FrontContext {
   const { edit } = props.datas;
-  // Une page en cours d'édition n'est jamais rechargée : la saisie serait perdue
+  // Une page en cours d'édition n'est pas rechargée, ce qui perdrait la saisie
   const editToken = edit
     ? createAccessToken({ accessToken: props.datas.userToken, expiresAt: edit.expiresAt ?? '' }, edit.tokenUrl, {
         reload: () => undefined,

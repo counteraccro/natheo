@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Limite l'édition d'une page par une session du site public à son contenu : ni menus, ni état, ni nouvelle page
+ * Refuse à une session du site public ce qui dépasse le contenu d'une page existante
  */
 
 namespace App\Api\V2\Security;

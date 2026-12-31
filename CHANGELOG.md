@@ -123,9 +123,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Médiathèque : une image de plus de 1600 px ou de plus de 300 Ko reçoit à l'envoi une version WebP réduite, que les carrousels du site affichent (`mediumUrl` dans l'API) ([#462](https://github.com/counteraccro/natheo/issues/462))
 - API v2 : type de contenu `carousel` dans les pages, et champ `carousels` dans les contenus `text` et `faq` ([#462](https://github.com/counteraccro/natheo/issues/462), [#644](https://github.com/counteraccro/natheo/issues/644))
 - Le bouton « Carrousel » de l'éditeur insère un carrousel dans un texte de page ou une réponse de FAQ ([#644](https://github.com/counteraccro/natheo/issues/644))
-- API v2 : une page existante peut être modifiée depuis le site public, avec la session de l'utilisateur connecté et ses droits. Les opérations de lecture, d'enregistrement, de brouillon, de publication et de validation des pages acceptent cette session, ainsi que la lecture des contenus à y placer (FAQ, carrousels, médias). Les menus de la page, son archivage, sa désactivation et le choix de la landing page restent dans le back-office ([#513](https://github.com/counteraccro/natheo/issues/513))
+- API v2 : une page existante peut être modifiée depuis le site public, avec la session de l'utilisateur connecté et ses droits. Cette session peut aussi lire les FAQ, les carrousels et les médias. Les menus et l'état de la page se changent dans le back-office ([#513](https://github.com/counteraccro/natheo/issues/513))
 - API v2 : `GET /api/v2/admin/page_previews/{id}` donne le rendu d'une page en cours d'édition ou d'une de ses sauvegardes automatiques ([#513](https://github.com/counteraccro/natheo/issues/513))
-- Site public : un thème peut proposer l'édition d'une page (`?edit=1`) avec les composables `startPageEditing()` et `usePageEditing()` et l'éditeur de texte `SiteTextEditor`. Chaque thème choisit de l'offrir ou non ([#513](https://github.com/counteraccro/natheo/issues/513))
+- Site public : un thème peut proposer l'édition d'une page (`?edit=1`) avec les composables `startPageEditing()` et `usePageEditing()` et l'éditeur de texte `SiteTextEditor` ([#513](https://github.com/counteraccro/natheo/issues/513))
 
 ### Modifié
 

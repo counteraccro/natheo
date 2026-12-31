@@ -61,7 +61,7 @@ final readonly class CurrentUserResolver
     }
 
     /**
-     * Session ouverte par le site public, et non par le back-office
+     * Session ouverte par le site public
      * @return bool
      */
     public function isSiteSession(): bool

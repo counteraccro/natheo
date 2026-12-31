@@ -36,7 +36,7 @@ export function createSiteEditorContext(front: FrontContext): SiteEditorContext 
     isModuleVisible: (id: string) => modules.value.some((module) => module.id === id),
     hasOperation: (name: string) => modules.value.some((module) => module.operations.includes(name)),
   };
-  // Partie du contexte lue par l'éditeur : ni sidebar, ni écrans, ni notifications sur le site
+  // Partie du contexte lue par l'éditeur
   const context: EditorContext = {
     api,
     translator,

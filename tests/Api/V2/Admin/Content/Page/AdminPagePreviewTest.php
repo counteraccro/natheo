@@ -17,7 +17,7 @@ use App\Entity\Admin\Content\Page\PageDraft;
 class AdminPagePreviewTest extends AdminPageTestCase
 {
     /**
-     * Page enregistrée, puis son brouillon, puis une sauvegarde automatique ; rien n'est enregistré
+     * Rendu de la page enregistrée, de son brouillon et d'une sauvegarde automatique
      * @return void
      */
     public function testRead(): void

@@ -84,7 +84,7 @@ abstract class AbstractAdminProcessor implements ProcessorInterface
         $this->checkPrecondition($current, $context['request'] ?? null);
         $result = $this->write($data, $operation, $uriVariables, $context);
         if ($result instanceof VersionedResourceInterface) {
-            // L'ETag est celui de la ressource écrite, pas du corps reçu
+            // L'ETag se calcule sur la ressource écrite
             ($context['request'] ?? null)?->attributes->set('data', $result);
         }
 
