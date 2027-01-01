@@ -9,6 +9,7 @@
 @import './front/natheoHorizon/theme.css';
 @import './front/natheoHorizon/base.css';
 @import './front/natheoHorizon/prose.css';
+@import './front/natheoHorizon/content.css';
 
 /* Seuls les fichiers du thème sont scannés */
 @source '../vue/controllers/Front/NatheoHorizon';

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.1
+ * @version 1.2
  * Prévisualisation d'une page sur le site public : la page et ses blocs au format de l'API v2, servis en props
  * car un brouillon ou une page non publiée ne sont pas exposés par l'API
  */
@@ -18,6 +18,9 @@ use App\Api\V2\Mapper\Content\Page\PageMapper;
 use App\Api\V2\Resource\Content\Page\Page as PageResource;
 use App\Api\V2\Resource\Content\Page\PageContent;
 use App\Entity\Admin\Content\Page\Page;
+use App\Entity\Admin\Content\Page\PageRevision;
+use App\Enum\Admin\Content\Page\PageContentType;
+use App\Service\Api\Admin\Content\Page\ApiAdminPageRevisionService;
 use App\Service\Api\Content\Page\ApiPageContentService;
 use App\Service\Api\Content\Page\ApiPageService;
 use League\CommonMark\Exception\CommonMarkException;
@@ -34,6 +37,7 @@ class FrontPreviewService extends AppFrontService
      * @param ContainerInterface $handlers
      * @param ApiPageService $apiPageService
      * @param ApiPageContentService $apiPageContentService
+     * @param ApiAdminPageRevisionService $revisionService
      * @param NormalizerInterface $normalizer
      * @param IriConverterInterface $iriConverter
      */
@@ -41,6 +45,7 @@ class FrontPreviewService extends AppFrontService
         #[AutowireLocator(self::HANDLERS)] ContainerInterface $handlers,
         private readonly ApiPageService $apiPageService,
         private readonly ApiPageContentService $apiPageContentService,
+        private readonly ApiAdminPageRevisionService $revisionService,
         private readonly NormalizerInterface $normalizer,
         private readonly IriConverterInterface $iriConverter,
     ) {
@@ -62,13 +67,46 @@ class FrontPreviewService extends AppFrontService
     public function getPreview(Page $page, string $locale, bool $withDraft): ?array
     {
         $preview = $this->apiPageService->getPreviewPageOf($page, $withDraft);
-        if ($preview === null) {
-            return null;
-        }
+        return $preview === null ? null : $this->render($preview, $page, $locale);
+    }
 
+    /**
+     * Page et blocs de la sauvegarde $revision, à défaut du brouillon ou de la page enregistrée
+     * @param Page $page
+     * @param string $locale
+     * @param PageRevision|null $revision sauvegarde de $page
+     * @return array{page: array, contents: array}
+     * @throws CommonMarkException
+     * @throws ContainerExceptionInterface
+     * @throws ExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function getEditingPreview(Page $page, string $locale, ?PageRevision $revision = null): array
+    {
+        $preview =
+            $revision === null
+                ? $this->apiPageService->getPreviewPageOf($page, true) ?? $page
+                : $this->revisionService->createCopy($revision, $page);
+        return $this->render($preview, $page, $locale, true);
+    }
+
+    /**
+     * Page et blocs au format de l'API v2 ; une copie de travail est libérée
+     * @param Page $preview page à montrer, $page ou une copie de travail
+     * @param Page $page page enregistrée
+     * @param string $locale
+     * @param bool $keepEmptyTexts garde les blocs de texte vides, que l'éditeur doit pouvoir remplir
+     * @return array{page: array, contents: array}
+     * @throws CommonMarkException
+     * @throws ContainerExceptionInterface
+     * @throws ExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    private function render(Page $preview, Page $page, string $locale, bool $keepEmptyTexts = false): array
+    {
         $pageMapper = new PageMapper($locale);
         try {
-            $contents = $this->buildContents($preview, $locale);
+            $contents = $this->buildContents($preview, $locale, $keepEmptyTexts);
             $menuMapper = new MenuMapper($locale);
             $menus = array_map($menuMapper->map(...), $this->apiPageService->getMenusForPage($preview));
             $resource = $pageMapper->map($preview, menus: $menus);
@@ -110,12 +148,13 @@ class FrontPreviewService extends AppFrontService
      * Blocs de la page ; ceux d'un brouillon, pas encore enregistrés, reçoivent un identifiant négatif
      * @param Page $preview
      * @param string $locale
+     * @param bool $keepEmptyTexts
      * @return PageContent[]
      * @throws CommonMarkException
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function buildContents(Page $preview, string $locale): array
+    private function buildContents(Page $preview, string $locale, bool $keepEmptyTexts): array
     {
         $contents = [];
         $newId = 0;
@@ -123,6 +162,9 @@ class FrontPreviewService extends AppFrontService
         $pagesIri = $this->iriConverter->getIriFromResource(PageResource::class, operation: new GetCollection());
         foreach ($preview->getPageContents() as $entity) {
             $rendered = $this->apiPageContentService->getRenderedContent($entity, $locale);
+            if ($rendered === null && $keepEmptyTexts && $entity->getType() === PageContentType::TEXT->value) {
+                $rendered = ['type' => PageContentType::TEXT, 'html' => '', 'carousels' => []];
+            }
             if ($rendered !== null) {
                 $contents[] = $mapper->map($entity, $rendered, $pagesIri, $entity->getId() ?? --$newId);
             }

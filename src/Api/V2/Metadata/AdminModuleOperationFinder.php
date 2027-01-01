@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.2
+ * @version 1.3
  * Opérations d'API rattachées à chaque module du back-office, avec leur verrou
  */
 
@@ -26,7 +26,7 @@ final class AdminModuleOperationFinder
 
     /**
      * Opérations indexées par nom, construites au premier appel
-     * @var array<string, array{name: string, module: string, method: string, path: string, locked: bool}>|null
+     * @var array<string, array{name: string, module: string, method: string, path: string, locked: bool, frontAllowed: bool}>|null
      */
     private ?array $operations = null;
 
@@ -48,7 +48,7 @@ final class AdminModuleOperationFinder
     /**
      * Opération du nom, null si elle n'appartient à aucun module
      * @param string $name
-     * @return array{name: string, module: string, method: string, path: string, locked: bool}|null
+     * @return array{name: string, module: string, method: string, path: string, locked: bool, frontAllowed: bool}|null
      */
     public function get(string $name): ?array
     {
@@ -61,7 +61,7 @@ final class AdminModuleOperationFinder
     /**
      * Toutes les opérations des modules, triées par nom. Les opérations de la gestion des modules sont toujours
      * verrouillées, pour qu'elle reste accessible
-     * @return array<string, array{name: string, module: string, method: string, path: string, locked: bool}>
+     * @return array<string, array{name: string, module: string, method: string, path: string, locked: bool, frontAllowed: bool}>
      */
     public function all(): array
     {
@@ -70,7 +70,7 @@ final class AdminModuleOperationFinder
 
     /**
      * @param ResourceNameCollection $resourceClasses
-     * @return array<string, array{name: string, module: string, method: string, path: string, locked: bool}>
+     * @return array<string, array{name: string, module: string, method: string, path: string, locked: bool, frontAllowed: bool}>
      */
     private function build(ResourceNameCollection $resourceClasses): array
     {
@@ -96,6 +96,7 @@ final class AdminModuleOperationFinder
                         'locked' =>
                             ($extra[OperationSecurityMetadataFactory::LOCKED] ?? false) === true ||
                             $module === CoreModuleId::MODULE_ACTIVATION->value,
+                        'frontAllowed' => ($extra[OperationSecurityMetadataFactory::FRONT_ALLOWED] ?? false) === true,
                     ];
                 }
             }

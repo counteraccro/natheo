@@ -35,6 +35,7 @@ class AdminPageDraftTest extends AdminPageTestCase
         $body['blocks'][0]['id'] = $block->getId();
         $response = $this->requestV2('PUT', $path, body: $body, headers: $headers);
         $this->assertContains($response->getStatusCode(), [200, 201]);
+        $created = $response->headers->get('ETag');
         $this->assertMatchesResourceItemJsonSchema(AdminPageDraft::class);
         $item = $this->decode($response);
         $this->assertSame(
@@ -49,11 +50,17 @@ class AdminPageDraftTest extends AdminPageTestCase
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertMatchesResourceItemJsonSchema(AdminPageDraft::class);
         $etag = $response->headers->get('ETag');
+        $this->assertNotNull($etag);
+        $this->assertSame($etag, $created);
 
         $body['translations'][0]['title'] = 'Deuxième version';
         $response = $this->requestV2('PUT', $path, body: $body, headers: ['HTTP_IF_MATCH' => $etag, ...$headers]);
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertSame('Deuxième version', $this->decode($response)['title']);
+        $this->assertSame(
+            $response->headers->get('ETag'),
+            $this->requestV2('GET', $path, headers: $headers)->headers->get('ETag'),
+        );
         $this->assertProblem(
             $this->requestV2('PUT', $path, body: $body, headers: ['HTTP_IF_MATCH' => $etag, ...$headers]),
             412,

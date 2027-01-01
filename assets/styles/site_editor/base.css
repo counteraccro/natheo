@@ -1,0 +1,57 @@
+/*!
+ * Author : Gourdon Aymeric
+ * Version : 1.0
+ * Styles de base des thèmes du site annulés dans Natheo-Editor, sauf dans le texte modifié
+ */
+
+@layer base {
+    .natheo-admin {
+        color: var(--fg);
+        font: 14px/1.5 var(--font);
+        letter-spacing: normal;
+        text-align: left;
+    }
+
+    .natheo-admin :where(h1, h2, h3, h4):not(:where(.natheo-editor-content *)) {
+        font-size: inherit;
+        font-weight: inherit;
+        letter-spacing: normal;
+        line-height: inherit;
+    }
+
+    .natheo-admin :where(a):not(:where(.natheo-editor-content *)) {
+        color: inherit;
+        text-decoration: inherit;
+    }
+
+    .natheo-admin :where(label) {
+        display: inline;
+        margin: 0;
+        font-size: inherit;
+        font-weight: inherit;
+    }
+
+    .natheo-admin :where(select, input, textarea) {
+        width: auto;
+        min-height: 0;
+        padding: 0;
+        border: 0 solid;
+        border-radius: 0;
+        background: transparent;
+        color: inherit;
+        line-height: inherit;
+    }
+
+    .natheo-admin :where(select) {
+        appearance: auto;
+    }
+
+    .natheo-admin :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    .natheo-admin [hidden] {
+        display: none !important;
+    }
+}

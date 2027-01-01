@@ -26,6 +26,7 @@ use League\CommonMark\Exception\CommonMarkException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -125,13 +126,14 @@ class IndexController extends AppFrontController
         $datas = $frontThemeService->getDatas($locale, $slug);
 
         if ($user !== null) {
-            $datas['userToken'] = $userSessionService->getFrontAccessToken(
+            $accessToken = $userSessionService->getFrontAccessToken(
                 $user,
                 $datas['apiToken'],
                 $request->getSession(),
                 $request->headers->get('User-Agent'),
                 $request->getClientIp(),
             );
+            $datas['userToken'] = $accessToken->token ?? '';
             $datas['user'] = [
                 'login' => $user->getLogin(),
                 'avatar' => AvatarUrl::file($user->getAvatar(), $avatarPath, $request->getBasePath()),
@@ -146,7 +148,11 @@ class IndexController extends AppFrontController
             ];
         }
 
-        if ($editablePage !== null) {
+        $editing = $editablePage !== null && $request->query->getBoolean('edit');
+        if ($editing) {
+            $datas['edit'] = $frontThemeService->getEditDatas($editablePage, $locale, $accessToken?->expiresAt);
+            $datas['preview'] = $frontPreviewService->getEditingPreview($editablePage, $locale);
+        } elseif ($editablePage !== null) {
             $datas['preview'] = $frontPreviewService->getPreview(
                 $editablePage,
                 $locale,
@@ -156,7 +162,7 @@ class IndexController extends AppFrontController
 
         $displayedPage = $editablePage ?? $apiPageService->findPublishedPageBySlug((string) $slug, $locale);
 
-        // Une prévisualisation n'exécute aucun script, et n'a donc pas de bandeau
+        // Pas de bandeau en prévisualisation et en édition, où les scripts sont retirés
         $frontScripts = [];
         $consentRequired = false;
         if ($datas['preview'] === null) {
@@ -185,6 +191,48 @@ class IndexController extends AppFrontController
             ],
             new Response(status: $notFound ? Response::HTTP_NOT_FOUND : Response::HTTP_OK),
         );
+    }
+
+    /**
+     * Access token de l'utilisateur connecté, demandé par une page en cours d'édition avant l'expiration du sien
+     * @param Request $request
+     * @param UserSessionService $userSessionService
+     * @return JsonResponse 403 sans utilisateur connecté ou sans token d'API du site
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    #[
+        Route(
+            '/{locale}/session-token',
+            name: 'session_token',
+            requirements: ['locale' => '%app.supported_locales%'],
+            methods: ['GET'],
+            priority: 1,
+        ),
+    ]
+    public function sessionToken(Request $request, UserSessionService $userSessionService): JsonResponse
+    {
+        /** @var User|null $user */
+        $user = $this->getUser();
+        $accessToken =
+            $user === null
+                ? null
+                : $userSessionService->getFrontAccessToken(
+                    $user,
+                    $this->optionSystemFrontService->getFrontApiToken(),
+                    $request->getSession(),
+                    $request->headers->get('User-Agent'),
+                    $request->getClientIp(),
+                );
+        $response =
+            $accessToken === null
+                ? new JsonResponse(status: Response::HTTP_FORBIDDEN)
+                : new JsonResponse([
+                    'accessToken' => $accessToken->token,
+                    'expiresAt' => $accessToken->expiresAt->format(\DateTimeInterface::ATOM),
+                ]);
+        $response->headers->set('Cache-Control', 'no-store, private');
+        return $response;
     }
 
     /**

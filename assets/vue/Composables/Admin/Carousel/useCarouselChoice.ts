@@ -3,7 +3,7 @@
  * @version 1.0
  * Choix d'un carrousel existant, recherché par son titre
  */
-import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { useEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import { CAROUSEL_FORMATS } from '@/vue/Composables/Admin/Carousel/carouselFormats';
 import type { AdminCarousel, AdminCarouselSummary } from '@/ts/Admin/Api/AdminCarousel.type';
 import type { ComboboxOption, ComboboxSearch } from '@/ts/Admin/Ui/Form/UiCombobox.type';
@@ -22,7 +22,7 @@ export interface CarouselChoice {
 }
 
 export function useCarouselChoice(): CarouselChoice {
-  const { api, t, translator } = useAdminContext();
+  const { api, t, translator } = useEditorContext();
   // Domaine absent des écrans des autres modules
   translator.loadDomain('carousel').catch(() => undefined);
   const found = new Map<number, AdminCarousel>();

@@ -39,7 +39,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[
     ApiResource(
         shortName: 'AdminPageRevision',
-        extraProperties: [OperationSecurityMetadataFactory::MODULE => CoreModuleId::PAGE->value],
+        extraProperties: [
+            OperationSecurityMetadataFactory::MODULE => CoreModuleId::PAGE->value,
+            OperationSecurityMetadataFactory::FRONT_ALLOWED => true,
+        ],
         normalizationContext: ['groups' => self::READ_GROUPS],
         operations: [
             new GetCollection(

@@ -5,7 +5,7 @@
  * Fenêtre du lien de Natheo-Editor : page du site (P#id), adresse autorisée ou document de la médiathèque, texte,
  * lien existant modifié ou retiré
  */
-import { defineAsyncComponent, inject, ref, useId } from 'vue';
+import { defineAsyncComponent, ref, useId } from 'vue';
 import {
   UiBadge,
   UiButton,
@@ -19,7 +19,7 @@ import {
   type ComboboxOption,
   type SegmentedOption,
 } from '@ui';
-import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
+import { findEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import { canPickMedia, type MediaPickerChoice } from '@/vue/Composables/Admin/Media/useMediaPicker';
 import { canSearchPages, createPageSearch, PAGE_COLLECTION } from '@/vue/Composables/Admin/Page/pageSearch';
 import { isAllowedLink } from '@/vue/Composables/Admin/Editor/NatheoEditor/natheoEditorUrls';
@@ -35,7 +35,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const MediaPickerDialog = defineAsyncComponent(() => import('@admin/Modules/Media/Picker/MediaPickerDialog.vue'));
 
-const context = inject(ADMIN_CONTEXT, null);
+const context = findEditorContext();
 const pickable = canPickMedia(context);
 const searchable = canSearchPages(context);
 const finder = context && searchable ? createPageSearch(context.api) : null;

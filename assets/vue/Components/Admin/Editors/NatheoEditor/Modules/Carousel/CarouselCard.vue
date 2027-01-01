@@ -4,13 +4,13 @@
  * @version 1.0
  * Vue d'un carrousel dans Natheo-Editor, carte sélectionnable et déplaçable ; sa référence hors du back-office
  */
-import { inject } from 'vue';
+
 import { NodeViewWrapper, nodeViewProps } from '@tiptap/vue-3';
 import CarouselReferenceSummary from '@admin/Editors/NatheoEditor/Modules/Carousel/CarouselReferenceSummary.vue';
-import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
+import { findEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 
 defineProps(nodeViewProps);
-const available = inject(ADMIN_CONTEXT, null) !== null;
+const available = findEditorContext() !== null;
 </script>
 
 <template>

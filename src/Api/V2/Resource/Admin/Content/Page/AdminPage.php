@@ -67,6 +67,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new GetCollection(
                 name: 'admin_page_get_collection',
                 uriTemplate: '/admin/pages',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 errors: [ValidationException::class],
                 openapi: new OpenApiOperation(
                     summary: 'Les pages',
@@ -127,6 +128,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new Get(
                 name: 'admin_page_get',
                 uriTemplate: '/admin/pages/{id}',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 requirements: ['id' => '\d+'],
                 errors: [NotFoundException::class],
                 openapi: new OpenApiOperation(
@@ -155,6 +157,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new Patch(
                 name: 'admin_page_patch',
                 uriTemplate: '/admin/pages/{id}',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 requirements: ['id' => '\d+'],
                 errors: [
                     ForbiddenException::class,

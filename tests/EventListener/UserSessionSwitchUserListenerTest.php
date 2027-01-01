@@ -33,7 +33,7 @@ class UserSessionSwitchUserListenerTest extends AppWebTestCase
         $frontToken = self::getFaker()->uuid();
         $this->createApiToken(['token' => TokenHasher::hash($frontToken), 'disabled' => false]);
         $phpSession = new Session(new MockArraySessionStorage());
-        $front = $userSessionService->getFrontAccessToken($admin, $frontToken, $phpSession, null, null);
+        $front = $userSessionService->getFrontAccessToken($admin, $frontToken, $phpSession, null, null)?->token;
         $backOffice = $userSessionService->getBackOfficeAccessToken($admin, null, $phpSession, null, null);
 
         $request = new Request();

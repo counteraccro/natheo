@@ -1,8 +1,8 @@
 /**
  * @author Gourdon Aymeric
- * @version 2.0
+ * @version 2.1
  * Page affichée : celle du slug du contexte (accueil sans slug), ou brouillon prévisualisé ;
- * suit les changements de slug de la navigation sans rechargement
+ * suit les changements de slug de la navigation sans rechargement et ceux de l'aperçu en édition
  */
 import { ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
 import { useFrontContext, type FrontContext } from '@/vue/Composables/Front/useFrontContext';
@@ -24,6 +24,12 @@ export function usePage(): PageState {
   // Seule la dernière page demandée est affichée
   let request = 0;
 
+  function display(page: Page): void {
+    document.title = page.title;
+    data.value = page;
+    context.page.value = page;
+  }
+
   async function show(slug: string | null): Promise<void> {
     const current = ++request;
     loading.value = true;
@@ -37,9 +43,7 @@ export function usePage(): PageState {
       if (previous !== null && previous.id !== page.id) {
         replaceMetas(previous.seo, page.seo);
       }
-      document.title = page.title;
-      data.value = page;
-      context.page.value = page;
+      display(page);
     } catch (e) {
       if (current === request) {
         error.value = e;
@@ -52,12 +56,15 @@ export function usePage(): PageState {
   }
 
   watch(context.slug, show, { immediate: true });
+  watch(context.preview, (preview) => {
+    if (preview !== null) display(preview.page);
+  });
   return { data, loading, error };
 }
 
 async function loadPage(context: FrontContext, slug: string | null): Promise<Page> {
-  if (context.datas.preview !== null) {
-    return context.datas.preview.page;
+  if (context.preview.value !== null) {
+    return context.preview.value.page;
   }
 
   const query = slug ? { slug } : { landing: true };

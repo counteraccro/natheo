@@ -12,15 +12,29 @@ namespace App\Api\V2\State\Processor\Admin\Content\Page;
 use ApiPlatform\Metadata\Operation;
 use App\Api\V2\Input\Admin\Content\Page\UpdatePageInput;
 use App\Api\V2\Resource\Admin\Content\Page\AdminPage;
+use App\Api\V2\Security\SitePageEditingGuard;
 use App\Enum\Admin\Content\Page\PageLogAction;
 use App\Enum\Admin\System\ActionLog\ActionLogAction;
 use App\Security\Voter\ContentVoter;
+use Symfony\Contracts\Service\Attribute\Required;
 
 /**
  * @extends AbstractAdminPageProcessor<UpdatePageInput, AdminPage>
  */
 final class UpdateAdminPageProcessor extends AbstractAdminPageProcessor
 {
+    private SitePageEditingGuard $siteGuard;
+
+    /**
+     * @param SitePageEditingGuard $siteGuard
+     * @return void
+     */
+    #[Required]
+    public function setSiteGuard(SitePageEditingGuard $siteGuard): void
+    {
+        $this->siteGuard = $siteGuard;
+    }
+
     /**
      * @param mixed $data
      * @param Operation $operation
@@ -39,9 +53,15 @@ final class UpdateAdminPageProcessor extends AbstractAdminPageProcessor
             $this->denyUnlessGranted($attribute, $page);
         }
 
+        $this->siteGuard->denyStateChange($data);
+        $content = $data->toContent();
+        if (isset($content['menus'])) {
+            $this->siteGuard->denyMenuChange($page, $content);
+        }
+
         $previousLanding = $this->pageService->update(
             $page,
-            $data->toContent(),
+            $content,
             $data->disabled,
             $data->landingPage === true,
             $data->status === UpdatePageInput::STATUS_ARCHIVED,

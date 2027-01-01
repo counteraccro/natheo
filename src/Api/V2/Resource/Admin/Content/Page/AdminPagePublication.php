@@ -27,7 +27,10 @@ use App\Enum\Admin\Module\CoreModuleId;
 #[
     ApiResource(
         shortName: 'AdminPagePublication',
-        extraProperties: [OperationSecurityMetadataFactory::MODULE => CoreModuleId::PAGE->value],
+        extraProperties: [
+            OperationSecurityMetadataFactory::MODULE => CoreModuleId::PAGE->value,
+            OperationSecurityMetadataFactory::FRONT_ALLOWED => true,
+        ],
         operations: [
             new Post(
                 name: 'admin_page_publication_post',

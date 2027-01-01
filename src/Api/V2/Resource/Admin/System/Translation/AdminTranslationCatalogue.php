@@ -61,7 +61,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ],
                 provider: AdminTranslationCatalogueProvider::class,
                 parameters: [new LocaleParameter(), new AcceptLanguageParameter()],
-                extraProperties: [NotModifiedListener::EXTRA_PROPERTY => true],
+                extraProperties: [
+                    NotModifiedListener::EXTRA_PROPERTY => true,
+                    OperationSecurityMetadataFactory::FRONT_ALLOWED => true,
+                ],
             ),
         ],
     ),

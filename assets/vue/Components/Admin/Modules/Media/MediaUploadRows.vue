@@ -6,12 +6,12 @@
  */
 import { computed } from 'vue';
 import { UiButton, UiProgress } from '@ui';
-import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { useEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import type { MediaUpload } from '@/vue/Composables/Admin/Media/useMediaUpload';
 
 const props = defineProps<{ upload: MediaUpload }>();
 
-const { t } = useAdminContext();
+const { t } = useEditorContext();
 const uploads = computed(() => props.upload.items.filter((item) => item.status !== 'done'));
 </script>
 

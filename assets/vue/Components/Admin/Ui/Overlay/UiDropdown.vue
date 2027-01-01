@@ -2,12 +2,13 @@
 /**
  * @author Gourdon Aymeric
  * @version 1.0
- * Menu déroulant (motif « menu button ») : flèches, Début, Fin, Échap, focus rendu au bouton ; panneau rendu dans body,
- * en position fixe, rattaché à son bouton par une flèche
+ * Menu déroulant (motif « menu button ») : flèches, Début, Fin, Échap, focus rendu au bouton ; panneau rendu hors du
+ * bouton, en position fixe, rattaché à son bouton par une flèche
  */
 import { nextTick, onBeforeUnmount, provide, ref, useId, watch, type ComponentPublicInstance } from 'vue';
 import UiButton from '@admin/Ui/Form/UiButton.vue';
 import { useFloating } from '@/vue/Composables/Admin/Ui/useFloating';
+import { useOverlayTarget } from '@/vue/Composables/Admin/Ui/overlayTarget';
 import { DROPDOWN } from '@/vue/Composables/Admin/Ui/dropdownContext';
 import type { IconName } from '@/ts/Global/Ui/UiIcon.type';
 import type { ButtonSize, ButtonVariant } from '@/ts/Admin/Ui/Form/UiButton.type';
@@ -28,6 +29,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ open: []; close: [] }>();
 
+const overlayTarget = useOverlayTarget();
 const uid = useId();
 const menuId = `ui-menu-${uid}`;
 const triggerId = `ui-menu-button-${uid}`;
@@ -136,7 +138,7 @@ const triggerProps = () => ({
       <template v-if="!iconOnly" #default>{{ label }}</template>
     </UiButton>
   </slot>
-  <Teleport to="body">
+  <Teleport :to="overlayTarget">
     <div
       v-if="open"
       :id="menuId"

@@ -14,6 +14,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\Api\V2\Mapper\Admin\System\Module\AdminModuleMapper;
 use App\Api\V2\Metadata\AdminModuleOperationFinder;
 use App\Api\V2\Resource\Admin\System\Module\AdminModule;
+use App\Api\V2\Security\CurrentUserResolver;
 use App\Service\Admin\Module\AdminMenuBuilder;
 use App\Service\Admin\Module\AdminModule as AdminModuleDefinition;
 use App\Service\Admin\Module\ModuleActivationService;
@@ -29,9 +30,11 @@ final readonly class AdminModuleCollectionProvider implements ProviderInterface
         private AdminModuleOperationFinder $operationFinder,
         private TranslatorInterface $translator,
         private ModuleActivationService $activationService,
+        private CurrentUserResolver $currentUserResolver,
     ) {}
 
     /**
+     * Modules visibles de l'utilisateur ; une session du site n'y lit que les opérations qui lui sont ouvertes
      * @param Operation $operation
      * @param array $uriVariables
      * @param array $context
@@ -40,6 +43,7 @@ final readonly class AdminModuleCollectionProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
         $mapper = new AdminModuleMapper();
+        $siteSession = $this->currentUserResolver->isSiteSession();
         return array_map(
             fn(AdminModuleDefinition $definition) => $mapper->map(
                 $definition,
@@ -48,7 +52,8 @@ final readonly class AdminModuleCollectionProvider implements ProviderInterface
                 array_values(
                     array_filter(
                         $this->operationFinder->find($definition->id),
-                        fn(string $name) => $this->activationService->isOperationEnabled($name),
+                        fn(string $name) => $this->activationService->isOperationEnabled($name) &&
+                            (!$siteSession || $this->operationFinder->get($name)['frontAllowed']),
                     ),
                 ),
             ),

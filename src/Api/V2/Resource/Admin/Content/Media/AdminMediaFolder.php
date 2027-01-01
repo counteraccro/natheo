@@ -59,6 +59,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new GetCollection(
                 name: 'admin_media_folder_get_collection',
                 uriTemplate: '/admin/media_folders',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 paginationItemsPerPage: 50,
                 errors: [ValidationException::class],
                 openapi: new OpenApiOperation(
@@ -104,6 +105,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new Get(
                 name: 'admin_media_folder_get',
                 uriTemplate: '/admin/media_folders/{id}',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 requirements: ['id' => '\d+'],
                 errors: [NotFoundException::class],
                 openapi: new OpenApiOperation(summary: 'Un dossier de la médiathèque'),

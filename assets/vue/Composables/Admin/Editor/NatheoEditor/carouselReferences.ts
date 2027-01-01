@@ -6,7 +6,7 @@
 import { inject, reactive } from 'vue';
 import { routerKey, type Router } from 'vue-router';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
-import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
+import { findEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import { CAROUSEL_COLLECTION } from '@/vue/Composables/Admin/Carousel/useCarouselChoice';
 import type { AdminCarousel, AdminCarouselSummary } from '@/ts/Admin/Api/AdminCarousel.type';
 
@@ -26,7 +26,7 @@ const references = reactive(new Map<number, CarouselReference>());
 const watched = new WeakSet<Router>();
 
 export function useCarouselReferences(): CarouselReferences {
-  const context = inject(ADMIN_CONTEXT, null);
+  const context = findEditorContext();
   const router = inject(routerKey, null);
   if (router !== null && !watched.has(router)) {
     watched.add(router);

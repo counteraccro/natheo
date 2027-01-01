@@ -123,6 +123,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - Médiathèque : une image de plus de 1600 px ou de plus de 300 Ko reçoit à l'envoi une version WebP réduite, que les carrousels du site affichent (`mediumUrl` dans l'API) ([#462](https://github.com/counteraccro/natheo/issues/462))
 - API v2 : type de contenu `carousel` dans les pages, et champ `carousels` dans les contenus `text` et `faq` ([#462](https://github.com/counteraccro/natheo/issues/462), [#644](https://github.com/counteraccro/natheo/issues/644))
 - Le bouton « Carrousel » de l'éditeur insère un carrousel dans un texte de page ou une réponse de FAQ ([#644](https://github.com/counteraccro/natheo/issues/644))
+- API v2 : une page existante peut être modifiée depuis le site public, avec la session de l'utilisateur connecté et ses droits. Cette session peut aussi lire les FAQ, les carrousels et les médias. Les menus et l'état de la page se changent dans le back-office ([#513](https://github.com/counteraccro/natheo/issues/513))
+- API v2 : `GET /api/v2/admin/page_previews/{id}` donne le rendu d'une page en cours d'édition ou d'une de ses sauvegardes automatiques ([#513](https://github.com/counteraccro/natheo/issues/513))
+- Site public : un thème peut proposer l'édition d'une page (`?edit=1`) avec les composables `startPageEditing()` et `usePageEditing()` et l'éditeur de texte `SiteTextEditor` ([#513](https://github.com/counteraccro/natheo/issues/513))
 
 ### Modifié
 
@@ -189,6 +192,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec un
 - FAQ : une FAQ affichée seulement par le brouillon d'une page ne peut plus être supprimée (409), et le nombre de pages de la liste compte les brouillons ([#640](https://github.com/counteraccro/natheo/issues/640))
 - Site public : un code trop long ne fait plus déborder la page sur mobile. Le code en ligne revient à la ligne dans les trois thèmes, et les blocs de code défilent dans leur cadre avec Natheo-Base ([#643](https://github.com/counteraccro/natheo/issues/643))
 - Tags : un tag présent seulement dans le brouillon d'une page ne peut plus être supprimé (409), et le nombre de pages de la liste compte les brouillons ([#649](https://github.com/counteraccro/natheo/issues/649))
+- Pages : « Abandonner le brouillon » juste après la création du brouillon annonçait un succès sans le supprimer ([#513](https://github.com/counteraccro/natheo/issues/513))
 
 ### Sécurité
 

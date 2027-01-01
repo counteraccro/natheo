@@ -4,7 +4,7 @@
  * Recherche d'une page du site par les autres modules (menus, liens de Natheo-Editor) et titres des pages
  * désignées par leur identifiant
  */
-import type { AdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import type { EditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import type { AdminPage } from '@/ts/Admin/Api/AdminPage.type';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 
@@ -35,7 +35,7 @@ export interface PageTitles {
  * Recherche proposée : module Pages visible et liste des pages permise
  * @param context
  */
-export function canSearchPages(context: AdminContext | null): boolean {
+export function canSearchPages(context: EditorContext | null): boolean {
   return context !== null && context.menu.isModuleVisible('page') && context.can.canOperation(PAGE_SEARCH_OPERATION);
 }
 

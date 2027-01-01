@@ -15,7 +15,7 @@ use App\Tests\Api\V2\AppApiV2TestCase;
 class AdminTranslationCatalogueTest extends AppApiV2TestCase
 {
     /**
-     * Refus sans session, avec un token seul et avec une session ouverte par un token public
+     * Refus sans session et avec un token seul ; une session du site ne lit qu'un catalogue à la fois
      * @return void
      */
     public function testAccess(): void
@@ -27,8 +27,12 @@ class AdminTranslationCatalogueTest extends AppApiV2TestCase
             $this->assertProblem($this->requestV2('GET', $path, self::HEADER_NONE), 401);
             $this->assertProblem($this->requestV2('GET', $path, self::HEADER_ADMIN), 403);
             $this->assertProblem($this->requestV2('GET', $path, headers: $this->backOfficeTokenHeaders()), 403);
-            $this->assertProblem($this->requestV2('GET', $path, headers: $publicSession), 403);
         }
+        $this->assertProblem($this->requestV2('GET', '/admin/translations', headers: $publicSession), 403);
+        $this->assertEquals(
+            200,
+            $this->requestV2('GET', '/admin/translations/admin_ui', headers: $publicSession)->getStatusCode(),
+        );
     }
 
     /**

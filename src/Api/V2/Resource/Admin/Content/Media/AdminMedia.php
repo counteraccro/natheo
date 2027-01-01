@@ -68,6 +68,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new GetCollection(
                 name: 'admin_media_get_collection',
                 uriTemplate: '/admin/medias',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 paginationItemsPerPage: 24,
                 errors: [ValidationException::class],
                 openapi: new OpenApiOperation(
@@ -127,6 +128,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new Get(
                 name: 'admin_media_get',
                 uriTemplate: '/admin/medias/{id}',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 requirements: ['id' => '\d+'],
                 errors: [NotFoundException::class],
                 openapi: new OpenApiOperation(summary: 'Un média'),

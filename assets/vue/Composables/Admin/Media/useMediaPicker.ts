@@ -11,7 +11,7 @@ import {
   type MediaUpload,
   type MediaUploadDeps,
 } from '@/vue/Composables/Admin/Media/useMediaUpload';
-import type { AdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import type { EditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import type { AdminMedia, AdminMediaFolder, AdminMediaFolderPathItem } from '@/ts/Admin/Api/AdminMedia.type';
 
@@ -85,7 +85,7 @@ export interface MediaPicker {
  * Sélecteur proposé : module Médiathèque visible et liste des médias permise
  * @param context
  */
-export function canPickMedia(context: AdminContext | null): boolean {
+export function canPickMedia(context: EditorContext | null): boolean {
   return (
     context !== null && context.menu.isModuleVisible('media') && context.can.canOperation('admin_media_get_collection')
   );

@@ -1,14 +1,16 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.5
+ * @version 1.6
  * Contexte du site public partagé par les composables : props du thème, client API et cache des chargements
  */
 import { getCurrentInstance, inject, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue';
 import { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
+import { createAccessToken } from '@/vue/Composables/Global/Api/accessToken';
 import { reloadOnExpiredToken } from '@/vue/Composables/Front/reloadOnExpiredToken';
 import { useVideoEmbeds } from '@/vue/Composables/Front/useVideoEmbeds';
-import type { FrontThemeDatas, FrontThemeProps, FrontThemeUrls } from '@/ts/Front/FrontProps.type';
+import type { FrontPreview, FrontThemeDatas, FrontThemeProps, FrontThemeUrls } from '@/ts/Front/FrontProps.type';
+import type { PageEditing } from '@/ts/Front/PageEditing.type';
 import type { FrontTranslate } from '@/ts/Front/FrontTranslate.type';
 import type { Page } from '@/ts/Front/Api/Page.type';
 
@@ -19,6 +21,10 @@ export interface FrontContext {
   api: ApiClient;
   /** Page affichée, renseignée par usePage() une fois chargée */
   page: ShallowRef<Page | null>;
+  /** Page montrée sans passer par l'API publique : brouillon prévisualisé, ou page en cours d'édition */
+  preview: ShallowRef<FrontPreview | null>;
+  /** Édition de la page affichée, null hors du mode édition ou avant son démarrage */
+  editing: ShallowRef<PageEditing | null>;
   /** Slug de la page demandée, null pour l'accueil ; usePage() charge la page qui lui correspond */
   slug: Ref<string | null>;
   /** Navigation sans rechargement possible : ni prévisualisation, ni utilisateur connecté (lien d'édition calculé par le serveur) */
@@ -39,11 +45,18 @@ const FRONT_CONTEXT_KEY: InjectionKey<FrontContext> = Symbol('natheo.front.conte
  * Installe le contexte : appelé une seule fois, par le composant racine du thème
  */
 export function createFrontContext(props: FrontThemeProps): FrontContext {
+  const { edit } = props.datas;
+  // Une page en cours d'édition n'est pas rechargée, ce qui perdrait la saisie
+  const editToken = edit
+    ? createAccessToken({ accessToken: props.datas.userToken, expiresAt: edit.expiresAt ?? '' }, edit.tokenUrl, {
+        reload: () => undefined,
+      })
+    : null;
   const api = new ApiClient({
     baseUrl: props.urls.api,
     locale: props.datas.locale,
-    token: () => props.datas.userToken || props.datas.apiToken,
-    onUnauthorized: () => reloadOnExpiredToken(props.datas.userToken),
+    token: () => editToken?.token() ?? (props.datas.userToken || props.datas.apiToken),
+    onUnauthorized: () => editToken?.renew() ?? reloadOnExpiredToken(props.datas.userToken),
   });
   const loads = new Map<string, Promise<unknown>>();
   const home = (props.urls.home[props.datas.locale] ?? '/').replace(/\/?$/, '/');
@@ -54,6 +67,8 @@ export function createFrontContext(props: FrontThemeProps): FrontContext {
     translate: props.translate,
     api,
     page: shallowRef<Page | null>(null),
+    preview: shallowRef(props.datas.preview),
+    editing: shallowRef(null),
     slug: ref(props.datas.slug),
     canNavigate: props.datas.preview === null && props.datas.user === null,
     navigate(category: string, slug: string): void {

@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Montage d'un composant du site dans un contexte sans API, et carrousel de test
  */
 import { defineComponent, h, type Component } from 'vue';
@@ -11,7 +11,7 @@ import type { CarouselContent, CarouselContentImage } from '@/ts/Front/Api/PageC
 
 const frontProps = {
   urls: { api: '/api/v2', home: { fr: '/fr/' } },
-  datas: { locale: 'fr', slug: null, preview: null, user: {}, apiToken: 'jeton', userToken: '' },
+  datas: { locale: 'fr', slug: null, preview: null, edit: null, user: {}, apiToken: 'jeton', userToken: '' },
   translate: {
     video: {},
     errorApi: {},
@@ -31,11 +31,15 @@ const frontProps = {
 } as unknown as FrontThemeProps;
 
 /** Monte un composant comme enfant du composant racine d'un thème */
-export function mountFront(component: Component, props: Record<string, unknown>) {
+export function mountFront(
+  component: Component,
+  props: Record<string, unknown>,
+  datas: Partial<FrontThemeProps['datas']> = {}
+) {
   const Root = defineComponent({
     inheritAttrs: false,
     setup(_, { attrs }) {
-      createFrontContext(frontProps);
+      createFrontContext({ ...frontProps, datas: { ...frontProps.datas, ...datas } });
       return () => h(component, attrs);
     },
   });
