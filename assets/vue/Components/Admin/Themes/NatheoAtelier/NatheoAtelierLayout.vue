@@ -177,9 +177,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                 v-bind="triggerProps"
                 type="button"
                 :aria-label="labels.sidebar.userMenu"
-                class="ui-ring ml-1.5 size-8 cursor-pointer rounded-full border-0 bg-primary-soft p-0 text-xs font-bold text-on-primary-soft"
+                class="ui-ring ml-1.5 size-8 cursor-pointer overflow-hidden rounded-full border-0 bg-primary-soft p-0 text-xs font-bold text-on-primary-soft"
               >
-                {{ bootstrap.user.initials }}
+                <img v-if="bootstrap.user.avatar" :src="bootstrap.user.avatar" alt="" class="size-full object-cover" />
+                <template v-else>{{ bootstrap.user.initials }}</template>
               </button>
             </template>
             <AdminUserMenu />

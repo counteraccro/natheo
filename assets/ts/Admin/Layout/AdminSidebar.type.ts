@@ -20,4 +20,6 @@ export interface SidebarUser {
   /** Rôle ou adresse affichés sous le nom */
   detail?: string;
   initials: string;
+  /** Adresse de l'avatar, affiché à la place des initiales */
+  avatar?: string | null;
 }

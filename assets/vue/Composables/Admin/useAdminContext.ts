@@ -4,7 +4,7 @@
  * Contexte de l'application du back-office : données de démarrage, client API, traductions, menu, droits, départ
  * et notifications non lues
  */
-import { inject, ref, type InjectionKey, type Ref } from 'vue';
+import { inject, reactive, ref, type InjectionKey, type Ref } from 'vue';
 import { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
 import { createAccessToken, type AccessTokenOptions } from '@/vue/Composables/Global/Api/accessToken';
 import { createAdminLeave, type AdminLeave } from '@/vue/Composables/Admin/adminLeave';
@@ -66,7 +66,8 @@ export function createAdminContext(bootstrap: AdminBootstrap, options: AccessTok
   const menu = createAdminMenu(api, bootstrap.basePath);
 
   return {
-    bootstrap,
+    // Réactif pour montrer aussitôt un changement d'avatar
+    bootstrap: { ...bootstrap, user: reactive(bootstrap.user) },
     api,
     translator,
     t,

@@ -70,6 +70,11 @@ export function useAccount(): Account {
   const guideBusy = ref(false);
   const closing = ref(false);
 
+  const showAvatar = (url: string | null): void => {
+    avatar.value = url;
+    bootstrap.user.avatar = url;
+  };
+
   const fail = (caught: unknown, errors?: FormErrors): void => {
     const error = toApiError(caught);
     if (error.status === 422 && errors) {
@@ -113,7 +118,7 @@ export function useAccount(): Account {
 
   onMounted(async () => {
     await resource.load();
-    avatar.value = resource.data.value?.avatar ?? null;
+    if (resource.data.value !== null) showAvatar(resource.data.value.avatar);
     await loadGuide();
   });
 
@@ -145,7 +150,7 @@ export function useAccount(): Account {
       avatarBusy.value = true;
       avatarErrors.clearAll();
       try {
-        avatar.value = (await api.upload<{ avatar: string | null }>('/admin/account_avatar', form)).avatar;
+        showAvatar((await api.upload<{ avatar: string | null }>('/admin/account_avatar', form)).avatar);
         notify('success', t('user.account.notify_avatar_saved'));
         await refreshVersion();
       } catch (caught) {
@@ -159,7 +164,7 @@ export function useAccount(): Account {
       avatarErrors.clearAll();
       try {
         await api.delete('/admin/account_avatar');
-        avatar.value = null;
+        showAvatar(null);
         notify('success', t('user.account.notify_avatar_removed'));
         await refreshVersion();
       } catch (caught) {

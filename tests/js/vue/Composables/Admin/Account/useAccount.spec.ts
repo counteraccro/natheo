@@ -8,6 +8,7 @@ import { ApiError } from '@/vue/Composables/Global/Api/ApiError';
 import { notificationState } from '@/vue/Composables/Global/toast';
 import { bootstrap } from '@tests/vue/Composables/Admin/support';
 import type { ApiClient } from '@/vue/Composables/Global/Api/ApiClient';
+import type { AdminBootstrap } from '@/ts/Admin/App/AdminBootstrap.type';
 import type { AdminAccount } from '@/ts/Admin/Api/AdminAccount.type';
 
 const accountOf = (values: Partial<AdminAccount> = {}): AdminAccount => ({
@@ -27,7 +28,11 @@ const accountOf = (values: Partial<AdminAccount> = {}): AdminAccount => ({
   ...values,
 });
 
-async function setup(api: Partial<Record<keyof ApiClient, ReturnType<typeof vi.fn>>> = {}, guide: boolean = true) {
+async function setup(
+  api: Partial<Record<keyof ApiClient, ReturnType<typeof vi.fn>>> = {},
+  guide: boolean = true,
+  data: AdminBootstrap = bootstrap()
+) {
   let version = 1;
   const client = {
     getResource: vi.fn(() => Promise.resolve({ data: accountOf(), etag: `"v${version}"` })),
@@ -43,7 +48,7 @@ async function setup(api: Partial<Record<keyof ApiClient, ReturnType<typeof vi.f
     delete: vi.fn(() => Promise.resolve()),
     ...api,
   };
-  const context = createAdminContext(bootstrap());
+  const context = createAdminContext(data);
   Object.assign(context, {
     api: client as unknown as ApiClient,
     can: { ...context.can, canOperation: (name: string) => guide || name !== 'admin_setup_guide_get' },
@@ -102,6 +107,29 @@ describe('useAccount', () => {
     expect(account.avatar.value).toBe('/uploads/avatar/a.png');
     expect(account.resource.etag.value).toBe('"v2"');
     expect(account.resource.data.value?.firstname).toBe('Augusta');
+  });
+
+  it('transmet au back-office l’avatar lu à l’ouverture, gardé si la lecture échoue', async () => {
+    const read = await setup({
+      getResource: vi.fn(() => Promise.resolve({ data: accountOf({ avatar: '/uploads/avatar/b.png' }), etag: '"v1"' })),
+    });
+    expect(read.context.bootstrap.user.avatar).toBe('/uploads/avatar/b.png');
+
+    const data = bootstrap({ user: { ...bootstrap().user, avatar: '/uploads/avatar/a.png' } });
+    const failed = await setup(
+      { getResource: vi.fn(() => Promise.reject(new ApiError(500, 'Erreur', null))) },
+      true,
+      data
+    );
+    expect(failed.context.bootstrap.user.avatar).toBe('/uploads/avatar/a.png');
+  });
+
+  it('transmet au back-office l’avatar envoyé, puis son retrait', async () => {
+    const { account, context } = await setup();
+    await account.uploadAvatar(new File(['x'], 'a.png', { type: 'image/png' }));
+    expect(context.bootstrap.user.avatar).toBe('/uploads/avatar/a.png');
+    await account.removeAvatar();
+    expect(context.bootstrap.user.avatar).toBeNull();
   });
 
   it('montre les règles manquantes du mot de passe renvoyées par l’API', async () => {

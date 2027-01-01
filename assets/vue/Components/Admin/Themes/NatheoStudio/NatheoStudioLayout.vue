@@ -47,6 +47,7 @@ const {
         :section="section ?? undefined"
         :shortcuts="shortcuts"
         :user-initials="bootstrap.user.initials"
+        :user-avatar="bootstrap.user.avatar"
         :impersonating="impersonating"
         :notifiable="bootstrap.options.notifications"
         :notifications="unreadNotifications"

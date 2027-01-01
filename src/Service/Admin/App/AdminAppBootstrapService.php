@@ -101,7 +101,11 @@ class AdminAppBootstrapService extends AppAdminService
                 'name' => $this->getDisplayName($user),
                 'initials' => $this->getInitials($user),
                 'email' => $user->getEmail(),
-                'avatar' => AvatarUrl::file($user->getAvatar(), $this->getParameterBag()->get('app.path.avatar')),
+                'avatar' => AvatarUrl::file(
+                    $user->getAvatar(),
+                    $this->getParameterBag()->get('app.path.avatar'),
+                    $request->getBasePath(),
+                ),
                 'roles' => $this->roleHierarchy->getReachableRoleNames($user->getRoles()),
                 'role' => $this->getRoleLabel($user->getRoles()),
                 'impersonating' => $impersonator === null ? null : $this->getDisplayName($impersonator),

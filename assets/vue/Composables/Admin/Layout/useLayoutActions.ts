@@ -74,6 +74,7 @@ export function useLayoutActions(bootstrap: AdminBootstrap): LayoutActions {
       name: bootstrap.user.name,
       detail: bootstrap.user.role,
       initials: bootstrap.user.initials,
+      avatar: bootstrap.user.avatar,
     })),
     impersonating: computed(() => {
       const { user, urls } = bootstrap;
