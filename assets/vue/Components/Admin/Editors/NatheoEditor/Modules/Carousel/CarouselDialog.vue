@@ -7,7 +7,7 @@
 import { ref } from 'vue';
 import { UiButton, UiCombobox, UiDialog, UiField } from '@ui';
 import CarouselReferenceSummary from '@admin/Editors/NatheoEditor/Modules/Carousel/CarouselReferenceSummary.vue';
-import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { useEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useCarouselChoice } from '@/vue/Composables/Admin/Carousel/useCarouselChoice';
 import { useCarouselReferences } from '@/vue/Composables/Admin/Editor/NatheoEditor/carouselReferences';
 import { insertCarousel } from '@/vue/Composables/Admin/Editor/NatheoEditor/carouselNode';
@@ -17,7 +17,7 @@ import type { ComboboxOption } from '@/ts/Admin/Ui/Form/UiCombobox.type';
 const props = defineProps<NatheoEditorDialogProps>();
 const emit = defineEmits<{ close: [] }>();
 
-const { t } = useAdminContext();
+const { t } = useEditorContext();
 const { search, picked } = useCarouselChoice();
 const references = useCarouselReferences();
 const open = ref(true);

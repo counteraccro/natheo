@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAdminAccessToken } from '@/vue/Composables/Admin/adminAccessToken';
+import { createAccessToken } from '@/vue/Composables/Global/Api/accessToken';
 
 const NOW = Date.parse('2026-11-19T10:00:00Z');
 
@@ -10,13 +10,13 @@ function tokenResponse(accessToken: string, expiresAt: string): Response {
 }
 
 function store(expiresAt: string, reload = vi.fn()) {
-  return createAdminAccessToken({ accessToken: 'initial', expiresAt }, '/admin/fr/app/token', {
+  return createAccessToken({ accessToken: 'initial', expiresAt }, '/admin/fr/app/token', {
     reload,
     now: () => NOW,
   });
 }
 
-describe('createAdminAccessToken', () => {
+describe('createAccessToken', () => {
   it('renvoie le token reçu avec la page tant qu’il ne va pas expirer', async () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetchMock);

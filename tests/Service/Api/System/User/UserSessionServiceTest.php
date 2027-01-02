@@ -261,11 +261,8 @@ class UserSessionServiceTest extends AppWebTestCase
         $this->createApiToken(['token' => TokenHasher::hash($frontToken), 'disabled' => false]);
         $phpSession = new Session(new MockArraySessionStorage());
 
-        $this->assertSame('', $this->userSessionService->getFrontAccessToken($user, '', $phpSession, null, null));
-        $this->assertSame(
-            '',
-            $this->userSessionService->getFrontAccessToken($user, 'inconnu', $phpSession, null, null),
-        );
+        $this->assertNull($this->userSessionService->getFrontAccessToken($user, '', $phpSession, null, null));
+        $this->assertNull($this->userSessionService->getFrontAccessToken($user, 'inconnu', $phpSession, null, null));
 
         $first = $this->userSessionService->getFrontAccessToken(
             $user,
@@ -273,13 +270,13 @@ class UserSessionServiceTest extends AppWebTestCase
             $phpSession,
             'Navigateur',
             '127.0.0.1',
-        );
+        )?->token;
         $session = $this->userSessionService->findByAccessToken($first);
         $this->assertSame($user->getId(), $session?->getUser()->getId());
         $this->assertFrontLifetime($session);
         $this->assertSame(
             $first,
-            $this->userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null),
+            $this->userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null)?->token,
         );
         $this->assertCount(1, $this->userSessionService->findActiveByUser($user));
 
@@ -289,13 +286,13 @@ class UserSessionServiceTest extends AppWebTestCase
         $this->persistAndFlush($session);
         $this->assertSame(
             $first,
-            $this->userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null),
+            $this->userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null)?->token,
         );
 
         // Sous la marge : renouvelé dans la même session, avec la durée du site public
         $session->setAccessTokenExpiresAt(new \DateTimeImmutable('+' . ($margin - 1) . ' minutes'));
         $this->persistAndFlush($session);
-        $renewed = $this->userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null);
+        $renewed = $this->userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null)?->token;
         $this->assertNotSame($first, $renewed);
         $this->assertSame($session->getId(), $this->userSessionService->findByAccessToken($renewed)?->getId());
         $this->assertFrontLifetime($this->userSessionService->findByAccessToken($renewed));
@@ -303,7 +300,8 @@ class UserSessionServiceTest extends AppWebTestCase
 
         // Autre utilisateur dans la même session PHP : nouvelle session
         $other = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
-        $otherToken = $this->userSessionService->getFrontAccessToken($other, $frontToken, $phpSession, null, null);
+        $otherToken = $this->userSessionService->getFrontAccessToken($other, $frontToken, $phpSession, null, null)
+            ?->token;
         $this->assertSame(
             $other->getId(),
             $this->userSessionService->findByAccessToken($otherToken)?->getUser()->getId(),
@@ -376,7 +374,7 @@ class UserSessionServiceTest extends AppWebTestCase
         // Les sessions du site public et du back-office sont gardées et révoquées séparément
         $frontToken = self::getFaker()->uuid();
         $this->createApiToken(['token' => TokenHasher::hash($frontToken), 'disabled' => false]);
-        $front = $this->userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null);
+        $front = $this->userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null)?->token;
         $this->userSessionService->revokeBackOfficeSession($phpSession);
         $this->assertNull($phpSession->get(UserSessionService::BACK_OFFICE_SESSION_KEY));
         $this->assertNull($this->userSessionService->findByAccessToken($impersonated->token));

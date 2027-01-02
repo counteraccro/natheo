@@ -68,6 +68,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new GetCollection(
                 name: 'admin_carousel_get_collection',
                 uriTemplate: '/admin/carousels',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 errors: [ValidationException::class],
                 openapi: new OpenApiOperation(
                     summary: 'Les carrousels',
@@ -103,6 +104,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new Get(
                 name: 'admin_carousel_get',
                 uriTemplate: '/admin/carousels/{id}',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 requirements: ['id' => '\d+'],
                 errors: [NotFoundException::class],
                 openapi: new OpenApiOperation(

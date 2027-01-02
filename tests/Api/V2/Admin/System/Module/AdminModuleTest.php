@@ -23,19 +23,38 @@ class AdminModuleTest extends AppApiV2TestCase
     private const array CONTENT_MODULES = ['dashboard', 'menu', 'page', 'comment', 'tag', 'media', 'faq', 'carousel'];
 
     /**
-     * Refus sans session, avec un token seul et avec une session ouverte par un token public
+     * Refus sans session et avec un token seul
      * @return void
      */
     public function testAccess(): void
     {
-        $user = $this->createUserAdmin(['disabled' => false, 'anonymous' => false]);
-        $publicSession = $this->sessionHeaders($user, 'ROLE_ADMIN_API');
         $backOfficeToken = $this->backOfficeTokenHeaders();
 
         $this->assertProblem($this->requestV2('GET', '/admin/modules', self::HEADER_NONE), 401);
         $this->assertProblem($this->requestV2('GET', '/admin/modules', self::HEADER_ADMIN), 403);
         $this->assertProblem($this->requestV2('GET', '/admin/modules', headers: $backOfficeToken), 403);
-        $this->assertProblem($this->requestV2('GET', '/admin/modules', headers: $publicSession), 403);
+    }
+
+    /**
+     * Une session du site n'y lit que les opérations qui lui sont ouvertes
+     * @return void
+     */
+    public function testSiteSession(): void
+    {
+        $user = $this->createUserContributeur(['disabled' => false, 'anonymous' => false]);
+        $response = $this->requestV2('GET', '/admin/modules', headers: $this->sessionHeaders($user));
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertMatchesResourceCollectionJsonSchema(AdminModule::class);
+
+        $operations = array_column($this->decode($response)['member'], 'operations', 'id');
+        $this->assertSame(
+            ['admin_media_get', 'admin_media_get_collection'],
+            array_values(preg_grep('/^admin_media_get/', $operations['media'])),
+        );
+        $this->assertNotContains('admin_media_post', $operations['media']);
+        $this->assertContains('admin_page_draft_put', $operations['page']);
+        $this->assertNotContains('admin_page_delete', $operations['page']);
+        $this->assertSame([], $operations['menu']);
     }
 
     /**

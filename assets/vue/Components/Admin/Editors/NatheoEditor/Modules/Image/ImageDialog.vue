@@ -5,10 +5,10 @@
  * Fenêtre de l'image de Natheo-Editor : image de la médiathèque ou adresse autorisée, texte alternatif, taille et
  * alignement, image sélectionnée modifiée
  */
-import { defineAsyncComponent, inject, nextTick, ref, useId } from 'vue';
+import { defineAsyncComponent, nextTick, ref, useId } from 'vue';
 import { UiButton, UiDialog, UiField, UiInput, UiSelect, type SelectOption } from '@ui';
 import EditorMediaChoice from '@admin/Editors/NatheoEditor/Parts/EditorMediaChoice.vue';
-import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
+import { findEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import { canPickMedia, type MediaPickerChoice } from '@/vue/Composables/Admin/Media/useMediaPicker';
 import { IMAGE_SIZE_LABELS } from '@/vue/Composables/Admin/Editor/NatheoEditor/imageNodeView';
 import { isAllowedImage } from '@/vue/Composables/Admin/Editor/NatheoEditor/natheoEditorUrls';
@@ -19,7 +19,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const MediaPickerDialog = defineAsyncComponent(() => import('@admin/Modules/Media/Picker/MediaPickerDialog.vue'));
 
-const context = inject(ADMIN_CONTEXT, null);
+const context = findEditorContext();
 const pickable = canPickMedia(context);
 const lang = props.lang ?? context?.bootstrap.defaultLocale ?? 'fr';
 const language = new Intl.DisplayNames([context?.bootstrap.locale ?? lang], { type: 'language' }).of(lang) ?? lang;

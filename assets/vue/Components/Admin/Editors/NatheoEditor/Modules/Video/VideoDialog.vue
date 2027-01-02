@@ -5,10 +5,10 @@
  * Fenêtre de la vidéo de Natheo-Editor : vidéo de la médiathèque ou adresse (fichier du site, YouTube, Dailymotion),
  * titre obligatoire, vidéo sélectionnée modifiée
  */
-import { computed, defineAsyncComponent, inject, nextTick, ref, useId } from 'vue';
+import { computed, defineAsyncComponent, nextTick, ref, useId } from 'vue';
 import { UiButton, UiDialog, UiField, UiIcon, UiInput } from '@ui';
 import EditorMediaChoice from '@admin/Editors/NatheoEditor/Parts/EditorMediaChoice.vue';
-import { ADMIN_CONTEXT } from '@/vue/Composables/Admin/useAdminContext';
+import { findEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import { canPickMedia, type MediaPickerChoice } from '@/vue/Composables/Admin/Media/useMediaPicker';
 import { formatDuration } from '@/vue/Composables/Admin/Media/mediaFormat';
 import { videoTitleMarkdown, videoTitleText } from '@/vue/Composables/Admin/Editor/NatheoEditor/videoNodeView';
@@ -20,7 +20,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const MediaPickerDialog = defineAsyncComponent(() => import('@admin/Modules/Media/Picker/MediaPickerDialog.vue'));
 
-const context = inject(ADMIN_CONTEXT, null);
+const context = findEditorContext();
 const pickable = canPickMedia(context);
 const lang = props.lang ?? context?.bootstrap.defaultLocale ?? 'fr';
 const formId = `natheo-editor-video-${useId()}`;

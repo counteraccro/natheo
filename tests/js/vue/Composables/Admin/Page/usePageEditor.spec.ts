@@ -43,7 +43,7 @@ function pageItem(overrides: Partial<AdminPageItem> = {}): AdminPageItem {
   };
 }
 
-function editorWith(api: Partial<Record<keyof ApiClient, unknown>>) {
+function editorWith(api: Partial<Record<keyof ApiClient, unknown>>, options: { keepMenus?: boolean } = {}) {
   const client = {
     getCollection: vi.fn().mockResolvedValue({ members: [], total: 0, page: 1, lastPage: 1 }),
     ...api,
@@ -56,6 +56,7 @@ function editorWith(api: Partial<Record<keyof ApiClient, unknown>>) {
     openComment: true,
     commentWaitValidation: true,
     autosaveDelay: 10,
+    ...options,
   });
 }
 
@@ -75,6 +76,61 @@ describe('createPageEditor', () => {
     expect(postResource).toHaveBeenCalledWith('/admin/pages', expect.objectContaining({ category: 'page' }));
     expect(editor.id.value).toBe(4);
     expect(editor.dirty.value).toBe(false);
+  });
+
+  it('donne la dernière sauvegarde automatique, oubliée une fois la page enregistrée', async () => {
+    vi.useFakeTimers();
+    const editor = editorWith({
+      getResource: vi.fn().mockResolvedValue({ data: pageItem(), etag: '"v1"' }),
+      post: vi.fn().mockResolvedValue({ id: 12, createdAt: '2026-12-02T10:00:00+00:00' }),
+      patchResource: vi.fn().mockResolvedValue({ data: pageItem({ title: 'Suite' }), etag: '"v2"' }),
+    });
+    await editor.load(4);
+    expect(editor.autosavedRevision.value).toBeNull();
+    editor.form.value!.translations[0].title = 'Suite';
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(20);
+    expect(editor.autosavedRevision.value).toBe(12);
+    await editor.save();
+    expect(editor.autosavedRevision.value).toBeNull();
+  });
+
+  it('ignore la réponse d’une sauvegarde automatique envoyée avant un enregistrement', async () => {
+    vi.useFakeTimers();
+    let answer: (revision: unknown) => void = () => undefined;
+    const editor = editorWith({
+      getResource: vi.fn().mockResolvedValue({ data: pageItem(), etag: '"v1"' }),
+      post: vi.fn(() => new Promise((resolve) => (answer = resolve))),
+      patchResource: vi.fn().mockResolvedValue({ data: pageItem(), etag: '"v2"' }),
+    });
+    await editor.load(4);
+    editor.form.value!.translations[0].title = 'A';
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(20);
+    await editor.save();
+    answer({ id: 12, createdAt: '2026-12-02T10:00:00+00:00' });
+    await nextTick();
+    await nextTick();
+    expect(editor.autosavedRevision.value).toBeNull();
+    expect(editor.autosave.value).toBe('idle');
+  });
+
+  it('restaure une sauvegarde, avec ses menus ou ceux de la page', async () => {
+    const menu = (id: number) => ({ id, name: `Menu ${id}`, position: 'header' });
+    const api = {
+      getResource: vi.fn().mockResolvedValue({ data: pageItem({ menus: [menu(1)] }), etag: '"v1"' }),
+      get: vi.fn().mockResolvedValue({ ...pageItem({ menus: [menu(2)] }), id: 12 }),
+    };
+    for (const [keepMenus, expected] of [
+      [false, 2],
+      [true, 1],
+    ] as const) {
+      const editor = editorWith(api, { keepMenus });
+      await editor.load(4);
+      expect(await editor.restore(12)).toBe(true);
+      expect(editor.form.value?.menus.map((item) => item.id)).toEqual([expected]);
+      expect(editor.autosavedRevision.value).toBe(12);
+    }
   });
 
   it('modifie une page jamais publiée par PATCH avec son ETag', async () => {

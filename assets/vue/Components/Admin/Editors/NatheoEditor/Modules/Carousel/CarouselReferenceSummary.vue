@@ -7,13 +7,13 @@
 import { computed, watch } from 'vue';
 import { UiIcon } from '@ui';
 import CarouselFormatThumbnail from '@admin/Modules/Carousel/CarouselFormatThumbnail.vue';
-import { useAdminContext } from '@/vue/Composables/Admin/useAdminContext';
+import { useEditorContext } from '@/vue/Composables/Admin/useAdminContext';
 import { useCarouselChoice } from '@/vue/Composables/Admin/Carousel/useCarouselChoice';
 import { useCarouselReferences } from '@/vue/Composables/Admin/Editor/NatheoEditor/carouselReferences';
 
 const props = defineProps<{ id: number }>();
 
-const { t } = useAdminContext();
+const { t } = useEditorContext();
 const { describe, notice } = useCarouselChoice();
 const references = useCarouselReferences();
 const reference = computed(() => references.get(props.id));

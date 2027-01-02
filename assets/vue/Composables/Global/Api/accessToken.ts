@@ -1,21 +1,21 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
- * Access token de la session API du back-office : gardé en mémoire, renouvelé par la page de l'application
+ * @version 1.1
+ * Access token d'une session API, gardé en mémoire et renouvelé par le serveur sans recharger la page
  */
 import type { AdminAccessToken } from '@/ts/Admin/App/AdminBootstrap.type';
 
 /** Marge avant l'expiration sous laquelle le token est renouvelé avant l'appel */
 const RENEW_MARGIN = 60_000;
 
-export interface AdminAccessTokenStore {
+export interface AccessTokenStore {
   /** Token courant, renouvelé s'il expire bientôt */
   token(): Promise<string>;
   /** Redemande un token après un 401 ; false si la session PHP est perdue (page rechargée) ou le réseau coupé */
   renew(): Promise<boolean>;
 }
 
-export interface AdminAccessTokenOptions {
+export interface AccessTokenOptions {
   /** Rechargement de la page, remplacé dans les tests */
   reload?: () => void;
   now?: () => number;
@@ -24,14 +24,14 @@ export interface AdminAccessTokenOptions {
 /**
  * Crée le gardien du token
  * @param initial token reçu avec la page
- * @param tokenUrl adresse de renouvellement (admin_app_token)
+ * @param tokenUrl adresse de renouvellement (admin_app_token, front_session_token)
  * @param options
  */
-export function createAdminAccessToken(
+export function createAccessToken(
   initial: AdminAccessToken,
   tokenUrl: string,
-  options: AdminAccessTokenOptions = {}
-): AdminAccessTokenStore {
+  options: AccessTokenOptions = {}
+): AccessTokenStore {
   const reload = options.reload ?? (() => window.location.reload());
   const now = options.now ?? (() => Date.now());
   let current = initial;

@@ -34,6 +34,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             new GetCollection(
                 name: 'admin_module_get_collection',
                 uriTemplate: '/admin/modules',
+                extraProperties: [OperationSecurityMetadataFactory::FRONT_ALLOWED => true],
                 paginationEnabled: false,
                 errors: [],
                 openapi: new OpenApiOperation(

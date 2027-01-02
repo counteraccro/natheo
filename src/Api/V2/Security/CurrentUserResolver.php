@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Utilisateur, session et token d'API de l'appel à l'API
  */
 
@@ -13,6 +13,7 @@ use App\Api\V2\Exception\ForbiddenException;
 use App\Entity\Admin\System\ApiToken;
 use App\Entity\Admin\System\User;
 use App\Entity\Admin\System\UserSession;
+use App\Enum\Admin\System\ApiToken\ApiTokenScope;
 use App\Security\ApiUser;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -57,6 +58,15 @@ final readonly class CurrentUserResolver
     public function getApiToken(): ?ApiToken
     {
         return $this->getApiUser()?->getApiToken();
+    }
+
+    /**
+     * Session ouverte par le site public
+     * @return bool
+     */
+    public function isSiteSession(): bool
+    {
+        return $this->getSession()?->getApiToken()?->getScope() === ApiTokenScope::PUBLIC;
     }
 
     /**

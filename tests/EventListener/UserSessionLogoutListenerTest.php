@@ -33,7 +33,7 @@ class UserSessionLogoutListenerTest extends AppWebTestCase
         $frontToken = self::getFaker()->uuid();
         $this->createApiToken(['token' => TokenHasher::hash($frontToken), 'disabled' => false]);
         $phpSession = new Session(new MockArraySessionStorage());
-        $accessToken = $userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null);
+        $accessToken = $userSessionService->getFrontAccessToken($user, $frontToken, $phpSession, null, null)?->token;
         $backOffice = $userSessionService->getBackOfficeAccessToken($user, null, $phpSession, null, null);
 
         $request = new Request();

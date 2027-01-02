@@ -1,6 +1,6 @@
 /**
  * @author Gourdon Aymeric
- * @version 1.0
+ * @version 1.1
  * Props passées par IndexController au composant racine de chaque thème
  */
 import type { FrontTranslate } from '@/ts/Front/FrontTranslate.type';
@@ -42,6 +42,20 @@ export interface FrontConsent {
   resetAt: string | null;
 }
 
+/** Page ouverte en édition depuis le site (?edit=1) */
+export interface FrontEdit {
+  /** Identifiant de la page */
+  page: number;
+  /** Langue des textes obligatoires */
+  defaultLocale: string;
+  /** Classe du texte des blocs du thème (nh-prose) */
+  textClass: string;
+  /** Adresse de renouvellement de userToken */
+  tokenUrl: string;
+  /** Expiration de userToken (ISO 8601), null sans token */
+  expiresAt: string | null;
+}
+
 export interface FrontThemeDatas {
   slug: string | null;
   locale: string;
@@ -53,6 +67,8 @@ export interface FrontThemeDatas {
   preview: FrontPreview | null;
   /** Null quand le bandeau n'est pas nécessaire (désactivé, aucun script, prévisualisation) */
   consent: FrontConsent | null;
+  /** Null hors du mode édition ou sans droit de modification */
+  edit: FrontEdit | null;
 }
 
 export interface FrontThemeProps {
