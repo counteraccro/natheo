@@ -239,8 +239,8 @@ class MenuRepository extends ServiceEntityRepository
             ->andWhere('link.locale = :locale')
             ->setParameter('ids', $ids)
             ->setParameter('locale', $locale)
-            ->orderBy('element.renderOrder', 'ASC')
-            ->addOrderBy('element.id', 'ASC')
+            ->orderBy('element.renderOrder', \SortDirection::Ascending)
+            ->addOrderBy('element.id', \SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
         $texts = [];

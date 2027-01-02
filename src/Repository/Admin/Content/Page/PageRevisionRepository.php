@@ -51,8 +51,8 @@ class PageRevisionRepository extends ServiceEntityRepository
         return $this->scope($page, $user)
             ->select('revision.id', 'revision.createdAt', 'author.id AS authorId', 'author.login AS authorLogin')
             ->leftJoin('revision.user', 'author')
-            ->orderBy('revision.createdAt', 'DESC')
-            ->addOrderBy('revision.id', 'DESC')
+            ->orderBy('revision.createdAt', \SortDirection::Descending)
+            ->addOrderBy('revision.id', \SortDirection::Descending)
             ->getQuery()
             ->getArrayResult();
     }
@@ -69,8 +69,8 @@ class PageRevisionRepository extends ServiceEntityRepository
         $ids = array_column(
             $this->scope($page, $user)
                 ->select('revision.id')
-                ->orderBy('revision.createdAt', 'DESC')
-                ->addOrderBy('revision.id', 'DESC')
+                ->orderBy('revision.createdAt', \SortDirection::Descending)
+                ->addOrderBy('revision.id', \SortDirection::Descending)
                 ->setFirstResult($keep)
                 ->getQuery()
                 ->getArrayResult(),

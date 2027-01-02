@@ -46,8 +46,8 @@ class CarouselImageRepository extends ServiceEntityRepository
             ->leftJoin('media.mediaTranslations', 'media_translation')
             ->where('image.carousel = :carousel')
             ->setParameter('carousel', $carousel)
-            ->orderBy('image.renderOrder', 'ASC')
-            ->addOrderBy('image.id', 'ASC')
+            ->orderBy('image.renderOrder', \SortDirection::Ascending)
+            ->addOrderBy('image.id', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }
@@ -76,8 +76,8 @@ class CarouselImageRepository extends ServiceEntityRepository
             ->leftJoin('media.mediaTranslations', 'media_text', 'WITH', 'media_text.locale = :locale')
             ->leftJoin('image.carouselImageTranslations', 'image_text', 'WITH', 'image_text.locale = :locale')
             ->setParameter('locale', $locale)
-            ->orderBy('image.renderOrder', 'ASC')
-            ->addOrderBy('image.id', 'ASC');
+            ->orderBy('image.renderOrder', \SortDirection::Ascending)
+            ->addOrderBy('image.id', \SortDirection::Ascending);
         if ($locale === $defaultLocale) {
             $qb->addSelect('media_text.alt AS alt');
         } else {
@@ -140,8 +140,8 @@ class CarouselImageRepository extends ServiceEntityRepository
             ->addSelect('media')
             ->andWhere('(' . $previousCount . ') < :limit')
             ->setParameter('limit', $limit)
-            ->orderBy('image.renderOrder', 'ASC')
-            ->addOrderBy('image.id', 'ASC')
+            ->orderBy('image.renderOrder', \SortDirection::Ascending)
+            ->addOrderBy('image.id', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }

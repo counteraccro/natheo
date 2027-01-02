@@ -45,8 +45,8 @@ trait AdminSearchQueryTrait
         int $limit,
     ): Paginator {
         $qb->setParameter('search_term', '%' . $this->escapeLike(mb_strtolower($term)) . '%')
-            ->orderBy($updatedAt, 'DESC')
-            ->addOrderBy($id, 'DESC')
+            ->orderBy($updatedAt, \SortDirection::Descending)
+            ->addOrderBy($id, \SortDirection::Descending)
             ->setFirstResult(max(0, $limit * ($page - 1)))
             ->setMaxResults($limit);
         return (new Paginator($qb->getQuery(), false))->setUseOutputWalkers(false);

@@ -109,7 +109,7 @@ class MediaRepository extends ServiceEntityRepository
             ->select('media.id', 'media.name', 'media.path', 'media.size', 'IDENTITY(media.mediaFolder) AS folderId')
             ->where('IDENTITY(media.mediaFolder) IN (:folders)')
             ->andWhere('media.trashedAt IS NULL')
-            ->orderBy('media.id', 'ASC')
+            ->orderBy('media.id', \SortDirection::Ascending)
             ->setParameter('folders', $folderIds)
             ->getQuery()
             ->getArrayResult();
@@ -342,7 +342,7 @@ class MediaRepository extends ServiceEntityRepository
                 ->from($class, 'usage')
                 ->leftJoin('usage.' . $translations, 'translation', 'WITH', 'translation.locale = :locale')
                 ->where($where)
-                ->orderBy('usage.id', 'ASC')
+                ->orderBy('usage.id', \SortDirection::Ascending)
                 ->setParameter('locale', $locale)
                 ->setParameter('path', $media->getPath());
             if ($locale !== $defaultLocale) {

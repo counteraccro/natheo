@@ -279,7 +279,7 @@ class CarouselRepository extends ServiceEntityRepository
             ->andWhere('translation.locale = :locale')
             ->setParameter('ids', $ids)
             ->setParameter('locale', $locale)
-            ->orderBy('image.renderOrder', 'ASC')
+            ->orderBy('image.renderOrder', \SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
 

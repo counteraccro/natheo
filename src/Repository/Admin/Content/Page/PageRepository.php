@@ -365,8 +365,8 @@ class PageRepository extends ServiceEntityRepository
             ->setParameter('ids', $ids)
             ->setParameter('type', PageContentType::TEXT->value)
             ->setParameter('locale', $locale)
-            ->orderBy('content.renderBlock', 'ASC')
-            ->addOrderBy('content.renderOrder', 'ASC')
+            ->orderBy('content.renderBlock', \SortDirection::Ascending)
+            ->addOrderBy('content.renderOrder', \SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
         $texts = [];

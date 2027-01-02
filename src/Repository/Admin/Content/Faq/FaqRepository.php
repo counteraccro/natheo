@@ -231,8 +231,8 @@ class FaqRepository extends ServiceEntityRepository
             ->andWhere('category_title.locale = :locale')
             ->setParameter('ids', $ids)
             ->setParameter('locale', $locale)
-            ->orderBy('category.renderOrder', 'ASC')
-            ->addOrderBy('category.id', 'ASC')
+            ->orderBy('category.renderOrder', \SortDirection::Ascending)
+            ->addOrderBy('category.id', \SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
         $questions = $this->getEntityManager()
@@ -249,8 +249,8 @@ class FaqRepository extends ServiceEntityRepository
             ->andWhere('question_text.locale = :locale')
             ->setParameter('ids', $ids)
             ->setParameter('locale', $locale)
-            ->orderBy('question.renderOrder', 'ASC')
-            ->addOrderBy('question.id', 'ASC')
+            ->orderBy('question.renderOrder', \SortDirection::Ascending)
+            ->addOrderBy('question.id', \SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
 
