@@ -62,8 +62,8 @@ class FaqQuestionRepository extends ServiceEntityRepository
             ->innerJoin('question.faqCategory', 'category')
             ->where('category.faq = :faq')
             ->setParameter('faq', $faq)
-            ->orderBy('question.renderOrder', 'ASC')
-            ->addOrderBy('question.id', 'ASC');
+            ->orderBy('question.renderOrder', \SortDirection::Ascending)
+            ->addOrderBy('question.id', \SortDirection::Ascending);
 
         $title = $this->joinTranslatedField($qb, 'question.faqQuestionTranslations', 'title', $locale, $defaultLocale);
         return $qb

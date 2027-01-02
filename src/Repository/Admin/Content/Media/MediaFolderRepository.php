@@ -92,7 +92,7 @@ class MediaFolderRepository extends ServiceEntityRepository
             ->select('folder.id', 'folder.name', 'folder.treePath')
             ->where('folder.treePath LIKE :prefix')
             ->andWhere('folder.trashedAt IS NULL')
-            ->orderBy('folder.treePath', 'ASC')
+            ->orderBy('folder.treePath', \SortDirection::Ascending)
             ->setParameter('prefix', $folder->getTreePath() . '%')
             ->getQuery()
             ->getArrayResult();
@@ -139,8 +139,8 @@ class MediaFolderRepository extends ServiceEntityRepository
     {
         return $this->createSummaryQueryBuilder()
             ->where('folder.trashedAt IS NULL')
-            ->orderBy('folder.name', 'ASC')
-            ->addOrderBy('folder.id', 'ASC')
+            ->orderBy('folder.name', \SortDirection::Ascending)
+            ->addOrderBy('folder.id', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }

@@ -11,7 +11,6 @@ use App\Repository\Admin\Content\Faq\FaqRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
-use Doctrine\Common\Collections\Order;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -158,10 +157,10 @@ class Faq
     }
 
     /**
-     * @param Order $sort
+     * @param \SortDirection $sort
      * @return Collection
      */
-    public function getSortedFaqCategories(Order $sort = Order::Ascending): Collection
+    public function getSortedFaqCategories(\SortDirection $sort = \SortDirection::Ascending): Collection
     {
         $criteria = Criteria::create()->orderBy(['renderOrder' => $sort]);
 

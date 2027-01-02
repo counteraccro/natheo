@@ -11,11 +11,14 @@ namespace App\Tests\Service\Admin\Option;
 
 use App\Entity\Admin\System\OptionSystem;
 use App\Enum\Admin\System\Option\SystemOption;
+use App\Repository\Admin\System\OptionSystemRepository;
 use App\Service\Admin\Option\OptionChangedEvent;
 use App\Service\Admin\Option\OptionDefinition;
+use App\Service\Admin\Option\OptionRegistry;
 use App\Service\Admin\Option\SystemOptions;
+use App\Service\Global\SupportedLocales;
 use App\Tests\AppWebTestCase;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 class SystemOptionsTest extends AppWebTestCase
 {
@@ -111,13 +114,19 @@ class SystemOptionsTest extends AppWebTestCase
     public function testEvent(): void
     {
         $events = [];
-        $this->container
-            ->get(EventDispatcherInterface::class)
-            ->addListener(OptionChangedEvent::class, function (OptionChangedEvent $event) use (&$events) {
-                $events[] = $event;
-            });
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(OptionChangedEvent::class, function (OptionChangedEvent $event) use (&$events) {
+            $events[] = $event;
+        });
+        $options = new SystemOptions(
+            $this->container->get(OptionRegistry::class),
+            $this->container->get(OptionSystemRepository::class),
+            $dispatcher,
+            $this->container->get(SupportedLocales::class),
+            true,
+        );
 
-        $this->options->set(SystemOption::COMMENTS_OPEN, false);
+        $options->set(SystemOption::COMMENTS_OPEN, false);
         $this->assertCount(1, $events);
         $this->assertSame(SystemOption::COMMENTS_OPEN, $events[0]->definition->key);
         $this->assertTrue($events[0]->previous);

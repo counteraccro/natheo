@@ -10,7 +10,6 @@ use App\Repository\Admin\Content\Faq\FaqCategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
-use Doctrine\Common\Collections\Order;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: FaqCategoryRepository::class)]
@@ -141,10 +140,10 @@ class FaqCategory
     }
 
     /**
-     * @param Order $sort
+     * @param \SortDirection $sort
      * @return Collection
      */
-    public function getSortedFaqQuestion(Order $sort = Order::Ascending): Collection
+    public function getSortedFaqQuestion(\SortDirection $sort = \SortDirection::Ascending): Collection
     {
         $criteria = Criteria::create()->orderBy(['renderOrder' => $sort]);
 

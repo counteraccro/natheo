@@ -51,8 +51,8 @@ class FaqCategoryRepository extends ServiceEntityRepository
             ->leftJoin('category.faqCategoryTranslations', 'translation')
             ->where('category.faq = :faq')
             ->setParameter('faq', $faq)
-            ->orderBy('category.renderOrder', 'ASC')
-            ->addOrderBy('category.id', 'ASC')
+            ->orderBy('category.renderOrder', \SortDirection::Ascending)
+            ->addOrderBy('category.id', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }
