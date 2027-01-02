@@ -115,6 +115,26 @@ class AdminPageValidationTest extends AdminPageTestCase
     }
 
     /**
+     * Désactiver la validation efface la demande en attente, et la page redevient modifiable
+     * @return void
+     */
+    public function testDisabledOptionClearsPending(): void
+    {
+        $this->setPageValidation(true);
+        $headers = $this->contributorHeaders($user);
+        $page = $this->createTitledPage($user, 'Projet', ['status' => PageStatus::DRAFT->value]);
+        $uri = '/admin/pages/' . $page->getId();
+        $this->assertSame('pending', $this->decode($this->decide($page, 'submit', $headers))['validationStatus']);
+
+        $this->setPageValidation(false);
+
+        $response = $this->requestV2('PATCH', $uri, body: ['category' => 'blog'], headers: $headers);
+        $this->assertEquals(200, $response->getStatusCode());
+        $item = $this->decode($response);
+        $this->assertSame(['draft', 'none'], [$item['status'], $item['validationStatus']]);
+    }
+
+    /**
      * @param Page $page
      * @param string $decision
      * @param array<string, string> $headers
