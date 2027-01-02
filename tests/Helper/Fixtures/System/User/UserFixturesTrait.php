@@ -38,7 +38,7 @@ trait UserFixturesTrait
             'disabled' => false,
             'anonymous' => false,
             'founder' => false,
-            'avatar' => self::getFaker()->imageUrl(),
+            'avatar' => 'test-avatar.png',
             'description' => self::getFaker()->text(50),
         ];
 
