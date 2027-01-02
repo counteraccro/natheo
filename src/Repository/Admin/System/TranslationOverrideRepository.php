@@ -60,7 +60,7 @@ class TranslationOverrideRepository extends ServiceEntityRepository
             ->andWhere('t.locale = :locale')
             ->setParameter('domain', $domain)
             ->setParameter('locale', $locale)
-            ->orderBy('t.key', 'ASC')
+            ->orderBy('t.key', \SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
     }

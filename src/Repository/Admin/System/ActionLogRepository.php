@@ -58,7 +58,7 @@ class ActionLogRepository extends ServiceEntityRepository
                 ->select('a.id')
                 ->where('a.createdAt < :before')
                 ->setParameter('before', $before)
-                ->orderBy('a.createdAt', 'ASC')
+                ->orderBy('a.createdAt', \SortDirection::Ascending)
                 ->setMaxResults($batchSize)
                 ->getQuery()
                 ->getSingleColumnResult();
@@ -132,14 +132,14 @@ class ActionLogRepository extends ServiceEntityRepository
             ->select('u.id', 'u.login')
             ->innerJoin('a.user', 'u')
             ->distinct()
-            ->orderBy('u.login', 'ASC')
+            ->orderBy('u.login', \SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
         $column = fn(string $field) => array_column(
             $this->createQueryBuilder('a')
                 ->select('a.' . $field)
                 ->distinct()
-                ->orderBy('a.' . $field, 'ASC')
+                ->orderBy('a.' . $field, \SortDirection::Ascending)
                 ->getQuery()
                 ->getArrayResult(),
             $field,

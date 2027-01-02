@@ -117,8 +117,8 @@ class TagRepository extends ServiceEntityRepository
         $label = $this->joinTranslatedField($qb, 'tag.tagTranslations', 'label', $locale, $defaultLocale);
         return $qb
             ->addSelect($label . ' AS label')
-            ->orderBy('label', 'ASC')
-            ->addOrderBy('tag.id', 'ASC')
+            ->orderBy('label', \SortDirection::Ascending)
+            ->addOrderBy('tag.id', \SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
     }

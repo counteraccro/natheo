@@ -132,7 +132,7 @@ class SqlQueryInlinerTest extends AppWebTestCase
             ->setParameter('date', new \DateTimeImmutable('+1 day'))
             ->setParameter('excluded', $users[1])
             ->setParameter('search', "%l'a\\_%")
-            ->orderBy('u.id', 'DESC')
+            ->orderBy('u.id', \SortDirection::Descending)
             ->getQuery();
 
         [$result, $queries] = $this->recorder->record(fn() => $query->getResult());
